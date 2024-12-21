@@ -37,7 +37,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                     if !riminders.isEmpty {
                         ForEach(riminders) { item in
                             ZStack {
-                                Reminder(reminder: item, currentDay: currentDay, showingInspector: $showingInspector)
+                                Reminder(homeVModel: homeVModel, reminder: item, currentDay: currentDay, showingInspector: $showingInspector)
                             }
                         }
                     }
@@ -104,7 +104,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
 
 fileprivate struct Reminder: View {
     
-    @State private var homeVModel = HomeViewModel() //
+    var homeVModel:HomeViewModel
     @Environment(\.modelContext) private var modelContext
     let reminder: ReminderDataModel
     let currentDay: EasyStride?

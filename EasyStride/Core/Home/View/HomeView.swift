@@ -5,39 +5,74 @@ import Shimmer
 
 
 // MARK: - HomeView
+
+/// The main view of the application.
+///
+/// - Displays a background with a header and main content.
+/// - Manages navigation to other views such as the `InspectorView`.
 struct HomeView: View {
     // MARK: - State Objects
-    @State private var homeVModel = HomeViewModel() // ViewModel for managing home view state
+    
+    /// The ViewModel responsible for managing the state of the `HomeView`.
+    @State private var homeVModel = HomeViewModel()
+    
+    /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    
+    /// Tracks the currently selected day.
     @State private var currentDay: EasyStride?
+    
+    /// Indicates whether the settings view is currently being shown.
     @State private var showSettingsView = false
+    
+    /// Indicates whether the inspector sheet is currently being shown.
     @State private var showingInspector: Bool = false
     
     // MARK: - Body
+    
+    /// The main body of the `HomeView`.
+    ///
+    /// - Combines a background, main content, and navigation to the inspector sheet.
+    /// - Monitors application lifecycle events such as entering the background or becoming active.
     var body: some View {
         ZStack {
-            BackgroundColor() // Background gradient or color animation
+            // Background gradient or animation
+            BackgroundColor()
+            
+            // Main content stack
             VStack {
                 mainContent
-                MainContent(homeVModel: homeVModel, passUpCurrentDay: $currentDay,showingInspector: $showingInspector)
+                MainContent(
+                    homeVModel: homeVModel,
+                    passUpCurrentDay: $currentDay,
+                    showingInspector: $showingInspector
+                )
             }
-            .safeAreaPadding(.top)
         }
-        .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {InspectorView(homeVModel: homeVModel)}
-                .presentationBackgroundInteraction(.automatic)
-        
-            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification), perform: { _ in
-                
-            })
-            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification), perform: { _ in
-                
-            })
-            .onDisappear(perform: {
-                
-            })
-            .preferredColorScheme(.dark)
+        // Sheet for InspectorView
+        .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
+            InspectorView(homeVModel: homeVModel, currentDay: currentDay)
+                .presentationDetents([.medium, .large]) // Customizable detents for sheet size
+                .presentationBackgroundInteraction(.automatic) // Allows interactions with background content
+                .presentationCompactAdaptation(.sheet) // Adapts to sheet presentation
+                .presentationDragIndicator(.visible) // Displays drag indicator at the top
+        }
+        // Application lifecycle event handlers
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+            // Handle actions when the app enters the background
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            // Handle actions when the app becomes active
+        }
+        // Cleanup when the view disappears
+        .onDisappear {
+            // Perform necessary cleanup
+        }
+        // Enforce dark mode for the view
+        .preferredColorScheme(.dark)
     }
 }
+
 // MARK: - Subviews & Helpers
 extension HomeView {
     private var mainContent: some View {
@@ -49,76 +84,194 @@ extension HomeView {
 // MARK: - Inspector View
 fileprivate struct InspectorView: View {
     var homeVModel: HomeViewModel
+    let currentDay: EasyStride?
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.presentationMode) var presentationMode
+    @State private var editeActivity = false
     
     var body: some View {
-        ZStack{
-            RoundedCorner(radius: 10)
-                .fill(Color.white)
-                .edgesIgnoringSafeArea(.all)
-        VStack {
-            
-            if let reminder = homeVModel.selectedReminder {
-                HStack {
-                    reminderDetailView
-                    CheckBoxIconView(iconName: reminder.status == .complete ? "checkmark.square.fill" : "square.fill", color: .red)
+        NavigationView {
+            VStack(spacing: AppConstants.Spacing.medium) {
+                // Details for Reminder or Routine
+                if let reminder = homeVModel.selectedReminder {
+                    detailSection(
+                        content: ReminderDetailView(reminder: reminder),
+                        status: reminder.status,
+                        onStatusChange: { toggleReminderCompletion(reminder) }
+                    )
+                }
+                
+                if let routine = homeVModel.selectedRoutine {
+                    detailSection(
+                        content: RoutineDetailView(routine: routine),
+                        status: routine.status,
+                        onStatusChange: { toggleRoutineCompletion(routine) }
+                    )
+                }
+                
+                Divider()
+                
+                // Action Buttons
+                actionButtons
+            }
+            .padding(.horizontal)
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(homeVModel.selectedReminder != nil ? "Reminder Details" : "Routine Details")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    closeButton
                 }
             }
-            
-            if let routine = homeVModel.selectedRoutine {
-                HStack {
-                    routineDetailView
-                    CheckBoxIconView(iconName: routine.status == .complete ? "checkmark.square.fill" : "square.fill", color: .red)
-                    
-                }
+            .sheet(isPresented: $editeActivity) {
+                RepeatedActivityView()
             }
-            
-            
-            Divider()
-            HStack(spacing: AppConstants.Spacing.medium) {
-                ActionButton(iconName: AppConstants.IconNames.edit, text: "Edited",backgroundColor: .green) {
-                }
-                ActionButton(iconName: AppConstants.IconNames.trashCan, text: "Delete", backgroundColor: .red) {
-                }
-            }
-            .padding()
-            .presentationDetents([.medium, .large])
-            
         }
     }
-        .background(.red)
+}
+/// Detail view for Reminder
+fileprivate struct ReminderDetailView: View {
+    let reminder: ReminderDataModel
+    var body: some View {
+        VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
+            MainTextView(title: reminder.activities.name,color: .white)
+            VStack(alignment: .leading) {
+                SubTextView(title: getMonthAndYear(from: reminder.date),color: .white)
+                if let time = reminder.time {
+                    SubTextView(title: getTime(from: time),color: .white)
+                }
+            }
+        }
     }
-    var reminderDetailView: some View {
-        VStack {
-            Text("Selected Reminder")
-                .foregroundStyle(.red)
+}
+
+/// Detail view for Routine
+fileprivate struct RoutineDetailView: View {
+    let routine: RoutineDataModel
+    var body: some View {
+        VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
+            MainTextView(title: routine.title.name,color: .white)
             HStack {
-                Text("\(homeVModel.selectedReminder!.activities.name)")
-                Text("\(homeVModel.selectedReminder!.activities.name)")
-                Text("\(homeVModel.selectedReminder!.activities.name)")
-            }
-            .foregroundStyle(.red)
-        }
-    }
-    var routineDetailView: some View {
-        VStack {
-            Text("Selected Routine")
-                .foregroundStyle(.red)
-            HStack {
-                Text("\(homeVModel.selectedRoutine!.title.name)")
-                ForEach(homeVModel.selectedRoutine!.selectedDays,id: \.rawValue) { day in
-                    Text("\(day)")
+                ForEach(routine.selectedDays, id: \.rawValue) { day in
+                    SubTextView(title: day.rawValue.capitalized, color: .white)
                 }
             }
         }
-        .foregroundStyle(.red)
     }
     
 }
+/// Toggle button for completion status
+fileprivate struct StatusToggle: View {
+    let status: ReminderStatus
+    let onToggle: () -> Void
+    var body: some View {
+        CheckBoxIconView(iconName: status == .complete ? "checkmark.circle.fill" : "circle.fill")
+            .colorMultiply(status == .complete ? Color.green : Color.white)
+            .overlay{
+                Circle()
+                    .stroke(Color.white, lineWidth: 2)
+            }
+            .onTapGesture(perform: onToggle)
+    }
+    
+}
+// MARK: - Subviews
+extension InspectorView {
+    /// Section for displaying details of a reminder or routine
+    private func detailSection(
+        content: some View,
+        status: ReminderStatus,
+        onStatusChange: @escaping () -> Void
+    ) -> some View {
+        VStack(alignment: .leading, spacing: AppConstants.Spacing.medium) {
+            HStack {
+                content
+                Spacer()
+                StatusToggle(status: status, onToggle: onStatusChange)
+            }
+        }
+    }
+    
+    /// Action Buttons for Edit and Delete
+    private var actionButtons: some View {
+        HStack(spacing: AppConstants.Spacing.medium) {
+            ActionButton(iconName: AppConstants.IconNames.edit, text: .edit) {
+                editeActivity.toggle()
+            }
+            ActionButton(iconName: AppConstants.IconNames.trashCan, text: .delete) {
+                deleteActivity()
+            }
+        }
+    }
+    
+    /// Close Button in Toolbar
+    private var closeButton: some View {
+        Button {
+            presentationMode.wrappedValue.dismiss()
+        } label: {
+            SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark)
+        }
+    }
+}
 
+// MARK: - Helpers
+extension InspectorView {
+    /// Toggle completion for a reminder
+    private func toggleReminderCompletion(_ reminder: ReminderDataModel) {
+        withAnimation {
+            reminder.status = reminder.status == .complete ? .pending : .complete
+            saveContext()
+        }
+    }
+    
+    /// Toggle completion for a routine
+    private func toggleRoutineCompletion(_ routine: RoutineDataModel) {
+        withAnimation {
+            routine.status = routine.status == .complete ? .pending : .complete
+            updateCurrentDay(for: routine)
+            saveContext()
+        }
+    }
+    
+    /// Update the current day activities for a routine
+    private func updateCurrentDay(for routine: RoutineDataModel) {
+        guard let currentDay = currentDay else { return }
+        
+        if routine.status == .pending {
+            currentDay.activities.removeAll(where: { $0.id == routine.id })
+        } else {
+            let activity = ActivityEmoji(id: routine.id, name: routine.title.name)
+            currentDay.activities.append(activity)
+        }
+    }
+    
+    /// Delete the selected activity
+    private func deleteActivity() {
+        if let reminder = homeVModel.selectedReminder {
+            modelContext.delete(reminder)
+        } else if let routine = homeVModel.selectedRoutine {
+            modelContext.delete(routine)
+        }
+        presentationMode.wrappedValue.dismiss()
+    }
+    
+    /// Save changes to the context
+    private func saveContext() {
+        do {
+            try modelContext.save()
+            print("Context saved successfully!")
+        } catch {
+            print("Failed to save context: \(error.localizedDescription)")
+        }
+    }
+}
+
+enum IntrospectionActionButton: String {
+    case edit
+    case delete
+}
 fileprivate struct ActionButton: View {
     let iconName: String
-    let text: String
-    let backgroundColor: Color
+    let text: IntrospectionActionButton
     let action: () -> Void
     
     var body: some View {
@@ -126,14 +279,13 @@ fileprivate struct ActionButton: View {
             action()
         } label: {
             HStack {
-                SubHeaderIconView(iconName: iconName)
-                Text(text)
+                SettingSectionIconView(iconName: iconName)
+                MidStringView(
+                    title: text.rawValue.capitalized)
             }
         }
         .padding()
-        .frame(maxWidth: .infinity, maxHeight: 80)
-        .background(backgroundColor)
-        .cornerRadius(AppConstants.Sizes.cornerRadius)
+        .customButtonStyle(color: .white, backGroundColor: text == .edit ? Color.green : Color.red)
     }
 }
 
@@ -380,7 +532,7 @@ fileprivate struct AnswerStatus: View {
             ScalableImageView(imageName: image, baseSize: sidePosition == 0 ? 150 : 200, sizeMultiplier: 2.0, maxSize:sidePosition == 0 ? 200 : 250)
                 .foregroundColor(color)
                 .shadowModifier(radius: 10, xy: 5)
-
+            
         } else {
             ScalableImageView(imageName: image, baseSize: sidePosition == 0 ? 200 : 250, sizeMultiplier: 2.0, maxSize:sidePosition == 0 ? 250 : 300)
                 .foregroundColor(color)
