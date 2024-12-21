@@ -20,6 +20,7 @@ struct BackgroundColor: View {
                 }, animation: { _ in .easeInOut(duration: 3) })
         }
         
+        
     }
 }
 

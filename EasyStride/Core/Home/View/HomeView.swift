@@ -1,6 +1,5 @@
 import SwiftUI
 import Vortex
-import NavigationTransitions
 import SwiftData
 import Shimmer
 
@@ -11,7 +10,6 @@ struct HomeView: View {
     @State private var homeVModel = HomeViewModel() // ViewModel for managing home view state
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @State private var currentDay: EasyStride?
-    @Environment(\.modelContext) private var modelContext // Access to SwiftData context
     @State private var showSettingsView = false
     @State private var showingInspector: Bool = false
     
@@ -25,34 +23,54 @@ struct HomeView: View {
             }
             .safeAreaPadding(.top)
         }
-        .sheet(isPresented: $showingInspector, onDismiss: {
-
-        }, content: {
-            
-            if homeVModel.selectedReminder != nil {
-                Text("selectedReminder")
-                    HStack {
-                        Text("\(homeVModel.selectedReminder!.activities.name)")
-                        Text("\(homeVModel.selectedReminder!.activities.name)")
-                        Text("\(homeVModel.selectedReminder!.activities.name)")
-                        CheckBoxIconView(iconName: homeVModel.selectedReminder!.status == .complete ? "checkmark.square.fill" : "square.fill", color: .red)
-                    }
-                }
-            if homeVModel.selectedRoutine != nil {
-                Text("selectedRoutine")
-                    HStack {
-                        Text("\(homeVModel.selectedRoutine!.title)")
-                        ForEach(homeVModel.selectedRoutine!.selectedDays,id: \.rawValue) { day in
-                        Text("\(day)")
-                    }
-                        CheckBoxIconView(iconName: homeVModel.selectedRoutine!.status == .complete ? "checkmark.square.fill" : "square.fill", color: .red)
-                }
-
-                }
+        .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {InspectorView(homeVModel: homeVModel)}
+                .presentationBackgroundInteraction(.automatic)
+        
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification), perform: { _ in
                 
+            })
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification), perform: { _ in
+                
+            })
+            .onDisappear(perform: {
+                
+            })
+            .preferredColorScheme(.dark)
+    }
+}
+// MARK: - Subviews & Helpers
+extension HomeView {
+    private var mainContent: some View {
+        let message = homeVModel.getHeaderMessage(for: currentDay?.status)
+        return HeaderMessageView(message: message, color: .white)
+            .padding(.horizontal)
+    }
+}
+// MARK: - Inspector View
+fileprivate struct InspectorView: View {
+    var homeVModel: HomeViewModel
+    
+    var body: some View {
+        VStack {
+            
+            if let reminder = homeVModel.selectedReminder {
+                HStack {
+                    reminderDetailView
+                    CheckBoxIconView(iconName: reminder.status == .complete ? "checkmark.square.fill" : "square.fill", color: .red)
+                }
+            }
+            
+            if let routine = homeVModel.selectedRoutine {
+                HStack {
+                    routineDetailView
+                    CheckBoxIconView(iconName: routine.status == .complete ? "checkmark.square.fill" : "square.fill", color: .red)
+                    
+                }
+            }
+            
+            
             Divider()
             HStack(spacing: AppConstants.Spacing.medium) {
-                
                 ActionButton(iconName: AppConstants.IconNames.edit, text: "Edited",backgroundColor: .green) {
                 }
                 ActionButton(iconName: AppConstants.IconNames.trashCan, text: "Delete", backgroundColor: .red) {
@@ -60,20 +78,31 @@ struct HomeView: View {
             }
             .padding()
             .presentationDetents([.medium, .large])
-        })
-        
-        .presentationBackgroundInteraction(.automatic)
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification), perform: { _ in
             
-        })
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification), perform: { _ in
-            
-        })
-        .onDisappear(perform: {
-            
-        })
-        .preferredColorScheme(.dark)
+        }
     }
+    var reminderDetailView: some View {
+        VStack {
+            Text("Selected Reminder")
+            HStack {
+                Text("\(homeVModel.selectedReminder!.activities.name)")
+                Text("\(homeVModel.selectedReminder!.activities.name)")
+                Text("\(homeVModel.selectedReminder!.activities.name)")
+            }
+        }
+    }
+    var routineDetailView: some View {
+        VStack {
+            Text("Selected Routine")
+            HStack {
+                Text("\(homeVModel.selectedRoutine!.title)")
+                ForEach(homeVModel.selectedRoutine!.selectedDays,id: \.rawValue) { day in
+                    Text("\(day)")
+                }
+            }
+        }
+    }
+    
 }
 
 fileprivate struct ActionButton: View {
@@ -98,15 +127,7 @@ fileprivate struct ActionButton: View {
     }
 }
 
-// MARK: - Subviews & Helpers
-extension HomeView {
-    private var mainContent: some View {
-        let message = homeVModel.getHeaderMessage(for: currentDay?.status)
-                return HeaderMessageView(message: message, color: .white)
-                    .padding(.horizontal)
-                    .transition(.slide)
-    }
-}
+
 fileprivate struct MainContent: View {
     @Query private var currentDay: [EasyStride]
     @Environment(SettingViewModel.self) private var settingVModel
@@ -136,10 +157,11 @@ fileprivate struct MainContent: View {
                         dragOffset: $dragOffset,
                         showingInspector: $showingInspector
                     )
+                } else {
+                    Spacer()
                 }
                 
                 if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
-                    Spacer()
                     AnswerStatus(
                         image: homeVModel.convert(dayStatus: status),
                         color: settingVModel.returnStatusColor(dayStatus: status),
@@ -342,34 +364,17 @@ fileprivate struct AnswerStatus: View {
     let image: String            // Name of the image to display
     let color: Color             // The color to apply to the image
     let sidePosition: CGFloat
-    @State private var scale: CGFloat = 0 // The scale of the image
-    @State private var animate = false
     
     var body: some View {
         if UIDevice.current.userInterfaceIdiom == .phone {
             ScalableImageView(imageName: image, baseSize: sidePosition == 0 ? 150 : 200, sizeMultiplier: 2.0, maxSize:sidePosition == 0 ? 200 : 250)
                 .foregroundColor(color)
-                .scaleEffect(scale)
                 .shadowModifier(radius: 10, xy: 5)
-                .symbolEffect(.breathe,options: .repeat(.periodic), value: animate)
-                .onAppear {
-                    withAnimation(.easeIn(duration: 0.7)) {
-                        scale = 1
-                        animate = true
-                    }
-                }
+
         } else {
             ScalableImageView(imageName: image, baseSize: sidePosition == 0 ? 200 : 250, sizeMultiplier: 2.0, maxSize:sidePosition == 0 ? 250 : 300)
                 .foregroundColor(color)
-                .scaleEffect(scale)
                 .shadowModifier(radius: 10, xy: 5)
-                .symbolEffect(.breathe,options: .repeat(.periodic), value: animate)
-                .onAppear {
-                    withAnimation(.easeIn(duration: 0.7)) {
-                        scale = 1
-                        animate = true
-                    }
-                }
         }
     }
 }
