@@ -9,7 +9,7 @@ import Shimmer
 struct HomeView: View {
     // MARK: - State Objects
     @State private var homeVModel = HomeViewModel() // ViewModel for managing home view state
-    @State var addActivityVModel = AddActivityModelView()
+//    @State var addActivityVModel = AddActivityModelView()
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @State var currentDay: EasyStride?
     @Environment(\.modelContext) private var modelContext // Access to SwiftData context
