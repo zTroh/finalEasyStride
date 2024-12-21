@@ -3,7 +3,6 @@ import Vortex
 import SwiftData
 import Shimmer
 
-
 // MARK: - HomeView
 
 /// The main view of the application.
@@ -27,7 +26,7 @@ struct HomeView: View {
     
     /// Indicates whether the inspector sheet is currently being shown.
     @State private var showingInspector: Bool = false
-    
+    @State private var animationDirection: Edge = .leading
     // MARK: - Body
     
     /// The main body of the `HomeView`.
@@ -47,6 +46,13 @@ struct HomeView: View {
                     passUpCurrentDay: $currentDay,
                     showingInspector: $showingInspector
                 )
+            }
+            .onChange(of: currentDay?.status) { oldValue, newValue in
+                if let newValue = newValue {
+                    animationDirection = getAnimationDirection(for: newValue)
+                } else {
+                    animationDirection = .leading
+                }
             }
         }
         // Sheet for InspectorView
@@ -77,7 +83,7 @@ struct HomeView: View {
 
 /// Extension for `HomeView` to organize subviews and helper methods.
 extension HomeView {
-
+    
     /// The main content of the `HomeView`.
     ///
     /// - Retrieves a dynamic message based on the current day's status using the `homeVModel`.
@@ -88,13 +94,52 @@ extension HomeView {
     /// "Great Job! You completed all your tasks today!"
     /// ```
     private var mainContent: some View {
-        // Dynamically generate the header message for the current day.
-        let message = homeVModel.getHeaderMessage(for: currentDay?.status)
+        let message: String
+        let transition: AnyTransition = .asymmetric(
+            insertion: .move(edge: animationDirection),
+            removal: .move(edge: oppositeDirection(for: animationDirection))
+        )
         
-        // Create a HeaderMessageView with the generated message.
-        return HeaderMessageView(message: message, color: .white)
-            .padding(.horizontal) // Add horizontal padding for proper alignment.
+        switch currentDay?.status {
+        case .checked:
+            message = homeVModel.accomplishedGoalMessages
+        case .xmark:
+            message = homeVModel.incompleteGoalMessages
+        case .neutral:
+            message = homeVModel.partiallyAccomplishedMessages
+        default:
+            message = homeVModel.headerMessage
+        }
+        
+        return HeaderMessage(message: message)
+            .transition(transition)
+            .id(currentDay?.status) // Force a new view instance.
+            .animation(.easeInOut, value: currentDay?.status)
+        
     }
+    /// Returns the opposite direction of a given edge
+    private func oppositeDirection(for edge: Edge) -> Edge {
+        switch edge {
+        case .top: return .bottom
+        case .bottom: return .top
+        case .leading: return .trailing
+        case .trailing: return .leading
+        }
+    }
+    /// Returns the direction for the animation based on the status
+    private func getAnimationDirection(for status: Status) -> Edge {
+        switch status {
+        case .checked:
+            return .top
+        case .xmark:
+            return .bottom
+        case .neutral:
+            return .leading
+        case .none:
+            return .trailing
+        }
+    }
+    
 }
 // MARK: - Inspector View
 /// A view for displaying detailed information about selected reminders or routines.
@@ -117,7 +162,7 @@ fileprivate struct InspectorView: View {
     
     /// Tracks whether the edit activity sheet is being presented.
     @State private var editeActivity = false
-
+    
     // MARK: - Body
     var body: some View {
         NavigationView {
@@ -274,7 +319,7 @@ extension InspectorView {
 
 // MARK: - Helpers
 extension InspectorView {
-
+    
     /// Toggles the completion status of a reminder.
     /// - Parameter reminder: The reminder whose status needs to be toggled.
     /// - Action:

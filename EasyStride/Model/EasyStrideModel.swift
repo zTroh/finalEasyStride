@@ -83,7 +83,7 @@ enum Status: String, CaseIterable,Codable {
             return AppConstants.IconNames.neutral
         }
     }
-    
+
 }
 
 struct ActivityEmoji: Identifiable, Hashable, Codable {
