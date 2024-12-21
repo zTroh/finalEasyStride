@@ -24,7 +24,7 @@ import Observation
     init() {
         getUserDefaultMessages()
     }
-    func getUserDefaultMessages() {
+    private func getUserDefaultMessages() {
          let userDefaults = UserDefaults.standard
          let currentDate = Date()
 
@@ -51,6 +51,18 @@ import Observation
              userDefaults.set(headerMessage, forKey: AppConstants.UserDefault.AppStorage.headerMessage)
          }
      }
+    func getHeaderMessage(for status: Status?) -> String {
+           switch status {
+           case .checked:
+               return accomplishedGoalMessages
+           case .xmark:
+               return incompleteGoalMessages
+           case .neutral:
+               return  partiallyAccomplishedMessages
+           default:
+               return headerMessage
+           }
+       }
 
     func convert(dayStatus status: Status) -> String {
         switch status {

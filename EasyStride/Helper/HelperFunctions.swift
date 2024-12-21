@@ -36,3 +36,14 @@ func fontForSizeCategory(_ sizeCategory: ContentSizeCategory) -> Font {
         return .title // Default size for other cases
     }
 }
+// Get the current day of the week from a date
+func getDayOfWeek(from date: Date) -> String {
+    let calendar = Calendar.current
+    _ = calendar.component(.weekday, from: date) // 1 = Sunday, 2 = Monday, etc.
+    
+    let dateFormatter = DateFormatter()
+    dateFormatter.dateFormat = "EEEE" // "EEEE" gives you the full day name (e.g., "Monday")
+    
+    // Get the day name from the date
+    return dateFormatter.string(from: date)
+}

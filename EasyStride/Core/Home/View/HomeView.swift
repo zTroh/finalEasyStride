@@ -10,10 +10,11 @@ struct HomeView: View {
     // MARK: - State Objects
     @State private var homeVModel = HomeViewModel() // ViewModel for managing home view state
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    @State var currentDay: EasyStride?
+    @State private var currentDay: EasyStride?
     @Environment(\.modelContext) private var modelContext // Access to SwiftData context
     @State private var showSettingsView = false
     @State private var showingInspector: Bool = false
+    
     // MARK: - Body
     var body: some View {
         ZStack {
@@ -51,33 +52,11 @@ struct HomeView: View {
                 
             Divider()
             HStack(spacing: AppConstants.Spacing.medium) {
-                Button {
-                    
-                } label: {
-                    HStack {
-                        
-                        SubHeaderIconView(iconName: AppConstants.IconNames.trashCan)
-                        Text("Delete")
-                    }
-                }
-                .padding()
-                .frame(maxWidth: .infinity, maxHeight: 80)
-                .background(.red)
                 
-                .cornerRadius(AppConstants.Sizes.cornerRadius)
-                
-                Button {
-                    
-                } label: {
-                    HStack {
-                        SubHeaderIconView(iconName: AppConstants.IconNames.edit)
-                        Text("Edite")
-                    }
+                ActionButton(iconName: AppConstants.IconNames.edit, text: "Edited",backgroundColor: .green) {
                 }
-                .padding()
-                .frame(maxWidth: .infinity, maxHeight: 80)
-                .background(.blue)
-                .cornerRadius(AppConstants.Sizes.cornerRadius)
+                ActionButton(iconName: AppConstants.IconNames.trashCan, text: "Delete", backgroundColor: .red) {
+                }
             }
             .padding()
             .presentationDetents([.medium, .large])
@@ -97,59 +76,35 @@ struct HomeView: View {
     }
 }
 
+fileprivate struct ActionButton: View {
+    let iconName: String
+    let text: String
+    let backgroundColor: Color
+    let action: () -> Void
+    
+    var body: some View {
+        Button {
+            action()
+        } label: {
+            HStack {
+                SubHeaderIconView(iconName: iconName)
+                Text(text)
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: 80)
+        .background(backgroundColor)
+        .cornerRadius(AppConstants.Sizes.cornerRadius)
+    }
+}
+
 // MARK: - Subviews & Helpers
 extension HomeView {
     private var mainContent: some View {
-        if currentDay?.status == .checked {
-            HeaderMessage(
-                message:  homeVModel.accomplishedGoalMessages
-            )
-            .transition(.slide)
-        } else if currentDay?.status == .xmark {
-            HeaderMessage(
-                message: homeVModel.incompleteGoalMessages
-            )
-            .transition(.slide)
-            
-        } else if  currentDay?.status == .neutral {
-            HeaderMessage(
-                message: homeVModel.partiallyAccomplishedMessages
-            )
-            .transition(.slide)
-        } else {
-            HeaderMessage(
-                message: homeVModel.headerMessage
-            )
-            .transition(.slide)
-        }
-    }
-    
-    private var editButton: some View {
-        Button{
-            withAnimation {
-                deleteEasyStride()
-            }
-        }label: {
-            HeaderIconView(iconName: AppConstants.IconNames.edit, color: .white)
-        }
-    }
-    
-    // Delete EasyStride
-    private func deleteEasyStride() {
-        withAnimation {
-            currentDay?.status = Status.none
-        }
-        saveContext()
-    }
-    
-    // Save the context after any changes
-    private func saveContext() {
-        do {
-            try modelContext.save() // Attempt to save the context
-            print("Context saved successfully!")
-        } catch {
-            print("Failed to save context: \(error.localizedDescription)") // Detailed error message
-        }
+        let message = homeVModel.getHeaderMessage(for: currentDay?.status)
+                return HeaderMessageView(message: message, color: .white)
+                    .padding(.horizontal)
+                    .transition(.slide)
     }
 }
 fileprivate struct MainContent: View {
@@ -158,42 +113,41 @@ fileprivate struct MainContent: View {
     @Environment(\.modelContext) private var modelContext
     var homeVModel: HomeViewModel
     @Binding var passUpCurrentDay: EasyStride?
+    @Binding var showingInspector: Bool
     
     @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
-//    @State private var statusScale: CGFloat = 0.0
-    @Binding  var showingInspector: Bool
     @State private var sidePosition: CGFloat = 0
     @State private var dragOffset: CGSize = .zero
-    init( homeVModel: HomeViewModel, passUpCurrentDay:Binding<EasyStride?>,showingInspector: Binding<Bool>) {
+    
+    init(homeVModel: HomeViewModel, passUpCurrentDay: Binding<EasyStride?>, showingInspector: Binding<Bool>) {
         self.homeVModel = homeVModel
         self._passUpCurrentDay = passUpCurrentDay
-        _currentDay = Query(filter: EasyStride.currentPredicate())
         self._showingInspector = showingInspector
-
+        self._currentDay = Query(filter: EasyStride.currentPredicate())
     }
     
     var body: some View {
         ZStack {
             VStack {
-                //            DisplayBothRepeatAndReminderActivityView()
-                // Safely unwrap the first day and handle `status` being nil or `.none`
-                if sidePosition == 0  {
-                    DisplayBothRepeatAndReminderActivityView(currentDay: passUpCurrentDay, sidePosition: $sidePosition, dragOffset: $dragOffset, showingInspector: $showingInspector)
+                if sidePosition == 0 {
+                    DisplayBothRepeatAndReminderActivityView(
+                        currentDay: passUpCurrentDay,
+                        sidePosition: $sidePosition,
+                        dragOffset: $dragOffset,
+                        showingInspector: $showingInspector
+                    )
                 }
-                if let firstDay = currentDay.first, let status = currentDay.first?.status,currentDay.first?.status != Status.none {
+                
+                if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
                     Spacer()
                     AnswerStatus(
                         image: homeVModel.convert(dayStatus: status),
-                        color: settingVModel.returnStatusColor(dayStatus: status), sidePosition: sidePosition
+                        color: settingVModel.returnStatusColor(dayStatus: status),
+                        sidePosition: sidePosition
                     )
-                    .onTapGesture(perform: {
-                        withAnimation {
-                            sidePosition = UIScreen.main.bounds.width
-                            deleteEasyStride()
-                            animationStates = Array(repeating: (3.0, -300, false), count: 3)
-
-                        }
-                    })
+                    .onTapGesture {
+                        handleStatusTap()
+                    }
                     .onAppear {
                         passUpCurrentDay = firstDay
                     }
@@ -203,37 +157,15 @@ fileprivate struct MainContent: View {
                     iconRowView
                 }
             }
-            .animation(.easeInOut, value: currentDay) // Smooth animation for UI changes
-                   
-            
-            // Left Grabber (appears when view is off the left side)
-            if (sidePosition > 0 || sidePosition < 0 ){
-                GrabberView()
-                    .position(x: 20, y: UIScreen.main.bounds.height / 2) // Position the
-                    .onTapGesture {
-                        withAnimation(.spring()) {
-                            sidePosition = 0 // Bring the view back to center when dragged
-                            dragOffset = .zero
-                        }
-                    }
-            }
-            if (sidePosition > 0 || sidePosition < 0 ) {
-                GrabberView()
-                    .position(x: UIScreen.main.bounds.width - 20, y: UIScreen.main.bounds.height / 2) // Position the grabber on the right
-                    .onTapGesture {
-                        withAnimation(.spring()) {
-                            sidePosition = 0 // Bring the view back to center when dragged
-                            dragOffset = .zero
-                        }
-                    }
-            }
+            .animation(.easeInOut, value: currentDay)
+            grabberViews
         }
     }
     
     private var iconRowView: some View {
         HStack {
             ForEach(0..<animationStates.count, id: \.self) { index in
-                imageView(index: index)
+                imageView(for: index)
                 if index < animationStates.count - 1 {
                     Spacer()
                 }
@@ -241,30 +173,49 @@ fileprivate struct MainContent: View {
         }
         .padding(.horizontal)
         .onAppear {
-            withAnimation {
-                startAnimationSequence()
+            startAnimationSequence()
+        }
+    }
+    
+    private var grabberViews: some View {
+        Group {
+            if sidePosition != 0 {
+                GrabberView()
+                    .position(x: 20, y: UIScreen.main.bounds.height / 2)
+                    .onTapGesture {
+                        resetSidePosition()
+                    }
+                
+                GrabberView()
+                    .position(x: UIScreen.main.bounds.width - 20, y: UIScreen.main.bounds.height / 2)
+                    .onTapGesture {
+                        resetSidePosition()
+                    }
             }
         }
     }
-    // Delete EasyStride
-    private func deleteEasyStride() {
+    
+    private func handleStatusTap() {
         withAnimation {
-            currentDay.first?.status = Status.none
+            resetAnimationStates()
+            sidePosition = UIScreen.main.bounds.width
+            changeStatus()
         }
-        saveContext()
     }
     
-    private func imageView(index: Int) -> some View {
+    private func resetAnimationStates() {
+        // Reset the animation states to ensure `iconRowView` is properly updated
+        animationStates = Array(repeating: (3.0, -300, false), count: 3)
+    }
+    
+    private func imageView(for index: Int) -> some View {
         let status: Status = index == 0 ? .checked : (index == 1 ? .xmark : .neutral)
         let (scale, offset, isVisible) = animationStates[index]
         
         return Group {
             if isVisible {
                 Button {
-                    withAnimation {
-                        saveEasyStride(dayStatus: status)
-                        sidePosition = UIScreen.main.bounds.width
-                    }
+                    saveEasyStride(dayStatus: status)
                 } label: {
                     ScalableImageView(
                         imageName: homeVModel.convert(dayStatus: status),
@@ -282,29 +233,57 @@ fileprivate struct MainContent: View {
         }
         .foregroundColor(.white)
     }
-    private func saveEasyStride(dayStatus: Status){
+    
+    private func saveEasyStride(dayStatus: Status) {
         guard let currentDay = currentDay.first else {
-            let currentDate = Date()
-            let item = EasyStride(date: currentDate, dayOfMonth: Calendar.current.component(.day, from: currentDate), status: dayStatus, dateMarked: currentDate)
-            
-            modelContext.insert(item)
-            saveContext()
-            passUpCurrentDay = item
+            createNewEasyStride(with: dayStatus)
             return
         }
-        currentDay.status = dayStatus
-        passUpCurrentDay = currentDay
+        updateExistingEasyStride(currentDay, with: dayStatus)
+    }
+    
+    private func createNewEasyStride(with dayStatus: Status) {
+        let currentDate = Date()
+        let newItem = EasyStride(
+            date: currentDate,
+            dayOfMonth: Calendar.current.component(.day, from: currentDate),
+            status: dayStatus,
+            dateMarked: currentDate
+        )
+        modelContext.insert(newItem)
+        saveContext()
+        passUpCurrentDay = newItem
+    }
+    
+    private func updateExistingEasyStride(_ existingDay: EasyStride, with dayStatus: Status) {
+        existingDay.status = dayStatus
+        passUpCurrentDay = existingDay
         saveContext()
     }
-    // Save the context after any changes
+    
+    private func changeStatus() {
+        withAnimation {
+            currentDay.first?.status = Status.none
+        }
+        saveContext()
+    }
+    
     private func saveContext() {
         do {
-            try modelContext.save() // Attempt to save the context
+            try modelContext.save()
             print("Context saved successfully!")
         } catch {
-            print("Failed to save context: \(error.localizedDescription)") // Detailed error message
+            print("Failed to save context: \(error.localizedDescription)")
         }
     }
+    
+    private func resetSidePosition() {
+        withAnimation(.spring()) {
+            sidePosition = 0
+            dragOffset = .zero
+        }
+    }
+    
     private func startAnimationSequence() {
         let delays: [Double] = [0.2, 0.4, 0.6]
         
@@ -321,6 +300,8 @@ fileprivate struct MainContent: View {
         }
     }
 }
+
+
 // View for the grabber
 fileprivate struct GrabberView: View {
     let activityText = "Tap"
@@ -354,13 +335,6 @@ fileprivate struct HeaderMessage: View {
     var body: some View {
         HeaderMessageView(message: message, color: Color.white)
             .padding(.horizontal)
-            .onAppear{
-                // Example usage:
-                let today = Date()
-                let dayOfWeek = getDayOfWeek(from: today)
-                print("Today is: \(dayOfWeek)") // Output could be: "Today is: Monday"
-                
-            }
     }
 }
 
@@ -407,14 +381,3 @@ fileprivate struct AnswerStatus: View {
         .environment(AddActivityModelView())
 }
 
-// Get the current day of the week from a date
-func getDayOfWeek(from date: Date) -> String {
-    let calendar = Calendar.current
-    _ = calendar.component(.weekday, from: date) // 1 = Sunday, 2 = Monday, etc.
-    
-    let dateFormatter = DateFormatter()
-    dateFormatter.dateFormat = "EEEE" // "EEEE" gives you the full day name (e.g., "Monday")
-    
-    // Get the day name from the date
-    return dateFormatter.string(from: date)
-}
