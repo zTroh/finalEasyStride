@@ -18,10 +18,8 @@ import Observation
     var partiallyAccomplishedMessages:String = ""
     var selectedReminder: ReminderDataModel?
     var selectedRoutine: RoutineDataModel?
-    
-    
-    
     var headerMessage: String = ""
+    
     init() {
         getUserDefaultMessages()
     }

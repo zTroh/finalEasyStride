@@ -51,6 +51,10 @@ fileprivate struct InspectorView: View {
     var homeVModel: HomeViewModel
     
     var body: some View {
+        ZStack{
+            RoundedCorner(radius: 10)
+                .fill(Color.white)
+                .edgesIgnoringSafeArea(.all)
         VStack {
             
             if let reminder = homeVModel.selectedReminder {
@@ -81,26 +85,32 @@ fileprivate struct InspectorView: View {
             
         }
     }
+        .background(.red)
+    }
     var reminderDetailView: some View {
         VStack {
             Text("Selected Reminder")
+                .foregroundStyle(.red)
             HStack {
                 Text("\(homeVModel.selectedReminder!.activities.name)")
                 Text("\(homeVModel.selectedReminder!.activities.name)")
                 Text("\(homeVModel.selectedReminder!.activities.name)")
             }
+            .foregroundStyle(.red)
         }
     }
     var routineDetailView: some View {
         VStack {
             Text("Selected Routine")
+                .foregroundStyle(.red)
             HStack {
-                Text("\(homeVModel.selectedRoutine!.title)")
+                Text("\(homeVModel.selectedRoutine!.title.name)")
                 ForEach(homeVModel.selectedRoutine!.selectedDays,id: \.rawValue) { day in
                     Text("\(day)")
                 }
             }
         }
+        .foregroundStyle(.red)
     }
     
 }
@@ -152,7 +162,7 @@ fileprivate struct MainContent: View {
             VStack {
                 if sidePosition == 0 {
                     DisplayBothRepeatAndReminderActivityView(
-                        currentDay: passUpCurrentDay,
+                        homeVModel: homeVModel, currentDay: passUpCurrentDay,
                         sidePosition: $sidePosition,
                         dragOffset: $dragOffset,
                         showingInspector: $showingInspector

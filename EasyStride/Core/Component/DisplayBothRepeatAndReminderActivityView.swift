@@ -8,6 +8,7 @@ import SwiftUI
 import SwiftData
 
 struct DisplayBothRepeatAndReminderActivityView: View {
+    var homeVModel: HomeViewModel
     @Query private var repeateds: [RoutineDataModel]
     @Query private var riminders: [ReminderDataModel]
     let currentDay:EasyStride?
@@ -18,8 +19,8 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     @State private var isOffScreen: Bool = true // Determines if the view starts off screen
 //    let height: CGFloat
 
-    init(currentDay: EasyStride?, sidePosition:Binding<CGFloat>, dragOffset:Binding<CGSize>,showingInspector: Binding<Bool>) {
-        
+    init(homeVModel: HomeViewModel,currentDay: EasyStride?, sidePosition:Binding<CGFloat>, dragOffset:Binding<CGSize>,showingInspector: Binding<Bool>) {
+        self.homeVModel = homeVModel
         self._riminders = Query(filter: ReminderDataModel.currentPredicate())
         self.currentDay = currentDay
         self._sidePosition = sidePosition
@@ -31,8 +32,8 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     var body: some View {
         ZStack {
             // Main Content that can be dragged
-            List {
-                VStack {
+            ScrollView( ) {
+                LazyVStack {
                     if !riminders.isEmpty {
                         ForEach(riminders) { item in
                             ZStack {
@@ -40,19 +41,16 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                             }
                         }
                     }
-                    if !repeateds.isEmpty {
+                    if !filterTeasks.isEmpty {
                         ForEach(filterTeasks) { item in
                             ZStack {
-                                Repeated(repeated: item, currentDay: currentDay, showingInspector: $showingInspector)
+                                Repeated(homeVModel: homeVModel, repeated: item, currentDay: currentDay, showingInspector: $showingInspector)
                             }
                         }
                     }
                 }
-                .listRowBackground(Color.clear)
             }
-            .listStyle(.grouped)
-            .scrollContentBackground(.hidden)
-            .listRowSeparator(.hidden)
+            .padding(.horizontal)
             .offset(x: isOffScreen ? UIScreen.main.bounds.width : dragOffset.width + sidePosition) // Start off-screen if arrays are empty
             .gesture(
                 DragGesture()
@@ -130,6 +128,7 @@ fileprivate struct Reminder: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .onTapGesture {
                 homeVModel.selectedReminder = reminder
+                print(reminder)
                 showingInspector.toggle()
             }
             CheckBoxIconView(iconName:  reminder.status == .complete ? "checkmark.circle.fill" : "circle.fill")
@@ -167,7 +166,7 @@ fileprivate struct Reminder: View {
 }
 
 fileprivate struct Repeated: View {
-    @State private var homeVModel = HomeViewModel() //
+    var homeVModel: HomeViewModel //
     @Environment(\.modelContext) private var modelContext
     let repeated: RoutineDataModel
     let currentDay: EasyStride?
@@ -191,7 +190,6 @@ fileprivate struct Repeated: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .onTapGesture {
-                
                 homeVModel.selectedRoutine = repeated
                 showingInspector.toggle()
             }
