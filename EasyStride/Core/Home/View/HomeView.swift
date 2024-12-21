@@ -520,7 +520,10 @@ fileprivate struct MainContent: View {
         return Group {
             if isVisible {
                 Button {
-                    saveEasyStride(dayStatus: status)
+                    withAnimation {
+                        saveEasyStride(dayStatus: status)
+                        sidePosition = UIScreen.main.bounds.width
+                    }
                 } label: {
                     ScalableImageView(
                         imageName: homeVModel.convert(dayStatus: status),
@@ -545,7 +548,6 @@ fileprivate struct MainContent: View {
     private func handleStatusTap() {
         withAnimation {
             resetAnimationStates()
-            sidePosition = UIScreen.main.bounds.width
             changeStatus()
         }
     }
