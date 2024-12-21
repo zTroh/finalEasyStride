@@ -263,7 +263,7 @@ fileprivate struct StatusToggle: View {
     let onToggle: () -> Void
     
     var body: some View {
-        CheckBoxIconView(iconName: status == .complete ? "checkmark.circle.fill" : "circle.fill")
+        CheckBoxIconView(iconName: status == .complete ? "checkmark.circle.fill" : "circle.fill", size: true)
             .colorMultiply(status == .complete ? Color.green : Color.white)
             .overlay {
                 Circle()
