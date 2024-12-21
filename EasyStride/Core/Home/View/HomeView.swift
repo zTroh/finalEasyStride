@@ -160,7 +160,7 @@ fileprivate struct MainContent: View {
     @Binding var passUpCurrentDay: EasyStride?
     
     @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
-    @State private var statusScale: CGFloat = 0.0
+//    @State private var statusScale: CGFloat = 0.0
     @Binding  var showingInspector: Bool
     @State private var sidePosition: CGFloat = 0
     @State private var dragOffset: CGSize = .zero
@@ -184,12 +184,15 @@ fileprivate struct MainContent: View {
                     Spacer()
                     AnswerStatus(
                         image: homeVModel.convert(dayStatus: status),
-                        color: settingVModel.returnStatusColor(dayStatus: status), sidePosition: sidePosition,
-                        scale: $statusScale
+                        color: settingVModel.returnStatusColor(dayStatus: status), sidePosition: sidePosition
                     )
                     .onTapGesture(perform: {
-                        sidePosition = UIScreen.main.bounds.width
-                        deleteEasyStride()
+                        withAnimation {
+                            sidePosition = UIScreen.main.bounds.width
+                            deleteEasyStride()
+                            animationStates = Array(repeating: (3.0, -300, false), count: 3)
+
+                        }
                     })
                     .onAppear {
                         passUpCurrentDay = firstDay
@@ -250,6 +253,7 @@ fileprivate struct MainContent: View {
         }
         saveContext()
     }
+    
     private func imageView(index: Int) -> some View {
         let status: Status = index == 0 ? .checked : (index == 1 ? .xmark : .neutral)
         let (scale, offset, isVisible) = animationStates[index]
@@ -364,8 +368,9 @@ fileprivate struct AnswerStatus: View {
     let image: String            // Name of the image to display
     let color: Color             // The color to apply to the image
     let sidePosition: CGFloat
-    @Binding var scale: CGFloat  // The scale of the image
+    @State private var scale: CGFloat = 0 // The scale of the image
     @State private var animate = false
+    
     var body: some View {
         if UIDevice.current.userInterfaceIdiom == .phone {
             ScalableImageView(imageName: image, baseSize: sidePosition == 0 ? 150 : 200, sizeMultiplier: 2.0, maxSize:sidePosition == 0 ? 200 : 250)
@@ -388,6 +393,7 @@ fileprivate struct AnswerStatus: View {
                 .onAppear {
                     withAnimation(.easeIn(duration: 0.7)) {
                         scale = 1
+                        animate = true
                     }
                 }
         }
