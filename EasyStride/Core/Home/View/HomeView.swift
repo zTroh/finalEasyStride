@@ -9,56 +9,23 @@ import Shimmer
 struct HomeView: View {
     // MARK: - State Objects
     @State private var homeVModel = HomeViewModel() // ViewModel for managing home view state
-//    @State var addActivityVModel = AddActivityModelView()
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @State var currentDay: EasyStride?
     @Environment(\.modelContext) private var modelContext // Access to SwiftData context
-    @State private var showHistory = false
     @State private var showSettingsView = false
-    @State private var addActivity = false
-    @State private var showFireWorks = false
-    @State private var messageOffset: CGFloat = -800
-    @State private var statusScale: CGFloat = 0.0
     @State private var showingInspector: Bool = false
-    @State private var showBottomSheet = false
-//    @State private var selectedReminder: ReminderDataModel?
-//    @State private var selectedRoutine: RepeatedActivityDataModel?
     // MARK: - Body
     var body: some View {
         ZStack {
             BackgroundColor() // Background gradient or color animation
             VStack {
                 mainContent
-                MainContent(homeVModel: homeVModel, passUpCurrentDay: $currentDay, statusScale: $statusScale, showingInspector: $showingInspector)
+                MainContent(homeVModel: homeVModel, passUpCurrentDay: $currentDay,showingInspector: $showingInspector)
             }
             .safeAreaPadding(.top)
-            .sheet(isPresented: $showSettingsView) {
-                CreateReminderView(dismiss: $addActivity)
-            }
-            .sheet(isPresented: $addActivity) {
-                AddActivityView(currentDay: currentDay, dismiss: $addActivity)
-            }
-            .onAppear {
-                withAnimation(.easeIn(duration: 0.7)) {
-                    messageOffset = 0
-                    showBottomSheet = true
-                }
-            }
-            .toolbar( .hidden)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                        if currentDay?.status != Status.none {
-                            editButton
-                        }
-                    
-                }
-            }
         }
-
-    
         .sheet(isPresented: $showingInspector, onDismiss: {
-//            homeVModel.selectedReminder = nil
-//            homeVModel.selectedRoutine = nil
+
         }, content: {
             
             if homeVModel.selectedReminder != nil {
@@ -135,28 +102,23 @@ extension HomeView {
     private var mainContent: some View {
         if currentDay?.status == .checked {
             HeaderMessage(
-                message:  homeVModel.accomplishedGoalMessages,
-                messageOffset: messageOffset
+                message:  homeVModel.accomplishedGoalMessages
             )
             .transition(.slide)
         } else if currentDay?.status == .xmark {
             HeaderMessage(
                 message: homeVModel.incompleteGoalMessages
-                ,
-                messageOffset: messageOffset
             )
             .transition(.slide)
             
         } else if  currentDay?.status == .neutral {
             HeaderMessage(
-                message: homeVModel.partiallyAccomplishedMessages ,
-                messageOffset: messageOffset
+                message: homeVModel.partiallyAccomplishedMessages
             )
             .transition(.slide)
         } else {
             HeaderMessage(
-                message: homeVModel.headerMessage,
-                messageOffset: messageOffset
+                message: homeVModel.headerMessage
             )
             .transition(.slide)
         }
@@ -198,17 +160,15 @@ fileprivate struct MainContent: View {
     @Binding var passUpCurrentDay: EasyStride?
     
     @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
-    @Binding var statusScale: CGFloat
+    @State private var statusScale: CGFloat = 0.0
     @Binding  var showingInspector: Bool
     @State private var sidePosition: CGFloat = 0
     @State private var dragOffset: CGSize = .zero
-    init( homeVModel: HomeViewModel, passUpCurrentDay:Binding<EasyStride?>, statusScale:Binding<CGFloat>,showingInspector: Binding<Bool>) {
+    init( homeVModel: HomeViewModel, passUpCurrentDay:Binding<EasyStride?>,showingInspector: Binding<Bool>) {
         self.homeVModel = homeVModel
         self._passUpCurrentDay = passUpCurrentDay
         _currentDay = Query(filter: EasyStride.currentPredicate())
-        self._statusScale = statusScale
         self._showingInspector = showingInspector
-        print("loading from the MainContent ")
 
     }
     
@@ -241,7 +201,7 @@ fileprivate struct MainContent: View {
                 }
             }
             .animation(.easeInOut, value: currentDay) // Smooth animation for UI changes
-            //            DisplayBothRepeatAndReminderActivityView(currentDay: passUpCurrentDay)
+                   
             
             // Left Grabber (appears when view is off the left side)
             if (sidePosition > 0 || sidePosition < 0 ){
@@ -387,10 +347,8 @@ fileprivate struct SettingIcon: View {
 
 fileprivate struct HeaderMessage: View {
     let message: String
-    let messageOffset: CGFloat
     var body: some View {
         HeaderMessageView(message: message, color: Color.white)
-//            .offset(y: messageOffset)
             .padding(.horizontal)
             .onAppear{
                 // Example usage:
@@ -432,21 +390,6 @@ fileprivate struct AnswerStatus: View {
                         scale = 1
                     }
                 }
-        }
-    }
-}
-fileprivate struct AddActivityButton: View {
-    @Binding var addActivity: Bool
-    var body: some View {
-        Button {
-            withAnimation {
-                addActivity.toggle()
-            }
-        } label: {
-            HStack {
-                StringButtonIconView(title: "plus")
-                StringButtonView(title: AppConstants.ButtonTitle.addActivity)
-            }
         }
     }
 }
