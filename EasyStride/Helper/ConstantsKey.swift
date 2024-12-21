@@ -1,0 +1,279 @@
+//
+//  ConstantsKey.swift
+//  ActivityCalendar
+//
+//  Created by oldManny on 8/8/24.
+//
+
+import SwiftUI
+struct AppConstants {
+    
+    // MARK: - Colors
+    struct Colors {
+        static let appMain = "checkStatusColor"
+        static let defaultAccentColors = [Color.red, Color.blue, Color.purple]
+        static let checkStatusColor = "checkStatusColor"
+        static let neutralStatusColor = "neutralStatusColor"
+        static let xmarkStatusColor = "xmarkStatusColor"
+        static let backgroundColorScheme: DefaultColorScheme = .system
+        static let textColorLight = Color.black
+        static let textColorDark = Color.white
+        static let shadowColor = Color.black.opacity(0.2)
+    }
+    // MARK: - UserDefault
+    struct UserDefault {
+        // MARK: - Colors
+        struct ColorKeys {
+            static let accentColorKey = "selectedAccentColor"
+            static let checkMarkColorKey = "selectedCheckMarkColor"
+            static let xmarkColorKey = "selectedXmarkColor"
+            static let equalColorKey = "selectedEqualColor"
+        }
+        // MARK: - Colors
+        struct AppStorage {
+            static let hasSeenOnboarding =  "hasSeen"
+//            static let hasSeenOnboarding =  "hasSeenOnboarding"
+            static let accomplishedGoalMessages =  "accomplishedGoalMessages"
+            static let incompleteGoalMessages =  "incompleteGoalMessages"
+            static let partiallyAccomplishedMessages =  "partiallyAccomplishedMessages"
+            static let headerMessage =  "headerMessage"
+            static let currentDate =  "currentDate"
+            static let statusActivityDictionary =  "statusActivityDictionary"
+
+        }
+        
+        
+    }
+    // MARK: - Alert Utility
+    struct AlertUtility {
+        static let alertTitle: String = "Overwrite Status"
+        static let alertMessage: String = "You are about to overwrite the existing status. Do you want to continue?"
+        static let alertButtonMessage: String = "Update"
+    }
+    // MARK: - APP MESSAGE
+    struct AppMessage {
+        // Header Messages
+        static let appDescription = "EasyStride offers a flexible and guilt-free approach to tracking activities."
+        static let noActivity = "No Activities"
+        static let noActivityFromHomeScreen = "Add Activities from the home screen!"
+        static let noNoteAdded = "No note added!"
+        static let addMultipleActivities = "Add multiple activites at a once!"
+        static let adsRemoval = "Say something for user to remove ads"
+        static let headerMessage = [
+            "Did you crush your goal today?",
+            "You knock that task out like a boss?",
+            "Handle everything you set out to do?",
+            "Was today another win for you?",
+            "Did you level up and get it done?",
+            "Turn that plan into action today?",
+            "Make moves and complete that goal?",
+            "You hit all your targets today?",
+            "Did you stay on track and finish strong?",
+            "Did you turn that to-do list into a done list?",
+            "Was today a productive one for you?",
+            "Did you cross that finish line today?",
+            "You stack another win today?",
+            "Did you turn those plans into accomplishments?",
+            "Were you able to lock down your goals?",
+            "Did you stay focused and finish the task?",
+            "Were you on your grind and knock that out?",
+            "You get through everything you aimed for today?",
+            "Did you turn that ‘to do’ into a ‘done’?",
+            "Was today a big win for you?",
+            "Did you lock in and get everything done?",
+            "You make big moves today?",
+            "Did you flip that goal into an accomplishment?",
+            "Were you unstoppable today?",
+            "You turned your vision into reality, right?",
+            "Did you cross that last thing off your list?",
+            "Did you knock your task out like it was nothing?",
+            "Did you handle business and get it done?",
+            "Were you able to complete everything as planned?",
+            "Did you dominate your to-do list today?",
+            "You bring that energy and finish strong?",
+            "Did you put in the work and get it done?",
+            "Did you check off everything you wanted today?",
+            "You turn that hustle into results today?",
+            "Did you lock in and close out the day with a win?",
+            "Did you stay focused and crush it?"
+        ]
+        static let accomplishedGoalMessages = [
+            "Good Shit",
+            "Look, you did that",
+            "Consistency builds winners",
+            "Ain’t nothing to a giant",
+            "Flipped that ‘I will’ to ‘I did’",
+            "Another one for the books!",
+            "Stacking wins like a pro.",
+            "On the road to greatness.",
+            "You really out here, huh?",
+            "Turned that vision into reality.",
+            "You’re really about this life.",
+            "That’s how you get it done!",
+            "Success looks good on you.",
+            "Putting in work and it shows!",
+            "That’s the energy we like to see.",
+            "Knocking out goals like it’s light work.",
+            "Can’t stop, won’t stop!",
+            "All gas, no brakes!",
+            "Another dub for the squad!",
+            "Big moves only!",
+            "You on your boss shit.",
+            "Flex on ‘em, you earned it.",
+            "Real ones move different.",
+            "That’s major! Keep runnin’ it up.",
+            "You just turned that hustle into results.",
+            "Making power moves, one step at a time.",
+            "Keep stacking, you’re building an empire.",
+            "Straight up? You killing it.",
+            "Can’t nobody tell you nothin’!",
+            "Stay on your grind, you leveling up.",
+            "That’s legendary status right there.",
+            "More wins, less talk.",
+            "Light work for you, huh?"
+        ]
+        
+        static let incompleteGoalMessages = [
+            "The only thing you should be X’ing out is your Ex.",
+            "It be like that sometimes…",
+            "Life gets in the way, but we take accountability.",
+            "No L’s, just lessons.",
+            "Tomorrow’s a new chance.",
+            "You’re still in the game.",
+            "Let’s adjust and bounce back.",
+            "The grind doesn’t stop, but neither do you.",
+            "Progress delayed isn’t progress denied.",
+            "We learn, we grow, we move.",
+            "Keep your head up, you got this.",
+            "Missed it today, but tomorrow’s wide open.",
+            "The comeback is always stronger.",
+            "One small stumble, but we’re still moving.",
+            "Not every day’s a win, but every day’s a step.",
+            "Stay focused, we’ll get it next time.",
+            "Tomorrow’s another day to run it back.",
+            "Nah, we don’t quit. We regroup.",
+            "You ain’t take an L, just a little detour.",
+            "Gotta dust it off and bounce back stronger.",
+            "It’s all good, even Kobe missed a few shots.",
+            "One miss don’t mean the game’s over.",
+            "You still got next.",
+            "Even Jordan had off days—just come back harder.",
+            "A minor setback, but you’re built for comebacks.",
+            "We ain’t stopping, we just pacing ourselves.",
+            "The vision’s still clear, just keep moving."
+        ]
+        
+        static let partiallyAccomplishedMessages = [
+            "We push for full completion tomorrow.",
+            "Halfway there, don’t stop now.",
+            "Progress is still progress.",
+            "Almost, let’s seal the deal next time.",
+            "We’re building momentum.",
+            "Finish line’s in sight, keep it up.",
+            "Small steps, big moves.",
+            "You’re halfway to greatness!",
+            "Close enough to taste it, keep going.",
+            "It’s in reach, let’s get that W next time.",
+            "We’re on the path, let’s lock in tomorrow.",
+            "Momentum’s building, don’t lose it.",
+            "We’re almost there, don’t look back.",
+            "Making progress, and progress is everything.",
+            "You’re on your way, the finish is next.",
+            "Progress is progress. Don’t sleep on that.",
+            "Almost hit, but we shoot again tomorrow.",
+            "We building slow, but we building solid.",
+            "Finish line right there, keep going!",
+            "We movin’, just gotta finish strong.",
+            "You almost there, don’t stop now.",
+            "Momentum’s building, don’t lose it.",
+            "We close, but you know we go for the win.",
+            "You set the table, now let’s eat.",
+            "It’s in the bag, just gotta zip it up tomorrow.",
+            "You came close—next time, it’s a wrap.",
+            "Almost a full plate, but we eating soon.",
+            "Keep it 100: You did most of it. Now finish strong."
+        ]
+        
+    }
+    
+    // MARK: - APP TITLE AND NAME
+    struct Titles {
+        static let appName = "EasyStride"
+        static let activity = "Activity"
+        static let checkStatus = "Goal/Task was fully accomplished"
+        static let xmarkStatus = "Goal/Task was not accomplished"
+        static let neutralStatus = "Goal/Task was partially accomplished"
+
+    }
+    // MARK: - Button Title
+    struct ButtonTitle {
+        // Header Messages
+        static let addActivity = "Add activity"
+        static let showAllActivity = "All activities"
+        
+    }
+    // MARK: - Font Sizes
+    struct FontSize {
+        static let maxFont: CGFloat = 45
+        static let baseFont: CGFloat = 35
+        static let body: CGFloat = 17
+        static let caption: CGFloat = 14
+    }
+    
+    // MARK: - Padding
+    struct Padding {
+        static let small: CGFloat = 8.0
+        static let medium: CGFloat = 16.0
+        static let large: CGFloat = 24.0
+        static let larger: CGFloat = 40
+    }
+    // MARK: - Spacing
+    struct Spacing {
+        static let small: CGFloat = 10
+        static let medium: CGFloat = 25
+        static let large: CGFloat = 35
+    }
+    
+    // MARK: - Default Sizes
+    struct Sizes {
+        static let textFieldHeight: CGFloat = 40
+        static let textFieldWidth: CGFloat = 200
+        static let buttonHeight: CGFloat = 35
+        static let uiScreenSize = UIScreen.main.bounds.size
+        static let cornerRadius: CGFloat = 10    }
+    // MARK: - Image Sizes
+    struct ImageSize {
+
+        
+    }
+    // MARK: - Icon Names
+    struct IconNames {
+        static let history: String = "calendar"
+        static let home: String = "heart.text.clipboard.fill"
+        static let settings: String = "gear.circle"
+        static let edit: String = "square.and.pencil"
+        static let chevronLeft: String = "chevron.compact.left"
+        static let chevronRight: String = "chevron.compact.right"
+        static let check: String = "checkmark.rectangle.fill"
+        static let xmark: String = "xmark.seal.fill"
+        static let neutral: String = "equal.square.fill"
+        static let exitXmark: String = "xmark"
+        static let currentMonth: String = "arrowshape.turn.up.left"
+        static let onBoardingHome: String = "house"
+        static let insights: String = "cellularbars"
+        static let awards: String = "medal.fill"
+        static let today: String = "figure.run"
+        static let trashCan: String = "trash"
+    }
+    struct Limit {
+        static let emojiInput: Int = 5
+    }
+    
+
+}
+
+enum DefaultColorScheme {
+    case system
+    case light
+    case dark
+}
