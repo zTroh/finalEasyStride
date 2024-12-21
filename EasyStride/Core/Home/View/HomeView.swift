@@ -154,11 +154,11 @@ fileprivate struct InspectorView: View {
     /// Represents the current day information.
     let currentDay: EasyStride?
     
-    /// SwiftData context for saving or modifying data.
-    @Environment(\.modelContext) private var modelContext
-    
     /// Environment property for dismissing the current presentation.
     @Environment(\.presentationMode) var presentationMode
+    
+    /// SwiftData context for saving or modifying data.
+    @Environment(\.modelContext) private var modelContext
     
     /// Tracks whether the edit activity sheet is being presented.
     @State private var editeActivity = false
@@ -166,6 +166,10 @@ fileprivate struct InspectorView: View {
     // MARK: - Body
     var body: some View {
         NavigationView {
+            ZStack {
+                // Background color based on the selected item
+                                selectedItemBackground
+
             VStack(spacing: AppConstants.Spacing.medium) {
                 // MARK: - Display Details for Reminder or Routine
                 
@@ -200,7 +204,7 @@ fileprivate struct InspectorView: View {
             )
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    closeButton
+                    CloseButton(presentationMode: presentationMode, rouitne: homeVModel.selectedRoutine, reminder: homeVModel.selectedReminder)
                 }
             }
             .sheet(isPresented: $editeActivity) {
@@ -208,6 +212,8 @@ fileprivate struct InspectorView: View {
             }
         }
     }
+    }
+    
 }
 
 // MARK: - Reminder Detail View
@@ -220,9 +226,9 @@ fileprivate struct ReminderDetailView: View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
             MainTextView(title: reminder.activities.name, color: .white)
             VStack(alignment: .leading) {
-                SubTextView(title: getMonthAndYear(from: reminder.date), color: .white)
+                SubTextView(title: getMonthAndYear(from: reminder.date), color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                 if let time = reminder.time {
-                    SubTextView(title: getTime(from: time), color: .white)
+                    SubTextView(title: getTime(from: time), color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                 }
             }
         }
@@ -237,10 +243,10 @@ fileprivate struct RoutineDetailView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-            MainTextView(title: routine.title.name, color: .white)
+            MainTextView(title: routine.title.name, color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray))
             HStack {
                 ForEach(routine.selectedDays, id: \.rawValue) { day in
-                    SubTextView(title: day.rawValue.capitalized, color: .white)
+                    SubTextView(title: day.rawValue.capitalized, color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray))
                 }
             }
         }
@@ -307,14 +313,46 @@ extension InspectorView {
         }
     }
     
-    /// A close button for the navigation toolbar.
-    private var closeButton: some View {
+    // MARK: - Subviews
+       /// Background color based on the selected reminder or routine
+       private var selectedItemBackground: some View {
+           Group {
+               if let reminder = homeVModel.selectedReminder {
+                   Color(hex: reminder.colorHex)
+               } else if let routine = homeVModel.selectedRoutine {
+                   Color(hex: routine.colorHex)
+               } else {
+                   Color.clear
+               }
+           }
+           .ignoresSafeArea() // Ensures the background fills the entire screen
+       }
+}
+/// A close button for the navigation toolbar.
+fileprivate struct CloseButton: View {
+    @Binding var presentationMode: PresentationMode
+    let rouitne: RoutineDataModel?
+    let reminder: ReminderDataModel?
+    
+    var body: some View {
         Button {
-            presentationMode.wrappedValue.dismiss()
+            $presentationMode.wrappedValue.dismiss()
         } label: {
-            SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark)
+            SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: selectedItemBackground)
         }
     }
+    
+    // MARK: - Subviews
+       /// Background color based on the selected reminder or routine
+    private var selectedItemBackground: Color {
+               if let reminder = reminder {
+                   getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray)
+               } else if let routine = rouitne {
+                   getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray)
+               } else {
+                   Color.clear
+               }
+       }
 }
 
 // MARK: - Helpers
@@ -440,12 +478,15 @@ fileprivate struct ActionButton: View {
                     title: text.rawValue.capitalized // Capitalize action type text (e.g., "Edit", "Delete").
                 )
             }
+    
         }
         .padding() // Add padding around the button.
         .customButtonStyle(
             color: .white,
             backGroundColor: text == .edit ? Color.green : Color.red
         ) // Custom styling based on the action type.
+        
+        .shadow(color: .white, radius: 1)
     }
 }
 
