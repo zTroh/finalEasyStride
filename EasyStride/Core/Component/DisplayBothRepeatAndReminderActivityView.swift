@@ -139,6 +139,7 @@ fileprivate struct Reminder: View {
                 MainTextView(title: reminder.activities.name, color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                     .lineLimit(2)
                     .strikethrough(reminder.status == .complete)
+                    .padding(.bottom, AppConstants.Spacing.small)
                 SubTextView(title: getMonthAndYear(from: reminder.date), color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                 SubTextView(title: getTime(from: reminder.time ?? Date()), color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
             }
@@ -154,8 +155,13 @@ fileprivate struct Reminder: View {
                 .onTapGesture { toggleCompletion(for: reminder) }
         }
         .padding(10)
-        .background(resolvedColor)
+        .background(resolvedColor.opacity(0.2))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
+        .overlay {
+            RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
+                .stroke( getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray), lineWidth: 2)
+                
+        }
     }
 
     // MARK: - Helpers
@@ -221,6 +227,7 @@ fileprivate struct Repeated: View {
                 MainTextView(title: repeated.title.name, color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
                     .lineLimit(2)
                     .strikethrough(repeated.status == .complete)
+                    .padding(.bottom, AppConstants.Spacing.small)
                 SubTextView(title: repeated.selectedDaysDescription, color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
                 SubTextView(title: getTime(from: repeated.time ?? Date()), color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
             }
@@ -237,8 +244,13 @@ fileprivate struct Repeated: View {
                 .onTapGesture { toggleCompletion(for: repeated) }
         }
         .padding(10)
-        .background(resolvedColor)
+        .background(resolvedColor.opacity(0.2))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
+        .overlay {
+            RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
+                .stroke( getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray), lineWidth: 2)
+                
+        }
     }
 
     // MARK: - Helpers
