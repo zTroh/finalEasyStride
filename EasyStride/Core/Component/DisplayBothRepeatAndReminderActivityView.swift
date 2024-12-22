@@ -331,8 +331,6 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                     isOffScreen = repeateds.isEmpty && riminders.isEmpty
                 }
             }
-
-
         }
     }
 
@@ -412,7 +410,7 @@ fileprivate struct Reminder: View {
 
             // Completion Checkbox
             CheckBoxIconView(iconName: reminder.status == .complete ? "checkmark.circle.fill" : "circle.fill")
-                .colorMultiply(reminder.status == .complete ? resolvedColor : .gray)
+                .colorMultiply(reminder.status == .complete ? .green : .white)
                 .onTapGesture { toggleCompletion(for: reminder) }
         }
         .padding(10)
@@ -427,6 +425,28 @@ fileprivate struct Reminder: View {
 
     private func toggleCompletion(for reminder: ReminderDataModel) {
         withAnimation {
+            
+            if reminder.status == .complete {
+                let newItem = reminder
+                newItem.status = .pending
+            } else {
+                let newItem = reminder
+                newItem.status = .complete
+                if currentDay != nil {
+                    if currentDay?.status == Status.none {
+                        currentDay?.status = Status.neutral
+                    }
+                }
+                
+            }
+            
+            if currentDay == nil {
+                print("nil")
+                let currentDate = Date()
+                let item = EasyStride(date: currentDate, dayOfMonth: Calendar.current.component(.day, from: currentDate), status: Status.neutral, dateMarked: currentDate)
+                modelContext.insert(item)
+            }
+
             saveContext()
         }
     }
@@ -489,19 +509,35 @@ fileprivate struct Repeated: View {
 
     private func toggleCompletion(for repeated: RoutineDataModel) {
         withAnimation {
-//            repeated.status.toggle()
+            if repeated.status == .complete {
+                let newItem = repeated
+                newItem.status = .pending
+            }else {
+                let newItem = repeated
+                newItem.status = .complete
+            }
             updateCurrentDay(for: repeated)
             saveContext()
         }
     }
 
     private func updateCurrentDay(for repeated: RoutineDataModel) {
-        guard let currentDay = currentDay else { return }
-
-        if repeated.status == .pending {
-            currentDay.activities.removeAll { $0.id == repeated.id }
+        if let currentDay = currentDay {
+            if repeated.status == .pending {
+                currentDay.activities.removeAll { $0.id == repeated.id }
+            } else {
+                currentDay.activities.append(ActivityEmoji(id: repeated.id, name: repeated.title.name))
+                if currentDay.status == Status.none {
+                    currentDay.status = Status.neutral
+                }
+            }
         } else {
-            currentDay.activities.append(ActivityEmoji(id: repeated.id, name: repeated.title.name))
+            let newItem = repeated
+            let currentDate = Date()
+            let item = EasyStride(date: currentDate, dayOfMonth: Calendar.current.component(.day, from: currentDate), status: Status.neutral, dateMarked: currentDate)
+            let actionActivity = ActivityEmoji(id: newItem.id, name: newItem.title.name)
+            item.activities.append(actionActivity)
+            modelContext.insert(item)
         }
     }
 
@@ -524,7 +560,7 @@ private extension ReminderStatus {
 
 private extension RoutineDataModel {
     var selectedDaysDescription: String {
-        selectedDays.map(\.rawValue).joined(separator: ", ")
+        selectedDays.map(\.rawValue).joined(separator: ",")
     }
 }
 #Preview {
