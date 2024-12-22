@@ -14,7 +14,8 @@ struct HomeView: View {
     
     /// The ViewModel responsible for managing the state of the `HomeView`.
     @State private var homeVModel = HomeViewModel()
-    
+    /// SwiftData context for saving or modifying data.
+    @Environment(\.modelContext) private var modelContext
     /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     
@@ -66,9 +67,30 @@ struct HomeView: View {
         // Application lifecycle event handlers
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             // Handle actions when the app enters the background
+            guard let currentDay = currentDay else { return }
+            
+            if currentDay.activities.isEmpty && currentDay.activities.isEmpty && currentDay.status == Status.none {
+                modelContext.delete(currentDay)
+                print("why this shit happens")
+                do {
+                    try modelContext.save() // Save the changes.
+                    print("Context saved successfully!") // Log success message.
+                } catch {
+                    print("Failed to save context: \(error.localizedDescription)") // Log error details.
+                }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             // Handle actions when the app becomes active
+            let userDefaults = UserDefaults.standard
+            let currentDate = Date()
+            // Check if there are saved messages for the current date in UserDefaults.
+            if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+               Calendar.current.isDate(lastSavedDate, inSameDayAs: currentDate) {
+                return
+            }
+            currentDay = nil
+            
         }
         // Cleanup when the view disappears
         .onDisappear {
@@ -400,10 +422,10 @@ extension InspectorView {
             // Toggle the status of the repeated activity
             let updatedStatus: ReminderStatus = repeated.status == .complete ? .pending : .complete
             updateStatus(for: repeated, to: updatedStatus)
-
+            
             // Update the current day's activities
             updateCurrentDay(for: repeated)
-
+            
             // Save the updated context
             saveContext()
         }
@@ -416,7 +438,7 @@ extension InspectorView {
         // Ensure the activity's status is updated safely
         repeated.status = newStatus
     }
-
+    
     
     /// Updates the `currentDay` with the specified repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
@@ -448,7 +470,7 @@ extension InspectorView {
     private func createNewCurrentDay(with repeated: RoutineDataModel) {
         // Get the current date
         let currentDate = Date()
-
+        
         // Create a new `EasyStride` instance
         let newDay = EasyStride(
             date: currentDate,
@@ -456,11 +478,11 @@ extension InspectorView {
             status: .neutral,
             dateMarked: currentDate
         )
-
+        
         // Add the repeated activity as an `ActivityEmoji`
         let actionActivity = ActivityEmoji(id: repeated.id, name: repeated.title.name)
         newDay.activities.append(actionActivity)
-
+        
         // Insert the new `EasyStride` into the model context
         modelContext.insert(newDay)
     }
