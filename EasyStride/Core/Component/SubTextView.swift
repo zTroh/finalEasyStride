@@ -9,10 +9,11 @@ import SwiftUI
 
 struct SubTextView: View {
     let title: String
+    var bigZise: Bool = false
     var color: Color?
     
     var body: some View {
-            ScalableTextView(bold: false, text: title, baseFontSize: 10, sizeMultiplier: 1.5, maxFontSize: 16)
+        ScalableTextView(bold: false, text: title, baseFontSize: bigZise ? 15 : 10, sizeMultiplier: 1.5, maxFontSize: bigZise ? 20 : 16)
             .foregroundStyle(color ?? Color.white)
     }
 }

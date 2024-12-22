@@ -224,11 +224,11 @@ fileprivate struct ReminderDetailView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-            MainTextView(title: reminder.activities.name, color: .white)
+            MainTextView(title: reminder.activities.name, bigZise: true,color: .white)
             VStack(alignment: .leading) {
-                SubTextView(title: getMonthAndYear(from: reminder.date), color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+                SubTextView(title: getMonthAndYear(from: reminder.date),bigZise: true, color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                 if let time = reminder.time {
-                    SubTextView(title: getTime(from: time), color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+                    SubTextView(title: getTime(from: time),bigZise: true, color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                 }
             }
         }
@@ -243,10 +243,10 @@ fileprivate struct RoutineDetailView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-            MainTextView(title: routine.title.name, color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray))
+            MainTextView(title: routine.title.name,bigZise: true, color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray))
             HStack {
                 ForEach(routine.selectedDays, id: \.rawValue) { day in
-                    SubTextView(title: day.rawValue.capitalized, color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray))
+                    SubTextView(title: day.rawValue.capitalized,bigZise: true, color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray))
                 }
             }
         }

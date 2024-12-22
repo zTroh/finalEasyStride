@@ -144,10 +144,6 @@ fileprivate struct Reminder: View {
                 SubTextView(title: getTime(from: reminder.time ?? Date()), color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .onTapGesture {
-                homeVModel.selectedReminder = reminder
-                showingInspector.toggle()
-            }
 
             // Completion Checkbox
             CheckBoxIconView(iconName: reminder.status == .complete ? "checkmark.circle.fill" : "circle.fill")
@@ -161,6 +157,10 @@ fileprivate struct Reminder: View {
             RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
                 .stroke( getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray), lineWidth: 2)
                 
+        }
+        .onTapGesture {
+            homeVModel.selectedReminder = reminder
+            showingInspector.toggle()
         }
     }
 
@@ -232,10 +232,6 @@ fileprivate struct Repeated: View {
                 SubTextView(title: getTime(from: repeated.time ?? Date()), color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .onTapGesture {
-                homeVModel.selectedRoutine = repeated
-                showingInspector.toggle()
-            }
 
             // Completion Checkbox
             CheckBoxIconView(iconName: repeated.status == .complete ? "checkmark.circle.fill" : "circle.fill")
@@ -249,7 +245,12 @@ fileprivate struct Repeated: View {
         .overlay {
             RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
                 .stroke( getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray), lineWidth: 2)
+                .allowsHitTesting(false)
                 
+        }
+        .onTapGesture {
+            homeVModel.selectedRoutine = repeated
+            showingInspector.toggle()
         }
     }
 
