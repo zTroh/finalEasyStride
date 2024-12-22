@@ -168,50 +168,50 @@ fileprivate struct InspectorView: View {
         NavigationView {
             ZStack {
                 // Background color based on the selected item
-                                selectedItemBackground
-
-            VStack(spacing: AppConstants.Spacing.medium) {
-                // MARK: - Display Details for Reminder or Routine
+                selectedItemBackground
                 
-                /// Display the details of a selected reminder if available.
-                if let reminder = homeVModel.selectedReminder {
-                    detailSection(
-                        content: ReminderDetailView(reminder: reminder),
-                        status: reminder.status,
-                        onStatusChange: { toggleReminderCompletion(reminder) }
-                    )
+                VStack(spacing: AppConstants.Spacing.medium) {
+                    // MARK: - Display Details for Reminder or Routine
+                    
+                    /// Display the details of a selected reminder if available.
+                    if let reminder = homeVModel.selectedReminder {
+                        detailSection(
+                            content: ReminderDetailView(reminder: reminder),
+                            status: reminder.status,
+                            onStatusChange: { toggleReminderCompletion(reminder) }
+                        )
+                    }
+                    
+                    /// Display the details of a selected routine if available.
+                    if let routine = homeVModel.selectedRoutine {
+                        detailSection(
+                            content: RoutineDetailView(routine: routine),
+                            status: routine.status,
+                            onStatusChange: { toggleCompletion(for: routine) }
+                        )
+                    }
+                    
+                    Divider()
+                    
+                    // MARK: - Action Buttons
+                    /// Displays buttons for editing or deleting the selected item.
+                    actionButtons
                 }
-                
-                /// Display the details of a selected routine if available.
-                if let routine = homeVModel.selectedRoutine {
-                    detailSection(
-                        content: RoutineDetailView(routine: routine),
-                        status: routine.status,
-                        onStatusChange: { toggleRoutineCompletion(routine) }
-                    )
+                .padding(.horizontal)
+                .navigationBarTitleDisplayMode(.inline)
+                .navigationTitle(
+                    homeVModel.selectedReminder != nil ? "Reminder Details" : "Routine Details"
+                )
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        CloseButton(presentationMode: presentationMode, rouitne: homeVModel.selectedRoutine, reminder: homeVModel.selectedReminder)
+                    }
                 }
-                
-                Divider()
-                
-                // MARK: - Action Buttons
-                /// Displays buttons for editing or deleting the selected item.
-                actionButtons
-            }
-            .padding(.horizontal)
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationTitle(
-                homeVModel.selectedReminder != nil ? "Reminder Details" : "Routine Details"
-            )
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    CloseButton(presentationMode: presentationMode, rouitne: homeVModel.selectedRoutine, reminder: homeVModel.selectedReminder)
+                .sheet(isPresented: $editeActivity) {
+                    RepeatedActivityView()
                 }
-            }
-            .sheet(isPresented: $editeActivity) {
-                RepeatedActivityView()
             }
         }
-    }
     }
     
 }
@@ -314,19 +314,19 @@ extension InspectorView {
     }
     
     // MARK: - Subviews
-       /// Background color based on the selected reminder or routine
-       private var selectedItemBackground: some View {
-           Group {
-               if let reminder = homeVModel.selectedReminder {
-                   Color(hex: reminder.colorHex)
-               } else if let routine = homeVModel.selectedRoutine {
-                   Color(hex: routine.colorHex)
-               } else {
-                   Color.clear
-               }
-           }
-           .ignoresSafeArea() // Ensures the background fills the entire screen
-       }
+    /// Background color based on the selected reminder or routine
+    private var selectedItemBackground: some View {
+        Group {
+            if let reminder = homeVModel.selectedReminder {
+                Color(hex: reminder.colorHex)?.opacity(0.2)
+            } else if let routine = homeVModel.selectedRoutine {
+                Color(hex: routine.colorHex)?.opacity(0.2)
+            } else {
+                Color.clear
+            }
+        }
+        .ignoresSafeArea() // Ensures the background fills the entire screen
+    }
 }
 /// A close button for the navigation toolbar.
 fileprivate struct CloseButton: View {
@@ -343,16 +343,16 @@ fileprivate struct CloseButton: View {
     }
     
     // MARK: - Subviews
-       /// Background color based on the selected reminder or routine
+    /// Background color based on the selected reminder or routine
     private var selectedItemBackground: Color {
-               if let reminder = reminder {
-                   getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray)
-               } else if let routine = rouitne {
-                   getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray)
-               } else {
-                   Color.clear
-               }
-       }
+        if let reminder = reminder {
+            getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray)
+        } else if let routine = rouitne {
+            getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray)
+        } else {
+            Color.clear
+        }
+    }
 }
 
 // MARK: - Helpers
@@ -366,7 +366,25 @@ extension InspectorView {
     /// - Animation: Includes an animation for the toggle effect.
     private func toggleReminderCompletion(_ reminder: ReminderDataModel) {
         withAnimation {
-            reminder.status = reminder.status == .complete ? .pending : .complete
+            if reminder.status == .complete {
+                let newItem = reminder
+                newItem.status = .pending
+            } else {
+                let newItem = reminder
+                newItem.status = .complete
+                if currentDay != nil {
+                    if currentDay?.status == Status.none {
+                        currentDay?.status = Status.neutral
+                    }
+                }
+            }
+            
+            if currentDay == nil {
+                let currentDate = Date()
+                let item = EasyStride(date: currentDate, dayOfMonth: Calendar.current.component(.day, from: currentDate), status: Status.neutral, dateMarked: currentDate)
+                modelContext.insert(item)
+            }
+            
             saveContext() // Persist the status change to the SwiftData context.
         }
     }
@@ -377,32 +395,75 @@ extension InspectorView {
     ///   - Updates the routine's status.
     ///   - Synchronizes the current day's activities based on the updated status.
     /// - Animation: Includes an animation for the toggle effect.
-    private func toggleRoutineCompletion(_ routine: RoutineDataModel) {
+    private func toggleCompletion(for repeated: RoutineDataModel) {
         withAnimation {
-            routine.status = routine.status == .complete ? .pending : .complete
-            updateCurrentDay(for: routine) // Adjust current day's activities accordingly.
-            saveContext() // Persist the status change to the SwiftData context.
+            // Toggle the status of the repeated activity
+            let updatedStatus: ReminderStatus = repeated.status == .complete ? .pending : .complete
+            updateStatus(for: repeated, to: updatedStatus)
+
+            // Update the current day's activities
+            updateCurrentDay(for: repeated)
+
+            // Save the updated context
+            saveContext()
         }
     }
+    /// Updates the status of the given repeated activity.
+    /// - Parameters:
+    ///   - repeated: The `RoutineDataModel` to update.
+    ///   - newStatus: The new `Status` to apply.
+    private func updateStatus(for repeated: RoutineDataModel, to newStatus: ReminderStatus) {
+        // Ensure the activity's status is updated safely
+        repeated.status = newStatus
+    }
+
     
-    /// Updates the current day's activities based on the status of a routine.
-    /// - Parameter routine: The routine to be added or removed from the current day's activities.
-    /// - Action:
-    ///   - If the routine is marked as `.pending`, it is removed from the current day's activities.
-    ///   - If the routine is marked as `.complete`, it is added to the current day's activities.
-    private func updateCurrentDay(for routine: RoutineDataModel) {
-        guard let currentDay = currentDay else { return } // Ensure `currentDay` exists.
-        
-        if routine.status == .pending {
-            // Remove the routine's activity if status is `.pending`.
-            currentDay.activities.removeAll(where: { $0.id == routine.id })
+    /// Updates the `currentDay` with the specified repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func updateCurrentDay(for repeated: RoutineDataModel) {
+        // Ensure the current day exists
+        if let currentDay = currentDay {
+            // Handle case when the repeated activity is marked as pending
+            if repeated.status == .pending {
+                // Remove the activity from the current day's activities
+                currentDay.activities.removeAll { $0.id == repeated.id }
+            } else {
+                // Add the activity to the current day's activities if marked as complete
+                let activityEmoji = ActivityEmoji(id: repeated.id, name: repeated.title.name)
+                if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
+                    currentDay.activities.append(activityEmoji)
+                }
+                // Update the status of the current day if needed
+                if currentDay.status == Status.none {
+                    currentDay.status = .neutral
+                }
+            }
         } else {
-            // Add the routine's activity if status is `.complete`.
-            let activity = ActivityEmoji(id: routine.id, name: routine.title.name)
-            currentDay.activities.append(activity)
+            // Handle case when there is no `currentDay`
+            createNewCurrentDay(with: repeated)
         }
     }
-    
+    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func createNewCurrentDay(with repeated: RoutineDataModel) {
+        // Get the current date
+        let currentDate = Date()
+
+        // Create a new `EasyStride` instance
+        let newDay = EasyStride(
+            date: currentDate,
+            dayOfMonth: Calendar.current.component(.day, from: currentDate),
+            status: .neutral,
+            dateMarked: currentDate
+        )
+
+        // Add the repeated activity as an `ActivityEmoji`
+        let actionActivity = ActivityEmoji(id: repeated.id, name: repeated.title.name)
+        newDay.activities.append(actionActivity)
+
+        // Insert the new `EasyStride` into the model context
+        modelContext.insert(newDay)
+    }
     /// Deletes the selected activity, whether it is a reminder or routine.
     /// - Action:
     ///   - If a reminder is selected, it is deleted from the context.
@@ -478,7 +539,7 @@ fileprivate struct ActionButton: View {
                     title: text.rawValue.capitalized // Capitalize action type text (e.g., "Edit", "Delete").
                 )
             }
-    
+            
         }
         .padding() // Add padding around the button.
         .customButtonStyle(
@@ -521,7 +582,6 @@ fileprivate struct MainContent: View {
     
     /// Offset for drag gestures.
     @State private var dragOffset: CGSize = .zero
-    
     /// Initializer to set required bindings and initialize the query.
     init(homeVModel: HomeViewModel, passUpCurrentDay: Binding<EasyStride?>, showingInspector: Binding<Bool>) {
         self.homeVModel = homeVModel
