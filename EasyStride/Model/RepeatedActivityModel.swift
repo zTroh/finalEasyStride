@@ -22,6 +22,7 @@ class RoutineDataModel: Identifiable {
     var forPredicate:[String]
     var colorHex: String
     var isEmoji: Bool
+    var isDeleted: Bool = false// New property added in version 2.
  
     init(id: UUID, date: Date, time: Date? = nil, status: ReminderStatus = .pending, title: ActivityEmoji = ActivityEmoji(id: UUID(), name: "", isSelected: false), selectedDays: [DayOfWeek] = [.sunday], forPredicate: [String] = [""], colorHex: String = "",isEmoji: Bool = false) {
         self.id = id

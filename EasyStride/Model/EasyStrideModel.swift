@@ -26,7 +26,7 @@ class EasyStride: Identifiable {
     var activities: [ActivityEmoji]
     var activitiesEmoji: [ActivityEmoji]
     var dateMarked: Date?
-    
+    var isDeleted: Bool = false // New property added in version 2.
     
     
     init(date: Date, dayOfMonth: Int?, status: Status?, actitvity: [ActivityEmoji] = [], activitiesEmoji: [ActivityEmoji] = [], dateMarked: Date? = nil) {
@@ -37,7 +37,6 @@ class EasyStride: Identifiable {
         self.activities = actitvity
         self.dateMarked = dateMarked
         self.activitiesEmoji = activitiesEmoji
-        
     }
     
     // Determine if the date is today.

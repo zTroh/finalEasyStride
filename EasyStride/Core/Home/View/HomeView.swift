@@ -246,7 +246,7 @@ fileprivate struct ReminderDetailView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-            MainTextView(title: reminder.activities.name, bigZise: true,color: .white)
+            MainTextView(title: reminder.activities.name, bigZise: true,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
             VStack(alignment: .leading) {
                 SubTextView(title: getMonthAndYear(from: reminder.date),bigZise: true, color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                 if let time = reminder.time {
@@ -645,6 +645,9 @@ fileprivate struct MainContent: View {
                 }
             }
             .animation(.easeInOut, value: currentDay)
+            .onAppear {
+                sidePosition = UIScreen.main.bounds.width
+            }
             grabberViews
         }
     }

@@ -155,7 +155,7 @@ fileprivate struct Reminder: View {
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .overlay {
             RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                .stroke( getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray), lineWidth: 2)
+                .stroke( resolvedColor, lineWidth: 2)
                 
         }
         .onTapGesture {
