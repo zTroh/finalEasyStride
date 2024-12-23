@@ -580,6 +580,8 @@ fileprivate struct MainContent: View {
     
     /// Query for fetching the current day's EasyStride data.
     @Query private var currentDay: [EasyStride]
+    @Query(filter: ReminderDataModel.currentPredicate()) private var reminders: [ReminderDataModel]
+    @Query private var repeateds: [RoutineDataModel]
     
     /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel
@@ -650,6 +652,12 @@ fileprivate struct MainContent: View {
             }
             grabberViews
         }
+    }
+    // MARK: - Computed Properties
+    /// Filters repeated tasks to match the current day of the week.
+    private var filteredTasks: [RoutineDataModel] {
+        let currentDayOfWeek = DayOfWeek.currentDayOfWeek()
+        return repeateds.filter { $0.forPredicate.contains(currentDayOfWeek) }
     }
     
     // MARK: - Subviews

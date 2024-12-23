@@ -46,7 +46,7 @@ struct EasyStrideApp: App {
 
     // MARK: Perform Migrations
     private func performMigrations() {
-        let targetSchemaVersion = 4 // Update to latest version
+        let targetSchemaVersion = 2 // Update to latest version
         do {
             try migrationManager.performMigration(to: targetSchemaVersion, context: modelContainer.mainContext)
         } catch {
