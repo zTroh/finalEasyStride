@@ -136,21 +136,21 @@ fileprivate struct Reminder: View {
     @Environment(\.modelContext) private var modelContext
 
     var body: some View {
-        HStack(spacing: 20) {
+        HStack(spacing: AppConstants.Spacing.small) {
             // Status Indicator
             RoundedRectangle(cornerRadius: 10)
                 .fill(.purple)
-                .frame(width: 10)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white, lineWidth: 2))
+                .frame(width: 5)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white, lineWidth: 1))
 
             // Reminder Details
             VStack(alignment: .leading) {
-                MainTextView(title: reminder.activities.name, color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+                MainTextView(title: reminder.activities.name, color: .white)
                     .lineLimit(2)
                     .strikethrough(reminder.status == .complete)
                     .padding(.bottom, AppConstants.Spacing.small)
-                SubTextView(title: getMonthAndYear(from: reminder.date), color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                SubTextView(title: getTime(from: reminder.time ?? Date()), color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+                SubTextView(title: getMonthAndYear(from: reminder.date), color: .white)
+                SubTextView(title: getTime(from: reminder.time ?? Date()), color: .white)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -159,7 +159,7 @@ fileprivate struct Reminder: View {
                 .colorMultiply(reminder.status == .complete ? .green : .white)
                 .onTapGesture { toggleCompletion(for: reminder) }
         }
-        .padding(10)
+        .padding(AppConstants.Spacing.small)
         .background(resolvedColor.opacity(0.2))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .overlay {
@@ -228,17 +228,17 @@ fileprivate struct Repeated: View {
             // Status Indicator
             RoundedRectangle(cornerRadius: 10)
                 .fill(.green)
-                .frame(width: 10)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white, lineWidth: 2))
+                .frame(width: 5)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white, lineWidth: 1))
 
             // Routine Details
             VStack(alignment: .leading) {
-                MainTextView(title: repeated.title.name, color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
+                MainTextView(title: repeated.title.name, color: .white)
                     .lineLimit(2)
                     .strikethrough(repeated.status == .complete)
                     .padding(.bottom, AppConstants.Spacing.small)
-                SubTextView(title: repeated.selectedDaysDescription, color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
-                SubTextView(title: getTime(from: repeated.time ?? Date()), color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
+                SubTextView(title: repeated.selectedDaysDescription, color: .white)
+                SubTextView(title: getTime(from: repeated.time ?? Date()), color: .white)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -248,7 +248,7 @@ fileprivate struct Repeated: View {
                 .overlay(Circle().stroke(Color.white, lineWidth: 2))
                 .onTapGesture { toggleCompletion(for: repeated) }
         }
-        .padding(10)
+        .padding(AppConstants.Spacing.small)
         .background(resolvedColor.opacity(0.2))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .overlay {
