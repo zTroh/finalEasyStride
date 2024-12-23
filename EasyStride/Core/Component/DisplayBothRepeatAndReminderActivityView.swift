@@ -7,8 +7,8 @@ import SwiftData
 struct DisplayBothRepeatAndReminderActivityView: View {
     // MARK: - Properties
     var homeVModel: HomeViewModel
-    @Query private var repeateds: [RoutineDataModel]
-    @Query private var riminders: [ReminderDataModel]
+    let riminders: [ReminderDataModel]
+    let routines: [RoutineDataModel]
     let currentDay: EasyStride?
     @Binding var dragOffset: CGSize
     @Binding var sidePosition: CGFloat
@@ -16,21 +16,21 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     @State private var isDragging = false
     @State private var isOffScreen: Bool = true // Determines if the view starts off-screen.
 
-    // MARK: - Initializer
-    init(
-        homeVModel: HomeViewModel,
-        currentDay: EasyStride?,
-        sidePosition: Binding<CGFloat>,
-        dragOffset: Binding<CGSize>,
-        showingInspector: Binding<Bool>
-    ) {
-        self.homeVModel = homeVModel
-        self.currentDay = currentDay
-        self._sidePosition = sidePosition
-        self._dragOffset = dragOffset
-        self._showingInspector = showingInspector
-        self._riminders = Query(filter: ReminderDataModel.currentPredicate())
-    }
+//    // MARK: - Initializer
+//    init(
+//        homeVModel: HomeViewModel,
+//        currentDay: EasyStride?,
+//        sidePosition: Binding<CGFloat>,
+//        dragOffset: Binding<CGSize>,
+//        showingInspector: Binding<Bool>
+//    ) {
+//        self.homeVModel = homeVModel
+//        self.currentDay = currentDay
+//        self._sidePosition = sidePosition
+//        self._dragOffset = dragOffset
+//        self._showingInspector = showingInspector
+//        self._riminders = Query(filter: ReminderDataModel.currentPredicate())
+//    }
 
     // MARK: - Body
     var body: some View {
@@ -49,8 +49,8 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                         }
                     }
                     // Render Routine Items
-                    if !filteredTasks.isEmpty {
-                        ForEach(filteredTasks) { item in
+                    if !routines.isEmpty {
+                        ForEach(routines) { item in
                             Repeated(
                                 homeVModel: homeVModel,
                                 repeated: item,
@@ -66,26 +66,11 @@ struct DisplayBothRepeatAndReminderActivityView: View {
             .gesture(dragGesture)
             .shadow(radius: isDragging ? 10 : 5)
             .onAppear(perform: evaluateOffScreenState)
-            .onChange(of: repeateds.isEmpty || riminders.isEmpty) {
+            .onChange(of: routines.isEmpty || riminders.isEmpty) {
                 withAnimation {
-                    isOffScreen = repeateds.isEmpty && riminders.isEmpty
+                    isOffScreen = routines.isEmpty && riminders.isEmpty
                 }
             }
-        }
-    }
-
-//    // MARK: - Computed Properties
-//    /// Filters repeated tasks to match the current day of the week.
-//    private var filteredTasks: [RoutineDataModel] {
-//        let currentDayOfWeek = DayOfWeek.currentDayOfWeek()
-//        return repeateds.filter { $0.forPredicate.contains(currentDayOfWeek) }
-//    }
-    // MARK: - Computed Properties
-    /// Filters repeated tasks to match the current day of the week and checks if `isDeleted` is `false`.
-    private var filteredTasks: [RoutineDataModel] {
-        let currentDayOfWeek = DayOfWeek.currentDayOfWeek()
-        return repeateds.filter {
-            $0.forPredicate.contains(currentDayOfWeek) && !$0.isDeleted
         }
     }
 
@@ -116,13 +101,13 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     // MARK: - Helpers
     /// Evaluates if the view should start off-screen.
     private func evaluateOffScreenState() {
-        isOffScreen = repeateds.isEmpty && riminders.isEmpty
+        isOffScreen = routines.isEmpty && riminders.isEmpty
     }
 
     /// Updates the off-screen state when data changes.
     private func updateOffScreenState(_: Bool) {
         withAnimation {
-            isOffScreen = repeateds.isEmpty && riminders.isEmpty
+            isOffScreen = routines.isEmpty && riminders.isEmpty
         }
     }
 }

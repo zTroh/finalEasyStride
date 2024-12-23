@@ -10,11 +10,20 @@ import Combine
 import SwiftData
 
 struct DeletedTasksView: View {
-    @Query var reminders: [ReminderDataModel]
-    @Query var routines: [RoutineDataModel]
+    // Fetch deleted items for each model
+    @Query(filter: RoutineDataModel.deletedItemsPredicate()) var deletedRoutines: [RoutineDataModel]
+    @Query(filter: EasyStride.deletedItemsPredicate()) var deletedEasyStride: [EasyStride]
+    @Query(filter: ReminderDataModel.deletedItemsPredicate()) var deletedReminders: [ReminderDataModel]
+       
     var body: some View {
-        VStack {
-            
+        List {
+
+            ForEach(deletedReminders) { reminder in
+                Text("\(reminder.activities.name)")
+            }
+            ForEach(deletedRoutines) { routine in
+                Text("\(routine.title.name)")
+            }
         }
     }
     

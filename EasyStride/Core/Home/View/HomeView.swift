@@ -24,7 +24,7 @@ struct HomeView: View {
     
     /// Indicates whether the settings view is currently being shown.
     @State private var showSettingsView = false
-    
+    @State private var sidePosition: CGFloat = 0
     /// Indicates whether the inspector sheet is currently being shown.
     @State private var showingInspector: Bool = false
     @State private var animationDirection: Edge = .leading
@@ -45,7 +45,7 @@ struct HomeView: View {
                 MainContent(
                     homeVModel: homeVModel,
                     passUpCurrentDay: $currentDay,
-                    showingInspector: $showingInspector
+                    showingInspector: $showingInspector, sidePosition: $sidePosition
                 )
             }
             .onChange(of: currentDay?.status) { oldValue, newValue in
@@ -58,7 +58,7 @@ struct HomeView: View {
         }
         // Sheet for InspectorView
         .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
-            InspectorView(homeVModel: homeVModel, currentDay: currentDay)
+            InspectorView(homeVModel: homeVModel, currentDay: currentDay, sidePosition: $sidePosition)
                 .presentationDetents([.medium, .large]) // Customizable detents for sheet size
                 .presentationBackgroundInteraction(.automatic) // Allows interactions with background content
                 .presentationCompactAdaptation(.sheet) // Adapts to sheet presentation
@@ -184,6 +184,8 @@ fileprivate struct InspectorView: View {
     
     /// Tracks whether the edit activity sheet is being presented.
     @State private var editeActivity = false
+    /// Position of the content area when dragged.
+    @Binding var sidePosition: CGFloat
     
     // MARK: - Body
     var body: some View {
@@ -494,15 +496,14 @@ extension InspectorView {
     private func deleteActivity() {
         if let reminder = homeVModel.selectedReminder {
 //            modelContext.delete(reminder) // Remove the reminder from SwiftData.
-            let newItem = reminder
-            newItem.isDeleted = true
+            reminder.isDeleted = true
             
         } else if let routine = homeVModel.selectedRoutine {
             modelContext.delete(routine) // Remove the routine from SwiftData.
-            let newItem = routine
-            newItem.isDeleted = true
+//            routine.isDeleted = true 
         }
         saveContext()
+        
         presentationMode.wrappedValue.dismiss() // Dismiss the current sheet or view.
     }
     
@@ -587,8 +588,7 @@ fileprivate struct MainContent: View {
     /// Query for fetching the current day's EasyStride data.
     @Query private var currentDay: [EasyStride]
     @Query(filter: ReminderDataModel.currentPredicate()) private var reminders: [ReminderDataModel]
-    @Query private var repeateds: [RoutineDataModel]
-    
+    @Query var routines: [RoutineDataModel]
     /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel
     
@@ -608,16 +608,17 @@ fileprivate struct MainContent: View {
     @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
     
     /// Position of the content area when dragged.
-    @State private var sidePosition: CGFloat = 0
+    @Binding var sidePosition: CGFloat
     
     /// Offset for drag gestures.
     @State private var dragOffset: CGSize = .zero
     /// Initializer to set required bindings and initialize the query.
-    init(homeVModel: HomeViewModel, passUpCurrentDay: Binding<EasyStride?>, showingInspector: Binding<Bool>) {
+    init(homeVModel: HomeViewModel, passUpCurrentDay: Binding<EasyStride?>, showingInspector: Binding<Bool>, sidePosition: Binding<CGFloat>) {
         self.homeVModel = homeVModel
         self._passUpCurrentDay = passUpCurrentDay
         self._showingInspector = showingInspector
         self._currentDay = Query(filter: EasyStride.currentPredicate())
+        self._sidePosition = sidePosition
     }
     
     // MARK: - Body
@@ -628,9 +629,9 @@ fileprivate struct MainContent: View {
                 if sidePosition == 0 {
                     DisplayBothRepeatAndReminderActivityView(
                         homeVModel: homeVModel,
+                        riminders: reminders, routines: filteredRoutines,
                         currentDay: passUpCurrentDay,
-                        sidePosition: $sidePosition,
-                        dragOffset: $dragOffset,
+                        dragOffset: $dragOffset, sidePosition: $sidePosition,
                         showingInspector: $showingInspector
                     )
                 } else {
@@ -656,16 +657,20 @@ fileprivate struct MainContent: View {
             .onAppear {
                 sidePosition = UIScreen.main.bounds.width
             }
-            grabberViews
+            if !reminders.isEmpty || !filteredRoutines.isEmpty {
+                grabberViews
+            }
         }
     }
     // MARK: - Computed Properties
-    /// Filters repeated tasks to match the current day of the week.
-    private var filteredTasks: [RoutineDataModel] {
-        let currentDayOfWeek = DayOfWeek.currentDayOfWeek()
-        return repeateds.filter { $0.forPredicate.contains(currentDayOfWeek) }
-    }
-    
+    /// Filters repeated tasks to match the current day of the week and checks if `isDeleted` is `false`.
+    // Computed property to filter tasks
+      private var filteredRoutines: [RoutineDataModel] {
+          let currentDayOfWeek = DayOfWeek.currentDayOfWeek()
+          return routines.filter { routine in
+              routine.forPredicate.contains(currentDayOfWeek) && !routine.isDeleted
+          }
+      }
     // MARK: - Subviews
     
     /// A row of icons with animated appearance.
