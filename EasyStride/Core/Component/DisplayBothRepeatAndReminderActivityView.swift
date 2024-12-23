@@ -74,12 +74,21 @@ struct DisplayBothRepeatAndReminderActivityView: View {
         }
     }
 
+//    // MARK: - Computed Properties
+//    /// Filters repeated tasks to match the current day of the week.
+//    private var filteredTasks: [RoutineDataModel] {
+//        let currentDayOfWeek = DayOfWeek.currentDayOfWeek()
+//        return repeateds.filter { $0.forPredicate.contains(currentDayOfWeek) }
+//    }
     // MARK: - Computed Properties
-    /// Filters repeated tasks to match the current day of the week.
+    /// Filters repeated tasks to match the current day of the week and checks if `isDeleted` is `false`.
     private var filteredTasks: [RoutineDataModel] {
         let currentDayOfWeek = DayOfWeek.currentDayOfWeek()
-        return repeateds.filter { $0.forPredicate.contains(currentDayOfWeek) }
+        return repeateds.filter {
+            $0.forPredicate.contains(currentDayOfWeek) && !$0.isDeleted
+        }
     }
+
 
     // MARK: - Gesture
     /// Handles drag gestures to update position.
