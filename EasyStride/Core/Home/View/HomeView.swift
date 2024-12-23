@@ -493,10 +493,16 @@ extension InspectorView {
     /// - Note: Dismisses the presentation once the deletion is complete.
     private func deleteActivity() {
         if let reminder = homeVModel.selectedReminder {
-            modelContext.delete(reminder) // Remove the reminder from SwiftData.
+//            modelContext.delete(reminder) // Remove the reminder from SwiftData.
+            let newItem = reminder
+            newItem.isDeleted = true
+            
         } else if let routine = homeVModel.selectedRoutine {
             modelContext.delete(routine) // Remove the routine from SwiftData.
+            let newItem = routine
+            newItem.isDeleted = true
         }
+        saveContext()
         presentationMode.wrappedValue.dismiss() // Dismiss the current sheet or view.
     }
     
