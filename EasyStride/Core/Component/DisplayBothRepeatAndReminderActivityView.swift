@@ -206,7 +206,12 @@ fileprivate struct Repeated: View {
                     .lineLimit(2)
                     .strikethrough(repeated.status == .complete)
                     .padding(.bottom, AppConstants.Spacing.small)
-                SubTextView(title: formatSelectedDays(repeated.selectedDays), color: .white)
+                // Pass a split version of `repeated.selectedDays` to the helper function
+                SubTextView(
+                    title: formatSelectedDays(repeated.selectedDays.split(separator: ",").map { String($0) }),
+                    color: .white
+                )
+
                 SubTextView(title: getTime(from: repeated.time ?? Date()), color: .white)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

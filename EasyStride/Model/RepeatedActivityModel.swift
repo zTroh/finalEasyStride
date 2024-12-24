@@ -18,12 +18,12 @@ class RoutineDataModel: Identifiable {
     var time: Date?
     var status: ReminderStatus
     var title: ActivityEmoji
-    var selectedDays: [String]
+    var selectedDays: String
     var colorHex: String
     var isEmoji: Bool
     var isDeleted: Bool = false// New property added in version 2.
  
-    init(id: UUID, date: Date, time: Date? = nil, status: ReminderStatus = .pending, title: ActivityEmoji = ActivityEmoji(id: UUID(), name: "", isSelected: false), selectedDays: [String] = ["1"], colorHex: String = "",isEmoji: Bool = false) {
+    init(id: UUID, date: Date, time: Date? = nil, status: ReminderStatus = .pending, title: ActivityEmoji = ActivityEmoji(id: UUID(), name: "", isSelected: false), selectedDays: String = "1", colorHex: String = "",isEmoji: Bool = false) {
         self.id = id
         self.date = date
         self.time = time
@@ -37,13 +37,13 @@ class RoutineDataModel: Identifiable {
 }
 
 enum DayOfWeek: Int, CaseIterable, Codable, Identifiable {
-    case monday = 1
-    case tuesday
-    case wednesday
-    case thursday
-    case friday
-    case saturday
-    case sunday
+    case monday = 2
+    case tuesday = 3
+    case wednesday = 4
+    case thursday = 5
+    case friday = 6
+    case saturday = 7
+    case sunday = 1
     
     // Helper method to get the integer representation of each day
     var day: String {
@@ -60,4 +60,13 @@ enum DayOfWeek: Int, CaseIterable, Codable, Identifiable {
     
     var id: Int { rawValue }
 
+}
+extension DayOfWeek {
+    static func name(from dayNumber: String) -> String {
+        guard let dayInt = Int(dayNumber),
+              let day = DayOfWeek(rawValue: dayInt) else {
+            return "Unknown"
+        }
+        return day.day.capitalized
+    }
 }

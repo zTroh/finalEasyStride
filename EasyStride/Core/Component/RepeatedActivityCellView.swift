@@ -13,8 +13,8 @@ struct RepeatedActivityCellView: View {
     var body: some View {
         VStack {
             HStack {
-                ForEach(repeatedActivityModel.selectedDays, id: \.self) { day in
-                    SmallStringButtonView(title: "\(day)")
+                ForEach(repeatedActivityModel.selectedDays.split(separator: ",").map { String($0) }, id: \.self) { day in
+                    SmallStringButtonView(title: DayOfWeek.name(from: day))
                 }
             }
             MidStringView(title: repeatedActivityModel.title.name)

@@ -272,13 +272,14 @@ fileprivate struct RoutineDetailView: View {
 //                ForEach(routine.selectedDays, id: \.rawValue) { day in
 //                    SubTextView(title: day.rawValue.capitalized,bigZise: true, color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray))
 //                }
-                ForEach(routine.selectedDays.compactMap { DayOfWeek(rawValue: Int($0) ?? 0) }, id: \.rawValue) { day in
+                ForEach(routine.selectedDays.split(separator: ",").compactMap { DayOfWeek(rawValue: Int($0) ?? 0) }, id: \.rawValue) { day in
                     SubTextView(
                         title: day.day.capitalized,
                         bigZise: true,
                         color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray)
                     )
                 }
+
 
             }
         }
@@ -596,9 +597,8 @@ fileprivate struct MainContent: View {
     /// Query for fetching the current day's EasyStride data.
     @Query private var currentDay: [EasyStride]
     @Query(filter: ReminderDataModel.currentPredicate()) private var reminders: [ReminderDataModel]
-    @Query var routines: [RoutineDataModel]
-//    @Query(filter: RoutineDataModel.currentDayPredicate()) var todayRoutines: [RoutineDataModel]
-//    @Query(filter: RoutineDataModel.currentDayPredicate()) var routines: [RoutineDataModel]
+//    @Query var routines: [RoutineDataModel]
+    @Query(filter: RoutineDataModel.currentDayPredicate()) var routines: [RoutineDataModel]
     /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel
     
