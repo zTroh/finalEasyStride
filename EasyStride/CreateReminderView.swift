@@ -41,188 +41,188 @@ struct CreateReminderView: View {
     
     var body: some View {
         NavigationView {
-            VStack {
-            if showSingleScreen{
-                KeyboardResponsiveView{
-                    ZStack(alignment: .bottom) {
-                        VStack {
-                            List {
-                                
-                                if let currenDay = currentDay.first{
-                                    if !currenDay.activitiesEmoji.isEmpty || !currenDay.activities.isEmpty {
-                                        Section {
-                                            ForEach(currenDay.activities, id: \.self) { item in
-                                                Text(item.name)
-                                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                                    .padding()
-                                                    .cornerRadius(8)
-                                                    .onTapGesture {
-                                                        vModel.isEditing = true
-                                                        vModel.editeCurrentDayActivity = item
-                                                        vModel.title = item.name
-                                                        vModel.color = Color(hex: item.colorHex) ?? Color.gray
-                                                        vModel.typeOfActivity = .activity
-                                                    }
-                                                
-                                            }
-                                            .onDelete(perform: deleteActivity)
-                                            .listRowBackground(Color.clear)
-                                            ListItem(vModel: vModel, currentDay: currenDay)
-                                            
-                                        } header: {
-                                            Text("Today Activities")
-                                        }
-                                    }
-                                    
-                                }
-                                
-                                
-                                Section {
-                                    ForEach(reminderString){ reminder in
-                                        reminderRowView(reminder)
-                                            .swipeActions {
-                                                
-                                                Button {
-                                                    
-                                                } label: {
-                                                    HeaderIconView(iconName: AppConstants.IconNames.trashCan)
-                                                }
-                                                .tint(.red)
-                                                Button {
-                                                    
-                                                } label: {
-                                                    HeaderIconView(iconName: AppConstants.IconNames.edit)
-                                                }
-                                                .tint(.green)
-                                            }
-                                    }
-                                    //                                .onDelete(perform: deleteReminder)
-                                    //                                RiminderEmoji()
-                                    LazyVGrid(columns: gridItem, spacing:  AppConstants.Spacing.medium) {
-                                        ForEach(reminderEmoji) { activity in
-                                            AddActivityCellView(activity: activity.activities, activeDelete: false, smallImage: false, clear: false)
-                                                .onTapGesture(count: 2) {
-                                                    deleteActivity(activity: activity)
-                                                }
-                                        }
-                                        
-                                    }
-                                    .listRowBackground(Color.clear)
-                                } header: {
-                                    Text("Reminder Activities")
-                                }
-                                .listRowBackground(Color.clear)
-                                
-                                Section {
-                                    //                                RoutineEmoji()
-                                    LazyVGrid(columns: gridItem, spacing:  AppConstants.Spacing.medium) {
-                                        ForEach(routineEmoji) { activity in
-                                            AddActivityCellView(activity: activity.title, activeDelete: false, smallImage: false, clear: false)
-                                                .onTapGesture(count: 2) {
-                                                    deleteActivity(activity: activity)
-                                                }
-                                        }
-                                        
-                                        
-                                    }
-                                    .listRowBackground(Color.clear)
-                                    ForEach(routineString) { activity in
-                                        VStack(alignment: .leading) {
-                                            MainTextView(
-                                                title: activity.title.name)
-                                            SubTextView(
-                                                title: activity.selectedDays.map
-                                                { $0.rawValue }.joined(
-                                                    separator: ", "))
-                                            SubTextView(
-                                                title: activity.time.map {
-                                                    timeFormatter.string(
-                                                        from: $0)
-                                                }
-                                                ?? timeFormatter.string(
-                                                    from: Date()))
-                                        }
-                                        .swipeActions(content: {
-                                            Button {
-                                                
-                                            } label: {
-                                                HeaderIconView(iconName: AppConstants.IconNames.trashCan)
-                                            }
-                                            .tint(.red)
-                                            Button {
-                                                
-                                            } label: {
-                                                HeaderIconView(iconName: AppConstants.IconNames.edit)
-                                            }
-                                            .tint(.green)
-                                        })
-                                                  
-                                        .listRowBackground(Color.clear)
-                                    }
-                                    .onDelete(perform: deleteRoutine)
-                                } header: {
-                                    Text("Routine Activities")
-                                }
-                                
-                                
-                                
-                            }
-                            .listStyle(.grouped)
-                            .inspector(isPresented: $createNewActivity) {
-                                reminderInputView()
-                                    .presentationDetents([.medium, .large])
-                            }
-                            
-                            //                        if createNewActivity {
-                            //                            reminderInputView()
-                            //                        }
-                        }
-                        .alert(isPresented: $vModel.showAlert) {
-                            Alert(
-                                title: Text("Edit Restricted"),
-                                message: Text(
-                                    "You cannot edit a reminder that is older than the current date."
-                                ),
-                                dismissButton: .default(Text("OK"))
-                            )
-                        }
-                    }
-                }
-            }else {
-                SectionTaskView()
-            }
-        }
+//            VStack {
+//            if showSingleScreen{
+//                KeyboardResponsiveView{
+//                    ZStack(alignment: .bottom) {
+//                        VStack {
+//                            List {
+//                                
+//                                if let currenDay = currentDay.first{
+//                                    if !currenDay.activitiesEmoji.isEmpty || !currenDay.activities.isEmpty {
+//                                        Section {
+//                                            ForEach(currenDay.activities, id: \.self) { item in
+//                                                Text(item.name)
+//                                                    .frame(maxWidth: .infinity, alignment: .leading)
+//                                                    .padding()
+//                                                    .cornerRadius(8)
+//                                                    .onTapGesture {
+//                                                        vModel.isEditing = true
+//                                                        vModel.editeCurrentDayActivity = item
+//                                                        vModel.title = item.name
+//                                                        vModel.color = Color(hex: item.colorHex) ?? Color.gray
+//                                                        vModel.typeOfActivity = .activity
+//                                                    }
+//                                                
+//                                            }
+//                                            .onDelete(perform: deleteActivity)
+//                                            .listRowBackground(Color.clear)
+//                                            ListItem(vModel: vModel, currentDay: currenDay)
+//                                            
+//                                        } header: {
+//                                            Text("Today Activities")
+//                                        }
+//                                    }
+//                                    
+//                                }
+//                                
+//                                
+//                                Section {
+//                                    ForEach(reminderString){ reminder in
+//                                        reminderRowView(reminder)
+//                                            .swipeActions {
+//                                                
+//                                                Button {
+//                                                    
+//                                                } label: {
+//                                                    HeaderIconView(iconName: AppConstants.IconNames.trashCan)
+//                                                }
+//                                                .tint(.red)
+//                                                Button {
+//                                                    
+//                                                } label: {
+//                                                    HeaderIconView(iconName: AppConstants.IconNames.edit)
+//                                                }
+//                                                .tint(.green)
+//                                            }
+//                                    }
+//                                    //                                .onDelete(perform: deleteReminder)
+//                                    //                                RiminderEmoji()
+//                                    LazyVGrid(columns: gridItem, spacing:  AppConstants.Spacing.medium) {
+//                                        ForEach(reminderEmoji) { activity in
+//                                            AddActivityCellView(activity: activity.activities, activeDelete: false, smallImage: false, clear: false)
+//                                                .onTapGesture(count: 2) {
+//                                                    deleteActivity(activity: activity)
+//                                                }
+//                                        }
+//                                        
+//                                    }
+//                                    .listRowBackground(Color.clear)
+//                                } header: {
+//                                    Text("Reminder Activities")
+//                                }
+//                                .listRowBackground(Color.clear)
+//                                
+//                                Section {
+//                                    //                                RoutineEmoji()
+//                                    LazyVGrid(columns: gridItem, spacing:  AppConstants.Spacing.medium) {
+//                                        ForEach(routineEmoji) { activity in
+//                                            AddActivityCellView(activity: activity.title, activeDelete: false, smallImage: false, clear: false)
+//                                                .onTapGesture(count: 2) {
+//                                                    deleteActivity(activity: activity)
+//                                                }
+//                                        }
+//                                        
+//                                        
+//                                    }
+//                                    .listRowBackground(Color.clear)
+//                                    ForEach(routineString) { activity in
+//                                        VStack(alignment: .leading) {
+//                                            MainTextView(
+//                                                title: activity.title.name)
+//                                            SubTextView(
+//                                                title: activity.selectedDays.map
+//                                                { $0.rawValue }.joined(
+//                                                    separator: ", "))
+//                                            SubTextView(
+//                                                title: activity.time.map {
+//                                                    timeFormatter.string(
+//                                                        from: $0)
+//                                                }
+//                                                ?? timeFormatter.string(
+//                                                    from: Date()))
+//                                        }
+//                                        .swipeActions(content: {
+//                                            Button {
+//                                                
+//                                            } label: {
+//                                                HeaderIconView(iconName: AppConstants.IconNames.trashCan)
+//                                            }
+//                                            .tint(.red)
+//                                            Button {
+//                                                
+//                                            } label: {
+//                                                HeaderIconView(iconName: AppConstants.IconNames.edit)
+//                                            }
+//                                            .tint(.green)
+//                                        })
+//                                                  
+//                                        .listRowBackground(Color.clear)
+//                                    }
+//                                    .onDelete(perform: deleteRoutine)
+//                                } header: {
+//                                    Text("Routine Activities")
+//                                }
+//                                
+//                                
+//                                
+//                            }
+//                            .listStyle(.grouped)
+//                            .inspector(isPresented: $createNewActivity) {
+//                                reminderInputView()
+//                                    .presentationDetents([.medium, .large])
+//                            }
+//                            
+//                            //                        if createNewActivity {
+//                            //                            reminderInputView()
+//                            //                        }
+//                        }
+//                        .alert(isPresented: $vModel.showAlert) {
+//                            Alert(
+//                                title: Text("Edit Restricted"),
+//                                message: Text(
+//                                    "You cannot edit a reminder that is older than the current date."
+//                                ),
+//                                dismissButton: .default(Text("OK"))
+//                            )
+//                        }
+//                    }
+//                }
+//            }else {
+//                SectionTaskView()
+//            }
+//        }
             
-            .ignoresSafeArea(edges: .bottom)
-                .toolbar {
-                    //                        ToolbarItem(placement: .principal) {
-                    //                            ScalableTextView(bold: true, text: "Add Activity", baseFontSize: 20, sizeMultiplier: 1.3, maxFontSize: 35)
-                    //                        }
-                    ToolbarItem(placement: .cancellationAction) {
-                        //                ExiteButton(dismiss: $dismiss, keysDismiss: $isFirstResponder)
-                        ExiteButton(dismiss: $dismiss)
-                    }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        HStack {
-                            if showSingleScreen {
-                                AddButton(createNewActivity: $createNewActivity)
-                            }
-                            if !createNewActivity {
-                                Button{
-                                    withAnimation {
-                                        showSingleScreen.toggle()
-                                    }
-                                } label: {
-                                    HeaderIconView(iconName:showSingleScreen ? "square.grid.2x2.fill" :  "square.stack")
-                                }
-                            }
-                            
-                        }
-                    }
-                }
-
-            .navigationTitle("Activities")
-            .navigationBarTitleDisplayMode(.inline)
+//            .ignoresSafeArea(edges: .bottom)
+//                .toolbar {
+//                    //                        ToolbarItem(placement: .principal) {
+//                    //                            ScalableTextView(bold: true, text: "Add Activity", baseFontSize: 20, sizeMultiplier: 1.3, maxFontSize: 35)
+//                    //                        }
+//                    ToolbarItem(placement: .cancellationAction) {
+//                        //                ExiteButton(dismiss: $dismiss, keysDismiss: $isFirstResponder)
+//                        ExiteButton(dismiss: $dismiss)
+//                    }
+//                    ToolbarItem(placement: .topBarTrailing) {
+//                        HStack {
+//                            if showSingleScreen {
+//                                AddButton(createNewActivity: $createNewActivity)
+//                            }
+//                            if !createNewActivity {
+//                                Button{
+//                                    withAnimation {
+//                                        showSingleScreen.toggle()
+//                                    }
+//                                } label: {
+//                                    HeaderIconView(iconName:showSingleScreen ? "square.grid.2x2.fill" :  "square.stack")
+//                                }
+//                            }
+//                            
+//                        }
+//                    }
+//                }
+//
+//            .navigationTitle("Activities")
+//            .navigationBarTitleDisplayMode(.inline)
             
         }
     }
@@ -312,56 +312,56 @@ struct CreateReminderView: View {
     }
     
     // Helper function for input view
-    private func reminderInputView() -> some View {
-        GroupBox {
-         
-            if vModel.typeOfActivity == .routine {
-                SelectDaysOfTheWeekView(selectedDays: $vModel.selectedDays)
-            }
-            SelectActivityView(vModel: vModel, title: $vModel.title, emoji: $vModel.emoji)
-            Divider()
-            SelectTimeView(startDate: $vModel.selectedTime)
-            if vModel.typeOfActivity == .remind {
-                SelectDateView(selectedDate: $vModel.selectedDate)
-            }
-            Divider()
-            HStack {
-                ColorPicker(selection: $vModel.color) {
-                    MidStringView(title: "Color")
-                }
-                SelectColorView(color: $vModel.color)
-            }
-            Divider()
-            Picker("month view", selection: $vModel.typeOfActivity) {
-                ForEach(ActivityType.allCases, id:\.rawValue){ type in
-                    MidStringView(title: type.rawValue)
-                        .tag(type)
-                }
-            }
-            .pickerStyle(.segmented)
-            Button {
-                switch vModel.typeOfActivity {
-                case .activity:
-                    addCurrentDayActivity()
-                case .remind:
-                    addOrUpdateReminder()
-                case .routine:
-                    addOrUpdateReActivity()
-                }
-                vModel.isEditing = false
-            } label: {
-                HStack {
-                    SettingSectionIconView(iconName: "square.and.arrow.down")
-                    MidStringView(
-                        title: vModel.isEditing ? "Update" : "Add")
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .customButtonStyle(color: nil, backGroundColor: activeButton() ? Color.gray : Color.green)
-            .disabled(activeButton())
-            .safeAreaPadding(.bottom)
-        }
-    }
+//    private func reminderInputView() -> some View {
+//        GroupBox {
+//         
+//            if vModel.typeOfActivity == .routine {
+//                SelectDaysOfTheWeekView(selectedDays: $vModel.selectedDays)
+//            }
+//            SelectActivityView(vModel: vModel, title: $vModel.title, emoji: $vModel.emoji)
+//            Divider()
+//            SelectTimeView(startDate: $vModel.selectedTime)
+//            if vModel.typeOfActivity == .remind {
+//                SelectDateView(selectedDate: $vModel.selectedDate)
+//            }
+//            Divider()
+//            HStack {
+//                ColorPicker(selection: $vModel.color) {
+//                    MidStringView(title: "Color")
+//                }
+//                SelectColorView(color: $vModel.color)
+//            }
+//            Divider()
+//            Picker("month view", selection: $vModel.typeOfActivity) {
+//                ForEach(ActivityType.allCases, id:\.rawValue){ type in
+//                    MidStringView(title: type.rawValue)
+//                        .tag(type)
+//                }
+//            }
+//            .pickerStyle(.segmented)
+//            Button {
+//                switch vModel.typeOfActivity {
+//                case .activity:
+//                    addCurrentDayActivity()
+//                case .remind:
+//                    addOrUpdateReminder()
+//                case .routine:
+//                    addOrUpdateReActivity()
+//                }
+//                vModel.isEditing = false
+//            } label: {
+//                HStack {
+//                    SettingSectionIconView(iconName: "square.and.arrow.down")
+//                    MidStringView(
+//                        title: vModel.isEditing ? "Update" : "Add")
+//                }
+//                .frame(maxWidth: .infinity)
+//            }
+//            .customButtonStyle(color: nil, backGroundColor: activeButton() ? Color.gray : Color.green)
+//            .disabled(activeButton())
+//            .safeAreaPadding(.bottom)
+//        }
+//    }
     func activeButton() -> Bool {
         switch vModel.typeOfActivity {
         case .activity:
@@ -373,52 +373,52 @@ struct CreateReminderView: View {
         }
     }
     // Add new or update existing activity
-    func addOrUpdateReActivity() {
-        if vModel.isEditing {
-            if vModel.title.isEmpty {
-                vModel.editedRoutine?.title = ActivityEmoji(name: vModel.emoji)
-                vModel.editedRoutine?.time = vModel.selectedTime
-                vModel.editedRoutine?.selectedDays = Array(vModel.selectedDays)
-                vModel.editedRoutine?.forPredicate = vModel.selectedDays.map({$0.rawValue})
-                vModel.editedRoutine?.colorHex = vModel.color.toHex() ?? "#FFFFFF"
-                vModel.editedRoutine?.isEmoji = true
-                
-            } else {
-                vModel.editedRoutine?.title = ActivityEmoji(name: vModel.title)
-                vModel.editedRoutine?.time = vModel.selectedTime
-                vModel.editedRoutine?.selectedDays = Array(vModel.selectedDays)
-                vModel.editedRoutine?.forPredicate = vModel.selectedDays.map({$0.rawValue})
-                vModel.editedRoutine?.colorHex = vModel.color.toHex() ?? "#FFFFFF"
-                vModel.editedRoutine?.isEmoji = false
-                
-            }
-            vModel.isEditing = false
-            vModel.selectedTime =  Date()
-            vModel.selectedDate =  Date()
-            vModel.selectedStatus = .pending
-            vModel.color = Color.clear
-            vModel.title = ""
-        } else {
-            if vModel.title.isEmpty {
-                let newActivity = RoutineDataModel(
-                    id: UUID(), date: Date(), time: vModel.selectedTime,
-                    status: .pending, title: ActivityEmoji(name: vModel.emoji),
-                    selectedDays: Array(vModel.selectedDays), forPredicate: vModel.selectedDays.map({$0.rawValue}),
-                    colorHex: vModel.color.toHex() ?? "#FFFFFF", isEmoji: true)
-                modelContext.insert(newActivity)
-            } else {
-                let newActivity = RoutineDataModel(
-                    id: UUID(), date: Date(), time: vModel.selectedTime,
-                    status: .pending, title: ActivityEmoji(name: vModel.title),
-                    selectedDays: Array(vModel.selectedDays),forPredicate: vModel.selectedDays.map({$0.rawValue}),
-                    colorHex: vModel.color.toHex() ?? "#FFFFFF",
-                    isEmoji: false)
-                modelContext.insert(newActivity)
-            }
-            vModel.title = ""
-        }
-        saveContext()
-    }
+//    func addOrUpdateReActivity() {
+//        if vModel.isEditing {
+//            if vModel.title.isEmpty {
+//                vModel.editedRoutine?.title = ActivityEmoji(name: vModel.emoji)
+//                vModel.editedRoutine?.time = vModel.selectedTime
+//                vModel.editedRoutine?.selectedDays = Array(vModel.selectedDays)
+//                vModel.editedRoutine?.forPredicate = vModel.selectedDays.map({$0.rawValue})
+//                vModel.editedRoutine?.colorHex = vModel.color.toHex() ?? "#FFFFFF"
+//                vModel.editedRoutine?.isEmoji = true
+//                
+//            } else {
+//                vModel.editedRoutine?.title = ActivityEmoji(name: vModel.title)
+//                vModel.editedRoutine?.time = vModel.selectedTime
+//                vModel.editedRoutine?.selectedDays = Array(vModel.selectedDays)
+//                vModel.editedRoutine?.forPredicate = vModel.selectedDays.map({$0.rawValue})
+//                vModel.editedRoutine?.colorHex = vModel.color.toHex() ?? "#FFFFFF"
+//                vModel.editedRoutine?.isEmoji = false
+//                
+//            }
+//            vModel.isEditing = false
+//            vModel.selectedTime =  Date()
+//            vModel.selectedDate =  Date()
+//            vModel.selectedStatus = .pending
+//            vModel.color = Color.clear
+//            vModel.title = ""
+//        } else {
+//            if vModel.title.isEmpty {
+//                let newActivity = RoutineDataModel(
+//                    id: UUID(), date: Date(), time: vModel.selectedTime,
+//                    status: .pending, title: ActivityEmoji(name: vModel.emoji),
+//                    selectedDays: Array(vModel.selectedDays), forPredicate: vModel.selectedDays.map({$0.rawValue}),
+//                    colorHex: vModel.color.toHex() ?? "#FFFFFF", isEmoji: true)
+//                modelContext.insert(newActivity)
+//            } else {
+//                let newActivity = RoutineDataModel(
+//                    id: UUID(), date: Date(), time: vModel.selectedTime,
+//                    status: .pending, title: ActivityEmoji(name: vModel.title),
+//                    selectedDays: Array(vModel.selectedDays),forPredicate: vModel.selectedDays.map({$0.rawValue}),
+//                    colorHex: vModel.color.toHex() ?? "#FFFFFF",
+//                    isEmoji: false)
+//                modelContext.insert(newActivity)
+//            }
+//            vModel.title = ""
+//        }
+//        saveContext()
+//    }
     // Start editing a reminder
     func startEditingReminder(at index: Int) {
         let reminder = reminderString[index]
@@ -444,19 +444,19 @@ struct CreateReminderView: View {
         //        vModel.showRedoButton = false
     }
     // Start editing an activity
-    func startEditingReActivity(at activity: RoutineDataModel) {
-        vModel.title = activity.title.name
-        vModel.selectedDays = Set(activity.selectedDays)
-        vModel.selectedTime = activity.time ?? Date()
-        vModel.color = Color(hex: activity.colorHex) ?? Color.gray
-        vModel.editingRoutineIndex = routineString.firstIndex(where: {
-            $0.id == activity.id
-        })
-        vModel.editedRoutine = activity
-        vModel.isEditing = true
-        vModel.typeOfActivity = .routine
-        //        vModel.showRedoButton = false
-    }
+//    func startEditingReActivity(at activity: RoutineDataModel) {
+//        vModel.title = activity.title.name
+//        vModel.selectedDays = Set(activity.selectedDays)
+//        vModel.selectedTime = activity.time ?? Date()
+//        vModel.color = Color(hex: activity.colorHex) ?? Color.gray
+//        vModel.editingRoutineIndex = routineString.firstIndex(where: {
+//            $0.id == activity.id
+//        })
+//        vModel.editedRoutine = activity
+//        vModel.isEditing = true
+//        vModel.typeOfActivity = .routine
+//        //        vModel.showRedoButton = false
+//    }
     
     // Delete activity and save for redo
     func deleteReActivity(activity: RoutineDataModel) {
@@ -615,6 +615,7 @@ func getTime(from date: Date) -> String {
     dateFormatter.dateFormat = "h:mm a"  // "h" for 12-hour format, "mm" for minutes, "a" for AM/PM
     return dateFormatter.string(from: date)
 }
+
 fileprivate struct ExiteButton: View {
     @Binding var dismiss: Bool
     var body: some View {

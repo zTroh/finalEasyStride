@@ -48,7 +48,7 @@ struct RepeatedActivityView: View {
                                 MainTextView(title: repeated.title.name,color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
                                     .lineLimit(2)
                                     .strikethrough(repeated.status == .complete ? true : false)
-                                SubTextView(title: repeated.selectedDays.map { $0.rawValue }.joined(separator: ", "),color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
+                                SubTextView(title: formatSelectedDays(repeated.selectedDays),color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
                                 SubTextView(title: getTime(from: repeated.time ?? Date()),color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -167,16 +167,14 @@ struct RepeatedActivityView: View {
             if vModel.title.isEmpty {
                 vModel.editedRoutine?.title = ActivityEmoji(name: vModel.emoji)
                 vModel.editedRoutine?.time = vModel.selectedTime
-                vModel.editedRoutine?.selectedDays = Array(vModel.selectedDays)
-                vModel.editedRoutine?.forPredicate = vModel.selectedDays.map({$0.rawValue})
+                vModel.editedRoutine?.selectedDays = vModel.selectedDays.map { "\($0.rawValue)" }
                 vModel.editedRoutine?.colorHex = vModel.color.toHex() ?? "#FFFFFF"
                 vModel.editedRoutine?.isEmoji = true
                 
             } else {
                 vModel.editedRoutine?.title = ActivityEmoji(name: vModel.title)
                 vModel.editedRoutine?.time = vModel.selectedTime
-                vModel.editedRoutine?.selectedDays = Array(vModel.selectedDays)
-                vModel.editedRoutine?.forPredicate = vModel.selectedDays.map({$0.rawValue})
+                vModel.editedRoutine?.selectedDays = vModel.selectedDays.map { "\($0.rawValue)" }
                 vModel.editedRoutine?.colorHex = vModel.color.toHex() ?? "#FFFFFF"
                 vModel.editedRoutine?.isEmoji = false
                 
@@ -192,14 +190,14 @@ struct RepeatedActivityView: View {
                 let newActivity = RoutineDataModel(
                     id: UUID(), date: Date(), time: vModel.selectedTime,
                     status: .pending, title: ActivityEmoji(name: vModel.emoji),
-                    selectedDays: Array(vModel.selectedDays), forPredicate: vModel.selectedDays.map({$0.rawValue}),
+                    selectedDays: vModel.selectedDays.map { "\($0.rawValue)" },
                     colorHex: vModel.color.toHex() ?? "#FFFFFF", isEmoji: true)
                 modelContext.insert(newActivity)
             } else {
                 let newActivity = RoutineDataModel(
                     id: UUID(), date: Date(), time: vModel.selectedTime,
                     status: .pending, title: ActivityEmoji(name: vModel.title),
-                    selectedDays: Array(vModel.selectedDays),forPredicate: vModel.selectedDays.map({$0.rawValue}),
+                    selectedDays: vModel.selectedDays.map { "\($0.rawValue)" },
                     colorHex: vModel.color.toHex() ?? "#FFFFFF",
                     isEmoji: false)
                 modelContext.insert(newActivity)
@@ -238,4 +236,15 @@ fileprivate struct AddButton: View {
             
         }
     }
+}
+
+// Helper function to map `[String]` (like ["1", "3"]) to human-readable day names
+func formatSelectedDays(_ selectedDays: [String]) -> String {
+    selectedDays.compactMap { dayString in
+        if let dayInt = Int(dayString), let dayOfWeek = DayOfWeek(rawValue: dayInt) {
+            return dayOfWeek.day.capitalized // Get user-friendly day name
+        }
+        return nil
+    }
+    .joined(separator: ", ") // Combine with a comma
 }

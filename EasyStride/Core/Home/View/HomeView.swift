@@ -269,9 +269,17 @@ fileprivate struct RoutineDetailView: View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
             MainTextView(title: routine.title.name,bigZise: true, color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray))
             HStack {
-                ForEach(routine.selectedDays, id: \.rawValue) { day in
-                    SubTextView(title: day.rawValue.capitalized,bigZise: true, color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray))
+//                ForEach(routine.selectedDays, id: \.rawValue) { day in
+//                    SubTextView(title: day.rawValue.capitalized,bigZise: true, color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray))
+//                }
+                ForEach(routine.selectedDays.compactMap { DayOfWeek(rawValue: Int($0) ?? 0) }, id: \.rawValue) { day in
+                    SubTextView(
+                        title: day.day.capitalized,
+                        bigZise: true,
+                        color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray)
+                    )
                 }
+
             }
         }
     }
@@ -589,6 +597,8 @@ fileprivate struct MainContent: View {
     @Query private var currentDay: [EasyStride]
     @Query(filter: ReminderDataModel.currentPredicate()) private var reminders: [ReminderDataModel]
     @Query var routines: [RoutineDataModel]
+//    @Query(filter: RoutineDataModel.currentDayPredicate()) var todayRoutines: [RoutineDataModel]
+//    @Query(filter: RoutineDataModel.currentDayPredicate()) var routines: [RoutineDataModel]
     /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel
     
@@ -621,6 +631,7 @@ fileprivate struct MainContent: View {
         self._sidePosition = sidePosition
     }
     
+    
     // MARK: - Body
     var body: some View {
         ZStack {
@@ -629,7 +640,7 @@ fileprivate struct MainContent: View {
                 if sidePosition == 0 {
                     DisplayBothRepeatAndReminderActivityView(
                         homeVModel: homeVModel,
-                        riminders: reminders, routines: filteredRoutines,
+                        riminders: reminders, routines: routines,
                         currentDay: passUpCurrentDay,
                         dragOffset: $dragOffset, sidePosition: $sidePosition,
                         showingInspector: $showingInspector
@@ -657,20 +668,20 @@ fileprivate struct MainContent: View {
             .onAppear {
                 sidePosition = UIScreen.main.bounds.width
             }
-            if !reminders.isEmpty || !filteredRoutines.isEmpty {
+            if !reminders.isEmpty || !routines.isEmpty {
                 grabberViews
-            }
+            } //LOOK AT THIS ....................
         }
     }
     // MARK: - Computed Properties
     /// Filters repeated tasks to match the current day of the week and checks if `isDeleted` is `false`.
     // Computed property to filter tasks
-      private var filteredRoutines: [RoutineDataModel] {
-          let currentDayOfWeek = DayOfWeek.currentDayOfWeek()
-          return routines.filter { routine in
-              routine.forPredicate.contains(currentDayOfWeek) && !routine.isDeleted
-          }
-      }
+//      private var filteredRoutines: [RoutineDataModel] {
+//          let currentDayOfWeek = DayOfWeek.currentDayOfWeek()
+//          return routines.filter { routine in
+//              routine.forPredicate.contains(currentDayOfWeek) && !routine.isDeleted
+//          }
+//      }
     // MARK: - Subviews
     
     /// A row of icons with animated appearance.

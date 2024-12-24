@@ -16,22 +16,6 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     @State private var isDragging = false
     @State private var isOffScreen: Bool = true // Determines if the view starts off-screen.
 
-//    // MARK: - Initializer
-//    init(
-//        homeVModel: HomeViewModel,
-//        currentDay: EasyStride?,
-//        sidePosition: Binding<CGFloat>,
-//        dragOffset: Binding<CGSize>,
-//        showingInspector: Binding<Bool>
-//    ) {
-//        self.homeVModel = homeVModel
-//        self.currentDay = currentDay
-//        self._sidePosition = sidePosition
-//        self._dragOffset = dragOffset
-//        self._showingInspector = showingInspector
-//        self._riminders = Query(filter: ReminderDataModel.currentPredicate())
-//    }
-
     // MARK: - Body
     var body: some View {
         ZStack {
@@ -222,7 +206,7 @@ fileprivate struct Repeated: View {
                     .lineLimit(2)
                     .strikethrough(repeated.status == .complete)
                     .padding(.bottom, AppConstants.Spacing.small)
-                SubTextView(title: repeated.selectedDaysDescription, color: .white)
+                SubTextView(title: formatSelectedDays(repeated.selectedDays), color: .white)
                 SubTextView(title: getTime(from: repeated.time ?? Date()), color: .white)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -344,9 +328,9 @@ private extension ReminderStatus {
 }
 
 private extension RoutineDataModel {
-    var selectedDaysDescription: String {
-        selectedDays.map(\.rawValue).joined(separator: ",")
-    }
+//    var selectedDaysDescription: String {
+//        selectedDays.map(\.rawValue).joined(separator: ",")
+//    }
 }
 #Preview {
     

@@ -20,7 +20,7 @@ struct SelectDaysOfTheWeekView: View {
                     }
                     
                 }) {
-                    SmallStringButtonView(title: day.rawValue, color: selectedDays.contains(day) ? Color.green : Color.white)
+                    SmallStringButtonView(title: day.day, color: selectedDays.contains(day) ? Color.green : Color.white)
                         .frame(maxWidth: .infinity)
                         .cornerRadius(5)
                 }
