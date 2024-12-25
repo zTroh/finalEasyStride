@@ -17,7 +17,7 @@ import SwiftUI
     let calendar = Calendar.current
     
     
-    func headerTitle(navPage: NagivationPage) -> String {
+    func headerTitle(navPage: CalendarNagivationPage) -> String {
         let dateFormatter = DateFormatter()
         dateFormatter.dateStyle = .medium
         

@@ -7,15 +7,25 @@
 
 import SwiftUI
 
+/// A reusable view component to display a header icon with scalability and customizable appearance.
 struct HeaderIconView: View {
-    let iconName: String
-    var color: Color?
+    // MARK: - Properties
+    let iconName: String          // Name of the system or custom icon to display
+    var color: Color?             // Optional foreground color for the icon
+
+    // MARK: - Body
     var body: some View {
-        ScalableImageView(imageName: iconName, baseSize: 35, sizeMultiplier: 0.8, maxSize: 40)
-            .foregroundStyle(color ?? Color.white)
+        ScalableImageView(
+            imageName: iconName,   // Name of the icon to render
+            baseSize: 35,         // Default size for the icon
+            sizeMultiplier: 0.8,  // Multiplier to adjust the icon's size
+            maxSize: 40           // Maximum allowable size for the icon
+        )
+        .foregroundStyle(color ?? Color.white) // Use the provided color or default to white
     }
 }
 
+// MARK: - Preview
 #Preview {
-    HeaderIconView(iconName: "testing")
+    HeaderIconView(iconName: "testing") // Test the view with a sample icon name
 }

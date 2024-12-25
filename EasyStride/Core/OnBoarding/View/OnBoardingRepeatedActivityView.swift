@@ -30,7 +30,7 @@ struct OnBoardingRepeatedActivityView: View {
                     GroupBox {
                         SelectDaysOfTheWeekView(selectedDays: $selectedDays)
                         Divider()
-//                        SelectActivityView(vModel: <#CreateReminderViewModel#>, title: $title, emoji: $emoji)
+//                        SelectActivityView(vModel: CreateReminderViewModel, title: $title, emoji: $emoji)
                         Divider()
                         SelectTimeView(startDate: $startDate)
                         Divider()

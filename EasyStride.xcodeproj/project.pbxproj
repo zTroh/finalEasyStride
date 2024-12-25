@@ -9,8 +9,6 @@
 /* Begin PBXBuildFile section */
 		8B114A8F2CC3010A00C87445 /* MCEmojiPicker in Frameworks */ = {isa = PBXBuildFile; productRef = 8B114A8E2CC3010A00C87445 /* MCEmojiPicker */; };
 		8B494EC52CCCB2C6003DE702 /* Shimmer in Frameworks */ = {isa = PBXBuildFile; productRef = 8B494EC42CCCB2C6003DE702 /* Shimmer */; };
-		8B57990D2CEA810F00B1FD0D /* NavePageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B5798B62CEA810F00B1FD0D /* NavePageView.swift */; };
-		8B5799352CEA83F900B1FD0D /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B5799342CEA83F900B1FD0D /* MainView.swift */; };
 		8BB1688A2CA9074600667D8F /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 8BB168892CA9074600667D8F /* Lottie */; };
 		8BC6AF0F2C9EA4F0004247AF /* Vortex in Frameworks */ = {isa = PBXBuildFile; productRef = 8BC6AF0E2C9EA4F0004247AF /* Vortex */; };
 		8BC6AF122C9EAED0004247AF /* NavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = 8BC6AF112C9EAED0004247AF /* NavigationTransitions */; };
@@ -34,8 +32,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		8B5798B62CEA810F00B1FD0D /* NavePageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavePageView.swift; sourceTree = "<group>"; };
-		8B5799342CEA83F900B1FD0D /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
 		8BC6AE642C9E6662004247AF /* EasyStride.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EasyStride.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC6AE742C9E6666004247AF /* EasyStrideTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC6AE7E2C9E6666004247AF /* EasyStrideUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -105,8 +101,6 @@
 		8BC6AE5B2C9E6662004247AF = {
 			isa = PBXGroup;
 			children = (
-				8B5798B62CEA810F00B1FD0D /* NavePageView.swift */,
-				8B5799342CEA83F900B1FD0D /* MainView.swift */,
 				8BC6AE662C9E6662004247AF /* EasyStride */,
 				8BC6AE772C9E6666004247AF /* EasyStrideTests */,
 				8BC6AE812C9E6666004247AF /* EasyStrideUITests */,
@@ -280,8 +274,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8B57990D2CEA810F00B1FD0D /* NavePageView.swift in Sources */,
-				8B5799352CEA83F900B1FD0D /* MainView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
