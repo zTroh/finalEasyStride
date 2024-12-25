@@ -47,3 +47,15 @@ func getDayOfWeek(from date: Date) -> String {
     // Get the day name from the date
     return dateFormatter.string(from: date)
 }
+// Function to get time in 12-hour format with AM/PM
+func getTime(from date: Date) -> String {
+    let dateFormatter = DateFormatter()
+    dateFormatter.dateFormat = "h:mm a"  // "h" for 12-hour format, "mm" for minutes, "a" for AM/PM
+    return dateFormatter.string(from: date)
+}
+
+func getMonthAndYear(from date: Date) -> String {
+    let dateFormatter = DateFormatter()
+    dateFormatter.dateFormat = "MMMM dd, yyyy"  // "MMMM" for full month name, "yyyy" for year
+    return dateFormatter.string(from: date)
+}

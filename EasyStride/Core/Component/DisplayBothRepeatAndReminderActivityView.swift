@@ -156,18 +156,6 @@ fileprivate struct Reminder: View {
             } else {
                 let newItem = reminder
                 newItem.status = .complete
-                if currentDay != nil {
-                    if currentDay?.status == Status.none {
-                        currentDay?.status = Status.neutral
-                    }
-                }
-                
-            }
-            
-            if currentDay == nil {
-                let currentDate = Date()
-                let item = EasyStride(date: currentDate, dayOfMonth: Calendar.current.component(.day, from: currentDate), status: Status.neutral, dateMarked: currentDate)
-                modelContext.insert(item)
             }
 
             saveContext()
@@ -280,10 +268,6 @@ fileprivate struct Repeated: View {
                 let activityEmoji = ActivityEmoji(id: repeated.id, name: repeated.title.name)
                 if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
                     currentDay.activities.append(activityEmoji)
-                }
-                // Update the status of the current day if needed
-                if currentDay.status == Status.none {
-                    currentDay.status = .neutral
                 }
             }
         } else {

@@ -25,7 +25,7 @@ struct SectionTaskView: View {
                     NavigationLink(destination: ReminderView()) {
                         TaskButton(icon: "calendar", iconColor: .purple, title: "Reminder")
                     }
-                    NavigationLink(destination: RepeatedActivityView()) {
+                    NavigationLink(destination: RoutinedActivityView()) {
                         TaskButton(icon: "arrow.triangle.2.circlepath.doc.on.clipboard", iconColor: .green, title: "Routine")
                     }
                     NavigationLink(destination: DeletedTasksView()) {

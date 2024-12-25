@@ -41,6 +41,6 @@ struct SelectActivityView: View {
     }
 }
 
-//#Preview {
-//    SelectActivityView(title: .constant(""))
-//}
+#Preview {
+    SelectActivityView(vModel: CreateReminderViewModel(), title: .constant(""), emoji: .constant(""))
+}

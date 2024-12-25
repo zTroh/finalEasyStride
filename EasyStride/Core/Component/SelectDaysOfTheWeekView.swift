@@ -30,6 +30,7 @@ struct SelectDaysOfTheWeekView: View {
     }
 }
 
-//#Preview {
-//    SelectDaysOfTheWeekView(selectedDays: .constant(Set<DayOfWeek>))
-//}
+#Preview {
+    // Provide a constant value for preview
+    SelectDaysOfTheWeekView(selectedDays: .constant(Set<DayOfWeek>([.monday, .wednesday])))
+}

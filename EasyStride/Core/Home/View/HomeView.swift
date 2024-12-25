@@ -18,9 +18,12 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    
+
+    @Query(filter: ReminderDataModel.currentPredicate()) private var reminders: [ReminderDataModel]
+    //    @Query var routines: [RoutineDataModel]
+    @Query(filter: RoutineDataModel.currentDayPredicate()) var routines: [RoutineDataModel]
     /// Tracks the currently selected day.
-    @State private var currentDay: EasyStride?
+    @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
     
     /// Indicates whether the settings view is currently being shown.
     @State private var showSettingsView = false
@@ -43,12 +46,14 @@ struct HomeView: View {
             VStack {
                 mainContent
                 MainContent(
+                    currentDay: currentDay,
+                    reminders: reminders,
+                    routines: routines,
                     homeVModel: homeVModel,
-                    passUpCurrentDay: $currentDay,
                     showingInspector: $showingInspector, sidePosition: $sidePosition
                 )
             }
-            .onChange(of: currentDay?.status) { oldValue, newValue in
+            .onChange(of: currentDay.first?.status) { oldValue, newValue in
                 if let newValue = newValue {
                     animationDirection = getAnimationDirection(for: newValue)
                 } else {
@@ -58,7 +63,7 @@ struct HomeView: View {
         }
         // Sheet for InspectorView
         .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
-            InspectorView(homeVModel: homeVModel, currentDay: currentDay, sidePosition: $sidePosition)
+            InspectorView(homeVModel: homeVModel, currentDay: currentDay.first, sidePosition: $sidePosition)
                 .presentationDetents([.medium, .large]) // Customizable detents for sheet size
                 .presentationBackgroundInteraction(.automatic) // Allows interactions with background content
                 .presentationCompactAdaptation(.sheet) // Adapts to sheet presentation
@@ -67,30 +72,32 @@ struct HomeView: View {
         // Application lifecycle event handlers
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             // Handle actions when the app enters the background
-            guard let currentDay = currentDay else { return }
+            guard let currentDay = currentDay.first else { return }
             
-            if currentDay.activities.isEmpty && currentDay.activities.isEmpty && currentDay.status == Status.none {
-                modelContext.delete(currentDay)
-                print("why this shit happens")
-                do {
-                    try modelContext.save() // Save the changes.
-                    print("Context saved successfully!") // Log success message.
-                } catch {
-                    print("Failed to save context: \(error.localizedDescription)") // Log error details.
+                if currentDay.activities.isEmpty && currentDay.activities.isEmpty && currentDay.status == Status.none {
+                    modelContext.delete(currentDay)
+                    print("why this shit happens")
+                    do {
+                        try modelContext.save() // Save the changes.
+                        print("Context saved successfully!") // Log success message.
+                    } catch {
+                        print("Failed to save context: \(error.localizedDescription)") // Log error details.
+                    }
                 }
-            }
+
+            
+            
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            // Handle actions when the app becomes active
-            let userDefaults = UserDefaults.standard
-            let currentDate = Date()
-            // Check if there are saved messages for the current date in UserDefaults.
-            if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
-               Calendar.current.isDate(lastSavedDate, inSameDayAs: currentDate) {
-                return
-            }
-            currentDay = nil
-            
+//            // Handle actions when the app becomes active
+//            let userDefaults = UserDefaults.standard
+//            let currentDate = Date()
+//            // Check if there are saved messages for the current date in UserDefaults.
+//            if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+//               Calendar.current.isDate(lastSavedDate, inSameDayAs: currentDate) {
+//                return
+//            }
+//            
         }
         // Cleanup when the view disappears
         .onDisappear {
@@ -122,7 +129,7 @@ extension HomeView {
             removal: .move(edge: oppositeDirection(for: animationDirection))
         )
         
-        switch currentDay?.status {
+        switch currentDay.first?.status {
         case .checked:
             message = homeVModel.accomplishedGoalMessages
         case .xmark:
@@ -135,8 +142,8 @@ extension HomeView {
         
         return HeaderMessage(message: message)
             .transition(transition)
-            .id(currentDay?.status) // Force a new view instance.
-            .animation(.easeInOut, value: currentDay?.status)
+            .id(currentDay.first?.status) // Force a new view instance.
+            .animation(.easeInOut, value: currentDay.first?.status)
         
     }
     /// Returns the opposite direction of a given edge
@@ -232,7 +239,7 @@ fileprivate struct InspectorView: View {
                     }
                 }
                 .sheet(isPresented: $editeActivity) {
-                    RepeatedActivityView()
+                    RoutinedActivityView()
                 }
             }
         }
@@ -269,9 +276,6 @@ fileprivate struct RoutineDetailView: View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
             MainTextView(title: routine.title.name,bigZise: true, color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray))
             HStack {
-//                ForEach(routine.selectedDays, id: \.rawValue) { day in
-//                    SubTextView(title: day.rawValue.capitalized,bigZise: true, color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray))
-//                }
                 ForEach(routine.selectedDays.split(separator: ",").compactMap { DayOfWeek(rawValue: Int($0) ?? 0) }, id: \.rawValue) { day in
                     SubTextView(
                         title: day.day.capitalized,
@@ -279,8 +283,8 @@ fileprivate struct RoutineDetailView: View {
                         color: getTextColor(for: Color(hex: routine.colorHex) ?? Color.gray)
                     )
                 }
-
-
+                
+                
             }
         }
     }
@@ -405,11 +409,6 @@ extension InspectorView {
             } else {
                 let newItem = reminder
                 newItem.status = .complete
-                if currentDay != nil {
-                    if currentDay?.status == Status.none {
-                        currentDay?.status = Status.neutral
-                    }
-                }
             }
             
             if currentDay == nil {
@@ -504,12 +503,10 @@ extension InspectorView {
     /// - Note: Dismisses the presentation once the deletion is complete.
     private func deleteActivity() {
         if let reminder = homeVModel.selectedReminder {
-//            modelContext.delete(reminder) // Remove the reminder from SwiftData.
             reminder.isDeleted = true
             
         } else if let routine = homeVModel.selectedRoutine {
-            modelContext.delete(routine) // Remove the routine from SwiftData.
-//            routine.isDeleted = true 
+            routine.isDeleted = true
         }
         saveContext()
         
@@ -595,10 +592,9 @@ fileprivate struct MainContent: View {
     // MARK: - Properties
     
     /// Query for fetching the current day's EasyStride data.
-    @Query private var currentDay: [EasyStride]
-    @Query(filter: ReminderDataModel.currentPredicate()) private var reminders: [ReminderDataModel]
-//    @Query var routines: [RoutineDataModel]
-    @Query(filter: RoutineDataModel.currentDayPredicate()) var routines: [RoutineDataModel]
+    let currentDay: [EasyStride]
+    let reminders: [ReminderDataModel]
+    let routines: [RoutineDataModel]
     /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel
     
@@ -607,9 +603,6 @@ fileprivate struct MainContent: View {
     
     /// Home view model for managing application state.
     var homeVModel: HomeViewModel
-    
-    /// Binding to pass the current day back to the parent view.
-    @Binding var passUpCurrentDay: EasyStride?
     
     /// Binding to control the display of the inspector sheet.
     @Binding var showingInspector: Bool
@@ -622,15 +615,7 @@ fileprivate struct MainContent: View {
     
     /// Offset for drag gestures.
     @State private var dragOffset: CGSize = .zero
-    /// Initializer to set required bindings and initialize the query.
-    init(homeVModel: HomeViewModel, passUpCurrentDay: Binding<EasyStride?>, showingInspector: Binding<Bool>, sidePosition: Binding<CGFloat>) {
-        self.homeVModel = homeVModel
-        self._passUpCurrentDay = passUpCurrentDay
-        self._showingInspector = showingInspector
-        self._currentDay = Query(filter: EasyStride.currentPredicate())
-        self._sidePosition = sidePosition
-    }
-    
+
     
     // MARK: - Body
     var body: some View {
@@ -638,10 +623,12 @@ fileprivate struct MainContent: View {
             VStack {
                 // Display reminders and repeated tasks.
                 if sidePosition == 0 {
+                    let currentDay = currentDay.first
+                    
                     DisplayBothRepeatAndReminderActivityView(
                         homeVModel: homeVModel,
                         riminders: reminders, routines: routines,
-                        currentDay: passUpCurrentDay,
+                        currentDay: currentDay,
                         dragOffset: $dragOffset, sidePosition: $sidePosition,
                         showingInspector: $showingInspector
                     )
@@ -657,7 +644,6 @@ fileprivate struct MainContent: View {
                         sidePosition: sidePosition
                     )
                     .onTapGesture { handleStatusTap() }
-                    .onAppear { passUpCurrentDay = firstDay }
                     Spacer()
                 } else {
                     Spacer()
@@ -670,18 +656,10 @@ fileprivate struct MainContent: View {
             }
             if !reminders.isEmpty || !routines.isEmpty {
                 grabberViews
-            } //LOOK AT THIS ....................
+            }
         }
     }
-    // MARK: - Computed Properties
-    /// Filters repeated tasks to match the current day of the week and checks if `isDeleted` is `false`.
-    // Computed property to filter tasks
-//      private var filteredRoutines: [RoutineDataModel] {
-//          let currentDayOfWeek = DayOfWeek.currentDayOfWeek()
-//          return routines.filter { routine in
-//              routine.forPredicate.contains(currentDayOfWeek) && !routine.isDeleted
-//          }
-//      }
+
     // MARK: - Subviews
     
     /// A row of icons with animated appearance.
@@ -778,13 +756,11 @@ fileprivate struct MainContent: View {
         )
         modelContext.insert(newItem)
         saveContext()
-        passUpCurrentDay = newItem
     }
     
     /// Updates an existing `EasyStride` entry with the given status.
     private func updateExistingEasyStride(_ existingDay: EasyStride, with dayStatus: Status) {
         existingDay.status = dayStatus
-        passUpCurrentDay = existingDay
         saveContext()
     }
     

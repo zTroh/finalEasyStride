@@ -8,7 +8,7 @@ import SwiftUI
 import Combine
 import SwiftData
 
-struct RepeatedActivityView: View {
+struct RoutinedActivityView: View {
     @State private var vModel = CreateReminderViewModel()
     @Query var activities: [RoutineDataModel]
     @State var showSingleScreen: Bool = true
@@ -225,7 +225,7 @@ var timeFormatter: DateFormatter {
 }
 
 #Preview {
-    RepeatedActivityView()
+    RoutinedActivityView()
         .environment(RepeatedActivityViewModel())
 }
 
