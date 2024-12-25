@@ -294,13 +294,13 @@ fileprivate struct RoutineDetailView: View {
 /// A toggle for switching the completion status of an activity.
 fileprivate struct StatusToggle: View {
     /// The current status of the item.
-    let status: ReminderStatus
+    let status: CompletionStatus
     
     /// Action to perform when the status is toggled.
     let onToggle: () -> Void
     
     var body: some View {
-        CheckBoxIconView(iconName: status == .complete ? "checkmark.circle.fill" : "circle.fill", size: true)
+        CheckBoxIconView(iconName: status, size: true)
             .colorMultiply(status == .complete ? Color.green : Color.white)
             .overlay {
                 Circle()
@@ -319,7 +319,7 @@ extension InspectorView {
     ///   - onStatusChange: Action to perform when the status is toggled.
     private func detailSection(
         content: some View,
-        status: ReminderStatus,
+        status: CompletionStatus,
         onStatusChange: @escaping () -> Void
     ) -> some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.medium) {
@@ -430,7 +430,7 @@ extension InspectorView {
     private func toggleCompletion(for repeated: RoutineDataModel) {
         withAnimation {
             // Toggle the status of the repeated activity
-            let updatedStatus: ReminderStatus = repeated.status == .complete ? .pending : .complete
+            let updatedStatus: CompletionStatus = repeated.status == .complete ? .pending : .complete
             updateStatus(for: repeated, to: updatedStatus)
             
             // Update the current day's activities
@@ -444,7 +444,7 @@ extension InspectorView {
     /// - Parameters:
     ///   - repeated: The `RoutineDataModel` to update.
     ///   - newStatus: The new `Status` to apply.
-    private func updateStatus(for repeated: RoutineDataModel, to newStatus: ReminderStatus) {
+    private func updateStatus(for repeated: RoutineDataModel, to newStatus: CompletionStatus) {
         // Ensure the activity's status is updated safely
         repeated.status = newStatus
     }

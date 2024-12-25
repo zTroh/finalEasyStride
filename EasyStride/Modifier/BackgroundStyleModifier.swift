@@ -36,3 +36,28 @@ struct ShadowModifier: ViewModifier {
             .shadow(color: .black, radius: radius, x: xy, y: xy)
     }
 }
+
+
+// MARK: - Reusable Modifier
+/// A view modifier for applying consistent background, corner radius, and overlay styles.
+struct ActivityBackgroundWithOverlayModifier: ViewModifier {
+    let resolvedColor: Color
+    let cornerRadius: CGFloat
+    let strokeColor: Color
+    let strokeWidth: CGFloat
+    var opacity: Double = 0.2 // Default opacity
+
+    func body(content: Content) -> some View {
+        content
+            .padding(AppConstants.Spacing.small)
+            .background(resolvedColor.opacity(opacity))
+            .cornerRadius(cornerRadius)
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .stroke(strokeColor, lineWidth: strokeWidth)
+                    .allowsHitTesting(false)
+            }
+    }
+}
+
+

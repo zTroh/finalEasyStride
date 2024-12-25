@@ -172,7 +172,7 @@ struct InfiniteWeeklyView: View {
                                             SubTextView(title: getTime(from: reminder.time ?? Date()),color: Color.white)
                                         }
                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                        CheckBoxIconView(iconName:  reminder.status == .complete ? "checkmark.circle.fill" : "circle.fill")
+                                        CheckBoxIconView(iconName:  reminder.status)
                                             .colorMultiply(reminder.status == .complete ? Color.green : Color.white)
                                                 .onTapGesture {
                                                     withAnimation {
@@ -627,7 +627,7 @@ struct MonthView: View {
                                                             SubTextView(title: getTime(from: reminder.time ?? Date()),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                                                         }
                                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                                        CheckBoxIconView(iconName:  reminder.status == .complete ? "checkmark.circle.fill" : "circle.fill")
+                                                        CheckBoxIconView(iconName:  reminder.status)
                                                                 .colorMultiply(reminder.status == .complete ? getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray) : Color.gray)
                                                                 .onTapGesture {
                                                                     withAnimation {

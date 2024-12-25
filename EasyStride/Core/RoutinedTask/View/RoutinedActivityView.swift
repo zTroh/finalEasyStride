@@ -57,7 +57,7 @@ struct RoutinedActivityView: View {
                                 SubTextView(title: getTime(from: repeated.time ?? Date()),color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            CheckBoxIconView(iconName:  repeated.status == .complete ? "checkmark.circle.fill" : "circle.fill")
+                            CheckBoxIconView(iconName:  repeated.status)
                                 .colorMultiply(repeated.status == .complete ? Color.green : Color.white)
                                 .overlay{
                                     Circle()

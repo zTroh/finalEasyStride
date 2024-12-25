@@ -15,7 +15,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     @Binding var showingInspector: Bool
     @State private var isDragging = false
     @State private var isOffScreen: Bool = true // Determines if the view starts off-screen.
-
+    
     // MARK: - Body
     var body: some View {
         ZStack {
@@ -57,8 +57,8 @@ struct DisplayBothRepeatAndReminderActivityView: View {
             }
         }
     }
-
-
+    
+    
     // MARK: - Gesture
     /// Handles drag gestures to update position.
     private var dragGesture: some Gesture {
@@ -71,8 +71,8 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                 withAnimation(.spring()) {
                     if abs(dragOffset.width) > 150 {
                         sidePosition = dragOffset.width > 0
-                            ? UIScreen.main.bounds.width
-                            : -UIScreen.main.bounds.width
+                        ? UIScreen.main.bounds.width
+                        : -UIScreen.main.bounds.width
                     } else {
                         sidePosition = 0
                     }
@@ -81,13 +81,13 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                 }
             }
     }
-
+    
     // MARK: - Helpers
     /// Evaluates if the view should start off-screen.
     private func evaluateOffScreenState() {
         isOffScreen = routines.isEmpty && riminders.isEmpty
     }
-
+    
     /// Updates the off-screen state when data changes.
     private func updateOffScreenState(_: Bool) {
         withAnimation {
@@ -103,15 +103,11 @@ fileprivate struct Reminder: View {
     let currentDay: EasyStride?
     @Binding var showingInspector: Bool
     @Environment(\.modelContext) private var modelContext
-
+    
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) {
             // Status Indicator
-            RoundedRectangle(cornerRadius: 10)
-                .fill(.purple)
-                .frame(width: 5)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white, lineWidth: 1))
-
+            StatusIndicator(color: .purple)
             // Reminder Details
             VStack(alignment: .leading) {
                 MainTextView(title: reminder.activities.name, color: .white)
@@ -122,46 +118,32 @@ fileprivate struct Reminder: View {
                 SubTextView(title: getTime(from: reminder.time ?? Date()), color: .white)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-
+            
             // Completion Checkbox
-            CheckBoxIconView(iconName: reminder.status == .complete ? "checkmark.circle.fill" : "circle.fill")
+            CheckBoxIconView(iconName: reminder.status)
                 .colorMultiply(reminder.status == .complete ? .green : .white)
                 .onTapGesture { toggleCompletion(for: reminder) }
         }
-        .padding(AppConstants.Spacing.small)
-        .background(resolvedColor.opacity(0.2))
-        .cornerRadius(AppConstants.Sizes.cornerRadius)
-        .overlay {
-            RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                .stroke( resolvedColor, lineWidth: 2)
-                
-        }
+        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+        
         .onTapGesture {
             homeVModel.selectedReminder = reminder
             showingInspector.toggle()
         }
     }
-
+    
     // MARK: - Helpers
     private var resolvedColor: Color {
         Color(hex: reminder.colorHex) ?? .gray
     }
-
+    
     private func toggleCompletion(for reminder: ReminderDataModel) {
         withAnimation {
-            
-            if reminder.status == .complete {
-                let newItem = reminder
-                newItem.status = .pending
-            } else {
-                let newItem = reminder
-                newItem.status = .complete
-            }
-
+            reminder.status = (reminder.status == .complete) ? .pending : .complete
             saveContext()
         }
     }
-
+    
     private func saveContext() {
         do {
             try modelContext.save()
@@ -179,15 +161,11 @@ fileprivate struct Repeated: View {
     let currentDay: EasyStride?
     @Binding var showingInspector: Bool
     @Environment(\.modelContext) private var modelContext
-
+    
     var body: some View {
         HStack {
             // Status Indicator
-            RoundedRectangle(cornerRadius: 10)
-                .fill(.green)
-                .frame(width: 5)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white, lineWidth: 1))
-
+            StatusIndicator(color: .green)
             // Routine Details
             VStack(alignment: .leading) {
                 MainTextView(title: repeated.title.name, color: .white)
@@ -199,32 +177,23 @@ fileprivate struct Repeated: View {
                     title: formatSelectedDays(repeated.selectedDays.split(separator: ",").map { String($0) }),
                     color: .white
                 )
-
+                
                 SubTextView(title: getTime(from: repeated.time ?? Date()), color: .white)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-
+            
             // Completion Checkbox
-            CheckBoxIconView(iconName: repeated.status == .complete ? "checkmark.circle.fill" : "circle.fill")
+            CheckBoxIconView(iconName: repeated.status)
                 .colorMultiply(repeated.status == .complete ? .green : .white)
                 .overlay(Circle().stroke(Color.white, lineWidth: 2))
                 .onTapGesture { toggleCompletion(for: repeated) }
-        }
-        .padding(AppConstants.Spacing.small)
-        .background(resolvedColor.opacity(0.2))
-        .cornerRadius(AppConstants.Sizes.cornerRadius)
-        .overlay {
-            RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                .stroke( getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray), lineWidth: 2)
-                .allowsHitTesting(false)
-                
-        }
-        .onTapGesture {
-            homeVModel.selectedRoutine = repeated
-            showingInspector.toggle()
-        }
+        }.activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
+            .onTapGesture {
+                homeVModel.selectedRoutine = repeated
+                showingInspector.toggle()
+            }
     }
-
+    
     // MARK: - Helpers
     private var resolvedColor: Color {
         Color(hex: repeated.colorHex) ?? .gray
@@ -234,26 +203,26 @@ fileprivate struct Repeated: View {
     private func toggleCompletion(for repeated: RoutineDataModel) {
         withAnimation {
             // Toggle the status of the repeated activity
-            let updatedStatus: ReminderStatus = repeated.status == .complete ? .pending : .complete
+            let updatedStatus: CompletionStatus = repeated.status == .complete ? .pending : .complete
             updateStatus(for: repeated, to: updatedStatus)
-
+            
             // Update the current day's activities
             updateCurrentDay(for: repeated)
-
+            
             // Save the updated context
             saveContext()
         }
     }
-
+    
     /// Updates the status of the given repeated activity.
     /// - Parameters:
     ///   - repeated: The `RoutineDataModel` to update.
     ///   - newStatus: The new `Status` to apply.
-    private func updateStatus(for repeated: RoutineDataModel, to newStatus: ReminderStatus) {
+    private func updateStatus(for repeated: RoutineDataModel, to newStatus: CompletionStatus) {
         // Ensure the activity's status is updated safely
         repeated.status = newStatus
     }
-
+    
     /// Updates the `currentDay` with the specified repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
     private func updateCurrentDay(for repeated: RoutineDataModel) {
@@ -275,13 +244,13 @@ fileprivate struct Repeated: View {
             createNewCurrentDay(with: repeated)
         }
     }
-
+    
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
     private func createNewCurrentDay(with repeated: RoutineDataModel) {
         // Get the current date
         let currentDate = Date()
-
+        
         // Create a new `EasyStride` instance
         let newDay = EasyStride(
             date: currentDate,
@@ -289,16 +258,16 @@ fileprivate struct Repeated: View {
             status: .neutral,
             dateMarked: currentDate
         )
-
+        
         // Add the repeated activity as an `ActivityEmoji`
         let actionActivity = ActivityEmoji(id: repeated.id, name: repeated.title.name)
         newDay.activities.append(actionActivity)
-
+        
         // Insert the new `EasyStride` into the model context
         modelContext.insert(newDay)
     }
-
-
+    
+    
     private func saveContext() {
         do {
             try modelContext.save()
@@ -309,18 +278,18 @@ fileprivate struct Repeated: View {
     }
 }
 
-// MARK: - Extensions
-private extension ReminderStatus {
-    var statusIcon: String {
-        self == .complete ? "checkmark.circle.fill" : "circle.fill"
-    }
-}
-
-private extension RoutineDataModel {
-//    var selectedDaysDescription: String {
-//        selectedDays.map(\.rawValue).joined(separator: ",")
-//    }
-}
 #Preview {
     
+}
+// MARK: - StatusIndicator
+/// A reusable component for displaying a status indicator.
+fileprivate struct StatusIndicator: View {
+    let color: Color
+    
+    var body: some View {
+        RoundedRectangle(cornerRadius: 10)
+            .fill(color)
+            .frame(width: 5)
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white, lineWidth: 1))
+    }
 }
