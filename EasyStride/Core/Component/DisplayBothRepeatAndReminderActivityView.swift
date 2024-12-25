@@ -1,6 +1,7 @@
 
 import SwiftUI
 import SwiftData
+import Lottie
 
 // MARK: - DisplayBothRepeatAndReminderActivityView
 /// A view to display repeated and reminder activities in a scrollable, draggable interface.
@@ -103,7 +104,8 @@ fileprivate struct Reminder: View {
     let currentDay: EasyStride?
     @Binding var showingInspector: Bool
     @Environment(\.modelContext) private var modelContext
-    
+    @State var playbackMode:LottiePlaybackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+    @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) {
             // Status Indicator
@@ -120,8 +122,12 @@ fileprivate struct Reminder: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             
             // Completion Checkbox
-            CheckBoxIconView(iconName: reminder.status)
-                .colorMultiply(reminder.status == .complete ? .green : .white)
+            CheckBoxIconView(iconName: reminder.status, size: true)
+                .checkBoxWithLottie(
+                    status: reminder.status,
+                    checkBoxSize: $checkBoxSize,
+                    playbackMode: $playbackMode
+                )
                 .onTapGesture { toggleCompletion(for: reminder) }
         }
         .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
@@ -140,6 +146,7 @@ fileprivate struct Reminder: View {
     private func toggleCompletion(for reminder: ReminderDataModel) {
         withAnimation {
             reminder.status = (reminder.status == .complete) ? .pending : .complete
+            playbackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
             saveContext()
         }
     }
@@ -161,7 +168,8 @@ fileprivate struct Repeated: View {
     let currentDay: EasyStride?
     @Binding var showingInspector: Bool
     @Environment(\.modelContext) private var modelContext
-    
+    @State var playbackMode:LottiePlaybackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+    @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
     var body: some View {
         HStack {
             // Status Indicator
@@ -183,9 +191,12 @@ fileprivate struct Repeated: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             
             // Completion Checkbox
-            CheckBoxIconView(iconName: repeated.status)
-                .colorMultiply(repeated.status == .complete ? .green : .white)
-                .overlay(Circle().stroke(Color.white, lineWidth: 2))
+            CheckBoxIconView(iconName: repeated.status, size: true)
+                .checkBoxWithLottie(
+                    status: repeated.status,
+                    checkBoxSize: $checkBoxSize,
+                    playbackMode: $playbackMode
+                )
                 .onTapGesture { toggleCompletion(for: repeated) }
         }.activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
             .onTapGesture {
@@ -205,7 +216,7 @@ fileprivate struct Repeated: View {
             // Toggle the status of the repeated activity
             let updatedStatus: CompletionStatus = repeated.status == .complete ? .pending : .complete
             updateStatus(for: repeated, to: updatedStatus)
-            
+            playbackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
             // Update the current day's activities
             updateCurrentDay(for: repeated)
             

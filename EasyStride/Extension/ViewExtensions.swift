@@ -2,6 +2,7 @@
 //
 
 import SwiftUI
+import Lottie
 
 // MARK: - View Extensions
 /// Extension to enhance the functionality of `View` with custom modifiers.
@@ -49,5 +50,19 @@ extension View {
                 )
             )
         }
+    
+    func checkBoxWithLottie(
+         status: CompletionStatus,
+         checkBoxSize: Binding<CGSize>,
+         playbackMode: Binding<LottiePlaybackMode>
+     ) -> some View {
+         self.modifier(
+             CheckBoxWithLottieModifier(
+                 status: status,
+                 checkBoxSize: checkBoxSize,
+                 playbackMode: playbackMode
+             )
+         )
+     }
     
 }

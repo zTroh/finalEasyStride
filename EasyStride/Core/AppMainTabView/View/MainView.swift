@@ -12,7 +12,7 @@ struct MainView: View {
     var body: some View {
         TabView(selection: $selection){
             Tab("Settings", systemImage: AppConstants.IconNames.settings,value: 3) {
-                ContentUnavailableView("Settings", systemImage: AppConstants.IconNames.settings, description: Text("Cooming soon!"))
+                SettingsView()
             }
             
             Tab("Awards", systemImage: AppConstants.IconNames.awards,value: 2) {

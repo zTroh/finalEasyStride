@@ -232,6 +232,7 @@
 				8BB168882CA9074600667D8F /* XCRemoteSwiftPackageReference "lottie-spm" */,
 				8B114A8D2CC3010A00C87445 /* XCRemoteSwiftPackageReference "MCEmojiPicker" */,
 				8B494EC32CCCB2C6003DE702 /* XCRemoteSwiftPackageReference "SwiftUI-Shimmer" */,
+				DAC7B0822D1BE34500548C54 /* XCRemoteSwiftPackageReference "lottie-ios" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8BC6AE652C9E6662004247AF /* Products */;
@@ -646,6 +647,14 @@
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 0.13.4;
+			};
+		};
+		DAC7B0822D1BE34500548C54 /* XCRemoteSwiftPackageReference "lottie-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-ios.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.5.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

@@ -2,6 +2,7 @@ import SwiftUI
 import Vortex
 import SwiftData
 import Shimmer
+import Lottie
 
 // MARK: - HomeView
 
@@ -31,6 +32,7 @@ struct HomeView: View {
     /// Indicates whether the inspector sheet is currently being shown.
     @State private var showingInspector: Bool = false
     @State private var animationDirection: Edge = .leading
+
     // MARK: - Body
     
     /// The main body of the `HomeView`.
@@ -854,7 +856,7 @@ fileprivate struct SettingIcon: View {
 /// A view for displaying a header message.
 ///
 /// The message is styled with padding and a white color for improved readability.
-fileprivate struct HeaderMessage: View {
+ fileprivate struct HeaderMessage: View {
     /// The message text to display in the header.
     let message: String
     
