@@ -36,7 +36,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                     // Render Routine Items
                     if !routines.isEmpty {
                         ForEach(routines) { item in
-                            Repeated(
+                            Routine(
                                 homeVModel: homeVModel,
                                 repeated: item,
                                 currentDay: currentDay,
@@ -153,7 +153,7 @@ fileprivate struct Reminder: View {
 }
 
 // MARK: - Repeated View
-fileprivate struct Repeated: View {
+fileprivate struct Routine: View {
     var homeVModel: HomeViewModel
     let repeated: RoutineDataModel
     let currentDay: EasyStride?
@@ -166,20 +166,7 @@ fileprivate struct Repeated: View {
             // Status Indicator
             StatusIndicator(color: .green)
             // Routine Details
-            VStack(alignment: .leading) {
-                MainTextView(title: repeated.title.name, color: .white)
-                    .lineLimit(2)
-                    .strikethrough(repeated.status == .complete)
-                    .padding(.bottom, AppConstants.Spacing.small)
-                // Pass a split version of `repeated.selectedDays` to the helper function
-                SubTextView(
-                    title: formatSelectedDays(repeated.selectedDays.split(separator: ",").map { String($0) }),
-                    color: .white
-                )
-                
-                SubTextView(title: getTime(from: repeated.time ?? Date()), color: .white)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            RoutineDetailsView(title: repeated.title.name, status: repeated.status, selectedDays: repeated.selectedDays, time: repeated.time)
             
             // Completion Checkbox
             CheckBoxIconView(iconName: repeated.status, size: true)
