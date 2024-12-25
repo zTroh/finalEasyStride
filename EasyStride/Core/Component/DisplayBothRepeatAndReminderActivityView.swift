@@ -111,16 +111,7 @@ fileprivate struct Reminder: View {
             // Status Indicator
             StatusIndicator(color: .purple)
             // Reminder Details
-            VStack(alignment: .leading) {
-                MainTextView(title: reminder.activities.name, color: .white)
-                    .lineLimit(2)
-                    .strikethrough(reminder.status == .complete)
-                    .padding(.bottom, AppConstants.Spacing.small)
-                SubTextView(title: getMonthAndYear(from: reminder.date), color: .white)
-                SubTextView(title: getTime(from: reminder.time ?? Date()), color: .white)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            
+            ReminderDetailsView(title: reminder.activities.name, status: reminder.status, date: reminder.date, time: reminder.time)
             // Completion Checkbox
             CheckBoxIconView(iconName: reminder.status, size: true)
                 .checkBoxWithLottie(
