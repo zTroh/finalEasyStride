@@ -8,6 +8,7 @@ import Lottie
 struct DisplayBothRepeatAndReminderActivityView: View {
     // MARK: - Properties
     var homeVModel: HomeViewModel
+    var mainVModel: MainModel
     let riminders: [ReminderDataModel]
     let routines: [RoutineDataModel]
     let currentDay: EasyStride?
