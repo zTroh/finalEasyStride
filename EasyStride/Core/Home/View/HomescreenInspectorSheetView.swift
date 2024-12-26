@@ -21,7 +21,7 @@ struct HomescreenInspectorSheetView: View {
     
     /// Represents the current day information.
     let currentDay: EasyStride?
-    
+    let activeActivityCount: Int
     /// Environment property for dismissing the current presentation.
     @Environment(\.presentationMode) var presentationMode
     
@@ -305,11 +305,19 @@ extension HomescreenInspectorSheetView {
     ///   - If a routine is selected, it is deleted from the context.
     /// - Note: Dismisses the presentation once the deletion is complete.
     private func deleteActivity() {
-        if let reminder = homeVModel.selectedReminder {
-            reminder.isDeleted = true
-            
-        } else if let routine = homeVModel.selectedRoutine {
-            routine.isDeleted = true
+        withAnimation {
+            if let reminder = homeVModel.selectedReminder {
+                reminder.isDeleted = true
+                if activeActivityCount == 1 {
+                    sidePosition = UIScreen.main.bounds.width
+                }
+                
+            } else if let routine = homeVModel.selectedRoutine {
+                routine.isDeleted = true
+                if activeActivityCount == 1 {
+                    sidePosition = UIScreen.main.bounds.width
+                }
+            }
         }
         saveContext()
         
@@ -340,5 +348,5 @@ enum IntrospectionActionButton: String {
 
 
 #Preview {
-    HomescreenInspectorSheetView(homeVModel: HomeViewModel(), currentDay: nil, sidePosition: .constant(0))
+    HomescreenInspectorSheetView(homeVModel: HomeViewModel(), currentDay: nil, activeActivityCount: 0, sidePosition: .constant(0))
 }

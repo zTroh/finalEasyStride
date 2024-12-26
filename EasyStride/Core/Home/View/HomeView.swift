@@ -63,7 +63,7 @@ struct HomeView: View {
         }
         // Sheet for InspectorView
         .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
-            HomescreenInspectorSheetView(homeVModel: homeVModel, currentDay: currentDay.first, sidePosition: $sidePosition)
+            HomescreenInspectorSheetView(homeVModel: homeVModel, currentDay: currentDay.first, activeActivityCount: (reminders.count + routines.count), sidePosition: $sidePosition)
                 .presentationDetents([.medium, .large]) // Customizable detents for sheet size
                 .presentationBackgroundInteraction(.automatic) // Allows interactions with background content
                 .presentationCompactAdaptation(.sheet) // Adapts to sheet presentation

@@ -73,9 +73,6 @@ struct HomescreenMainContentView: View {
                 }
             }
             .animation(.easeInOut, value: currentDay)
-            .onAppear {
-                sidePosition = UIScreen.main.bounds.width
-            }
             if !reminders.isEmpty || !routines.isEmpty {
                 grabberViews
             }
