@@ -74,32 +74,11 @@ struct HomeView: View {
         // Application lifecycle event handlers
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             // Handle actions when the app enters the background
-            guard let currentDay = currentDay.first else { return }
-            
-            if currentDay.activities.isEmpty && currentDay.activities.isEmpty && currentDay.status == Status.none {
-                modelContext.delete(currentDay)
-                print("why this shit happens")
-                do {
-                    try modelContext.save() // Save the changes.
-                    print("Context saved successfully!") // Log success message.
-                } catch {
-                    print("Failed to save context: \(error.localizedDescription)") // Log error details.
-                }
-            }
-            
-            
-            
+            handleAppDidEnterBackground()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            //            // Handle actions when the app becomes active
-            //            let userDefaults = UserDefaults.standard
-            //            let currentDate = Date()
-            //            // Check if there are saved messages for the current date in UserDefaults.
-            //            if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
-            //               Calendar.current.isDate(lastSavedDate, inSameDayAs: currentDate) {
-            //                return
-            //            }
-            //
+            // Handle actions when the app becomes active
+            handleAppDidBecomeActive()
         }
         // Cleanup when the view disappears
         .onDisappear {
@@ -170,7 +149,35 @@ extension HomeView {
             return .trailing
         }
     }
-    
+    // MARK: - Helper Methods
+    /// Handles the app entering the background.
+    private func handleAppDidEnterBackground() {
+        guard let currentDay = currentDay.first else { return }
+        if currentDay.activities.isEmpty && currentDay.activities.isEmpty && currentDay.status == Status.none {
+            modelContext.delete(currentDay)
+            print("why this shit happens")
+            do {
+                try modelContext.save() // Save the changes.
+                print("Context saved successfully!") // Log success message.
+            } catch {
+                print("Failed to save context: \(error.localizedDescription)") // Log error details.
+            }
+        }
+    }
+    /// Handles the app becoming active, checking for day changes and triggering data refresh if needed.
+    private func handleAppDidBecomeActive() {
+        let userDefaults = UserDefaults.standard
+        let currentDate = Date()
+        
+        // Check if the saved date matches the current date
+        if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+           Calendar.current.isDate(lastSavedDate, inSameDayAs: currentDate) {
+            return
+        }
+        
+        // Trigger data fetch or refresh logic
+        homeVModel.resetSelection()
+    }
 }
 
 /// A view for displaying a header message.
