@@ -7,22 +7,32 @@
 
 import SwiftUI
 
+// MARK: - CreateAllActivitiesView
+/// A view for managing the display of reminders with an animated toggle button.
 struct CreateAllActivitiesView: View {
-    @Binding var displayRemider: Bool
+    // MARK: - Properties
+    /// A binding property to toggle the visibility of reminders.
+    @Binding var displayReminder: Bool
+
+    // MARK: - Body
     var body: some View {
         VStack(alignment: .trailing, spacing: 30) {
-            Button{
+            // Button to toggle the `displayReminder` state with animation.
+            Button {
                 withAnimation {
-                    displayRemider.toggle()
+                    displayReminder.toggle()
                 }
             } label: {
-                HeaderIconView(iconName:"plus.circle.fill")
+                // Icon representation of the button.
+                HeaderIconView(iconName: "plus.circle.fill")
             }
-                
         }
     }
 }
 
+// MARK: - Preview
+/// Preview for the `CreateAllActivitiesView` to test its functionality.
 #Preview {
-    CreateAllActivitiesView(displayRemider: .constant(true))
+    // Preview with a bound `displayReminder` value.
+    CreateAllActivitiesView(displayReminder: .constant(true))
 }

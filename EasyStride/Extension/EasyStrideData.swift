@@ -7,44 +7,92 @@
 
 import SwiftUI
 
-
-
+// MARK: - EasyStride Predicates
 extension EasyStride {
-
+    /// Predicate to filter `EasyStride` items for the current day.
     static func currentPredicate() -> Predicate<EasyStride> {
-        // Get the start and end of the current day
+        // Get the start and end of the current day.
         let startOfDay = Calendar.current.startOfDay(for: Date.now)
         let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
 
         return #Predicate<EasyStride> { day in
+            // Include items with a date between the start and end of the current day.
             day.date >= startOfDay && day.date <= endOfDay
         }
     }
 
+    /// Predicate to filter `EasyStride` items for past days.
     static func pastPredicate() -> Predicate<EasyStride> {
         let startOfDay = Calendar.current.startOfDay(for: Date.now)
 
         return #Predicate<EasyStride> { day in
+            // Include items with a date earlier than the start of the current day.
             day.date < startOfDay
         }
     }
+
+    /// Predicate to fetch all deleted `EasyStride` items.
+    static func deletedItemsPredicate() -> Predicate<EasyStride> {
+        return #Predicate<EasyStride> { item in
+            // Include items marked as deleted.
+            item.isDeleted == true
+        }
+    }
 }
+
+// MARK: - ReminderDataModel Predicates
 extension ReminderDataModel {
+    /// Predicate to filter `ReminderDataModel` items for the current day.
     static func currentPredicate() -> Predicate<ReminderDataModel> {
-        // Get the start and end of the current day
+        // Get the start and end of the current day.
         let startOfDay = Calendar.current.startOfDay(for: Date())
         let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
 
         return #Predicate<ReminderDataModel> { day in
-            day.date >= startOfDay && day.date <= endOfDay
+            // Include items with a date between the start and end of the current day and not marked as deleted.
+            day.date >= startOfDay && day.date <= endOfDay && !day.isDeleted
         }
     }
 
+    /// Predicate to filter `ReminderDataModel` items for past days.
     static func pastPredicate() -> Predicate<ReminderDataModel> {
         let startOfDay = Calendar.current.startOfDay(for: Date())
 
         return #Predicate<ReminderDataModel> { day in
-            day.date < startOfDay
+            // Include items with a date earlier than the start of the current day and not marked as deleted.
+            day.date < startOfDay && !day.isDeleted
+        }
+    }
+
+    /// Predicate to fetch all deleted `ReminderDataModel` items.
+    static func deletedItemsPredicate() -> Predicate<ReminderDataModel> {
+        return #Predicate<ReminderDataModel> { item in
+            // Include items marked as deleted.
+            item.isDeleted == true
+        }
+    }
+}
+
+// MARK: - RoutineDataModel Predicates
+extension RoutineDataModel {
+    /// Predicate to filter `RoutineDataModel` items for the current day of the week and ensure `isDeleted` is false.
+    static func currentDayPredicate() -> Predicate<RoutineDataModel> {
+        // Get the current day of the week as an integer (Sunday = 1, ..., Saturday = 7).
+        let calendar = Calendar.current
+        let currentWeekday = calendar.component(.weekday, from: Date())
+        let currentWeekdayString = "\(currentWeekday)" // Convert to string for comparison
+
+        return #Predicate<RoutineDataModel> { routine in
+            // Include routines where the current weekday is in `selectedDays` and the routine is not deleted.
+            routine.selectedDays.contains(currentWeekdayString) && routine.isDeleted == false
+        }
+    }
+
+    /// Predicate to fetch all deleted `RoutineDataModel` items.
+    static func deletedItemsPredicate() -> Predicate<RoutineDataModel> {
+        return #Predicate<RoutineDataModel> { routine in
+            // Include routines marked as deleted.
+            routine.isDeleted == true
         }
     }
 }

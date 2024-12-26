@@ -50,7 +50,7 @@ struct ReminderView: View {
                             SubTextView(title: getTime(from: reminder.time ?? Date()),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        CheckBoxIconView(iconName:  reminder.status == .complete ? "checkmark.circle.fill" : "circle.fill")
+                        CheckBoxIconView(iconName:  reminder.status)
                             .colorMultiply(reminder.status == .complete ? Color.green : Color.white)
                             .overlay{
                                 Circle()

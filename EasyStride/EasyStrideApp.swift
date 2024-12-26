@@ -1,23 +1,25 @@
-//
-//  EasyStrideApp.swift
-//  EasyStride
-//
-//  Created by Dennis Lurlay on 9/20/24.
-//
 
 import SwiftUI
 import SwiftData
 
+// MARK: - App Entry Point
 @main
 struct EasyStrideApp: App {
-    // MARK: - Persistence Controller
-    /// Shared instance of the persistence controller for Core Data management.
-//    let persistenceController = PersistenceController.shared
+    // MARK: Model Container Initialization
+    private let modelContainer: ModelContainer = {
+        do {
+            return try MigrationManager.createModelContainer()
+        } catch {
+            fatalError("Failed to initialize ModelContainer: \(error)")
+        }
+    }()
+
+    @State private var viewVisible = true
+    private let migrationManager = MigrationManager()
     @State private var settingsViewModel = SettingViewModel()
     @State private var historyVModel = HistoryViewModel()
     @AppStorage(AppConstants.UserDefault.AppStorage.hasSeenOnboarding) var hasSeenOnboarding: Bool = false
     @State private var testing = false
-    @State private var viewVisible = true
     var body: some Scene {
         WindowGroup {
             Group {
@@ -35,9 +37,21 @@ struct EasyStrideApp: App {
                     }
                 }
             }
-            .modelContainer(for: [EasyStride.self,ReminderDataModel.self,RoutineDataModel.self ])
-            .preferredColorScheme(.dark)
+            .environment(\.modelContext, modelContainer.mainContext)
+            .onAppear {
+                performMigrations()
+            }
         }
-        
+    }
+
+    // MARK: Perform Migrations
+    private func performMigrations() {
+        let targetSchemaVersion = 2 // Update to latest version
+        do {
+            try migrationManager.performMigration(to: targetSchemaVersion, context: modelContainer.mainContext)
+        } catch {
+            print("Migration failed: \(error)")
+        }
     }
 }
+

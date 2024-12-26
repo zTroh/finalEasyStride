@@ -2,6 +2,7 @@
 //
 
 import SwiftUI
+import Lottie
 
 // MARK: - View Extensions
 /// Extension to enhance the functionality of `View` with custom modifiers.
@@ -27,4 +28,41 @@ extension View {
     func customButtonStyle(color: Color?, backGroundColor: Color?) -> some View {
         self.modifier(CustomButtonModifier(color: color, backGroundColor: backGroundColor))
         }
+    
+    
+    
+    // MARK: - View Extension
+    /// Adds a `.backgroundWithOverlay` modifier to `View`.
+        func activityBackgroundWithOverlay(
+            resolvedColor: Color,
+            cornerRadius: CGFloat = AppConstants.Sizes.cornerRadius,
+            strokeColor: Color,
+            strokeWidth: CGFloat = 2,
+            opacity: Double = 0.2
+        ) -> some View {
+            modifier(
+                ActivityBackgroundWithOverlayModifier(
+                    resolvedColor: resolvedColor,
+                    cornerRadius: cornerRadius,
+                    strokeColor: strokeColor,
+                    strokeWidth: strokeWidth,
+                    opacity: opacity
+                )
+            )
+        }
+    
+    func checkBoxWithLottie(
+         status: CompletionStatus,
+         checkBoxSize: Binding<CGSize>,
+         playbackMode: Binding<LottiePlaybackMode>
+     ) -> some View {
+         self.modifier(
+             CheckBoxWithLottieModifier(
+                 status: status,
+                 checkBoxSize: checkBoxSize,
+                 playbackMode: playbackMode
+             )
+         )
+     }
+    
 }

@@ -13,7 +13,7 @@ class CreateReminderViewModel {
     //    var isDateSelected = false
     var selectedDate: Date = Date() // Holds selected date
     var selectedTime: Date = Date() // Holds selected time
-    var selectedStatus:ReminderStatus = .pending
+    var selectedStatus:CompletionStatus = .pending
     var selectedDays: Set<DayOfWeek> = [] // Holds
     var isEditing = false
     var editingIndex: Int?

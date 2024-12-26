@@ -1,0 +1,296 @@
+//
+//  HomescreenMainContentView.swift
+//  EasyStride
+//
+//  Created by Zlanny on 12/25/24.
+//
+
+import SwiftUI
+
+
+/// A View representing the main content area of the `HomeView`.
+/// It manages the display of reminders and repeated tasks, along with animations and gestures.
+struct HomescreenMainContentView: View {
+    // MARK: - Properties
+    
+    /// Query for fetching the current day's EasyStride data.
+    let currentDay: [EasyStride]
+    let reminders: [ReminderDataModel]
+    let routines: [RoutineDataModel]
+    /// Environment object for accessing application settings.
+    @Environment(SettingViewModel.self) private var settingVModel
+    
+    /// Access to the SwiftData context.
+    @Environment(\.modelContext) private var modelContext
+    
+    /// Home view model for managing application state.
+    var homeVModel: HomeViewModel
+    
+    /// Binding to control the display of the inspector sheet.
+    @Binding var showingInspector: Bool
+    
+    /// Array to track animation states for scaling, offsetting, and visibility.
+    @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
+    
+    /// Position of the content area when dragged.
+    @Binding var sidePosition: CGFloat
+    
+    /// Offset for drag gestures.
+    @State private var dragOffset: CGSize = .zero
+
+    
+    // MARK: - Body
+    var body: some View {
+        ZStack {
+            VStack {
+                // Display reminders and repeated tasks.
+                if sidePosition == 0 {
+                    let currentDay = currentDay.first
+                    
+                    DisplayBothRepeatAndReminderActivityView(
+                        homeVModel: homeVModel,
+                        riminders: reminders, routines: routines,
+                        currentDay: currentDay,
+                        dragOffset: $dragOffset, sidePosition: $sidePosition,
+                        showingInspector: $showingInspector
+                    )
+                } else {
+                    Spacer()
+                }
+                
+                // Show the answer status or icon row.
+                if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
+                    AnswerStatus(
+                        image: homeVModel.convert(dayStatus: status),
+                        color: settingVModel.returnStatusColor(dayStatus: status),
+                        sidePosition: sidePosition
+                    )
+                    .onTapGesture { handleStatusTap() }
+                    Spacer()
+                } else {
+                    Spacer()
+                    iconRowView
+                }
+            }
+            .animation(.easeInOut, value: currentDay)
+            .onAppear {
+                sidePosition = UIScreen.main.bounds.width
+            }
+            if !reminders.isEmpty || !routines.isEmpty {
+                grabberViews
+            }
+        }
+    }
+
+    // MARK: - Subviews
+    
+    /// A row of icons with animated appearance.
+    private var iconRowView: some View {
+        HStack {
+            ForEach(0..<animationStates.count, id: \.self) { index in
+                imageView(for: index)
+                if index < animationStates.count - 1 {
+                    Spacer()
+                }
+            }
+        }
+        .padding(.horizontal)
+        .onAppear { startAnimationSequence() }
+    }
+    
+    /// Displays draggable grabber views for left and right interactions.
+    private var grabberViews: some View {
+        Group {
+            if sidePosition != 0 {
+                GrabberView()
+                    .position(x: 20, y: UIScreen.main.bounds.height / 2)
+                    .onTapGesture { resetSidePosition() }
+                
+                GrabberView()
+                    .position(x: UIScreen.main.bounds.width - 20, y: UIScreen.main.bounds.height / 2)
+                    .onTapGesture { resetSidePosition() }
+            }
+        }
+    }
+    
+    /// Generates an image view for the icon row based on animation states.
+    private func imageView(for index: Int) -> some View {
+        let status: Status = index == 0 ? .checked : (index == 1 ? .xmark : .neutral)
+        let (scale, offset, isVisible) = animationStates[index]
+        
+        return Group {
+            if isVisible {
+                Button {
+                    withAnimation {
+                        saveEasyStride(dayStatus: status)
+                        sidePosition = UIScreen.main.bounds.width
+                    }
+                } label: {
+                    ScalableImageView(
+                        imageName: homeVModel.convert(dayStatus: status),
+                        baseSize: UIDevice.current.userInterfaceIdiom == .phone ? 80 : 120,
+                        sizeMultiplier: 1.5,
+                        maxSize: UIDevice.current.userInterfaceIdiom == .phone ? 100 : 200
+                    )
+                    .scaleEffect(scale)
+                    .shadowModifier(radius: 3, xy: 3)
+                    .offset(y: offset)
+                    .transition(.scale)
+                    .foregroundStyle(settingVModel.returnStatusColor(dayStatus: status))
+                }
+            }
+        }
+        .foregroundColor(.white)
+    }
+    
+    // MARK: - Actions
+    
+    /// Handles tapping on the status view.
+    private func handleStatusTap() {
+        withAnimation {
+            resetAnimationStates()
+            changeStatus()
+        }
+    }
+    
+    /// Resets the animation states for the icon row view.
+    private func resetAnimationStates() {
+        animationStates = Array(repeating: (3.0, -300, false), count: 3)
+    }
+    
+    /// Saves an `EasyStride` item with the given status.
+    private func saveEasyStride(dayStatus: Status) {
+        guard let currentDay = currentDay.first else {
+            createNewEasyStride(with: dayStatus)
+            return
+        }
+        updateExistingEasyStride(currentDay, with: dayStatus)
+    }
+    
+    /// Creates a new `EasyStride` entry with the given status.
+    private func createNewEasyStride(with dayStatus: Status) {
+        let currentDate = Date()
+        let newItem = EasyStride(
+            date: currentDate,
+            dayOfMonth: Calendar.current.component(.day, from: currentDate),
+            status: dayStatus,
+            dateMarked: currentDate
+        )
+        modelContext.insert(newItem)
+        saveContext()
+    }
+    
+    /// Updates an existing `EasyStride` entry with the given status.
+    private func updateExistingEasyStride(_ existingDay: EasyStride, with dayStatus: Status) {
+        existingDay.status = dayStatus
+        saveContext()
+    }
+    
+    /// Changes the status of the current day to `.none`.
+    private func changeStatus() {
+        withAnimation {
+            currentDay.first?.status = Status.none
+        }
+        saveContext()
+    }
+    
+    /// Resets the side position to zero, returning the content to its default location.
+    private func resetSidePosition() {
+        withAnimation(.spring()) {
+            sidePosition = 0
+            dragOffset = .zero
+        }
+    }
+    
+    /// Starts the animation sequence for the icon row.
+    private func startAnimationSequence() {
+        let delays: [Double] = [0.2, 0.4, 0.6]
+        
+        for index in delays.indices {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delays[index]) {
+                withAnimation {
+                    animationStates[index].visible = true
+                }
+                withAnimation(.easeIn(duration: 0.5)) {
+                    animationStates[index].scale = 1.0
+                    animationStates[index].offset = 0
+                }
+            }
+        }
+    }
+    
+    /// Saves changes to the SwiftData context.
+    private func saveContext() {
+        do {
+            try modelContext.save()
+            print("Context saved successfully!")
+        } catch {
+            print("Failed to save context: \(error.localizedDescription)")
+        }
+    }
+
+}
+
+/// A draggable grabber view displayed at the edges of the screen.
+///
+/// This view displays a vertical stack of characters (e.g., "Tap") and is styled
+/// with a translucent background. It's typically used for drag-and-drop interactions.
+fileprivate struct GrabberView: View {
+    /// The text displayed in the grabber view, shown vertically.
+    let activityText = "Tap"
+    
+    var body: some View {
+        VStack {
+            // Display each character of `activityText` as a separate Text view.
+            ForEach(Array(activityText), id: \.self) { text in
+                Text(String(text))
+            }
+        }
+        .frame(width: 35) // Fixed width for the grabber.
+        .padding()
+        .background(.ultraThinMaterial) // Use a translucent material for styling.
+        .cornerRadius(10) // Rounded corners for aesthetics.
+        .offset(y: -200) // Position adjustment for placement on the screen.
+    }
+}
+/// A scalable image view for displaying the current status.
+///
+/// This view adapts its size based on the screen type (iPhone or iPad) and the position
+/// of the view. It also applies shadow effects for enhanced visual appeal.
+fileprivate struct AnswerStatus: View {
+    /// The name of the image to display.
+    let image: String
+    
+    /// The color to apply to the image.
+    let color: Color
+    
+    /// The position of the view, affecting its size and placement.
+    let sidePosition: CGFloat
+    
+    var body: some View {
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            // iPhone layout: Smaller base and maximum sizes.
+            ScalableImageView(
+                imageName: image,
+                baseSize: sidePosition == 0 ? 150 : 200,
+                sizeMultiplier: 2.0,
+                maxSize: sidePosition == 0 ? 200 : 250
+            )
+            .foregroundColor(color) // Apply the specified color.
+            .shadowModifier(radius: 10, xy: 5) // Add a shadow for depth.
+        } else {
+            // iPad layout: Larger base and maximum sizes.
+            ScalableImageView(
+                imageName: image,
+                baseSize: sidePosition == 0 ? 200 : 250,
+                sizeMultiplier: 2.0,
+                maxSize: sidePosition == 0 ? 250 : 300
+            )
+            .foregroundColor(color) // Apply the specified color.
+            .shadowModifier(radius: 10, xy: 5) // Add a shadow for depth.
+        }
+    }
+}
+//#Preview {
+//    HomescreenMainContentView(currentDay: [EasyStride], reminders: <#[ReminderDataModel]#>, routines: <#[RoutineDataModel]#>, homeVModel: <#HomeViewModel#>, showingInspector: <#Binding<Bool>#>, sidePosition: <#Binding<CGFloat>#>)
+//}

@@ -1,0 +1,25 @@
+//
+//  SubNavigationCloseButtonView.swift
+//  EasyStride
+//
+//  Created by Zlanny on 12/26/24.
+//
+
+import SwiftUI
+/// A close button for the navigation toolbar.
+struct SubNavigationCloseButtonView: View {
+    @Binding var presentationMode: PresentationMode
+    var color: Color?
+    var body: some View {
+        Button {
+            $presentationMode.wrappedValue.dismiss()
+        } label: {
+            SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: (color != nil) ? color : .white)
+        }
+    }
+}
+
+//#Preview {
+//    var presentationMode: PresentationMode
+//    SubNavigationCloseButtonView(presentationMode: .constant(), rouitne: nil, reminder: nil)
+//}

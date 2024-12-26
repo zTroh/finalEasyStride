@@ -12,13 +12,13 @@ struct HistoryView: View {
     @State private var historyVModel = HistoryViewModel() // ViewModel for managing home view state
     @Environment(\.modelContext) private var modelContext // Access to SwiftData context
     @Query private var easyStrides: [EasyStride]
-    @State private var navPage: NagivationPage = .week
+    @State private var navPage: CalendarNagivationPage = .week
     @State private var showTaskViewSheet = false
     var body: some View {
         ZStack {
             BackgroundColor()
             VStack {
-                NavePageView(navPage: $navPage)
+                CalendarNavePageView(navPage: $navPage)
                 if navPage == .week {
                     InfiniteWeeklyView(selectedDay: $historyVModel.selectedDay, weekStart: $historyVModel.weekStart, currentWeekOffset: $historyVModel.currentWeekOffset)
                         .transition(.scale(scale: 0.1, anchor: .center).combined(with: .opacity))
@@ -72,7 +72,7 @@ struct HistoryView: View {
             }
         }
         .overlay(
-            CreateAllActivitiesView(displayRemider: $showTaskViewSheet)
+            CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
                 .padding(),
             alignment: .bottomTrailing
             
@@ -172,7 +172,7 @@ struct InfiniteWeeklyView: View {
                                             SubTextView(title: getTime(from: reminder.time ?? Date()),color: Color.white)
                                         }
                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                        CheckBoxIconView(iconName:  reminder.status == .complete ? "checkmark.circle.fill" : "circle.fill")
+                                        CheckBoxIconView(iconName:  reminder.status)
                                             .colorMultiply(reminder.status == .complete ? Color.green : Color.white)
                                                 .onTapGesture {
                                                     withAnimation {
@@ -627,7 +627,7 @@ struct MonthView: View {
                                                             SubTextView(title: getTime(from: reminder.time ?? Date()),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                                                         }
                                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                                        CheckBoxIconView(iconName:  reminder.status == .complete ? "checkmark.circle.fill" : "circle.fill")
+                                                        CheckBoxIconView(iconName:  reminder.status)
                                                                 .colorMultiply(reminder.status == .complete ? getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray) : Color.gray)
                                                                 .onTapGesture {
                                                                     withAnimation {

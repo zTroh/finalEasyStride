@@ -1,161 +1,147 @@
-//
-//  DisplayBothRepeatAndReminderActivityView.swift
-//  EasyStride
-//
-//  Created by Dennis Lurlay on 10/22/24.
-//
+
 import SwiftUI
 import SwiftData
+import Lottie
 
+// MARK: - DisplayBothRepeatAndReminderActivityView
+/// A view to display repeated and reminder activities in a scrollable, draggable interface.
 struct DisplayBothRepeatAndReminderActivityView: View {
-    @Query private var repeateds: [RoutineDataModel]
-    @Query private var riminders: [ReminderDataModel]
-    let currentDay:EasyStride?
+    // MARK: - Properties
+    var homeVModel: HomeViewModel
+    let riminders: [ReminderDataModel]
+    let routines: [RoutineDataModel]
+    let currentDay: EasyStride?
     @Binding var dragOffset: CGSize
     @Binding var sidePosition: CGFloat
-    @Binding  var showingInspector: Bool
+    @Binding var showingInspector: Bool
     @State private var isDragging = false
-    @State private var isOffScreen: Bool = true // Determines if the view starts off screen
-//    let height: CGFloat
-
-    init(currentDay: EasyStride?, sidePosition:Binding<CGFloat>, dragOffset:Binding<CGSize>,showingInspector: Binding<Bool>) {
-        
-        self._riminders = Query(filter: ReminderDataModel.currentPredicate())
-        self.currentDay = currentDay
-        self._sidePosition = sidePosition
-        self._dragOffset = dragOffset
-        self._showingInspector = showingInspector
-
-//        self.height = height
-    }
+    @State private var isOffScreen: Bool = true // Determines if the view starts off-screen.
+    
+    // MARK: - Body
     var body: some View {
         ZStack {
-            // Main Content that can be dragged
-            List {
-                VStack {
+            ScrollView {
+                LazyVStack {
+                    // Render Reminder Items
                     if !riminders.isEmpty {
                         ForEach(riminders) { item in
-                            ZStack {
-                                Reminder(reminder: item, currentDay: currentDay, showingInspector: $showingInspector)
-                            }
+                            Reminder(
+                                homeVModel: homeVModel,
+                                reminder: item,
+                                currentDay: currentDay,
+                                showingInspector: $showingInspector
+                            )
                         }
                     }
-                    if !repeateds.isEmpty {
-                        ForEach(filterTeasks) { item in
-                            ZStack {
-                                Repeated(repeated: item, currentDay: currentDay, showingInspector: $showingInspector)
-                            }
+                    // Render Routine Items
+                    if !routines.isEmpty {
+                        ForEach(routines) { item in
+                            Routine(
+                                homeVModel: homeVModel,
+                                repeated: item,
+                                currentDay: currentDay,
+                                showingInspector: $showingInspector
+                            )
                         }
                     }
                 }
-                .listRowBackground(Color.clear)
+                .padding(.horizontal)
             }
-            .listStyle(.grouped)
-            .scrollContentBackground(.hidden)
-            .listRowSeparator(.hidden)
-            .offset(x: isOffScreen ? UIScreen.main.bounds.width : dragOffset.width + sidePosition) // Start off-screen if arrays are empty
-            .gesture(
-                DragGesture()
-                    .onChanged { gesture in
-                        dragOffset = gesture.translation
-                        isDragging = true
-                    }
-                    .onEnded { gesture in
-                        withAnimation(.spring()) {
-                            let dragThreshold: CGFloat = 150
-                            
-                            if dragOffset.width > dragThreshold {
-                                // Move completely off-screen to the right
-                                sidePosition = UIScreen.main.bounds.width
-                            } else if dragOffset.width < -dragThreshold {
-                                // Move completely off-screen to the left
-                                sidePosition = -UIScreen.main.bounds.width
-                            } else {
-                                // If drag was small, snap back to the center
-                                sidePosition = 0
-                            }
-                            dragOffset = .zero
-                            isDragging = false
-                        }
-                    }
-            )
+            .offset(x: isOffScreen ? UIScreen.main.bounds.width : dragOffset.width + sidePosition)
+            .gesture(dragGesture)
             .shadow(radius: isDragging ? 10 : 5)
-            .onAppear {
-                // Start the view off-screen if both arrays are empty
-                if repeateds.isEmpty && riminders.isEmpty {
-                    isOffScreen = true
-                } else {
-                    isOffScreen = false
-                }
-            }.onChange(of: repeateds.isEmpty || riminders.isEmpty, { oldValue, newValue in
+            .onAppear(perform: evaluateOffScreenState)
+            .onChange(of: routines.isEmpty || riminders.isEmpty) {
                 withAnimation {
-                    isOffScreen = newValue
+                    isOffScreen = routines.isEmpty && riminders.isEmpty
                 }
-            })
+            }
         }
-        
     }
-    private var filterTeasks: [RoutineDataModel] {
-        let currentDayOfWeek = DayOfWeek.currentDayOfWeek()
-        return repeateds.filter({$0.forPredicate.contains(currentDayOfWeek)})
+    
+    
+    // MARK: - Gesture
+    /// Handles drag gestures to update position.
+    private var dragGesture: some Gesture {
+        DragGesture()
+            .onChanged { gesture in
+                dragOffset = gesture.translation
+                isDragging = true
+            }
+            .onEnded { _ in
+                withAnimation(.spring()) {
+                    if abs(dragOffset.width) > 150 {
+                        sidePosition = dragOffset.width > 0
+                        ? UIScreen.main.bounds.width
+                        : -UIScreen.main.bounds.width
+                    } else {
+                        sidePosition = 0
+                    }
+                    dragOffset = .zero
+                    isDragging = false
+                }
+            }
     }
-
+    
+    // MARK: - Helpers
+    /// Evaluates if the view should start off-screen.
+    private func evaluateOffScreenState() {
+        isOffScreen = routines.isEmpty && riminders.isEmpty
+    }
+    
+    /// Updates the off-screen state when data changes.
+    private func updateOffScreenState(_: Bool) {
+        withAnimation {
+            isOffScreen = routines.isEmpty && riminders.isEmpty
+        }
+    }
 }
 
-
-
+// MARK: - Reminder View
 fileprivate struct Reminder: View {
-    
-    @State private var homeVModel = HomeViewModel() //
-    @Environment(\.modelContext) private var modelContext
+    var homeVModel: HomeViewModel
     let reminder: ReminderDataModel
     let currentDay: EasyStride?
-    @Binding  var showingInspector: Bool
+    @Binding var showingInspector: Bool
+    @Environment(\.modelContext) private var modelContext
+    @State var playbackMode:LottiePlaybackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+    @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
     var body: some View {
-        HStack(spacing: 20) {
-            RoundedRectangle(cornerRadius: 10)
-                .fill(.purple)
-                .frame(width: 10)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(Color.white, lineWidth: 2)
-                }
-            VStack(alignment: .leading) {
-                MainTextView(title: reminder.activities.name,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                    .lineLimit(2)
-                    .strikethrough(reminder.status == .complete ? true : false)
-                SubTextView(title: getMonthAndYear(from: reminder.date),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                SubTextView(title: getTime(from: reminder.time ?? Date()),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .onTapGesture {
-                homeVModel.selectedReminder = reminder
-                showingInspector.toggle()
-            }
-            CheckBoxIconView(iconName:  reminder.status == .complete ? "checkmark.circle.fill" : "circle.fill")
-                    .colorMultiply(reminder.status == .complete ? getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray) : Color.gray)
-                    .onTapGesture {
-                        withAnimation {
-                            complate(reminder)
-                        }
-                    }
+        HStack(spacing: AppConstants.Spacing.small) {
+            // Status Indicator
+            StatusIndicator(color: .purple)
+            // Reminder Details
+            ReminderDetailsView(title: reminder.activities.name, status: reminder.status, date: reminder.date, time: reminder.time)
+            // Completion Checkbox
+            CheckBoxIconView(iconName: reminder.status, size: true)
+                .checkBoxWithLottie(
+                    status: reminder.status,
+                    checkBoxSize: $checkBoxSize,
+                    playbackMode: $playbackMode
+                )
+                .onTapGesture { toggleCompletion(for: reminder) }
         }
-        .padding(10)
-        .background(Color(hex: reminder.colorHex) ?? Color.gray)
-        .cornerRadius(AppConstants.Sizes.cornerRadius)
-    }
-    func complate(_ reminder: ReminderDataModel) {
-        if reminder.status == .complete {
-            let newItem = reminder
-            newItem.status = .pending
-        } else {
-            let newItem = reminder
-            newItem.status = .complete
-            
+        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+        
+        .onTapGesture {
+            homeVModel.selectedReminder = reminder
+            showingInspector.toggle()
         }
-        saveContext()
     }
-    // Save the context after any changes
+    
+    // MARK: - Helpers
+    private var resolvedColor: Color {
+        Color(hex: reminder.colorHex) ?? .gray
+    }
+    
+    private func toggleCompletion(for reminder: ReminderDataModel) {
+        withAnimation {
+            reminder.status = (reminder.status == .complete) ? .pending : .complete
+            playbackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+            saveContext()
+        }
+    }
+    
     private func saveContext() {
         do {
             try modelContext.save()
@@ -166,87 +152,111 @@ fileprivate struct Reminder: View {
     }
 }
 
-fileprivate struct Repeated: View {
-    @State private var homeVModel = HomeViewModel() //
-    @Environment(\.modelContext) private var modelContext
+// MARK: - Repeated View
+fileprivate struct Routine: View {
+    var homeVModel: HomeViewModel
     let repeated: RoutineDataModel
     let currentDay: EasyStride?
-    @Binding  var showingInspector: Bool
+    @Binding var showingInspector: Bool
+    @Environment(\.modelContext) private var modelContext
+    @State var playbackMode:LottiePlaybackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+    @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
     var body: some View {
-        HStack() {
-            RoundedRectangle(cornerRadius: 10)
-                .fill(.green)
-                .frame(width: 10)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(Color.white, lineWidth: 2)
-                }
-                
-            VStack(alignment: .leading) {
-                MainTextView(title: repeated.title.name,color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
-                    .lineLimit(2)
-                    .strikethrough(repeated.status == .complete ? true : false)
-                SubTextView(title: repeated.selectedDays.map { $0.rawValue }.joined(separator: ", "),color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
-                SubTextView(title: getTime(from: repeated.time ?? Date()),color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        HStack {
+            // Status Indicator
+            StatusIndicator(color: .green)
+            // Routine Details
+            RoutineDetailsView(title: repeated.title.name, status: repeated.status, selectedDays: repeated.selectedDays, time: repeated.time)
+            
+            // Completion Checkbox
+            CheckBoxIconView(iconName: repeated.status, size: true)
+                .checkBoxWithLottie(
+                    status: repeated.status,
+                    checkBoxSize: $checkBoxSize,
+                    playbackMode: $playbackMode
+                )
+                .onTapGesture { toggleCompletion(for: repeated) }
+        }.activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
             .onTapGesture {
-                
                 homeVModel.selectedRoutine = repeated
                 showingInspector.toggle()
             }
-            CheckBoxIconView(iconName:  repeated.status == .complete ? "checkmark.circle.fill" : "circle.fill")
-                .colorMultiply(repeated.status == .complete ? Color.green : Color.white)
-                .overlay{
-                    Circle()
-                        .stroke(Color.white, lineWidth: 2)
-                }
-                    .onTapGesture {
-                        withAnimation {
-                            complate(repeated)
-                            
-                        }
-                    }
-        }
-        .padding(10)
-        .background(Color(hex: repeated.colorHex) ?? Color.gray)
-        .cornerRadius(AppConstants.Sizes.cornerRadius)
-        
     }
-    func complate(_ reminder: RoutineDataModel) {
-        
-        if reminder.status == .complete {
-            let newItem = reminder
-            newItem.status = .pending
-            if let currentDay = currentDay {
-                let newCurrentDay = currentDay
-                newCurrentDay.activities.removeAll(where: {$0.id == reminder.id})
+    
+    // MARK: - Helpers
+    private var resolvedColor: Color {
+        Color(hex: repeated.colorHex) ?? .gray
+    }
+    /// Toggles the completion status of a repeated activity and updates the current day accordingly.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func toggleCompletion(for repeated: RoutineDataModel) {
+        withAnimation {
+            // Toggle the status of the repeated activity
+            let updatedStatus: CompletionStatus = repeated.status == .complete ? .pending : .complete
+            updateStatus(for: repeated, to: updatedStatus)
+            playbackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+            // Update the current day's activities
+            updateCurrentDay(for: repeated)
+            
+            // Save the updated context
+            saveContext()
+        }
+    }
+    
+    /// Updates the status of the given repeated activity.
+    /// - Parameters:
+    ///   - repeated: The `RoutineDataModel` to update.
+    ///   - newStatus: The new `Status` to apply.
+    private func updateStatus(for repeated: RoutineDataModel, to newStatus: CompletionStatus) {
+        // Ensure the activity's status is updated safely
+        repeated.status = newStatus
+    }
+    
+    /// Updates the `currentDay` with the specified repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func updateCurrentDay(for repeated: RoutineDataModel) {
+        // Ensure the current day exists
+        if let currentDay = currentDay {
+            // Handle case when the repeated activity is marked as pending
+            if repeated.status == .pending {
+                // Remove the activity from the current day's activities
+                currentDay.activities.removeAll { $0.id == repeated.id }
             } else {
-                let currentDate = Date()
-                let item = EasyStride(date: currentDate, dayOfMonth: Calendar.current.component(.day, from: currentDate), status: Status.neutral, dateMarked: currentDate)
-                let actionActivity = ActivityEmoji(id: newItem.id, name: newItem.title.name)
-                item.activities.append(actionActivity)
+                // Add the activity to the current day's activities if marked as complete
+                let activityEmoji = ActivityEmoji(id: repeated.id, name: repeated.title.name)
+                if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
+                    currentDay.activities.append(activityEmoji)
+                }
             }
-           
-
         } else {
-            let newItem = reminder
-            newItem.status = .complete
-            if let currentDay = currentDay {
-                let actionActivity = ActivityEmoji(id: newItem.id, name: newItem.title.name)
-                currentDay.activities.append(actionActivity)
-                print("found it complate not new")
-            }else {
-                let currentDate = Date()
-                let item = EasyStride(date: currentDate, dayOfMonth: Calendar.current.component(.day, from: currentDate), status: Status.neutral, dateMarked: currentDate)
-                let actionActivity = ActivityEmoji(id: newItem.id, name: newItem.title.name)
-                item.activities.append(actionActivity)
-                print("complate")
-            }
+            // Handle case when there is no `currentDay`
+            createNewCurrentDay(with: repeated)
         }
-        saveContext()
     }
-    // Save the context after any changes
+    
+    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func createNewCurrentDay(with repeated: RoutineDataModel) {
+        // Get the current date
+        let currentDate = Date()
+        
+        // Create a new `EasyStride` instance
+        let newDay = EasyStride(
+            date: currentDate,
+            dayOfMonth: Calendar.current.component(.day, from: currentDate),
+            status: .neutral,
+            dateMarked: currentDate
+        )
+        
+        // Add the repeated activity as an `ActivityEmoji`
+        let actionActivity = ActivityEmoji(id: repeated.id, name: repeated.title.name)
+        newDay.activities.append(actionActivity)
+        
+        // Insert the new `EasyStride` into the model context
+        modelContext.insert(newDay)
+    }
+    
+    
     private func saveContext() {
         do {
             try modelContext.save()
@@ -257,6 +267,18 @@ fileprivate struct Repeated: View {
     }
 }
 
-//#Preview {
-//    DisplayBothRepeatAndReminderActivityView()
-//}
+#Preview {
+    
+}
+// MARK: - StatusIndicator
+/// A reusable component for displaying a status indicator.
+fileprivate struct StatusIndicator: View {
+    let color: Color
+    
+    var body: some View {
+        RoundedRectangle(cornerRadius: 10)
+            .fill(color)
+            .frame(width: 5)
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white, lineWidth: 1))
+    }
+}
