@@ -19,7 +19,7 @@ struct HomescreenMainContentView: View {
     let routines: [RoutineDataModel]
     /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel
-    
+    @Environment(MainViewModel.self)  var mainVModel: MainViewModel
     /// Access to the SwiftData context.
     @Environment(\.modelContext) private var modelContext
     
@@ -120,7 +120,8 @@ struct HomescreenMainContentView: View {
                 Button {
                     withAnimation {
                         saveEasyStride(dayStatus: status)
-                        sidePosition = UIScreen.main.bounds.width
+                        autoComplateAllCurrentActivities(dayStatus: status)
+                        autoDeSelectAllCurrentActivities(dayStatus: status)
                     }
                 } label: {
                     ScalableImageView(
@@ -190,7 +191,40 @@ struct HomescreenMainContentView: View {
         }
         saveContext()
     }
-    
+    private func autoComplateAllCurrentActivities(dayStatus: Status) {
+        if dayStatus ==  Status.checked {
+            for routine in routines {
+                if routine.status == .pending {
+                    routine.status = .complete
+                    mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                }
+            }
+            
+            for reminder in reminders {
+                if reminder.status == .pending {
+                    reminder.status = .complete
+                    mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                }
+            }
+        }
+    }
+    private func autoDeSelectAllCurrentActivities(dayStatus: Status) {
+        if dayStatus ==  Status.xmark {
+            for routine in routines {
+                if routine.status == .complete {
+                    routine.status = .pending
+                    mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                }
+            }
+            
+            for reminder in reminders {
+                if reminder.status == .complete {
+                    reminder.status = .pending
+                    mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                }
+            }
+        }
+    }
     /// Resets the side position to zero, returning the content to its default location.
     private func resetSidePosition() {
         withAnimation(.spring()) {
