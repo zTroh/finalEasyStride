@@ -8,12 +8,14 @@
 import SwiftUI
 import CoreData
 import Observation
+import Lottie
 
 @Observable
-class MainModel {
+class MainViewModel {
     var liveActivitySize: Int = 0
     var liveComplatedActivitySize: Int = 0
-    
+    var addCheckAnimation:LottiePlaybackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+    var playConfitte:LottiePlaybackMode = .paused
     init() {
         getUserDefault()
     }

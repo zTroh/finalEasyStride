@@ -65,7 +65,7 @@ struct ActivityBackgroundWithOverlayModifier: ViewModifier {
 struct CheckBoxWithLottieModifier: ViewModifier {
     let status: CompletionStatus
     @Binding var checkBoxSize: CGSize
-    @Binding var playbackMode: LottiePlaybackMode
+    @Environment(MainViewModel.self)  var mainVModel: MainViewModel
 
     func body(content: Content) -> some View {
         content
@@ -86,9 +86,9 @@ struct CheckBoxWithLottieModifier: ViewModifier {
                             .configure { lottieView in
                                 lottieView.contentMode = .scaleToFill
                             }
-                            .playbackMode(playbackMode)
+                            .playbackMode(mainVModel.addCheckAnimation)
                             .animationDidFinish { _ in
-                                playbackMode = .paused
+                                mainVModel.addCheckAnimation = .paused
                             }
                             .frame(
                                 width: checkBoxSize.width * 3, // Scale size dynamically

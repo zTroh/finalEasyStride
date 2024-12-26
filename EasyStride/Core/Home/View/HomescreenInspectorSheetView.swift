@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Lottie
 
 // MARK: - Inspector View
 /// A view for displaying detailed information about selected reminders or routines.
@@ -26,7 +27,7 @@ struct HomescreenInspectorSheetView: View {
     
     /// SwiftData context for saving or modifying data.
     @Environment(\.modelContext) private var modelContext
-    
+    @Environment(MainViewModel.self)  var mainVModel: MainViewModel
     /// Tracks whether the edit activity sheet is being presented.
     @State private var editeActivity = false
     /// Position of the content area when dragged.
@@ -83,6 +84,15 @@ struct HomescreenInspectorSheetView: View {
                 .sheet(isPresented: $editeActivity) {
                     RoutinedActivityView()
                 }
+                LottieView(animation: .named("Confetti.json"))
+                    .configure { lottieView in
+                        lottieView.contentMode = .scaleToFill
+                    }
+                    .playbackMode(mainVModel.playConfitte)
+                    .animationDidFinish { _ in
+                        mainVModel.playConfitte = .paused
+                    }
+                    .allowsHitTesting(false)
             }
         }
     }
@@ -195,6 +205,8 @@ extension HomescreenInspectorSheetView {
             } else {
                 let newItem = reminder
                 newItem.status = .complete
+                mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
             }
             
             if currentDay == nil {
@@ -218,7 +230,12 @@ extension HomescreenInspectorSheetView {
             // Toggle the status of the repeated activity
             let updatedStatus: CompletionStatus = repeated.status == .complete ? .pending : .complete
             updateStatus(for: repeated, to: updatedStatus)
-            
+            if updatedStatus == .complete {
+                mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+            } else {
+                mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .playOnce))
+            }
             // Update the current day's activities
             updateCurrentDay(for: repeated)
             

@@ -53,14 +53,12 @@ extension View {
     
     func checkBoxWithLottie(
          status: CompletionStatus,
-         checkBoxSize: Binding<CGSize>,
-         playbackMode: Binding<LottiePlaybackMode>
+         checkBoxSize: Binding<CGSize>
      ) -> some View {
          self.modifier(
              CheckBoxWithLottieModifier(
                  status: status,
-                 checkBoxSize: checkBoxSize,
-                 playbackMode: playbackMode
+                 checkBoxSize: checkBoxSize
              )
          )
      }

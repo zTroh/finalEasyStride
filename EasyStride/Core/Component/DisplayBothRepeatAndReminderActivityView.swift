@@ -8,7 +8,6 @@ import Lottie
 struct DisplayBothRepeatAndReminderActivityView: View {
     // MARK: - Properties
     var homeVModel: HomeViewModel
-    var mainVModel: MainModel
     let riminders: [ReminderDataModel]
     let routines: [RoutineDataModel]
     let currentDay: EasyStride?
@@ -105,7 +104,7 @@ fileprivate struct Reminder: View {
     let currentDay: EasyStride?
     @Binding var showingInspector: Bool
     @Environment(\.modelContext) private var modelContext
-    @State var playbackMode:LottiePlaybackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+    @Environment(MainViewModel.self)  var mainVModel: MainViewModel
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) {
@@ -117,8 +116,7 @@ fileprivate struct Reminder: View {
             CheckBoxIconView(iconName: reminder.status, size: true)
                 .checkBoxWithLottie(
                     status: reminder.status,
-                    checkBoxSize: $checkBoxSize,
-                    playbackMode: $playbackMode
+                    checkBoxSize: $checkBoxSize
                 )
                 .onTapGesture { toggleCompletion(for: reminder) }
         }
@@ -138,7 +136,7 @@ fileprivate struct Reminder: View {
     private func toggleCompletion(for reminder: ReminderDataModel) {
         withAnimation {
             reminder.status = (reminder.status == .complete) ? .pending : .complete
-            playbackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+            mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
             saveContext()
         }
     }
@@ -156,11 +154,12 @@ fileprivate struct Reminder: View {
 // MARK: - Repeated View
 fileprivate struct Routine: View {
     var homeVModel: HomeViewModel
+    @Environment(MainViewModel.self)  var mainVModel: MainViewModel
     let repeated: RoutineDataModel
     let currentDay: EasyStride?
     @Binding var showingInspector: Bool
     @Environment(\.modelContext) private var modelContext
-    @State var playbackMode:LottiePlaybackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+    
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
     var body: some View {
         HStack {
@@ -173,8 +172,7 @@ fileprivate struct Routine: View {
             CheckBoxIconView(iconName: repeated.status, size: true)
                 .checkBoxWithLottie(
                     status: repeated.status,
-                    checkBoxSize: $checkBoxSize,
-                    playbackMode: $playbackMode
+                    checkBoxSize: $checkBoxSize
                 )
                 .onTapGesture { toggleCompletion(for: repeated) }
         }.activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
@@ -194,8 +192,9 @@ fileprivate struct Routine: View {
         withAnimation {
             // Toggle the status of the repeated activity
             let updatedStatus: CompletionStatus = repeated.status == .complete ? .pending : .complete
+            
             updateStatus(for: repeated, to: updatedStatus)
-            playbackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+            mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
             // Update the current day's activities
             updateCurrentDay(for: repeated)
             
@@ -211,6 +210,15 @@ fileprivate struct Routine: View {
     private func updateStatus(for repeated: RoutineDataModel, to newStatus: CompletionStatus) {
         // Ensure the activity's status is updated safely
         repeated.status = newStatus
+        
+        if newStatus == .complete {
+            mainVModel.incrementLiveComplatedActivitySize()
+            if mainVModel.isActivitiesCompleted() {
+                
+            }
+        }else if newStatus == .pending {
+            mainVModel.decrementLiveComplatedActivitySize()
+        }
     }
     
     /// Updates the `currentDay` with the specified repeated activity.

@@ -18,6 +18,7 @@ struct EasyStrideApp: App {
     private let migrationManager = MigrationManager()
     @State private var settingsViewModel = SettingViewModel()
     @State private var historyVModel = HistoryViewModel()
+    @State var mainVModel: MainViewModel = MainViewModel()
     @AppStorage(AppConstants.UserDefault.AppStorage.hasSeenOnboarding) var hasSeenOnboarding: Bool = false
     @State private var testing = false
     var body: some Scene {
@@ -28,6 +29,7 @@ struct EasyStrideApp: App {
                 } else {
                     if hasSeenOnboarding {
                             MainView()
+                            .environment(mainVModel)
                                 .environment(historyVModel)
                                 .environment(settingsViewModel) // Inject settings view model
                                 
