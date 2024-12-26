@@ -42,5 +42,5 @@ struct RoutineDetailsView: View {
         time: Date()                                 // Example time (current date/time)
     )
     .background(Color.black)                        // Background to contrast text
-    .previewLayout(.sizeThatFits)                   // Adjust preview layout
+    
 }
