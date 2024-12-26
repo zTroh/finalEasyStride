@@ -1,5 +1,5 @@
 {
-  "originHash" : "2e29552f028af3c59ac4a350aebe0a1bbc80e4d106723a30cbeb00e718d9d97f",
+  "originHash" : "ce202988f3c1e3fd70328373a380f690a0f47a2f2305394275d1392c133e60b8",
   "pins" : [
     {
       "identity" : "lottie-ios",
@@ -7,15 +7,6 @@
       "location" : "https://github.com/airbnb/lottie-ios.git",
       "state" : {
         "revision" : "fe4c6fe3a0aa66cdeb51d549623c82ca9704b9a5",
-        "version" : "4.5.0"
-      }
-    },
-    {
-      "identity" : "lottie-spm",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/airbnb/lottie-spm.git",
-      "state" : {
-        "revision" : "b842598f1295f3ffa1475b1580672d1fe5b83580",
         "version" : "4.5.0"
       }
     },
@@ -42,26 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/davdroman/swiftui-navigation-transitions.git",
       "state" : {
-        "revision" : "ad6ecab3f275fd0ff30959150dec0f14a5b7a245",
-        "version" : "0.13.4"
-      }
-    },
-    {
-      "identity" : "swiftui-shimmer",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/markiv/SwiftUI-Shimmer",
-      "state" : {
-        "revision" : "0226e21f9bf355d40e07e5f5e1c33679d50e167f",
-        "version" : "1.5.1"
-      }
-    },
-    {
-      "identity" : "vortex",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/twostraws/Vortex.git",
-      "state" : {
-        "revision" : "bb48b128d3c13c68c68e83833c622eec9f6c701f",
-        "version" : "1.0.1"
+        "revision" : "76ae9c621422a1f38c30a07c8b7636994b669484",
+        "version" : "0.14.0"
       }
     }
   ],

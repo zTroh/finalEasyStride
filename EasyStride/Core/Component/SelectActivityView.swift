@@ -12,6 +12,7 @@
 //
 
 import SwiftUI
+import MCEmojiPicker
 
 /// A view for selecting an activity by either choosing an emoji or entering a title.
 struct SelectActivityView: View {

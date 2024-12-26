@@ -1,8 +1,6 @@
 import SwiftUI
-import Vortex
 import SwiftData
-import Shimmer
-import Lottie
+//import Lottie
 
 // MARK: - HomeView
 

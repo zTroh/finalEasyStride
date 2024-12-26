@@ -186,7 +186,7 @@ fileprivate struct ActivityEmojiText: View {
 
 
 import SwiftUI
-import MCEmojiPicker
+//import MCEmojiPicker
 
 struct AddActivityView: View {
     @State var addActivityVModel = AddActivityModelView()
