@@ -206,7 +206,6 @@ extension HomescreenInspectorSheetView {
                 let newItem = reminder
                 newItem.status = .complete
                 mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-                mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
             }
             
             if currentDay == nil {
@@ -232,7 +231,7 @@ extension HomescreenInspectorSheetView {
             updateStatus(for: repeated, to: updatedStatus)
             if updatedStatus == .complete {
                 mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-                mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                triggerVibration(for: .success)
             } else {
                 mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .playOnce))
             }
