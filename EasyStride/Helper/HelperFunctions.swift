@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 // Function to determine whether the text should be black or white based on the background color brightness
 func getTextColor(for backgroundColor: Color) -> Color {
@@ -58,4 +59,26 @@ func getMonthAndYear(from date: Date) -> String {
     let dateFormatter = DateFormatter()
     dateFormatter.dateFormat = "MMMM dd, yyyy"  // "MMMM" for full month name, "yyyy" for year
     return dateFormatter.string(from: date)
+}
+/// Trigger haptic feedback when the button is tapped
+ func triggerVibration(for type: VibrationType) {
+     switch type {
+     case .success:
+         seccesVibration()
+     case .impactOccurred:
+         let generator = UIImpactFeedbackGenerator(style: .medium) // Use `.light`, `.medium`, or `.heavy`
+         generator.prepare() // Prepares the generator for immediate feedback
+         generator.impactOccurred()
+     }
+
+}
+
+func seccesVibration(){
+    let generator = UISelectionFeedbackGenerator()
+    generator.selectionChanged()
+}
+
+enum VibrationType {
+    case success
+    case impactOccurred
 }

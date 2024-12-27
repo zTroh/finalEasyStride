@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 import Lottie
 
 
@@ -62,26 +63,18 @@ struct HomescreenMainContentView: View {
                 
                 // Show the answer status or icon row.
                 if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
-                    ZStack {
+//                    ZStack {
                         AnswerStatus(
                             image: homeVModel.convert(dayStatus: status),
                             color: settingVModel.returnStatusColor(dayStatus: status),
                             sidePosition: sidePosition
                         )
                         .onTapGesture { handleStatusTap() }
-                        if sidePosition != 0 && (firstDay.status == Status.checked || firstDay.status == Status.neutral){
-                            LottieView(animation: .named("Confetti.json"))
-                                    .configure { lottieView in
-                                        lottieView.contentMode = .scaleAspectFill // Use a compatible content mode
-                                    }
-                                    .playbackMode(playConfitte)
-                                    .animationDidFinish { _ in
-                                        playConfitte = .paused
-                                          }
-                                    .allowsHitTesting(false) // Prevents user interaction
-
-                        }
-                    }
+//                        if sidePosition != 0 && (firstDay.status == Status.checked || firstDay.status == Status.neutral){
+//                            
+//
+//                        }
+//                    }
                     Spacer()
                 } else {
                     Spacer()
@@ -92,7 +85,32 @@ struct HomescreenMainContentView: View {
             if !reminders.isEmpty || !routines.isEmpty {
                 grabberViews
             }
+            LottieView(animation: .named("Confetti.json"))
+                    .configure { lottieView in
+                        lottieView.contentMode = .scaleAspectFill // Use a compatible content mode
+                    }
+                    .playbackMode(playConfitte)
+                    .animationDidFinish { _ in
+                        playConfitte = .paused
+                          }
+                    .allowsHitTesting(false) // Prevents user interaction
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            // Safely unwrap the current day's status
+            guard let status = currentDay.first?.status else { return }
+            
+            // Check if the side position needs adjustment
+            if status != .none, !reminders.isEmpty, !routines.isEmpty {
+                sidePosition = UIScreen.main.bounds.width
+            }
+            
+            // Play confetti animation for specific statuses
+            if status == .checked || status == .neutral {
+                playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                triggerVibration(for: .success)
+            }
+        }
+
     }
     
     // MARK: - Subviews
@@ -135,18 +153,23 @@ struct HomescreenMainContentView: View {
             if isVisible {
                 Button {
                     withAnimation {
+                        triggerVibration(for: .impactOccurred)
+                        // Save the EasyStride with the current status
                         saveEasyStride(dayStatus: status)
-                        if sidePosition != 0 {
+                        
+                        // Determine the behavior based on `sidePosition` and `status`
+                        if sidePosition != 0 && (status == .checked || status == .neutral) {
+                            // Play confetti animation immediately
                             playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-                        } else {
+                        } else if status == .checked || status == .neutral {
+                            // Delay the animation and move the content off-screen
                             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                                 sidePosition = UIScreen.main.bounds.width
                                 playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                             }
                         }
-                        
-                        
                     }
+
                 } label: {
                     ScalableImageView(
                         imageName: homeVModel.convert(dayStatus: status),

@@ -2,6 +2,7 @@
 import SwiftUI
 import SwiftData
 import Lottie
+import UIKit
 
 // MARK: - DisplayBothRepeatAndReminderActivityView
 /// A view to display repeated and reminder activities in a scrollable, draggable interface.
@@ -135,6 +136,7 @@ fileprivate struct Reminder: View {
     
     private func toggleCompletion(for reminder: ReminderDataModel) {
         withAnimation {
+            triggerVibration(for: .impactOccurred)
             reminder.status = (reminder.status == .complete) ? .pending : .complete
             mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
             saveContext()
@@ -190,6 +192,7 @@ fileprivate struct Routine: View {
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
     private func toggleCompletion(for repeated: RoutineDataModel) {
         withAnimation {
+            triggerVibration(for: .impactOccurred)
             // Toggle the status of the repeated activity
             let updatedStatus: CompletionStatus = repeated.status == .complete ? .pending : .complete
             
