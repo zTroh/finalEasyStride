@@ -162,7 +162,7 @@ struct HomescreenMainContentView: View {
             return
         }
         autoComplateAllCurrentActivities(dayStatus: dayStatus)
-        autoDeSelectAllCurrentActivities(dayStatus: dayStatus)
+        autoXmarkAllCurrentActivities(dayStatus: dayStatus)
         updateExistingEasyStride(currentDay, with: dayStatus)
     }
     
@@ -220,7 +220,9 @@ struct HomescreenMainContentView: View {
     /// Changes the status of the current day to `.none`.
     private func changeStatus() {
         withAnimation {
-            currentDay.first?.status = Status.none
+            guard let currentDay = currentDay.first else { return }
+            autoDeselecteAllCurrentActivities()
+            currentDay.status = Status.none
         }
         saveContext()
     }
@@ -250,8 +252,8 @@ struct HomescreenMainContentView: View {
         saveContext()
     }
     
-    /// Automatically deselects all current activities for the given day status.
-    private func autoDeSelectAllCurrentActivities(dayStatus: Status) {
+    /// Automatically Xmark all current activities for the given day status.
+    private func autoXmarkAllCurrentActivities(dayStatus: Status) {
         guard let currentDay = currentDay.first, dayStatus == .xmark else { return }
         print("Deselecting all current activities for dayStatus: \(dayStatus)")
         
@@ -271,6 +273,27 @@ struct HomescreenMainContentView: View {
         // Save the updated context
         saveContext()
     }
+    /// Automatically deselects all current activities for the given day status.
+    private func autoDeselecteAllCurrentActivities() {
+        guard let currentDay = currentDay.first else { return }
+        
+        // Update routines
+        routines.forEach { routine in
+            routine.status = .pending
+            print("Marking routine as xmardown: \(routine.title.name)")
+             currentDay.activities.removeAll(where: { $0.id == routine.id })
+        }
+        
+        // Update reminders
+        reminders.filter { $0.status != .xmardown }.forEach { reminder in
+            reminder.status = .pending
+            print("Marking reminder as xmardown: \(reminder.activities.name)")
+        }
+        
+        // Save the updated context
+        saveContext()
+    }
+    
     /// Resets the side position to zero, returning the content to its default location.
     private func resetSidePosition() {
         withAnimation(.spring()) {
