@@ -155,11 +155,11 @@ fileprivate struct Reminder: View {
 fileprivate struct Routine: View {
     var homeVModel: HomeViewModel
     @Environment(MainViewModel.self)  var mainVModel: MainViewModel
+    
     let repeated: RoutineDataModel
     let currentDay: EasyStride?
     @Binding var showingInspector: Bool
     @Environment(\.modelContext) private var modelContext
-    
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
     var body: some View {
         HStack {

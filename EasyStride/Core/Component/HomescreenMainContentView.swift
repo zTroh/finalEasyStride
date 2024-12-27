@@ -283,13 +283,10 @@ struct HomescreenMainContentView: View {
             print("Marking routine as xmardown: \(routine.title.name)")
              currentDay.activities.removeAll(where: { $0.id == routine.id })
         }
-        
         // Update reminders
-        reminders.filter { $0.status != .xmardown }.forEach { reminder in
+        reminders.forEach { reminder in
             reminder.status = .pending
-            print("Marking reminder as xmardown: \(reminder.activities.name)")
         }
-        
         // Save the updated context
         saveContext()
     }
