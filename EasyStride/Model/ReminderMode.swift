@@ -33,4 +33,5 @@ class ReminderDataModel: Identifiable {
 enum CompletionStatus: String, CaseIterable,Codable {
     case complete = "complete"
     case pending =  "pending"
+    case xmardown = "xmardown"
 }

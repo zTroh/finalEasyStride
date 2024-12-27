@@ -120,7 +120,7 @@ fileprivate struct Reminder: View {
                 )
                 .onTapGesture { toggleCompletion(for: reminder) }
         }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor)
         
         .onTapGesture {
             homeVModel.selectedReminder = reminder
@@ -175,7 +175,7 @@ fileprivate struct Routine: View {
                     checkBoxSize: $checkBoxSize
                 )
                 .onTapGesture { toggleCompletion(for: repeated) }
-        }.activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
+        }.activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor)
             .onTapGesture {
                 homeVModel.selectedRoutine = repeated
                 showingInspector.toggle()

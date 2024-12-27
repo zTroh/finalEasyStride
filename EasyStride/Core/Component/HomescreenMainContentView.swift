@@ -37,7 +37,7 @@ struct HomescreenMainContentView: View {
     
     /// Offset for drag gestures.
     @State private var dragOffset: CGSize = .zero
-
+    
     
     // MARK: - Body
     var body: some View {
@@ -78,7 +78,7 @@ struct HomescreenMainContentView: View {
             }
         }
     }
-
+    
     // MARK: - Subviews
     
     /// A row of icons with animated appearance.
@@ -120,8 +120,6 @@ struct HomescreenMainContentView: View {
                 Button {
                     withAnimation {
                         saveEasyStride(dayStatus: status)
-                        autoComplateAllCurrentActivities(dayStatus: status)
-                        autoDeSelectAllCurrentActivities(dayStatus: status)
                     }
                 } label: {
                     ScalableImageView(
@@ -160,8 +158,11 @@ struct HomescreenMainContentView: View {
     private func saveEasyStride(dayStatus: Status) {
         guard let currentDay = currentDay.first else {
             createNewEasyStride(with: dayStatus)
+            saveContext()
             return
         }
+        autoComplateAllCurrentActivities(dayStatus: dayStatus)
+        autoDeSelectAllCurrentActivities(dayStatus: dayStatus)
         updateExistingEasyStride(currentDay, with: dayStatus)
     }
     
@@ -174,8 +175,40 @@ struct HomescreenMainContentView: View {
             status: dayStatus,
             dateMarked: currentDate
         )
+        
+        switch dayStatus {
+        case .checked:
+            routines.filter { $0.status != .complete }.forEach { routine in
+                routine.status = .complete
+                print("Marking routine as complete: \(routine.title.name)")
+                
+                if !newItem.activities.contains(where: { $0.id == routine.id }) {
+                    newItem.activities.append(ActivityEmoji(id: routine.id, name: routine.title.name))
+                }
+            }
+            
+            reminders.filter { $0.status != .complete }.forEach { reminder in
+                reminder.status = .complete
+                print("Marking reminder as complete: \(reminder.activities.name)")
+            }
+            
+        case .xmark:
+            routines.forEach { routine in
+                routine.status = .xmardown
+                print("Marking routine as xmardown: \(routine.title.name)")
+                newItem.activities.removeAll(where: { $0.id == routine.id })
+            }
+            
+            reminders.filter { $0.status != .xmardown }.forEach { reminder in
+                reminder.status = .xmardown
+                print("Marking reminder as xmardown: \(reminder.activities.name)")
+            }
+            
+        default:
+            print("Unhandled status: \(dayStatus)")
+        }
+        
         modelContext.insert(newItem)
-        saveContext()
     }
     
     /// Updates an existing `EasyStride` entry with the given status.
@@ -191,39 +224,52 @@ struct HomescreenMainContentView: View {
         }
         saveContext()
     }
+    /// Automatically completes all current activities for the given day status.
     private func autoComplateAllCurrentActivities(dayStatus: Status) {
-        if dayStatus ==  Status.checked {
-            for routine in routines {
-                if routine.status == .pending {
-                    routine.status = .complete
-                    mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-                }
-            }
+        guard let currentDay = currentDay.first, dayStatus == .checked else { return }
+        print("Completing all current activities for dayStatus: \(dayStatus)")
+        
+        // Update routines
+        routines.filter { $0.status != .complete }.forEach { routine in
+            routine.status = .complete
+            print("Marking routine as complete: \(routine.title.name)")
             
-            for reminder in reminders {
-                if reminder.status == .pending {
-                    reminder.status = .complete
-                    mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-                }
+            // Add the routine activity to `currentDay.activities` if not already added
+            if !currentDay.activities.contains(where: { $0.id == routine.id }) {
+                currentDay.activities.append(ActivityEmoji(id: routine.id, name: routine.title.name))
             }
         }
+        
+        // Update reminders
+        reminders.filter { $0.status != .complete }.forEach { reminder in
+            reminder.status = .complete
+            print("Marking reminder as complete: \(reminder.activities.name)")
+        }
+        
+        // Save the updated context
+        saveContext()
     }
+    
+    /// Automatically deselects all current activities for the given day status.
     private func autoDeSelectAllCurrentActivities(dayStatus: Status) {
-        if dayStatus ==  Status.xmark {
-            for routine in routines {
-                if routine.status == .complete {
-                    routine.status = .pending
-                    mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-                }
-            }
-            
-            for reminder in reminders {
-                if reminder.status == .complete {
-                    reminder.status = .pending
-                    mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-                }
-            }
+        guard let currentDay = currentDay.first, dayStatus == .xmark else { return }
+        print("Deselecting all current activities for dayStatus: \(dayStatus)")
+        
+        // Update routines
+        routines.forEach { routine in
+            routine.status = .xmardown
+            print("Marking routine as xmardown: \(routine.title.name)")
+            currentDay.activities.removeAll(where: { $0.id == routine.id })
         }
+        
+        // Update reminders
+        reminders.filter { $0.status != .xmardown }.forEach { reminder in
+            reminder.status = .xmardown
+            print("Marking reminder as xmardown: \(reminder.activities.name)")
+        }
+        
+        // Save the updated context
+        saveContext()
     }
     /// Resets the side position to zero, returning the content to its default location.
     private func resetSidePosition() {
@@ -259,7 +305,7 @@ struct HomescreenMainContentView: View {
             print("Failed to save context: \(error.localizedDescription)")
         }
     }
-
+    
 }
 
 /// A draggable grabber view displayed at the edges of the screen.
