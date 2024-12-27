@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Lottie
 
 
 /// A View representing the main content area of the `HomeView`.
@@ -31,6 +32,7 @@ struct HomescreenMainContentView: View {
     
     /// Array to track animation states for scaling, offsetting, and visibility.
     @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
+    @State private var playConfitte:LottiePlaybackMode = .paused
     
     /// Position of the content area when dragged.
     @Binding var sidePosition: CGFloat
@@ -60,12 +62,26 @@ struct HomescreenMainContentView: View {
                 
                 // Show the answer status or icon row.
                 if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
-                    AnswerStatus(
-                        image: homeVModel.convert(dayStatus: status),
-                        color: settingVModel.returnStatusColor(dayStatus: status),
-                        sidePosition: sidePosition
-                    )
-                    .onTapGesture { handleStatusTap() }
+                    ZStack {
+                        AnswerStatus(
+                            image: homeVModel.convert(dayStatus: status),
+                            color: settingVModel.returnStatusColor(dayStatus: status),
+                            sidePosition: sidePosition
+                        )
+                        .onTapGesture { handleStatusTap() }
+                        if sidePosition != 0 && (firstDay.status == Status.checked || firstDay.status == Status.neutral){
+                            LottieView(animation: .named("Confetti.json"))
+                                    .configure { lottieView in
+                                        lottieView.contentMode = .scaleAspectFill // Use a compatible content mode
+                                    }
+                                    .playbackMode(playConfitte)
+                                    .animationDidFinish { _ in
+                                        playConfitte = .paused
+                                          }
+                                    .allowsHitTesting(false) // Prevents user interaction
+
+                        }
+                    }
                     Spacer()
                 } else {
                     Spacer()
@@ -120,6 +136,16 @@ struct HomescreenMainContentView: View {
                 Button {
                     withAnimation {
                         saveEasyStride(dayStatus: status)
+                        if sidePosition != 0 {
+                            playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                        } else {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                                sidePosition = UIScreen.main.bounds.width
+                                playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                            }
+                        }
+                        
+                        
                     }
                 } label: {
                     ScalableImageView(
