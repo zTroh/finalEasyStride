@@ -69,12 +69,12 @@ struct HomescreenMainContentView: View {
                             color: settingVModel.returnStatusColor(dayStatus: status),
                             sidePosition: sidePosition
                         )
+                        .onAppear{
+                            if reminders.isEmpty && routines.isEmpty{
+                                sidePosition = UIScreen.main.bounds.width
+                            }
+                        }
                         .onTapGesture { handleStatusTap() }
-//                        if sidePosition != 0 && (firstDay.status == Status.checked || firstDay.status == Status.neutral){
-//                            
-//
-//                        }
-//                    }
                     Spacer()
                 } else {
                     Spacer()
@@ -91,7 +91,9 @@ struct HomescreenMainContentView: View {
                     }
                     .playbackMode(playConfitte)
                     .animationDidFinish { _ in
-                        playConfitte = .paused
+                        DispatchQueue.main.async {
+                            playConfitte = .paused
+                        }
                           }
                     .allowsHitTesting(false) // Prevents user interaction
         }
@@ -109,6 +111,16 @@ struct HomescreenMainContentView: View {
                 playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                 triggerVibration(for: .success)
             }
+        }
+        .onAppear {
+            guard let status = currentDay.first?.status else { return }
+            // Check if the side position needs adjustment
+            if (status == .checked || status == .neutral) && ( sidePosition != 0 ){
+                playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+            }
+        }
+        .onDisappear{
+            playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
         }
 
     }
@@ -153,22 +165,26 @@ struct HomescreenMainContentView: View {
             if isVisible {
                 Button {
                     withAnimation {
+                        // Trigger vibration feedback
                         triggerVibration(for: .impactOccurred)
+
                         // Save the EasyStride with the current status
                         saveEasyStride(dayStatus: status)
-                        
-                        // Determine the behavior based on `sidePosition` and `status`
+
+                        // Determine behavior based on `sidePosition`, `status`, and activities
                         if sidePosition != 0 && (status == .checked || status == .neutral) {
                             // Play confetti animation immediately
                             playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-                        } else if status == .checked || status == .neutral {
-                            // Delay the animation and move the content off-screen
+                        } else if (reminders.isEmpty && routines.isEmpty && status != .xmark) || (status == .checked || status == .neutral) {
+                            // Either no reminders/routines or checked/neutral status
                             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                                 sidePosition = UIScreen.main.bounds.width
                                 playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                             }
                         }
                     }
+
+
 
                 } label: {
                     ScalableImageView(
@@ -193,6 +209,7 @@ struct HomescreenMainContentView: View {
     /// Handles tapping on the status view.
     private func handleStatusTap() {
         withAnimation {
+            playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
             resetAnimationStates()
             changeStatus()
         }

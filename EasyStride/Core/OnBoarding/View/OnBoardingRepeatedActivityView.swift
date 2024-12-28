@@ -17,7 +17,6 @@ struct OnBoardingRepeatedActivityView: View {
     var onCompletion: (() -> Void)? = nil
     var body: some View {
             ZStack(alignment: .bottom) {
-                OnBoardingBackgroundView()
                 VStack {
 //                    AlertOptionsView(selectedAlert: $selectedAlert)
                     SecondaryMessageView(message: "Choose your activity days, set reminders")
