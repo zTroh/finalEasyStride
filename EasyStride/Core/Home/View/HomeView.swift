@@ -17,7 +17,7 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    
+    @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
     @Query(filter: ReminderDataModel.currentPredicate()) private var reminders: [ReminderDataModel]
     //    @Query var routines: [RoutineDataModel]
     @Query(filter: RoutineDataModel.currentDayPredicate()) var routines: [RoutineDataModel]
@@ -73,6 +73,8 @@ struct HomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             // Handle actions when the app enters the background
             handleAppDidEnterBackground()
+            mainVModel.saveLiveComplatedActivitySize()
+            mainVModel.saveLiveActivitySize()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             // Handle actions when the app becomes active

@@ -49,7 +49,7 @@ struct HomescreenMainContentView: View {
                         DisplayBothRepeatAndReminderActivityView(
                             homeVModel: homeVModel,
                             riminders: reminders, routines: routines,
-                            currentDay: currentDay,
+                            currentDay: currentDay, mainVModel: mainVModel,
                             showingInspector: $showingInspector
                         )
                 } else {
@@ -185,7 +185,7 @@ struct HomescreenMainContentView: View {
     /// Handles tapping on the status view.
     private func handleStatusTap() {
         withAnimation {
-//            playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
+            mainVModel.liveComplatedActivitySize = 0
             resetAnimationStates()
             changeStatus()
         }

@@ -12,9 +12,10 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     let riminders: [ReminderDataModel]
     let routines: [RoutineDataModel]
     let currentDay: EasyStride?
+    var mainVModel: MainViewModel
     @Binding var showingInspector: Bool
     @Environment(\.modelContext) private  var modelContext: ModelContext
-    
+
     // MARK: - Body
     var body: some View {
         ZStack {
@@ -54,6 +55,7 @@ fileprivate struct Reminder: View {
     var homeVModel: HomeViewModel
     let reminder: ReminderDataModel
     let currentDay: EasyStride?
+    @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
     @Binding var showingInspector: Bool
     var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
@@ -88,9 +90,53 @@ fileprivate struct Reminder: View {
         withAnimation {
             triggerVibration(for: .impactOccurred)
             reminder.status = (reminder.status == .complete) ? .pending : .complete
-//            mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+            createNewCurrentDay(with: reminder, and: reminder.status)
             saveContext()
         }
+    }
+    
+    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func createNewCurrentDay(with reminder: ReminderDataModel, and  status: CompletionStatus) {
+        if let currentDay = currentDay  {
+            print("inside?......")
+            currentDay.status = updateCurrentDayIfNeeded(with: status)
+            return
+        } else {
+            // Get the current date
+            let currentDate = Date()
+            print("working?......")
+            // Create a new `EasyStride` instance
+            let newDay = EasyStride(
+                date: currentDate,
+                dayOfMonth: Calendar.current.component(.day, from: currentDate),
+                status: updateCurrentDayIfNeeded(with: status),
+                dateMarked: currentDate
+            )
+            // Insert the new `EasyStride` into the model context
+            modelContext.insert(newDay)
+        }
+    }
+    
+    func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
+        
+        if status == .complete {
+            mainVModel.incrementLiveComplatedActivitySize()
+            if mainVModel.liveComplatedActivitySize == mainVModel.liveActivitySize {
+                return .checked
+            } else {
+                return .neutral
+            }
+        } else if status == .pending {
+            mainVModel.decrementLiveComplatedActivitySize()
+            if mainVModel.liveComplatedActivitySize == 0 {
+                return .none
+            } else {
+                return .neutral
+            }
+        }
+        
+        return .none
     }
     
     private func saveContext() {
@@ -108,6 +154,7 @@ fileprivate struct Routine: View {
     var homeVModel: HomeViewModel
     let repeated: RoutineDataModel
     let currentDay: EasyStride?
+    @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
     @Binding var showingInspector: Bool
     var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
@@ -150,6 +197,8 @@ fileprivate struct Routine: View {
             
             // Save the updated context
             saveContext()
+            mainVModel.saveLiveActivitySize()
+            mainVModel.saveLiveComplatedActivitySize()
         }
     }
     
@@ -160,6 +209,27 @@ fileprivate struct Routine: View {
     private func updateStatus(for repeated: RoutineDataModel, to newStatus: CompletionStatus) {
         // Ensure the activity's status is updated safely
         repeated.status = newStatus
+    }
+    
+    func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
+        
+        if status == .complete {
+            mainVModel.incrementLiveComplatedActivitySize()
+            if mainVModel.liveComplatedActivitySize == mainVModel.liveActivitySize {
+                return .checked
+            } else {
+                return .neutral
+            }
+        } else if status == .pending {
+            mainVModel.decrementLiveComplatedActivitySize()
+            if mainVModel.liveComplatedActivitySize == 0 {
+                return .none
+            } else {
+                return .neutral
+            }
+        }
+        
+        return .none
     }
     
     /// Updates the `currentDay` with the specified repeated activity.
@@ -178,6 +248,9 @@ fileprivate struct Routine: View {
                     currentDay.activities.append(activityEmoji)
                 }
             }
+            currentDay.status = updateCurrentDayIfNeeded(with: repeated.status)
+            
+            
         } else {
             // Handle case when there is no `currentDay`
             createNewCurrentDay(with: repeated)
