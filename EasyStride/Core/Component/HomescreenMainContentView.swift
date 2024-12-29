@@ -35,28 +35,23 @@ struct HomescreenMainContentView: View {
     @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
     @State private var playConfitte:LottiePlaybackMode = .paused
     
-    /// Position of the content area when dragged.
-    @Binding var sidePosition: CGFloat
-    
-    /// Offset for drag gestures.
-    @State private var dragOffset: CGSize = .zero
-    
-    
+    var isCurrrentActivitySizeZeo: Bool {
+        return (reminders.count + routines.count) == 0 ? true : false
+    }
     // MARK: - Body
     var body: some View {
         ZStack {
             VStack {
-                // Display reminders and repeated tasks.
-                if sidePosition == 0 {
-                    let currentDay = currentDay.first
-                    
-                    DisplayBothRepeatAndReminderActivityView(
-                        homeVModel: homeVModel,
-                        riminders: reminders, routines: routines,
-                        currentDay: currentDay,
-                        dragOffset: $dragOffset, sidePosition: $sidePosition,
-                        showingInspector: $showingInspector
-                    )
+                if !isCurrrentActivitySizeZeo {
+                    // Display reminders and repeated tasks.
+                        let currentDay = currentDay.first
+                        
+                        DisplayBothRepeatAndReminderActivityView(
+                            homeVModel: homeVModel,
+                            riminders: reminders, routines: routines,
+                            currentDay: currentDay,
+                            showingInspector: $showingInspector
+                        )
                 } else {
                     Spacer()
                 }
@@ -66,14 +61,8 @@ struct HomescreenMainContentView: View {
 //                    ZStack {
                         AnswerStatus(
                             image: homeVModel.convert(dayStatus: status),
-                            color: settingVModel.returnStatusColor(dayStatus: status),
-                            sidePosition: sidePosition
+                            color: settingVModel.returnStatusColor(dayStatus: status), isCurrrentActivitySizeZeo: isCurrrentActivitySizeZeo
                         )
-                        .onAppear{
-                            if reminders.isEmpty && routines.isEmpty{
-                                sidePosition = UIScreen.main.bounds.width
-                            }
-                        }
                         .onTapGesture { handleStatusTap() }
                     Spacer()
                 } else {
@@ -82,9 +71,6 @@ struct HomescreenMainContentView: View {
                 }
             }
             .animation(.easeInOut, value: currentDay)
-            if !reminders.isEmpty || !routines.isEmpty {
-                grabberViews
-            }
             LottieView(animation: .named("Confetti.json"))
                     .configure { lottieView in
                         lottieView.contentMode = .scaleAspectFill // Use a compatible content mode
@@ -101,29 +87,35 @@ struct HomescreenMainContentView: View {
             // Safely unwrap the current day's status
             guard let status = currentDay.first?.status else { return }
             
-            // Check if the side position needs adjustment
-            if status != .none, !reminders.isEmpty, !routines.isEmpty {
-                sidePosition = UIScreen.main.bounds.width
-            }
-            
-            // Play confetti animation for specific statuses
-            if status == .checked || status == .neutral {
-                playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-                triggerVibration(for: .success)
-            }
+           
+            DispatchQueue.main.async {
+                // Play confetti animation for specific statuses
+                if (status == .checked || status == .neutral) && (routines.isEmpty && reminders.isEmpty){
+                    triggerVibration(for: .success)
+                    playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                }
+               }
         }
         .onAppear {
             guard let status = currentDay.first?.status else { return }
-            // Check if the side position needs adjustment
-            if (status == .checked || status == .neutral) && ( sidePosition != 0 ){
-                playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-            }
+            DispatchQueue.main.async {
+                // Check if the side position needs adjustment
+                if (status == .checked || status == .neutral) && (routines.isEmpty && reminders.isEmpty){
+                    playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                }
+//                if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
+                    animationStates = Array(repeating: (3.0, -300, false), count: 3)
+//                }
+               }
         }
         .onDisappear{
-            playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
+            DispatchQueue.main.async {
+                playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
+               }
         }
 
     }
+    
     
     // MARK: - Subviews
     
@@ -141,21 +133,6 @@ struct HomescreenMainContentView: View {
         .onAppear { startAnimationSequence() }
     }
     
-    /// Displays draggable grabber views for left and right interactions.
-    private var grabberViews: some View {
-        Group {
-            if sidePosition != 0 {
-                GrabberView()
-                    .position(x: 20, y: UIScreen.main.bounds.height / 2)
-                    .onTapGesture { resetSidePosition() }
-                
-                GrabberView()
-                    .position(x: UIScreen.main.bounds.width - 20, y: UIScreen.main.bounds.height / 2)
-                    .onTapGesture { resetSidePosition() }
-            }
-        }
-    }
-    
     /// Generates an image view for the icon row based on animation states.
     private func imageView(for index: Int) -> some View {
         let status: Status = index == 0 ? .checked : (index == 1 ? .xmark : .neutral)
@@ -171,17 +148,16 @@ struct HomescreenMainContentView: View {
                         // Save the EasyStride with the current status
                         saveEasyStride(dayStatus: status)
 
-                        // Determine behavior based on `sidePosition`, `status`, and activities
-                        if sidePosition != 0 && (status == .checked || status == .neutral) {
-                            // Play confetti animation immediately
-                            playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-                        } else if (reminders.isEmpty && routines.isEmpty && status != .xmark) || (status == .checked || status == .neutral) {
-                            // Either no reminders/routines or checked/neutral status
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                                sidePosition = UIScreen.main.bounds.width
-                                playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                       
+                        DispatchQueue.main.async {
+                            // Determine behavior based on `sidePosition`, `status`, and activities
+                            if (reminders.isEmpty && routines.isEmpty && status != .xmark) || (status == .checked) {
+                                // Either no reminders/routines or checked/neutral status
+                                if playConfitte != .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce)) {
+                                    playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                                }
                             }
-                        }
+                           }
                     }
 
 
@@ -209,7 +185,7 @@ struct HomescreenMainContentView: View {
     /// Handles tapping on the status view.
     private func handleStatusTap() {
         withAnimation {
-            playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
+//            playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
             resetAnimationStates()
             changeStatus()
         }
@@ -357,13 +333,6 @@ struct HomescreenMainContentView: View {
         saveContext()
     }
     
-    /// Resets the side position to zero, returning the content to its default location.
-    private func resetSidePosition() {
-        withAnimation(.spring()) {
-            sidePosition = 0
-            dragOffset = .zero
-        }
-    }
     
     /// Starts the animation sequence for the icon row.
     private func startAnimationSequence() {
@@ -426,18 +395,16 @@ fileprivate struct AnswerStatus: View {
     
     /// The color to apply to the image.
     let color: Color
-    
-    /// The position of the view, affecting its size and placement.
-    let sidePosition: CGFloat
+    let isCurrrentActivitySizeZeo: Bool
     
     var body: some View {
         if UIDevice.current.userInterfaceIdiom == .phone {
             // iPhone layout: Smaller base and maximum sizes.
             ScalableImageView(
                 imageName: image,
-                baseSize: sidePosition == 0 ? 150 : 200,
+                baseSize: isCurrrentActivitySizeZeo ? 200 : 150,
                 sizeMultiplier: 2.0,
-                maxSize: sidePosition == 0 ? 200 : 250
+                maxSize: isCurrrentActivitySizeZeo ? 250 : 200
             )
             .foregroundColor(color) // Apply the specified color.
             .shadowModifier(radius: 10, xy: 5) // Add a shadow for depth.
@@ -445,9 +412,9 @@ fileprivate struct AnswerStatus: View {
             // iPad layout: Larger base and maximum sizes.
             ScalableImageView(
                 imageName: image,
-                baseSize: sidePosition == 0 ? 200 : 250,
+                baseSize: isCurrrentActivitySizeZeo ? 250 : 200,
                 sizeMultiplier: 2.0,
-                maxSize: sidePosition == 0 ? 250 : 300
+                maxSize: isCurrrentActivitySizeZeo ? 300 : 250
             )
             .foregroundColor(color) // Apply the specified color.
             .shadowModifier(radius: 10, xy: 5) // Add a shadow for depth.

@@ -12,11 +12,8 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     let riminders: [ReminderDataModel]
     let routines: [RoutineDataModel]
     let currentDay: EasyStride?
-    @Binding var dragOffset: CGSize
-    @Binding var sidePosition: CGFloat
     @Binding var showingInspector: Bool
-    @State private var isDragging = false
-    @State private var isOffScreen: Bool = true // Determines if the view starts off-screen.
+    @Environment(\.modelContext) private  var modelContext: ModelContext
     
     // MARK: - Body
     var body: some View {
@@ -30,7 +27,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                                 homeVModel: homeVModel,
                                 reminder: item,
                                 currentDay: currentDay,
-                                showingInspector: $showingInspector
+                                showingInspector: $showingInspector, modelContext: modelContext
                             )
                         }
                     }
@@ -41,59 +38,13 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                                 homeVModel: homeVModel,
                                 repeated: item,
                                 currentDay: currentDay,
-                                showingInspector: $showingInspector
+                                showingInspector: $showingInspector, modelContext: modelContext
                             )
                         }
                     }
                 }
                 .padding(.horizontal)
             }
-            .offset(x: isOffScreen ? UIScreen.main.bounds.width : dragOffset.width + sidePosition)
-            .gesture(dragGesture)
-            .shadow(radius: isDragging ? 10 : 5)
-            .onAppear(perform: evaluateOffScreenState)
-            .onChange(of: routines.isEmpty || riminders.isEmpty) {
-                withAnimation {
-                    isOffScreen = routines.isEmpty && riminders.isEmpty
-                }
-            }
-        }
-    }
-    
-    
-    // MARK: - Gesture
-    /// Handles drag gestures to update position.
-    private var dragGesture: some Gesture {
-        DragGesture()
-            .onChanged { gesture in
-                dragOffset = gesture.translation
-                isDragging = true
-            }
-            .onEnded { _ in
-                withAnimation(.spring()) {
-                    if abs(dragOffset.width) > 150 {
-                        sidePosition = dragOffset.width > 0
-                        ? UIScreen.main.bounds.width
-                        : -UIScreen.main.bounds.width
-                    } else {
-                        sidePosition = 0
-                    }
-                    dragOffset = .zero
-                    isDragging = false
-                }
-            }
-    }
-    
-    // MARK: - Helpers
-    /// Evaluates if the view should start off-screen.
-    private func evaluateOffScreenState() {
-        isOffScreen = routines.isEmpty && riminders.isEmpty
-    }
-    
-    /// Updates the off-screen state when data changes.
-    private func updateOffScreenState(_: Bool) {
-        withAnimation {
-            isOffScreen = routines.isEmpty && riminders.isEmpty
         }
     }
 }
@@ -104,8 +55,7 @@ fileprivate struct Reminder: View {
     let reminder: ReminderDataModel
     let currentDay: EasyStride?
     @Binding var showingInspector: Bool
-    @Environment(\.modelContext) private var modelContext
-    @Environment(MainViewModel.self)  var mainVModel: MainViewModel
+    var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) {
@@ -114,7 +64,7 @@ fileprivate struct Reminder: View {
             // Reminder Details
             ReminderDetailsView(title: reminder.activities.name, status: reminder.status, date: reminder.date, time: reminder.time)
             // Completion Checkbox
-            CheckBoxIconView(iconName: reminder.status, size: true)
+            CheckBoxIconView(iconName: reminder.status)
                 .checkBoxWithLottie(
                     status: reminder.status,
                     checkBoxSize: $checkBoxSize
@@ -138,7 +88,7 @@ fileprivate struct Reminder: View {
         withAnimation {
             triggerVibration(for: .impactOccurred)
             reminder.status = (reminder.status == .complete) ? .pending : .complete
-            mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+//            mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
             saveContext()
         }
     }
@@ -156,12 +106,10 @@ fileprivate struct Reminder: View {
 // MARK: - Repeated View
 fileprivate struct Routine: View {
     var homeVModel: HomeViewModel
-    @Environment(MainViewModel.self)  var mainVModel: MainViewModel
-    
     let repeated: RoutineDataModel
     let currentDay: EasyStride?
     @Binding var showingInspector: Bool
-    @Environment(\.modelContext) private var modelContext
+    var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
     var body: some View {
         HStack {
@@ -171,7 +119,7 @@ fileprivate struct Routine: View {
             RoutineDetailsView(title: repeated.title.name, status: repeated.status, selectedDays: repeated.selectedDays, time: repeated.time)
             
             // Completion Checkbox
-            CheckBoxIconView(iconName: repeated.status, size: true)
+            CheckBoxIconView(iconName: repeated.status)
                 .checkBoxWithLottie(
                     status: repeated.status,
                     checkBoxSize: $checkBoxSize
@@ -197,7 +145,6 @@ fileprivate struct Routine: View {
             let updatedStatus: CompletionStatus = repeated.status == .complete ? .pending : .complete
             
             updateStatus(for: repeated, to: updatedStatus)
-            mainVModel.addCheckAnimation = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
             // Update the current day's activities
             updateCurrentDay(for: repeated)
             
@@ -213,15 +160,6 @@ fileprivate struct Routine: View {
     private func updateStatus(for repeated: RoutineDataModel, to newStatus: CompletionStatus) {
         // Ensure the activity's status is updated safely
         repeated.status = newStatus
-        
-        if newStatus == .complete {
-            mainVModel.incrementLiveComplatedActivitySize()
-            if mainVModel.isActivitiesCompleted() {
-                
-            }
-        }else if newStatus == .pending {
-            mainVModel.decrementLiveComplatedActivitySize()
-        }
     }
     
     /// Updates the `currentDay` with the specified repeated activity.

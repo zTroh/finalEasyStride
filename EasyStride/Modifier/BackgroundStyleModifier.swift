@@ -91,17 +91,6 @@ struct CheckBoxWithLottieModifier: ViewModifier {
                                 height: checkBoxSize.height * 3
                             )
                             .allowsHitTesting(false)
-                    } else if status == .xmardown {
-                        LottieView(animation: .named("xmarkdown.json"))
-                            .configure { lottieView in
-                                lottieView.contentMode = .scaleToFill
-                            }
-                            .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-                            .frame(
-                                width: checkBoxSize.width * 1.5, // Scale size dynamically
-                                height: checkBoxSize.height * 1.5
-                            )
-                            .allowsHitTesting(false)
                     }
                 }
             }

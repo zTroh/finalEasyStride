@@ -50,7 +50,7 @@ struct HomeView: View {
                     reminders: reminders,
                     routines: routines,
                     homeVModel: homeVModel,
-                    showingInspector: $showingInspector, sidePosition: $sidePosition
+                    showingInspector: $showingInspector
                 )
             }
             .onChange(of: currentDay.first?.status) { oldValue, newValue in
