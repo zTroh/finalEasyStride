@@ -103,9 +103,9 @@ struct HomescreenMainContentView: View {
                 if (status == .checked || status == .neutral) && (routines.isEmpty && reminders.isEmpty){
                     playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                 }
-//                if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
+
                     animationStates = Array(repeating: (3.0, -300, false), count: 3)
-//                }
+//
                }
         }
         .onDisappear{
@@ -233,6 +233,8 @@ struct HomescreenMainContentView: View {
                 reminder.status = .complete
                 print("Marking reminder as complete: \(reminder.activities.name)")
             }
+            mainVModel.incrementLiveComplatedActivitySize(by: routines.count + reminders.count)
+            print("incrementLiveComplatedActivitySize(by: routines.count + reminders.count) \(mainVModel.liveComplatedActivitySize)")
             
         case .xmark:
             routines.forEach { routine in
@@ -245,7 +247,7 @@ struct HomescreenMainContentView: View {
                 reminder.status = .xmardown
                 print("Marking reminder as xmardown: \(reminder.activities.name)")
             }
-            
+            mainVModel.liveComplatedActivitySize = 0
         default:
             print("Unhandled status: \(dayStatus)")
         }
@@ -289,7 +291,7 @@ struct HomescreenMainContentView: View {
             reminder.status = .complete
             print("Marking reminder as complete: \(reminder.activities.name)")
         }
-        
+        mainVModel.incrementLiveComplatedActivitySize(by: routines.count + reminders.count)
         // Save the updated context
         saveContext()
     }
@@ -311,7 +313,7 @@ struct HomescreenMainContentView: View {
             reminder.status = .xmardown
             print("Marking reminder as xmardown: \(reminder.activities.name)")
         }
-        
+        mainVModel.liveComplatedActivitySize = 0
         // Save the updated context
         saveContext()
     }
@@ -329,6 +331,7 @@ struct HomescreenMainContentView: View {
         reminders.forEach { reminder in
             reminder.status = .pending
         }
+        mainVModel.liveComplatedActivitySize = 0
         // Save the updated context
         saveContext()
     }

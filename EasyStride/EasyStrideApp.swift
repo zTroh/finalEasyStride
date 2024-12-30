@@ -43,6 +43,11 @@ struct EasyStrideApp: App {
             .onAppear {
                 performMigrations()
             }
+            // Application lifecycle event handlers
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                mainVModel.saveLiveComplatedActivitySize()
+                mainVModel.saveLiveActivitySize()
+            }
         }
     }
 

@@ -63,7 +63,7 @@ struct HomeView: View {
         }
         // Sheet for InspectorView
         .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
-            HomescreenInspectorSheetView(homeVModel: homeVModel, currentDay: currentDay.first, activeActivityCount: (reminders.count + routines.count), sidePosition: $sidePosition)
+            HomescreenInspectorSheetView(homeVModel: homeVModel, currentDay: currentDay.first, activeActivityCount: (reminders.count + routines.count))
                 .presentationDetents([.medium, .large]) // Customizable detents for sheet size
                 .presentationBackgroundInteraction(.automatic) // Allows interactions with background content
                 .presentationCompactAdaptation(.sheet) // Adapts to sheet presentation
@@ -73,8 +73,6 @@ struct HomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
             // Handle actions when the app enters the background
             handleAppDidEnterBackground()
-            mainVModel.saveLiveComplatedActivitySize()
-            mainVModel.saveLiveActivitySize()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             // Handle actions when the app becomes active

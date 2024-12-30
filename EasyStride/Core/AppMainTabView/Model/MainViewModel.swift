@@ -14,7 +14,6 @@ import Lottie
 class MainViewModel {
     var liveActivitySize: Int = 0
     var liveComplatedActivitySize: Int = 0
-    var addCheckAnimation:LottiePlaybackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
     var playConfitte:LottiePlaybackMode = .paused
     init() {
         getUserDefault()
@@ -28,7 +27,6 @@ class MainViewModel {
            Calendar.current.isDate(lastSavedDate, inSameDayAs: currentDate) {
             liveActivitySize = userDefaults.integer(forKey: "liveActivitySize")
             liveComplatedActivitySize = userDefaults.integer(forKey: "liveComplatedActivitySize")
-        } else {
             saveLiveComplatedActivitySize()
             saveLiveActivitySize()
         }
@@ -49,6 +47,9 @@ class MainViewModel {
     func incrementLiveComplatedActivitySize() {
         liveComplatedActivitySize += 1
     }
+    func incrementLiveComplatedActivitySize(by value: Int) {
+        liveComplatedActivitySize = value
+    }
     
     func decrementLiveActivitySize() {
         liveActivitySize -= 1
@@ -60,5 +61,6 @@ class MainViewModel {
     func isActivitiesCompleted() -> Bool {
         liveActivitySize == liveComplatedActivitySize
     }
+    
 }
 
