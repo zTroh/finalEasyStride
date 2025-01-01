@@ -22,13 +22,14 @@ struct InspectorStatusToggleView: View {
         } label: {
             HStack {
                 // Icon displayed on the left side of the button.
-                SettingSectionIconView(iconName: status == .complete ? "progress.indicator" : AppConstants.IconNames.check)
+                SettingSectionIconView(iconName: status == .complete ? AppConstants.IconNames.progressIndicator  : AppConstants.IconNames.check)
                 
                 // Label displayed next to the icon, derived from the action type.
                 MidStringView(
                     title: status == .complete ? "Incomplete" : "Conplate"
                 )
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             
         }
         .padding() // Add padding around the button.

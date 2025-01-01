@@ -43,7 +43,7 @@ struct HomeView: View {
             BackgroundColor()
             
             // Main content stack
-            VStack {
+            VStack(spacing: 0) {
                 mainContent
                 HomescreenMainContentView(
                     currentDay: currentDay,
@@ -61,6 +61,7 @@ struct HomeView: View {
                 }
             }
         }
+        .padding(.bottom)
         // Sheet for InspectorView
         .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
             HomescreenInspectorSheetView(homeVModel: homeVModel, currentDay: currentDay.first, activeActivityCount: (reminders.count + routines.count))
@@ -153,7 +154,6 @@ extension HomeView {
         guard let currentDay = currentDay.first else { return }
         if currentDay.activities.isEmpty && currentDay.activities.isEmpty && currentDay.status == Status.none {
             modelContext.delete(currentDay)
-            print("why this shit happens")
             do {
                 try modelContext.save() // Save the changes.
                 print("Context saved successfully!") // Log success message.

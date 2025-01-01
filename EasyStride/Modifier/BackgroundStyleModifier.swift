@@ -56,6 +56,11 @@ struct ActivityBackgroundWithOverlayModifier: ViewModifier {
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius)
                     .stroke(strokeColor, lineWidth: strokeWidth)
+                                           .foregroundStyle(
+                                               .linearGradient(colors: [.black.opacity(0), .black.opacity(0.5)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                               .shadow(.inner(color: .white.opacity(0.5), radius: 0, x: 1, y: 1))
+                                               .shadow(.inner(color: .black, radius: 5, x: -10, y: -10))
+                                           )
                     .allowsHitTesting(false)
             }
     }

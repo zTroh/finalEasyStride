@@ -21,7 +21,7 @@ struct CheckBoxIconView: View {
     // MARK: - Body
     var body: some View {
         ScalableImageView(
-            imageName: iconName == .complete ? "checkmark.circle.fill" :  iconName == .xmardown ? "x.circle.fill" : "circle.fill", // The name of the image or SF Symbol.
+            imageName: iconName == .complete ? AppConstants.IconNames.CheckBoxCheckmark :  iconName == .xmardown ? AppConstants.IconNames.CheckBoxXmardown : AppConstants.IconNames.CheckBoxPending, // The name of the image or SF Symbol.
             baseSize: size ? 40 : 35, // Base size of the icon (40 for large, 28 for small).
             sizeMultiplier: size ? 1.0 : 0.8, // Adjust size scaling for the icon.
             maxSize: size ? 40 : 45 // Set the maximum size for the icon.

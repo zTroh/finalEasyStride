@@ -44,6 +44,7 @@ struct InspectorActionButtonView: View {
                     title: text.rawValue.capitalized // Capitalize action type text (e.g., "Edit", "Delete").
                 )
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             
         }
         .padding() // Add padding around the button.

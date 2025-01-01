@@ -66,12 +66,11 @@ struct HomescreenMainContentView: View {
                         .onTapGesture { handleStatusTap() }
                     Spacer()
                 } else {
-                    Spacer()
                     iconRowView
                 }
             }
             .animation(.easeInOut, value: currentDay)
-            LottieView(animation: .named("Confetti.json"))
+            LottieView(animation: .named(AppConstants.LottieAnimation.confetti))
                     .configure { lottieView in
                         lottieView.contentMode = .scaleAspectFill // Use a compatible content mode
                     }
@@ -103,9 +102,7 @@ struct HomescreenMainContentView: View {
                 if (status == .checked || status == .neutral) && (routines.isEmpty && reminders.isEmpty){
                     playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                 }
-
                     animationStates = Array(repeating: (3.0, -300, false), count: 3)
-//
                }
         }
         .onDisappear{
@@ -170,10 +167,12 @@ struct HomescreenMainContentView: View {
                         maxSize: UIDevice.current.userInterfaceIdiom == .phone ? 100 : 200
                     )
                     .scaleEffect(scale)
-                    .shadowModifier(radius: 3, xy: 3)
                     .offset(y: offset)
                     .transition(.scale)
-                    .foregroundStyle(settingVModel.returnStatusColor(dayStatus: status))
+                    .foregroundStyle(
+                        settingVModel.returnStatusColor(dayStatus: status).shadow(.inner(color: .white.opacity(0.3), radius: 3, x: 1, y: 1))
+                            .shadow(.drop(radius: 5, x: 5, y: 5))
+                    )
                 }
             }
         }
@@ -222,7 +221,6 @@ struct HomescreenMainContentView: View {
         case .checked:
             routines.filter { $0.status != .complete }.forEach { routine in
                 routine.status = .complete
-                print("Marking routine as complete: \(routine.title.name)")
                 
                 if !newItem.activities.contains(where: { $0.id == routine.id }) {
                     newItem.activities.append(ActivityEmoji(id: routine.id, name: routine.title.name))
@@ -231,21 +229,16 @@ struct HomescreenMainContentView: View {
             
             reminders.filter { $0.status != .complete }.forEach { reminder in
                 reminder.status = .complete
-                print("Marking reminder as complete: \(reminder.activities.name)")
             }
             mainVModel.incrementLiveComplatedActivitySize(by: routines.count + reminders.count)
-            print("incrementLiveComplatedActivitySize(by: routines.count + reminders.count) \(mainVModel.liveComplatedActivitySize)")
-            
         case .xmark:
             routines.forEach { routine in
                 routine.status = .xmardown
-                print("Marking routine as xmardown: \(routine.title.name)")
                 newItem.activities.removeAll(where: { $0.id == routine.id })
             }
             
             reminders.filter { $0.status != .xmardown }.forEach { reminder in
                 reminder.status = .xmardown
-                print("Marking reminder as xmardown: \(reminder.activities.name)")
             }
             mainVModel.liveComplatedActivitySize = 0
         default:
@@ -273,12 +266,10 @@ struct HomescreenMainContentView: View {
     /// Automatically completes all current activities for the given day status.
     private func autoComplateAllCurrentActivities(dayStatus: Status) {
         guard let currentDay = currentDay.first, dayStatus == .checked else { return }
-        print("Completing all current activities for dayStatus: \(dayStatus)")
         
         // Update routines
         routines.filter { $0.status != .complete }.forEach { routine in
             routine.status = .complete
-            print("Marking routine as complete: \(routine.title.name)")
             
             // Add the routine activity to `currentDay.activities` if not already added
             if !currentDay.activities.contains(where: { $0.id == routine.id }) {
@@ -289,7 +280,6 @@ struct HomescreenMainContentView: View {
         // Update reminders
         reminders.filter { $0.status != .complete }.forEach { reminder in
             reminder.status = .complete
-            print("Marking reminder as complete: \(reminder.activities.name)")
         }
         mainVModel.incrementLiveComplatedActivitySize(by: routines.count + reminders.count)
         // Save the updated context
@@ -299,19 +289,16 @@ struct HomescreenMainContentView: View {
     /// Automatically Xmark all current activities for the given day status.
     private func autoXmarkAllCurrentActivities(dayStatus: Status) {
         guard let currentDay = currentDay.first, dayStatus == .xmark else { return }
-        print("Deselecting all current activities for dayStatus: \(dayStatus)")
         
         // Update routines
         routines.forEach { routine in
             routine.status = .xmardown
-            print("Marking routine as xmardown: \(routine.title.name)")
             currentDay.activities.removeAll(where: { $0.id == routine.id })
         }
         
         // Update reminders
         reminders.filter { $0.status != .xmardown }.forEach { reminder in
             reminder.status = .xmardown
-            print("Marking reminder as xmardown: \(reminder.activities.name)")
         }
         mainVModel.liveComplatedActivitySize = 0
         // Save the updated context
@@ -324,7 +311,6 @@ struct HomescreenMainContentView: View {
         // Update routines
         routines.forEach { routine in
             routine.status = .pending
-            print("Marking routine as xmardown: \(routine.title.name)")
              currentDay.activities.removeAll(where: { $0.id == routine.id })
         }
         // Update reminders
@@ -366,28 +352,6 @@ struct HomescreenMainContentView: View {
     
 }
 
-/// A draggable grabber view displayed at the edges of the screen.
-///
-/// This view displays a vertical stack of characters (e.g., "Tap") and is styled
-/// with a translucent background. It's typically used for drag-and-drop interactions.
-fileprivate struct GrabberView: View {
-    /// The text displayed in the grabber view, shown vertically.
-    let activityText = "Tap"
-    
-    var body: some View {
-        VStack {
-            // Display each character of `activityText` as a separate Text view.
-            ForEach(Array(activityText), id: \.self) { text in
-                Text(String(text))
-            }
-        }
-        .frame(width: 35) // Fixed width for the grabber.
-        .padding()
-        .background(.ultraThinMaterial) // Use a translucent material for styling.
-        .cornerRadius(10) // Rounded corners for aesthetics.
-        .offset(y: -200) // Position adjustment for placement on the screen.
-    }
-}
 /// A scalable image view for displaying the current status.
 ///
 /// This view adapts its size based on the screen type (iPhone or iPad) and the position
@@ -408,9 +372,10 @@ fileprivate struct AnswerStatus: View {
                 baseSize: isCurrrentActivitySizeZeo ? 200 : 150,
                 sizeMultiplier: 2.0,
                 maxSize: isCurrrentActivitySizeZeo ? 250 : 200
+            ).foregroundStyle(
+                color.shadow(.inner(color: .white.opacity(0.3), radius: 3, x: 1, y: 1))
+                    .shadow(.drop(radius: 5, x: 5, y: 5))
             )
-            .foregroundColor(color) // Apply the specified color.
-            .shadowModifier(radius: 10, xy: 5) // Add a shadow for depth.
         } else {
             // iPad layout: Larger base and maximum sizes.
             ScalableImageView(
@@ -418,9 +383,10 @@ fileprivate struct AnswerStatus: View {
                 baseSize: isCurrrentActivitySizeZeo ? 250 : 200,
                 sizeMultiplier: 2.0,
                 maxSize: isCurrrentActivitySizeZeo ? 300 : 250
+            ).foregroundStyle(
+                color.shadow(.inner(color: .white.opacity(0.3), radius: 3, x: 1, y: 1))
+                    .shadow(.drop(radius: 5, x: 5, y: 5))
             )
-            .foregroundColor(color) // Apply the specified color.
-            .shadowModifier(radius: 10, xy: 5) // Add a shadow for depth.
         }
     }
 }

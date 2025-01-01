@@ -30,6 +30,7 @@ struct HomescreenInspectorSheetView: View {
     @Environment(MainViewModel.self)  var mainVModel: MainViewModel
     /// Tracks whether the edit activity sheet is being presented.
     @State private var editeActivity = false
+    @State private var showActionSheet = false
 
     // MARK: - Body
     var body: some View {
@@ -38,7 +39,7 @@ struct HomescreenInspectorSheetView: View {
                 // Background color based on the selected item
                 selectedItemBackground
                 
-                VStack(spacing: AppConstants.Spacing.small) {
+                VStack(spacing: AppConstants.Spacing.medium) {
                     // MARK: - Display Details for Reminder or Routine
                     
                     /// Display the details of a selected reminder if available.
@@ -91,6 +92,17 @@ struct HomescreenInspectorSheetView: View {
                         mainVModel.playConfitte = .paused
                     }
                     .allowsHitTesting(false)
+            }
+            .actionSheet(isPresented: $showActionSheet) {
+                ActionSheet(title: Text(homeVModel.selectedReminder != nil ? " \(AppConstants.AlertUtility.deleteTask) reminder?": " \(AppConstants.AlertUtility.deleteTask)  routine?"),
+                            buttons: [
+                                .cancel(),
+                                .destructive(
+                                    Text(homeVModel.selectedReminder != nil ? "Delete Reminder" : "Delete Routine"),
+                                    action: deleteActivity
+                                )
+                            ]
+                )
             }
         }
     }
@@ -165,7 +177,8 @@ extension HomescreenInspectorSheetView {
                 iconName: AppConstants.IconNames.trashCan,
                 text: .delete
             ) {
-                deleteActivity()
+//                deleteActivity()
+                showActionSheet.toggle()
             }
         }
     }
@@ -199,6 +212,7 @@ extension HomescreenInspectorSheetView {
         withAnimation {
             triggerVibration(for: .impactOccurred)
             reminder.status = (reminder.status == .complete) ? .pending : .complete
+            mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: reminder.status == .complete ? 1 : 0, loopMode: reminder.status == .complete ? .playOnce : .autoReverse))
             updateOrCreateCurrentDay(for: reminder)
             saveContext()
         }
@@ -232,11 +246,8 @@ extension HomescreenInspectorSheetView {
         withAnimation {
             triggerVibration(for: .impactOccurred)
             repeated.status = (repeated.status == .complete) ? .pending : .complete
-            if repeated.status == .complete {
-                mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-            }else {
-                mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
-            }
+            mainVModel.playConfitte = .playing(.fromProgress(0, toProgress:  repeated.status == .complete ? 1 : 0, loopMode:  repeated.status == .complete ? .playOnce : .autoReverse))
+                       
             updateOrCreateCurrentDay(for: repeated)
             saveContext()
         }

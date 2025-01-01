@@ -37,8 +37,8 @@ extension View {
             resolvedColor: Color,
             cornerRadius: CGFloat = AppConstants.Sizes.cornerRadius,
             strokeColor: Color,
-            strokeWidth: CGFloat = 2,
-            opacity: Double = 0.2
+            strokeWidth: CGFloat = 1,
+            opacity: Double =  AppConstants.OpacityTests.background
         ) -> some View {
             modifier(
                 ActivityBackgroundWithOverlayModifier(

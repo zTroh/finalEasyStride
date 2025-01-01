@@ -44,9 +44,10 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                         }
                     }
                 }
-                .padding(.horizontal)
+                .padding()
             }
         }
+        .padding(.vertical)
     }
 }
 
@@ -253,9 +254,8 @@ fileprivate struct StatusIndicator: View {
     let color: Color
     
     var body: some View {
-        RoundedRectangle(cornerRadius: 10)
-            .fill(color)
-            .frame(width: 5)
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white, lineWidth: 1))
-    }
+          RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
+              .fill(color)
+              .frame(width: 3)
+      }
 }

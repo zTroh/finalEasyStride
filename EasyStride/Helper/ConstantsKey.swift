@@ -20,6 +20,9 @@ struct AppConstants {
         static let textColorDark = Color.white
         static let shadowColor = Color.black.opacity(0.2)
     }
+    struct OpacityTests {
+        static let background: Double = 0.3
+    }
     // MARK: - UserDefault
     struct UserDefault {
         // MARK: - Colors
@@ -49,6 +52,7 @@ struct AppConstants {
         static let alertTitle: String = "Overwrite Status"
         static let alertMessage: String = "You are about to overwrite the existing status. Do you want to continue?"
         static let alertButtonMessage: String = "Update"
+        static let deleteTask: String = "Are you sure you want to delete this"
     }
     // MARK: - APP MESSAGE
     struct AppMessage {
@@ -238,9 +242,10 @@ struct AppConstants {
     struct Sizes {
         static let textFieldHeight: CGFloat = 40
         static let textFieldWidth: CGFloat = 200
-        static let buttonHeight: CGFloat = 35
+        static let buttonHeight: CGFloat = 25
         static let uiScreenSize = UIScreen.main.bounds.size
-        static let cornerRadius: CGFloat = 10    }
+        static let cornerRadius: CGFloat = 10
+    }
     // MARK: - Image Sizes
     struct ImageSize {
 
@@ -264,6 +269,16 @@ struct AppConstants {
         static let awards: String = "medal.fill"
         static let today: String = "figure.run"
         static let trashCan: String = "trash"
+        static let progressIndicator: String = "progress.indicator"
+        static let CheckBoxCheckmark: String = "checkmark.circle.fill"
+        static let CheckBoxXmardown: String = "x.circle.fill"
+        static let CheckBoxPending: String = "circle.fill"
+    }
+    struct LottieAnimation {
+        static let confetti: String = "Confetti.json"
+        static let checkMark: String = "CheckMark.json"
+        static let fireworks: String = "Fireworks.json"
+        static let xmarkdown: String = "xmarkdown.json"
     }
     struct Limit {
         static let emojiInput: Int = 5
