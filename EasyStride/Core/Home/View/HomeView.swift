@@ -31,7 +31,8 @@ struct HomeView: View {
     @State private var showingInspector: Bool = false
     @State private var animationDirection: Edge = .leading
     @State private var showTaskViewSheet = false
-    
+    /// Array to track animation states for scaling, offsetting, and visibility.
+    @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
     // MARK: - Body
     
     /// The main body of the `HomeView`.
@@ -45,18 +46,27 @@ struct HomeView: View {
             
             // Main content stack
             VStack(spacing: 0) {
+                if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
+                    EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, currentDay: currentDay.first, reminders: reminders, routines: routines, animationStates: $animationStates)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding()
+                }
                 mainContent
                 HomescreenMainContentView(
                     currentDay: currentDay,
                     reminders: reminders,
                     routines: routines,
                     homeVModel: homeVModel,
-                    showingInspector: $showingInspector
+                    showingInspector: $showingInspector, animationStates: $animationStates
                 )
-                if let currentDay = currentDay.first, currentDay.status == Status.none{
+                /// Displays a button to create all activities if no current day exists or if the current day's status is `.none`.
+                if currentDay.isEmpty || currentDay.first?.status == Status.none {
                     CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
                         .frame(maxWidth: .infinity, alignment: .bottomTrailing)
                         .padding()
+                    
+                    
+                        
                 }
             }
             .onChange(of: currentDay.first?.status) { oldValue, newValue in
@@ -68,7 +78,7 @@ struct HomeView: View {
             }
         .overlay(
             ZStack {
-                if let currentDay = currentDay.first, currentDay.status != Status.none{
+                if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
                     CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
                         .padding()
                 }
@@ -208,6 +218,63 @@ fileprivate struct HeaderMessage: View {
     }
 }
 
+fileprivate struct EditStatusToggle: View {
+    var modelContext: ModelContext
+    var mainVModel: MainViewModel
+    let currentDay: EasyStride?
+    let reminders: [ReminderDataModel]
+    let routines: [RoutineDataModel]
+    @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
+    var body: some View {
+        Button {
+            withAnimation {
+                mainVModel.liveComplatedActivitySize = 0
+                resetAnimationStates()
+                changeStatus()
+            }
+        }label: {
+            HeaderIconView(iconName: AppConstants.IconNames.edit, color: Color.white)
+        }
+    }
+    
+    /// Changes the status of the current day to `.none`.
+    private func changeStatus() {
+        withAnimation {
+            guard let currentDay = currentDay else { return }
+            autoDeselecteAllCurrentActivities()
+            currentDay.status = Status.none
+        }
+        saveContext()
+    }
+    /// Resets the animation states for the icon row view.
+    private func resetAnimationStates() {
+        animationStates = Array(repeating: (3.0, -300, false), count: 3)
+    }
+    /// Automatically deselects all current activities for the given day status.
+    private func autoDeselecteAllCurrentActivities() {
+        guard let currentDay = currentDay else { return }
+        
+        // Update routines
+        routines.forEach { routine in
+            routine.status = .pending
+             currentDay.activities.removeAll(where: { $0.id == routine.id })
+        }
+        // Update reminders
+        reminders.forEach { reminder in
+            reminder.status = .pending
+        }
+        saveContext()
+    }
+    /// Saves changes to the SwiftData context.
+    private func saveContext() {
+        do {
+            try modelContext.save()
+            print("Context saved successfully!")
+        } catch {
+            print("Failed to save context: \(error.localizedDescription)")
+        }
+    }
+}
 
 
 /// Preview for the HomeView, showcasing the integration of dependent environments.

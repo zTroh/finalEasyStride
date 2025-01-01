@@ -32,7 +32,7 @@ struct HomescreenMainContentView: View {
     @Binding var showingInspector: Bool
     
     /// Array to track animation states for scaling, offsetting, and visibility.
-    @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
+    @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
     @State private var playConfitte:LottiePlaybackMode = .paused
     
     var isCurrrentActivitySizeZeo: Bool {
