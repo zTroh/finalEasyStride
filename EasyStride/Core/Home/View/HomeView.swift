@@ -30,6 +30,7 @@ struct HomeView: View {
     /// Indicates whether the inspector sheet is currently being shown.
     @State private var showingInspector: Bool = false
     @State private var animationDirection: Edge = .leading
+    @State private var showTaskViewSheet = false
     
     // MARK: - Body
     
@@ -52,6 +53,11 @@ struct HomeView: View {
                     homeVModel: homeVModel,
                     showingInspector: $showingInspector
                 )
+                if let currentDay = currentDay.first, currentDay.status == Status.none{
+                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
+                        .frame(maxWidth: .infinity, alignment: .bottomTrailing)
+                        .padding()
+                }
             }
             .onChange(of: currentDay.first?.status) { oldValue, newValue in
                 if let newValue = newValue {
@@ -60,7 +66,16 @@ struct HomeView: View {
                     animationDirection = .leading
                 }
             }
-        }
+        .overlay(
+            ZStack {
+                if let currentDay = currentDay.first, currentDay.status != Status.none{
+                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
+                        .padding()
+                }
+            },
+            alignment: .bottomTrailing
+            
+        )
         .padding(.bottom)
         // Sheet for InspectorView
         .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
@@ -69,6 +84,9 @@ struct HomeView: View {
                 .presentationBackgroundInteraction(.automatic) // Allows interactions with background content
                 .presentationCompactAdaptation(.sheet) // Adapts to sheet presentation
                 .presentationDragIndicator(.visible) // Displays drag indicator at the top
+        }
+        .sheet(isPresented: $showTaskViewSheet) {
+            SectionTaskView()
         }
         // Application lifecycle event handlers
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
@@ -85,6 +103,7 @@ struct HomeView: View {
         }
         // Enforce dark mode for the view
         .preferredColorScheme(.dark)
+    }
     }
 }
 

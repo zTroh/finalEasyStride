@@ -17,9 +17,9 @@ struct HeaderIconView: View {
     var body: some View {
         ScalableImageView(
             imageName: iconName,   // Name of the icon to render
-            baseSize: 35,         // Default size for the icon
-            sizeMultiplier: 0.8,  // Multiplier to adjust the icon's size
-            maxSize: 40           // Maximum allowable size for the icon
+            baseSize: 40,         // Default size for the icon
+            sizeMultiplier: 1.0,  // Multiplier to adjust the icon's size
+            maxSize: 45           // Maximum allowable size for the icon
         )
         .foregroundStyle(color ?? Color.white) // Use the provided color or default to white
     }
