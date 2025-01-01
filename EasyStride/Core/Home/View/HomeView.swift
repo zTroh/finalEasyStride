@@ -30,7 +30,6 @@ struct HomeView: View {
     /// Indicates whether the inspector sheet is currently being shown.
     @State private var showingInspector: Bool = false
     @State private var animationDirection: Edge = .leading
-    @State private var refreshTrigger = false
     
     // MARK: - Body
     
@@ -173,20 +172,8 @@ extension HomeView {
            Calendar.current.isDate(lastSavedDate, inSameDayAs: currentDate) {
             return // No need to refetch
         }
-        
-        // Update the saved date to the current date
-        userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
-        
-        // Trigger a refresh by updating a published property or invalidating a query
-        refreshData()
+        // CREATE THE LOGIC TO MAKE THE APP REFRESH HERE
     }
-
-    /// Refreshes the data by updating the query's predicate.
-    private func refreshData() {
-        // Adjust a property related to the query's predicate, forcing a refetch
-        refreshTrigger.toggle()
-    }
-
 }
 
 /// A view for displaying a header message.

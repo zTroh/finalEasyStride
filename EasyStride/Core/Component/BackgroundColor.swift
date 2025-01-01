@@ -27,7 +27,7 @@ struct BackgroundColor: View {
     var body: some View {
         VStack {
             RoundedRectangle(cornerRadius: 0) // A full-width rectangle.
-                .frame(height: 100) // Fixed height for the background element.
+                .frame(height: 300) // Fixed height for the background element.
                 .phaseAnimator(
                     colorPhases, // Animates through the array of colors.
                     content: { content, phase in
@@ -35,7 +35,7 @@ struct BackgroundColor: View {
                             .overlay(phase) // Overlay the current phase (color) onto the rectangle.
                             .blur(radius: 150.0) // Apply a heavy blur for a gradient-like effect.
                     },
-                    animation: { _ in .easeInOut(duration: 3) } // Smooth transition animation for 3 seconds.
+                    animation: { _ in .easeInOut(duration: 6) } // Smooth transition animation for 3 seconds.
                 )
         }
         .padding(.horizontal) // Add horizontal padding to center the content.
