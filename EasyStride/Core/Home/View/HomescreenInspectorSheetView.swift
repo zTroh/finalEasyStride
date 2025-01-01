@@ -99,7 +99,12 @@ struct HomescreenInspectorSheetView: View {
                                 .cancel(),
                                 .destructive(
                                     Text(homeVModel.selectedReminder != nil ? "Delete Reminder" : "Delete Routine"),
-                                    action: deleteActivity
+                                    action: {
+                                        withAnimation {
+                                            triggerVibration(for: .impactOccurred)
+                                            deleteActivity()
+                                        }
+                                    }
                                 )
                             ]
                 )
@@ -170,6 +175,7 @@ extension HomescreenInspectorSheetView {
                 iconName: AppConstants.IconNames.edit,
                 text: .edit
             ) {
+                triggerVibration(for: .impactOccurred)
                 editeActivity.toggle()
             }
             
@@ -177,7 +183,7 @@ extension HomescreenInspectorSheetView {
                 iconName: AppConstants.IconNames.trashCan,
                 text: .delete
             ) {
-//                deleteActivity()
+                triggerVibration(for: .impactOccurred)
                 showActionSheet.toggle()
             }
         }

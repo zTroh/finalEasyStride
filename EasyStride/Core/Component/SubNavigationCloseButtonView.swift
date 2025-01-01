@@ -12,6 +12,7 @@ struct SubNavigationCloseButtonView: View {
     var color: Color?
     var body: some View {
         Button {
+            triggerVibration(for: .impactOccurred)
             $presentationMode.wrappedValue.dismiss()
         } label: {
             SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: (color != nil) ? color : .white)

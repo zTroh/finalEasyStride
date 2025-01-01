@@ -63,7 +63,6 @@ struct HomescreenMainContentView: View {
                             image: homeVModel.convert(dayStatus: status),
                             color: settingVModel.returnStatusColor(dayStatus: status), isCurrrentActivitySizeZeo: isCurrrentActivitySizeZeo
                         )
-                        .onTapGesture { handleStatusTap() }
                     Spacer()
                 } else {
                     iconRowView
@@ -179,22 +178,6 @@ struct HomescreenMainContentView: View {
         .foregroundColor(.white)
     }
     
-    // MARK: - Actions
-    
-    /// Handles tapping on the status view.
-    private func handleStatusTap() {
-        withAnimation {
-            mainVModel.liveComplatedActivitySize = 0
-            resetAnimationStates()
-            changeStatus()
-        }
-    }
-    
-    /// Resets the animation states for the icon row view.
-    private func resetAnimationStates() {
-        animationStates = Array(repeating: (3.0, -300, false), count: 3)
-    }
-    
     /// Saves an `EasyStride` item with the given status.
     private func saveEasyStride(dayStatus: Status) {
         guard let currentDay = currentDay.first else {
@@ -251,16 +234,6 @@ struct HomescreenMainContentView: View {
     /// Updates an existing `EasyStride` entry with the given status.
     private func updateExistingEasyStride(_ existingDay: EasyStride, with dayStatus: Status) {
         existingDay.status = dayStatus
-        saveContext()
-    }
-    
-    /// Changes the status of the current day to `.none`.
-    private func changeStatus() {
-        withAnimation {
-            guard let currentDay = currentDay.first else { return }
-            autoDeselecteAllCurrentActivities()
-            currentDay.status = Status.none
-        }
         saveContext()
     }
     /// Automatically completes all current activities for the given day status.

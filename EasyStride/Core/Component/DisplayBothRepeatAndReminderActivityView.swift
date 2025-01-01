@@ -73,6 +73,7 @@ fileprivate struct Reminder: View {
         }
         .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor)
         .onTapGesture {
+            triggerVibration(for: .impactOccurred)
             homeVModel.selectedReminder = reminder
             showingInspector.toggle()
         }
@@ -155,6 +156,7 @@ fileprivate struct Routine: View {
         }
         .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor)
         .onTapGesture {
+            triggerVibration(for: .impactOccurred)
             homeVModel.selectedRoutine = repeated
             showingInspector.toggle()
         }
