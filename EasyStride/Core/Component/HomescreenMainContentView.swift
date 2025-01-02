@@ -6,6 +6,8 @@
 //
 
 import SwiftUI
+import UIKit
+import Lottie
 
 
 /// A View representing the main content area of the `HomeView`.
@@ -19,7 +21,7 @@ struct HomescreenMainContentView: View {
     let routines: [RoutineDataModel]
     /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel
-    
+    @Environment(MainViewModel.self)  var mainVModel: MainViewModel
     /// Access to the SwiftData context.
     @Environment(\.modelContext) private var modelContext
     
@@ -30,58 +32,87 @@ struct HomescreenMainContentView: View {
     @Binding var showingInspector: Bool
     
     /// Array to track animation states for scaling, offsetting, and visibility.
-    @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
+    @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
+    @State private var playConfitte:LottiePlaybackMode = .paused
     
-    /// Position of the content area when dragged.
-    @Binding var sidePosition: CGFloat
-    
-    /// Offset for drag gestures.
-    @State private var dragOffset: CGSize = .zero
-
-    
+    var isCurrrentActivitySizeZeo: Bool {
+        return (reminders.count + routines.count) == 0 ? true : false
+    }
     // MARK: - Body
     var body: some View {
         ZStack {
             VStack {
-                // Display reminders and repeated tasks.
-                if sidePosition == 0 {
-                    let currentDay = currentDay.first
-                    
-                    DisplayBothRepeatAndReminderActivityView(
-                        homeVModel: homeVModel,
-                        riminders: reminders, routines: routines,
-                        currentDay: currentDay,
-                        dragOffset: $dragOffset, sidePosition: $sidePosition,
-                        showingInspector: $showingInspector
-                    )
+                if !isCurrrentActivitySizeZeo {
+                    // Display reminders and repeated tasks.
+                        let currentDay = currentDay.first
+                        
+                        DisplayBothRepeatAndReminderActivityView(
+                            homeVModel: homeVModel,
+                            riminders: reminders, routines: routines,
+                            currentDay: currentDay, mainVModel: mainVModel,
+                            showingInspector: $showingInspector
+                        )
                 } else {
                     Spacer()
                 }
                 
                 // Show the answer status or icon row.
                 if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
-                    AnswerStatus(
-                        image: homeVModel.convert(dayStatus: status),
-                        color: settingVModel.returnStatusColor(dayStatus: status),
-                        sidePosition: sidePosition
-                    )
-                    .onTapGesture { handleStatusTap() }
+//                    ZStack {
+                        AnswerStatus(
+                            image: homeVModel.convert(dayStatus: status),
+                            color: settingVModel.returnStatusColor(dayStatus: status), isCurrrentActivitySizeZeo: isCurrrentActivitySizeZeo
+                        )
                     Spacer()
                 } else {
-                    Spacer()
                     iconRowView
                 }
             }
             .animation(.easeInOut, value: currentDay)
-            .onAppear {
-                sidePosition = UIScreen.main.bounds.width
-            }
-            if !reminders.isEmpty || !routines.isEmpty {
-                grabberViews
-            }
+            LottieView(animation: .named(AppConstants.LottieAnimation.confetti))
+                    .configure { lottieView in
+                        lottieView.contentMode = .scaleAspectFill // Use a compatible content mode
+                    }
+                    .playbackMode(playConfitte)
+                    .animationDidFinish { _ in
+                        DispatchQueue.main.async {
+                            playConfitte = .paused
+                        }
+                          }
+                    .allowsHitTesting(false) // Prevents user interaction
         }
-    }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            // Safely unwrap the current day's status
+            guard let status = currentDay.first?.status else { return }
+            
+           
+            DispatchQueue.main.async {
+                // Play confetti animation for specific statuses
+                if (status == .checked || status == .neutral) && (routines.isEmpty && reminders.isEmpty){
+                    triggerVibration(for: .success)
+                    playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                }
+               }
+        }
+        .onAppear {
+            guard let status = currentDay.first?.status else { return }
+            DispatchQueue.main.async {
+                // Check if the side position needs adjustment
+                if (status == .checked || status == .neutral) && (routines.isEmpty && reminders.isEmpty){
+                    playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                }
+                    animationStates = Array(repeating: (3.0, -300, false), count: 3)
+               }
+        }
+        .onDisappear{
+            DispatchQueue.main.async {
+                playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
+               }
+        }
 
+    }
+    
+    
     // MARK: - Subviews
     
     /// A row of icons with animated appearance.
@@ -98,21 +129,6 @@ struct HomescreenMainContentView: View {
         .onAppear { startAnimationSequence() }
     }
     
-    /// Displays draggable grabber views for left and right interactions.
-    private var grabberViews: some View {
-        Group {
-            if sidePosition != 0 {
-                GrabberView()
-                    .position(x: 20, y: UIScreen.main.bounds.height / 2)
-                    .onTapGesture { resetSidePosition() }
-                
-                GrabberView()
-                    .position(x: UIScreen.main.bounds.width - 20, y: UIScreen.main.bounds.height / 2)
-                    .onTapGesture { resetSidePosition() }
-            }
-        }
-    }
-    
     /// Generates an image view for the icon row based on animation states.
     private func imageView(for index: Int) -> some View {
         let status: Status = index == 0 ? .checked : (index == 1 ? .xmark : .neutral)
@@ -122,9 +138,26 @@ struct HomescreenMainContentView: View {
             if isVisible {
                 Button {
                     withAnimation {
+                        // Trigger vibration feedback
+                        triggerVibration(for: .impactOccurred)
+
+                        // Save the EasyStride with the current status
                         saveEasyStride(dayStatus: status)
-                        sidePosition = UIScreen.main.bounds.width
+
+                       
+                        DispatchQueue.main.async {
+                            // Determine behavior based on `sidePosition`, `status`, and activities
+                            if (reminders.isEmpty && routines.isEmpty && status != .xmark) || (status == .checked) {
+                                // Either no reminders/routines or checked/neutral status
+                                if playConfitte != .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce)) {
+                                    playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                                }
+                            }
+                           }
                     }
+
+
+
                 } label: {
                     ScalableImageView(
                         imageName: homeVModel.convert(dayStatus: status),
@@ -133,37 +166,27 @@ struct HomescreenMainContentView: View {
                         maxSize: UIDevice.current.userInterfaceIdiom == .phone ? 100 : 200
                     )
                     .scaleEffect(scale)
-                    .shadowModifier(radius: 3, xy: 3)
                     .offset(y: offset)
                     .transition(.scale)
-                    .foregroundStyle(settingVModel.returnStatusColor(dayStatus: status))
+                    .foregroundStyle(
+                        settingVModel.returnStatusColor(dayStatus: status).shadow(.inner(color: .white.opacity(0.3), radius: 3, x: 1, y: 1))
+                            .shadow(.drop(radius: 5, x: 5, y: 5))
+                    )
                 }
             }
         }
         .foregroundColor(.white)
     }
     
-    // MARK: - Actions
-    
-    /// Handles tapping on the status view.
-    private func handleStatusTap() {
-        withAnimation {
-            resetAnimationStates()
-            changeStatus()
-        }
-    }
-    
-    /// Resets the animation states for the icon row view.
-    private func resetAnimationStates() {
-        animationStates = Array(repeating: (3.0, -300, false), count: 3)
-    }
-    
     /// Saves an `EasyStride` item with the given status.
     private func saveEasyStride(dayStatus: Status) {
         guard let currentDay = currentDay.first else {
             createNewEasyStride(with: dayStatus)
+            saveContext()
             return
         }
+        autoComplateAllCurrentActivities(dayStatus: dayStatus)
+        autoXmarkAllCurrentActivities(dayStatus: dayStatus)
         updateExistingEasyStride(currentDay, with: dayStatus)
     }
     
@@ -176,8 +199,36 @@ struct HomescreenMainContentView: View {
             status: dayStatus,
             dateMarked: currentDate
         )
+        
+        switch dayStatus {
+        case .checked:
+            routines.filter { $0.status != .complete }.forEach { routine in
+                routine.status = .complete
+                
+                if !newItem.activities.contains(where: { $0.id == routine.id }) {
+                    newItem.activities.append(ActivityEmoji(id: routine.id, name: routine.title.name))
+                }
+            }
+            
+            reminders.filter { $0.status != .complete }.forEach { reminder in
+                reminder.status = .complete
+            }
+            mainVModel.incrementLiveComplatedActivitySize(by: routines.count + reminders.count)
+        case .xmark:
+            routines.forEach { routine in
+                routine.status = .xmardown
+                newItem.activities.removeAll(where: { $0.id == routine.id })
+            }
+            
+            reminders.filter { $0.status != .xmardown }.forEach { reminder in
+                reminder.status = .xmardown
+            }
+            mainVModel.liveComplatedActivitySize = 0
+        default:
+            print("Unhandled status: \(dayStatus)")
+        }
+        
         modelContext.insert(newItem)
-        saveContext()
     }
     
     /// Updates an existing `EasyStride` entry with the given status.
@@ -185,22 +236,65 @@ struct HomescreenMainContentView: View {
         existingDay.status = dayStatus
         saveContext()
     }
-    
-    /// Changes the status of the current day to `.none`.
-    private func changeStatus() {
-        withAnimation {
-            currentDay.first?.status = Status.none
+    /// Automatically completes all current activities for the given day status.
+    private func autoComplateAllCurrentActivities(dayStatus: Status) {
+        guard let currentDay = currentDay.first, dayStatus == .checked else { return }
+        
+        // Update routines
+        routines.filter { $0.status != .complete }.forEach { routine in
+            routine.status = .complete
+            
+            // Add the routine activity to `currentDay.activities` if not already added
+            if !currentDay.activities.contains(where: { $0.id == routine.id }) {
+                currentDay.activities.append(ActivityEmoji(id: routine.id, name: routine.title.name))
+            }
         }
+        
+        // Update reminders
+        reminders.filter { $0.status != .complete }.forEach { reminder in
+            reminder.status = .complete
+        }
+        mainVModel.incrementLiveComplatedActivitySize(by: routines.count + reminders.count)
+        // Save the updated context
         saveContext()
     }
     
-    /// Resets the side position to zero, returning the content to its default location.
-    private func resetSidePosition() {
-        withAnimation(.spring()) {
-            sidePosition = 0
-            dragOffset = .zero
+    /// Automatically Xmark all current activities for the given day status.
+    private func autoXmarkAllCurrentActivities(dayStatus: Status) {
+        guard let currentDay = currentDay.first, dayStatus == .xmark else { return }
+        
+        // Update routines
+        routines.forEach { routine in
+            routine.status = .xmardown
+            currentDay.activities.removeAll(where: { $0.id == routine.id })
         }
+        
+        // Update reminders
+        reminders.filter { $0.status != .xmardown }.forEach { reminder in
+            reminder.status = .xmardown
+        }
+        mainVModel.liveComplatedActivitySize = 0
+        // Save the updated context
+        saveContext()
     }
+    /// Automatically deselects all current activities for the given day status.
+    private func autoDeselecteAllCurrentActivities() {
+        guard let currentDay = currentDay.first else { return }
+        
+        // Update routines
+        routines.forEach { routine in
+            routine.status = .pending
+             currentDay.activities.removeAll(where: { $0.id == routine.id })
+        }
+        // Update reminders
+        reminders.forEach { reminder in
+            reminder.status = .pending
+        }
+        mainVModel.liveComplatedActivitySize = 0
+        // Save the updated context
+        saveContext()
+    }
+    
     
     /// Starts the animation sequence for the icon row.
     private func startAnimationSequence() {
@@ -228,31 +322,9 @@ struct HomescreenMainContentView: View {
             print("Failed to save context: \(error.localizedDescription)")
         }
     }
-
-}
-
-/// A draggable grabber view displayed at the edges of the screen.
-///
-/// This view displays a vertical stack of characters (e.g., "Tap") and is styled
-/// with a translucent background. It's typically used for drag-and-drop interactions.
-fileprivate struct GrabberView: View {
-    /// The text displayed in the grabber view, shown vertically.
-    let activityText = "Tap"
     
-    var body: some View {
-        VStack {
-            // Display each character of `activityText` as a separate Text view.
-            ForEach(Array(activityText), id: \.self) { text in
-                Text(String(text))
-            }
-        }
-        .frame(width: 35) // Fixed width for the grabber.
-        .padding()
-        .background(.ultraThinMaterial) // Use a translucent material for styling.
-        .cornerRadius(10) // Rounded corners for aesthetics.
-        .offset(y: -200) // Position adjustment for placement on the screen.
-    }
 }
+
 /// A scalable image view for displaying the current status.
 ///
 /// This view adapts its size based on the screen type (iPhone or iPad) and the position
@@ -263,31 +335,31 @@ fileprivate struct AnswerStatus: View {
     
     /// The color to apply to the image.
     let color: Color
-    
-    /// The position of the view, affecting its size and placement.
-    let sidePosition: CGFloat
+    let isCurrrentActivitySizeZeo: Bool
     
     var body: some View {
         if UIDevice.current.userInterfaceIdiom == .phone {
             // iPhone layout: Smaller base and maximum sizes.
             ScalableImageView(
                 imageName: image,
-                baseSize: sidePosition == 0 ? 150 : 200,
+                baseSize: isCurrrentActivitySizeZeo ? 200 : 150,
                 sizeMultiplier: 2.0,
-                maxSize: sidePosition == 0 ? 200 : 250
+                maxSize: isCurrrentActivitySizeZeo ? 250 : 200
+            ).foregroundStyle(
+                color.shadow(.inner(color: .white.opacity(0.3), radius: 3, x: 1, y: 1))
+                    .shadow(.drop(radius: 5, x: 5, y: 5))
             )
-            .foregroundColor(color) // Apply the specified color.
-            .shadowModifier(radius: 10, xy: 5) // Add a shadow for depth.
         } else {
             // iPad layout: Larger base and maximum sizes.
             ScalableImageView(
                 imageName: image,
-                baseSize: sidePosition == 0 ? 200 : 250,
+                baseSize: isCurrrentActivitySizeZeo ? 250 : 200,
                 sizeMultiplier: 2.0,
-                maxSize: sidePosition == 0 ? 250 : 300
+                maxSize: isCurrrentActivitySizeZeo ? 300 : 250
+            ).foregroundStyle(
+                color.shadow(.inner(color: .white.opacity(0.3), radius: 3, x: 1, y: 1))
+                    .shadow(.drop(radius: 5, x: 5, y: 5))
             )
-            .foregroundColor(color) // Apply the specified color.
-            .shadowModifier(radius: 10, xy: 5) // Add a shadow for depth.
         }
     }
 }

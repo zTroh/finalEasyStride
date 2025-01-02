@@ -37,8 +37,8 @@ extension View {
             resolvedColor: Color,
             cornerRadius: CGFloat = AppConstants.Sizes.cornerRadius,
             strokeColor: Color,
-            strokeWidth: CGFloat = 2,
-            opacity: Double = 0.2
+            strokeWidth: CGFloat = 1,
+            opacity: Double =  AppConstants.OpacityTests.background
         ) -> some View {
             modifier(
                 ActivityBackgroundWithOverlayModifier(
@@ -53,14 +53,12 @@ extension View {
     
     func checkBoxWithLottie(
          status: CompletionStatus,
-         checkBoxSize: Binding<CGSize>,
-         playbackMode: Binding<LottiePlaybackMode>
+         checkBoxSize: Binding<CGSize>
      ) -> some View {
          self.modifier(
              CheckBoxWithLottieModifier(
                  status: status,
-                 checkBoxSize: checkBoxSize,
-                 playbackMode: playbackMode
+                 checkBoxSize: checkBoxSize
              )
          )
      }

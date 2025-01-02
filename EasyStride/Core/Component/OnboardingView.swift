@@ -115,9 +115,6 @@ struct OnboardingPageView: View {
 
     var body: some View {
         ZStack {
-            // Background with animated shapes
-            OnBoardingBackgroundView()
-
             VStack {
                 Spacer()
 

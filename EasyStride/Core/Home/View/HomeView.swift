@@ -17,7 +17,7 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    
+    @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
     @Query(filter: ReminderDataModel.currentPredicate()) private var reminders: [ReminderDataModel]
     //    @Query var routines: [RoutineDataModel]
     @Query(filter: RoutineDataModel.currentDayPredicate()) var routines: [RoutineDataModel]
@@ -30,7 +30,9 @@ struct HomeView: View {
     /// Indicates whether the inspector sheet is currently being shown.
     @State private var showingInspector: Bool = false
     @State private var animationDirection: Edge = .leading
-    
+    @State private var showTaskViewSheet = false
+    /// Array to track animation states for scaling, offsetting, and visibility.
+    @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
     // MARK: - Body
     
     /// The main body of the `HomeView`.
@@ -43,15 +45,24 @@ struct HomeView: View {
             BackgroundColor()
             
             // Main content stack
-            VStack {
+            VStack(spacing: 0) {
                 mainContent
                 HomescreenMainContentView(
                     currentDay: currentDay,
                     reminders: reminders,
                     routines: routines,
                     homeVModel: homeVModel,
-                    showingInspector: $showingInspector, sidePosition: $sidePosition
+                    showingInspector: $showingInspector, animationStates: $animationStates
                 )
+                /// Displays a button to create all activities if no current day exists or if the current day's status is `.none`.
+                if currentDay.isEmpty || currentDay.first?.status == Status.none {
+                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
+                        .frame(maxWidth: .infinity, alignment: .bottomTrailing)
+                        .padding()
+                    
+                    
+                        
+                }
             }
             .onChange(of: currentDay.first?.status) { oldValue, newValue in
                 if let newValue = newValue {
@@ -60,14 +71,32 @@ struct HomeView: View {
                     animationDirection = .leading
                 }
             }
-        }
+        .overlay(
+            HStack {
+                if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
+                    EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, currentDay: currentDay.first, reminders: reminders, routines: routines, animationStates: $animationStates)
+                        .padding()
+                }
+                Spacer()
+                if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
+                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
+                        .padding()
+                }
+            },
+            alignment: .bottomTrailing
+            
+        )
+        .padding(.bottom)
         // Sheet for InspectorView
         .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
-            HomescreenInspectorSheetView(homeVModel: homeVModel, currentDay: currentDay.first, sidePosition: $sidePosition)
+            HomescreenInspectorSheetView(homeVModel: homeVModel, currentDay: currentDay.first, activeActivityCount: (reminders.count + routines.count))
                 .presentationDetents([.medium, .large]) // Customizable detents for sheet size
                 .presentationBackgroundInteraction(.automatic) // Allows interactions with background content
                 .presentationCompactAdaptation(.sheet) // Adapts to sheet presentation
                 .presentationDragIndicator(.visible) // Displays drag indicator at the top
+        }
+        .sheet(isPresented: $showTaskViewSheet) {
+            SectionTaskView()
         }
         // Application lifecycle event handlers
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
@@ -84,6 +113,7 @@ struct HomeView: View {
         }
         // Enforce dark mode for the view
         .preferredColorScheme(.dark)
+    }
     }
 }
 
@@ -153,7 +183,6 @@ extension HomeView {
         guard let currentDay = currentDay.first else { return }
         if currentDay.activities.isEmpty && currentDay.activities.isEmpty && currentDay.status == Status.none {
             modelContext.delete(currentDay)
-            print("why this shit happens")
             do {
                 try modelContext.save() // Save the changes.
                 print("Context saved successfully!") // Log success message.
@@ -170,11 +199,9 @@ extension HomeView {
         // Check if the saved date matches the current date
         if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
            Calendar.current.isDate(lastSavedDate, inSameDayAs: currentDate) {
-            return
+            return // No need to refetch
         }
-        
-        // Trigger data fetch or refresh logic
-        homeVModel.resetSelection()
+        // CREATE THE LOGIC TO MAKE THE APP REFRESH HERE
     }
 }
 
@@ -191,6 +218,64 @@ fileprivate struct HeaderMessage: View {
     }
 }
 
+fileprivate struct EditStatusToggle: View {
+    var modelContext: ModelContext
+    var mainVModel: MainViewModel
+    let currentDay: EasyStride?
+    let reminders: [ReminderDataModel]
+    let routines: [RoutineDataModel]
+    @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
+    var body: some View {
+        Button {
+            withAnimation {
+                triggerVibration(for: .impactOccurred)
+                mainVModel.liveComplatedActivitySize = 0
+                resetAnimationStates()
+                changeStatus()
+            }
+        }label: {
+            HeaderIconView(iconName: AppConstants.IconNames.edit, color: Color.white)
+        }
+    }
+    
+    /// Changes the status of the current day to `.none`.
+    private func changeStatus() {
+        withAnimation {
+            guard let currentDay = currentDay else { return }
+            autoDeselecteAllCurrentActivities()
+            currentDay.status = Status.none
+        }
+        saveContext()
+    }
+    /// Resets the animation states for the icon row view.
+    private func resetAnimationStates() {
+        animationStates = Array(repeating: (3.0, -300, false), count: 3)
+    }
+    /// Automatically deselects all current activities for the given day status.
+    private func autoDeselecteAllCurrentActivities() {
+        guard let currentDay = currentDay else { return }
+        
+        // Update routines
+        routines.forEach { routine in
+            routine.status = .pending
+             currentDay.activities.removeAll(where: { $0.id == routine.id })
+        }
+        // Update reminders
+        reminders.forEach { reminder in
+            reminder.status = .pending
+        }
+        saveContext()
+    }
+    /// Saves changes to the SwiftData context.
+    private func saveContext() {
+        do {
+            try modelContext.save()
+            print("Context saved successfully!")
+        } catch {
+            print("Failed to save context: \(error.localizedDescription)")
+        }
+    }
+}
 
 
 /// Preview for the HomeView, showcasing the integration of dependent environments.

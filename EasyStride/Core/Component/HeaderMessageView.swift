@@ -13,8 +13,13 @@ struct HeaderMessageView: View {
     var body: some View {
         ScalableTextView(bold: true, text: message, baseFontSize: AppConstants.FontSize.baseFont, sizeMultiplier: 2.0, maxFontSize: AppConstants.FontSize.maxFont)
             .multilineTextAlignment(.center)
-            .foregroundStyle(LinearGradient(gradient: Gradient(colors: [Color.green, .purple]), startPoint: .leading, endPoint: .trailing))
-            .transition(.move(edge: .leading))
+            .foregroundStyle(
+                    LinearGradient(
+                        gradient: Gradient(colors: [Color.blue, Color.purple]), // Default gradient.
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
     }
 }
 

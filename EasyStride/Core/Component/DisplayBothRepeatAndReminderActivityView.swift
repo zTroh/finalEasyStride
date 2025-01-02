@@ -2,6 +2,7 @@
 import SwiftUI
 import SwiftData
 import Lottie
+import UIKit
 
 // MARK: - DisplayBothRepeatAndReminderActivityView
 /// A view to display repeated and reminder activities in a scrollable, draggable interface.
@@ -11,12 +12,10 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     let riminders: [ReminderDataModel]
     let routines: [RoutineDataModel]
     let currentDay: EasyStride?
-    @Binding var dragOffset: CGSize
-    @Binding var sidePosition: CGFloat
+    var mainVModel: MainViewModel
     @Binding var showingInspector: Bool
-    @State private var isDragging = false
-    @State private var isOffScreen: Bool = true // Determines if the view starts off-screen.
-    
+    @Environment(\.modelContext) private  var modelContext: ModelContext
+
     // MARK: - Body
     var body: some View {
         ZStack {
@@ -29,7 +28,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                                 homeVModel: homeVModel,
                                 reminder: item,
                                 currentDay: currentDay,
-                                showingInspector: $showingInspector
+                                showingInspector: $showingInspector, modelContext: modelContext
                             )
                         }
                     }
@@ -40,60 +39,15 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                                 homeVModel: homeVModel,
                                 repeated: item,
                                 currentDay: currentDay,
-                                showingInspector: $showingInspector
+                                showingInspector: $showingInspector, modelContext: modelContext
                             )
                         }
                     }
                 }
-                .padding(.horizontal)
-            }
-            .offset(x: isOffScreen ? UIScreen.main.bounds.width : dragOffset.width + sidePosition)
-            .gesture(dragGesture)
-            .shadow(radius: isDragging ? 10 : 5)
-            .onAppear(perform: evaluateOffScreenState)
-            .onChange(of: routines.isEmpty || riminders.isEmpty) {
-                withAnimation {
-                    isOffScreen = routines.isEmpty && riminders.isEmpty
-                }
+                .padding()
             }
         }
-    }
-    
-    
-    // MARK: - Gesture
-    /// Handles drag gestures to update position.
-    private var dragGesture: some Gesture {
-        DragGesture()
-            .onChanged { gesture in
-                dragOffset = gesture.translation
-                isDragging = true
-            }
-            .onEnded { _ in
-                withAnimation(.spring()) {
-                    if abs(dragOffset.width) > 150 {
-                        sidePosition = dragOffset.width > 0
-                        ? UIScreen.main.bounds.width
-                        : -UIScreen.main.bounds.width
-                    } else {
-                        sidePosition = 0
-                    }
-                    dragOffset = .zero
-                    isDragging = false
-                }
-            }
-    }
-    
-    // MARK: - Helpers
-    /// Evaluates if the view should start off-screen.
-    private func evaluateOffScreenState() {
-        isOffScreen = routines.isEmpty && riminders.isEmpty
-    }
-    
-    /// Updates the off-screen state when data changes.
-    private func updateOffScreenState(_: Bool) {
-        withAnimation {
-            isOffScreen = routines.isEmpty && riminders.isEmpty
-        }
+        .padding(.vertical)
     }
 }
 
@@ -102,138 +56,152 @@ fileprivate struct Reminder: View {
     var homeVModel: HomeViewModel
     let reminder: ReminderDataModel
     let currentDay: EasyStride?
+    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Binding var showingInspector: Bool
-    @Environment(\.modelContext) private var modelContext
-    @State var playbackMode:LottiePlaybackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+    var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
+
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) {
-            // Status Indicator
             StatusIndicator(color: .purple)
-            // Reminder Details
             ReminderDetailsView(title: reminder.activities.name, status: reminder.status, date: reminder.date, time: reminder.time)
-            // Completion Checkbox
-            CheckBoxIconView(iconName: reminder.status, size: true)
-                .checkBoxWithLottie(
-                    status: reminder.status,
-                    checkBoxSize: $checkBoxSize,
-                    playbackMode: $playbackMode
-                )
-                .onTapGesture { toggleCompletion(for: reminder) }
+            CheckBoxIconView(iconName: reminder.status)
+                .checkBoxWithLottie(status: reminder.status, checkBoxSize: $checkBoxSize)
+                .onTapGesture {
+                    toggleCompletion(for: reminder)
+                }
         }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-        
+        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor)
         .onTapGesture {
+            triggerVibration(for: .impactOccurred)
             homeVModel.selectedReminder = reminder
             showingInspector.toggle()
         }
     }
-    
-    // MARK: - Helpers
+
     private var resolvedColor: Color {
         Color(hex: reminder.colorHex) ?? .gray
     }
-    
+
     private func toggleCompletion(for reminder: ReminderDataModel) {
         withAnimation {
+            triggerVibration(for: .impactOccurred)
             reminder.status = (reminder.status == .complete) ? .pending : .complete
-            playbackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+            updateOrCreateCurrentDay(for: reminder)
             saveContext()
         }
     }
-    
+
+    private func updateOrCreateCurrentDay(for reminder: ReminderDataModel) {
+        if let currentDay = currentDay {
+            currentDay.status = updateCurrentDayIfNeeded(with: reminder.status)
+        } else {
+            createNewCurrentDay(with: reminder)
+        }
+    }
+
+    private func createNewCurrentDay(with reminder: ReminderDataModel) {
+        let currentDate = Date()
+        let newDay = EasyStride(
+            date: currentDate,
+            dayOfMonth: Calendar.current.component(.day, from: currentDate),
+            status: updateCurrentDayIfNeeded(with: reminder.status),
+            dateMarked: currentDate
+        )
+        modelContext.insert(newDay)
+    }
+
     private func saveContext() {
         do {
             try modelContext.save()
-            print("Context saved successfully!")
         } catch {
             print("Failed to save context: \(error.localizedDescription)")
         }
     }
+
+    private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
+        switch status {
+        case .complete:
+            mainVModel.incrementLiveComplatedActivitySize()
+            return mainVModel.isActivitiesCompleted() ? .checked : .neutral
+        case .pending:
+            mainVModel.decrementLiveComplatedActivitySize()
+            return mainVModel.liveComplatedActivitySize == 0 ? .none : .neutral
+        default:
+            return .none
+        }
+    }
 }
+
 
 // MARK: - Repeated View
 fileprivate struct Routine: View {
     var homeVModel: HomeViewModel
     let repeated: RoutineDataModel
     let currentDay: EasyStride?
+    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Binding var showingInspector: Bool
-    @Environment(\.modelContext) private var modelContext
-    @State var playbackMode:LottiePlaybackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-    @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
+    var modelContext: ModelContext
+    @State private var checkBoxSize: CGSize = .zero
+
     var body: some View {
         HStack {
-            // Status Indicator
             StatusIndicator(color: .green)
-            // Routine Details
             RoutineDetailsView(title: repeated.title.name, status: repeated.status, selectedDays: repeated.selectedDays, time: repeated.time)
-            
-            // Completion Checkbox
-            CheckBoxIconView(iconName: repeated.status, size: true)
-                .checkBoxWithLottie(
-                    status: repeated.status,
-                    checkBoxSize: $checkBoxSize,
-                    playbackMode: $playbackMode
-                )
-                .onTapGesture { toggleCompletion(for: repeated) }
-        }.activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
-            .onTapGesture {
-                homeVModel.selectedRoutine = repeated
-                showingInspector.toggle()
-            }
+            CheckBoxIconView(iconName: repeated.status)
+                .checkBoxWithLottie(status: repeated.status, checkBoxSize: $checkBoxSize)
+                .onTapGesture {
+                    toggleCompletion(for: repeated)
+                }
+        }
+        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor)
+        .onTapGesture {
+            triggerVibration(for: .impactOccurred)
+            homeVModel.selectedRoutine = repeated
+            showingInspector.toggle()
+        }
     }
-    
-    // MARK: - Helpers
+
     private var resolvedColor: Color {
         Color(hex: repeated.colorHex) ?? .gray
     }
-    /// Toggles the completion status of a repeated activity and updates the current day accordingly.
-    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+
     private func toggleCompletion(for repeated: RoutineDataModel) {
         withAnimation {
-            // Toggle the status of the repeated activity
-            let updatedStatus: CompletionStatus = repeated.status == .complete ? .pending : .complete
-            updateStatus(for: repeated, to: updatedStatus)
-            playbackMode = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-            // Update the current day's activities
-            updateCurrentDay(for: repeated)
-            
-            // Save the updated context
+            triggerVibration(for: .impactOccurred)
+            repeated.status = (repeated.status == .complete) ? .pending : .complete
+            updateOrCreateCurrentDay(for: repeated)
             saveContext()
         }
     }
-    
-    /// Updates the status of the given repeated activity.
-    /// - Parameters:
-    ///   - repeated: The `RoutineDataModel` to update.
-    ///   - newStatus: The new `Status` to apply.
-    private func updateStatus(for repeated: RoutineDataModel, to newStatus: CompletionStatus) {
-        // Ensure the activity's status is updated safely
-        repeated.status = newStatus
-    }
-    
+
     /// Updates the `currentDay` with the specified repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func updateCurrentDay(for repeated: RoutineDataModel) {
+    private func updateOrCreateCurrentDay(for repeated: RoutineDataModel) {
         // Ensure the current day exists
         if let currentDay = currentDay {
             // Handle case when the repeated activity is marked as pending
             if repeated.status == .pending {
                 // Remove the activity from the current day's activities
                 currentDay.activities.removeAll { $0.id == repeated.id }
+                currentDay.status = updateCurrentDayIfNeeded(with: .pending)
+                
             } else {
                 // Add the activity to the current day's activities if marked as complete
                 let activityEmoji = ActivityEmoji(id: repeated.id, name: repeated.title.name)
                 if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
                     currentDay.activities.append(activityEmoji)
                 }
+                // Update the status of the current day if needed
+                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
+                
             }
         } else {
             // Handle case when there is no `currentDay`
             createNewCurrentDay(with: repeated)
         }
     }
-    
+
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
     private func createNewCurrentDay(with repeated: RoutineDataModel) {
@@ -244,28 +212,40 @@ fileprivate struct Routine: View {
         let newDay = EasyStride(
             date: currentDate,
             dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: .neutral,
+            status: updateCurrentDayIfNeeded(with: repeated.status),
             dateMarked: currentDate
         )
-        
-        // Add the repeated activity as an `ActivityEmoji`
-        let actionActivity = ActivityEmoji(id: repeated.id, name: repeated.title.name)
-        newDay.activities.append(actionActivity)
-        
+        if repeated.status == .complete {
+            // Add the repeated activity as an `ActivityEmoji`
+            let actionActivity = ActivityEmoji(id: repeated.id, name: repeated.title.name)
+            newDay.activities.append(actionActivity)
+        }
         // Insert the new `EasyStride` into the model context
         modelContext.insert(newDay)
     }
-    
-    
+
     private func saveContext() {
         do {
             try modelContext.save()
-            print("Context saved successfully!")
         } catch {
             print("Failed to save context: \(error.localizedDescription)")
         }
     }
+
+    private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
+        switch status {
+        case .complete:
+            mainVModel.incrementLiveComplatedActivitySize()
+            return mainVModel.isActivitiesCompleted() ? .checked : .neutral
+        case .pending:
+            mainVModel.decrementLiveComplatedActivitySize()
+            return mainVModel.liveComplatedActivitySize == 0 ? .none : .neutral
+        default:
+            return .none
+        }
+    }
 }
+
 
 #Preview {
     
@@ -276,9 +256,8 @@ fileprivate struct StatusIndicator: View {
     let color: Color
     
     var body: some View {
-        RoundedRectangle(cornerRadius: 10)
-            .fill(color)
-            .frame(width: 5)
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white, lineWidth: 1))
-    }
+          RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
+              .fill(color)
+              .frame(width: 3)
+      }
 }

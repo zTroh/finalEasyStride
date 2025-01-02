@@ -16,7 +16,7 @@ struct MainView: View {
             }
             
             Tab("Awards", systemImage: AppConstants.IconNames.awards,value: 2) {
-                ContentUnavailableView("REWARDS", systemImage: AppConstants.IconNames.awards, description: Text("Your daily log is being save so when this feature is available you can receive youre reightful rewards. Thanks for Patience"))
+                ContentUnavailableView("REWARDS", systemImage: AppConstants.IconNames.awards, description: Text("Your daily log is being save so when this feature is available you can receive youre reightful rewards. Thanks for your patience"))
             }
             
             Tab("Today", systemImage: AppConstants.IconNames.today,value: 0) {

@@ -14,7 +14,7 @@ struct RoutineDetailsView: View {
     let time: Date?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
+        VStack(alignment: .leading) {
             // Routine Title with completion status
             MainTextView(title: title, color: .white)
                 .lineLimit(2)

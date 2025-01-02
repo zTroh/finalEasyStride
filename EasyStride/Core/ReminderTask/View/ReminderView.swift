@@ -14,6 +14,7 @@ struct ReminderView: View {
     @State private var vModel = CreateReminderViewModel()
     @Query var reminders: [ReminderDataModel]
     @Query(filter: #Predicate<ReminderDataModel>{ item in item.isEmoji == false}) var reminderString: [ReminderDataModel]
+    @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
     @State var showSingleScreen: Bool = true
     @Environment(\.modelContext) private var modelContext // Access
     @State private var alertOptions: [AlertTime] = AlertTime.allCases
@@ -100,6 +101,7 @@ struct ReminderView: View {
             reminderInputView()
                 .presentationDetents([.medium, .large])
         }
+
     }
     private func reminderInputView() -> some View {
         VStack {
@@ -188,6 +190,8 @@ struct ReminderView: View {
                     isEmoji: true)
                 modelContext.insert(newReminder)
             } else {
+                mainVModel.incrementLiveActivitySize()
+                print("incrementLiveActivitySize \(mainVModel.liveActivitySize)")
                 let newReminder = ReminderDataModel(
                     id: UUID(), date: vModel.selectedDate,
                     time: vModel.selectedTime, activities: ActivityEmoji(name: vModel.title),

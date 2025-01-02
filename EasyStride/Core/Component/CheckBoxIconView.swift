@@ -15,21 +15,18 @@ struct CheckBoxIconView: View {
     /// The name of the SF Symbol or image to display.
     let iconName: CompletionStatus
     
-    /// The color to apply to the icon. Defaults to white if not provided.
-    var color: Color? = nil
-    
     /// A flag to toggle between two size configurations (large or small).
     var size: Bool = false
     
     // MARK: - Body
     var body: some View {
         ScalableImageView(
-            imageName: iconName == .complete ? "checkmark.circle.fill" : "circle.fill", // The name of the image or SF Symbol.
-            baseSize: size ? 40 : 28, // Base size of the icon (40 for large, 28 for small).
+            imageName: iconName == .complete ? AppConstants.IconNames.CheckBoxCheckmark :  iconName == .xmardown ? AppConstants.IconNames.CheckBoxXmardown : AppConstants.IconNames.CheckBoxPending, // The name of the image or SF Symbol.
+            baseSize: size ? 40 : 35, // Base size of the icon (40 for large, 28 for small).
             sizeMultiplier: size ? 1.0 : 0.8, // Adjust size scaling for the icon.
-            maxSize: size ? 40 : 30 // Set the maximum size for the icon.
+            maxSize: size ? 40 : 45 // Set the maximum size for the icon.
         )
-        .foregroundStyle(color ?? Color.white) // Apply color to the icon, defaulting to white.
+        .foregroundStyle(iconName == .xmardown ? .red : .white)// Apply color to the icon, defaulting to white.
     }
 }
 
@@ -38,7 +35,7 @@ struct CheckBoxIconView: View {
 #Preview {
     VStack(spacing: 20) {
         // Preview with a large icon and a custom color.
-        CheckBoxIconView(iconName: CompletionStatus(rawValue: "house") ?? .complete, color: .blue, size: true)
+        CheckBoxIconView(iconName: CompletionStatus(rawValue: "house") ?? .complete,size: true)
         
         // Preview with a small icon and the default color.
         CheckBoxIconView(iconName: CompletionStatus(rawValue: "checkmark.circle") ?? .pending, size: false)

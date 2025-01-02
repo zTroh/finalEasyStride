@@ -13,7 +13,7 @@ struct RoutinedActivityView: View {
     @Query var activities: [RoutineDataModel]
     @State var showSingleScreen: Bool = true
     @Environment(\.modelContext) private var modelContext // Access
-
+    @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
     @State private var alertOptions: [AlertTime] = AlertTime.allCases
     @State private var selectedAlert: AlertTime = .none
     @State private var addRoutine = false
@@ -199,6 +199,8 @@ struct RoutinedActivityView: View {
                     colorHex: vModel.color.toHex() ?? "#FFFFFF", isEmoji: true)
                 modelContext.insert(newActivity)
             } else {
+                mainVModel.incrementLiveActivitySize()
+                print("incrementLiveActivitySize \(mainVModel.liveActivitySize)")
                 let newActivity = RoutineDataModel(
                     id: UUID(),
                     date: Date(),

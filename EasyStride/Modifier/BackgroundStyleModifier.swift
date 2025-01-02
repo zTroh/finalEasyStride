@@ -56,6 +56,11 @@ struct ActivityBackgroundWithOverlayModifier: ViewModifier {
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius)
                     .stroke(strokeColor, lineWidth: strokeWidth)
+                                           .foregroundStyle(
+                                               .linearGradient(colors: [.black.opacity(0), .black.opacity(0.5)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                               .shadow(.inner(color: .white.opacity(0.5), radius: 0, x: 1, y: 1))
+                                               .shadow(.inner(color: .black, radius: 5, x: -10, y: -10))
+                                           )
                     .allowsHitTesting(false)
             }
     }
@@ -65,7 +70,6 @@ struct ActivityBackgroundWithOverlayModifier: ViewModifier {
 struct CheckBoxWithLottieModifier: ViewModifier {
     let status: CompletionStatus
     @Binding var checkBoxSize: CGSize
-    @Binding var playbackMode: LottiePlaybackMode
 
     func body(content: Content) -> some View {
         content
@@ -86,10 +90,7 @@ struct CheckBoxWithLottieModifier: ViewModifier {
                             .configure { lottieView in
                                 lottieView.contentMode = .scaleToFill
                             }
-                            .playbackMode(playbackMode)
-                            .animationDidFinish { _ in
-                                playbackMode = .paused
-                            }
+                            .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                             .frame(
                                 width: checkBoxSize.width * 3, // Scale size dynamically
                                 height: checkBoxSize.height * 3

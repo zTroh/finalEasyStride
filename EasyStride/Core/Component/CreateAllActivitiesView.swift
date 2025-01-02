@@ -20,6 +20,7 @@ struct CreateAllActivitiesView: View {
             // Button to toggle the `displayReminder` state with animation.
             Button {
                 withAnimation {
+                    triggerVibration(for: .impactOccurred)
                     displayReminder.toggle()
                 }
             } label: {

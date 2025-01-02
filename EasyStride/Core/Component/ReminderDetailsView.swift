@@ -18,7 +18,7 @@ struct ReminderDetailsView: View {
     /// Flag to determine whether to display the text in a larger size.
     var bigSize: Bool = false
     var body: some View {
-        VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
+        VStack(alignment: .leading) {
             // Reminder Title with completion status
             MainTextView(title: title,bigSize: bigSize, color: color)
                 .lineLimit(lineLimit ? 2 : nil)
