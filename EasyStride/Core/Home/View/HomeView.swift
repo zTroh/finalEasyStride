@@ -46,11 +46,6 @@ struct HomeView: View {
             
             // Main content stack
             VStack(spacing: 0) {
-                if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
-                    EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, currentDay: currentDay.first, reminders: reminders, routines: routines, animationStates: $animationStates)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding()
-                }
                 mainContent
                 HomescreenMainContentView(
                     currentDay: currentDay,
@@ -77,7 +72,12 @@ struct HomeView: View {
                 }
             }
         .overlay(
-            ZStack {
+            HStack {
+                if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
+                    EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, currentDay: currentDay.first, reminders: reminders, routines: routines, animationStates: $animationStates)
+                        .padding()
+                }
+                Spacer()
                 if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
                     CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
                         .padding()

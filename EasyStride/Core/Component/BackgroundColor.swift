@@ -1,10 +1,3 @@
-//
-//  BackgroundColor.swift
-//  EasyStride
-//
-//  Created by Dennis Lurlay on 9/28/24.
-//
-
 import SwiftUI
 
 // MARK: - BackgroundColor
@@ -12,6 +5,7 @@ import SwiftUI
 /// transitioning between a predefined set of colors with a blur effect.
 struct BackgroundColor: View {
     // MARK: - Properties
+    
     /// An array of colors used in the animation sequence.
     private let colorPhases = [
         Color.red,
@@ -23,24 +17,53 @@ struct BackgroundColor: View {
         Color.pink
     ]
     
+    /// Tracks the current animation phase index.
+    @State private var currentPhaseIndex: Int = 0
+
     // MARK: - Body
     var body: some View {
-        VStack {
-            RoundedRectangle(cornerRadius: 0) // A full-width rectangle.
-                .frame(height: 300) // Fixed height for the background element.
-                .phaseAnimator(
-                    colorPhases, // Animates through the array of colors.
-                    content: { content, phase in
-                        content
-                            .overlay(phase) // Overlay the current phase (color) onto the rectangle.
-                            .blur(radius: 150.0) // Apply a heavy blur for a gradient-like effect.
-                    },
-                    animation: { _ in .easeInOut(duration: 6) } // Smooth transition animation for 3 seconds.
-                )
+        GeometryReader { _ in
+            VStack {
+                RoundedRectangle(cornerRadius: 0) // Full-width rectangle
+                    .fill(.clear)
+                    .frame(height: 300) // Fixed height for the animated background
+                    .overlay {
+                        if let phase = colorPhases[safeIndex: currentPhaseIndex] {
+                            phase // Overlay the current color
+                                .blur(radius: 150.0) // Apply blur for gradient effect
+                        }
+                    }
+                    .animation(.easeInOut(duration: 6), value: currentPhaseIndex)
+                    .onAppear {
+                        startPhaseAnimation()
+                    }
+            }
+            .padding(.horizontal)
+            .frame(maxWidth: .infinity,maxHeight: .infinity, alignment: .center)
+            .background(Color(UIColor.systemGroupedBackground).ignoresSafeArea())
         }
-        .padding(.horizontal) // Add horizontal padding to center the content.
-        .frame(maxWidth: .infinity, alignment: .center) // Ensure the view spans the entire width of the screen.
-        .background(Color(UIColor.systemGroupedBackground).ignoresSafeArea()) // Set a default background behind the animation.
+    }
+    
+    // MARK: - Helper Methods
+    
+    /// Starts the animation loop for transitioning through color phases.
+    private func startPhaseAnimation() {
+        Timer.scheduledTimer(withTimeInterval: 6.0, repeats: true) { _ in
+            withAnimation {
+                currentPhaseIndex = (currentPhaseIndex + 1) % colorPhases.count
+            }
+        }
+    }
+}
+
+// MARK: - Safe Index Extension
+extension Array {
+    /// Safely retrieves the element at the specified index.
+    ///
+    /// - Parameter index: The index to access.
+    /// - Returns: The element at the specified index, or `nil` if the index is out of bounds.
+    subscript(safeIndex index: Index) -> Element? {
+        return indices.contains(index) ? self[index] : nil
     }
 }
 
