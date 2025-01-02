@@ -63,7 +63,7 @@ fileprivate struct Reminder: View {
 
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) {
-            StatusIndicator(color: .purple)
+            StatusIndicatorView(color: .purple)
             ReminderDetailsView(title: reminder.activities.name, status: reminder.status, date: reminder.date, time: reminder.time)
             CheckBoxIconView(iconName: reminder.status)
                 .checkBoxWithLottie(status: reminder.status, checkBoxSize: $checkBoxSize)
@@ -146,7 +146,7 @@ fileprivate struct Routine: View {
 
     var body: some View {
         HStack {
-            StatusIndicator(color: .green)
+            StatusIndicatorView(color: .green)
             RoutineDetailsView(title: repeated.title.name, status: repeated.status, selectedDays: repeated.selectedDays, time: repeated.time)
             CheckBoxIconView(iconName: repeated.status)
                 .checkBoxWithLottie(status: repeated.status, checkBoxSize: $checkBoxSize)
@@ -249,15 +249,4 @@ fileprivate struct Routine: View {
 
 #Preview {
     
-}
-// MARK: - StatusIndicator
-/// A reusable component for displaying a status indicator.
-fileprivate struct StatusIndicator: View {
-    let color: Color
-    
-    var body: some View {
-          RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-              .fill(color)
-              .frame(width: 3)
-      }
 }
