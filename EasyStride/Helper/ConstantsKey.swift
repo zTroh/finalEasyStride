@@ -268,11 +268,14 @@ struct AppConstants {
         static let insights: String = "cellularbars"
         static let awards: String = "medal.fill"
         static let today: String = "figure.run"
-        static let trashCan: String = "trash"
+        static let trashCan: String = "trash.fill"
         static let progressIndicator: String = "progress.indicator"
         static let CheckBoxCheckmark: String = "checkmark.circle.fill"
         static let CheckBoxXmardown: String = "x.circle.fill"
         static let CheckBoxPending: String = "circle.fill"
+        static let star: String = "star.fill"
+        static let calendar: String = "calendar"
+        static let clipboard: String = "arrow.triangle.2.circlepath.doc.on.clipboard"
     }
     struct LottieAnimation {
         static let confetti: String = "Confetti.json"
