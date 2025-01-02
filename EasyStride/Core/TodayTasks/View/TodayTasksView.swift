@@ -20,8 +20,7 @@ struct TodayTasksView: View {
             LazyVStack (alignment: .leading){
                 Section(header: Text("Reminders")){
                     ForEach(reminders){ reminder in
-//                        Text(reminder.activities.name)
-                        Reminders(modelContext: modelContext, reminder: reminder, currentDay: currentDay.first)
+                        ReminderCellView(reminder: reminder, currentDay: currentDay.first, opacity: 9, modelContext: modelContext)
                     }
                 }
             }

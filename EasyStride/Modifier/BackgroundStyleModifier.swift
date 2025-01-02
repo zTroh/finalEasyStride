@@ -46,7 +46,7 @@ struct ActivityBackgroundWithOverlayModifier: ViewModifier {
     let cornerRadius: CGFloat
     let strokeColor: Color
     let strokeWidth: CGFloat
-    var opacity: Double = AppConstants.OpacityTests.background
+    var opacity: Double 
 
     func body(content: Content) -> some View {
         content

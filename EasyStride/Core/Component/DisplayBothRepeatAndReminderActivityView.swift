@@ -23,13 +23,14 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                 LazyVStack {
                     // Render Reminder Items
                     if !riminders.isEmpty {
-                        ForEach(riminders) { item in
-                            Reminder(
-                                homeVModel: homeVModel,
-                                reminder: item,
-                                currentDay: currentDay,
-                                showingInspector: $showingInspector, modelContext: modelContext
-                            )
+                        ForEach(riminders) { reminder in
+                            ReminderCellView(reminder: reminder, currentDay: currentDay, modelContext: modelContext)
+                                .onTapGesture {
+                                    triggerVibration(for: .impactOccurred)
+                                    homeVModel.selectedReminder = reminder
+                                    showingInspector.toggle()
+                                }
+                            
                         }
                     }
                     // Render Routine Items
@@ -71,7 +72,7 @@ fileprivate struct Reminder: View {
                     toggleCompletion(for: reminder)
                 }
         }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor)
+        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: AppConstants.OpacityTests.background)
         .onTapGesture {
             triggerVibration(for: .impactOccurred)
             homeVModel.selectedReminder = reminder
@@ -154,7 +155,7 @@ fileprivate struct Routine: View {
                     toggleCompletion(for: repeated)
                 }
         }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor)
+        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: AppConstants.OpacityTests.background)
         .onTapGesture {
             triggerVibration(for: .impactOccurred)
             homeVModel.selectedRoutine = repeated
