@@ -339,18 +339,18 @@ extension HomescreenInspectorSheetView {
     
     /// Updates the `currentDay` with the specified repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func updateOrCreateCurrentDay(for repeated: RoutineDataModel) {
+    private func updateOrCreateCurrentDay(for routine: RoutineDataModel) {
         // Ensure the current day exists
         if let currentDay = currentDay {
             // Handle case when the repeated activity is marked as pending
-            if repeated.status == .pending {
+            if routine.status == .pending {
                 // Remove the activity from the current day's activities
-                currentDay.activities.removeAll { $0.id == repeated.id }
+                currentDay.activities.removeAll { $0.id == routine.id }
                 currentDay.status = updateCurrentDayIfNeeded(with: .pending)
                 
             } else {
                 // Add the activity to the current day's activities if marked as complete
-                let activityEmoji = ActivityEmoji(id: repeated.id, name: repeated.title.name)
+                let activityEmoji = ActivityEmoji(id: routine.id, name: routine.title.name, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
                 if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
                     currentDay.activities.append(activityEmoji)
                 }
@@ -360,12 +360,12 @@ extension HomescreenInspectorSheetView {
             }
         } else {
             // Handle case when there is no `currentDay`
-            createNewCurrentDay(with: repeated)
+            createNewCurrentDay(with: routine)
         }
     }
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func createNewCurrentDay(with repeated: RoutineDataModel) {
+    private func createNewCurrentDay(with routine: RoutineDataModel) {
         // Get the current date
         let currentDate = Date()
         
@@ -373,12 +373,12 @@ extension HomescreenInspectorSheetView {
         let newDay = EasyStride(
             date: currentDate,
             dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: updateCurrentDayIfNeeded(with: repeated.status),
+            status: updateCurrentDayIfNeeded(with: routine.status),
             dateMarked: currentDate
         )
-        if repeated.status == .complete {
+        if routine.status == .complete {
             // Add the repeated activity as an `ActivityEmoji`
-            let actionActivity = ActivityEmoji(id: repeated.id, name: repeated.title.name)
+            let actionActivity = ActivityEmoji(id: routine.id, name: routine.title.name, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
             newDay.activities.append(actionActivity)
         }
         // Insert the new `EasyStride` into the model context

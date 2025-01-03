@@ -157,44 +157,14 @@ struct ReminderView: View {
     }
     func addOrUpdateReminder() {
         if vModel.isEditing {
-            if vModel.title.isEmpty {
-                reminderString[vModel.editingReminderIndex ?? 0].status = vModel.selectedStatus
-                reminderString[vModel.editingReminderIndex ?? 0].colorHex = vModel.color.toHex() ?? "#FFFFFF"
-                reminderString[vModel.editingReminderIndex ?? 0].date = vModel.selectedDate
-                reminderString[vModel.editingReminderIndex ?? 0].time = vModel.selectedTime
-                reminderString[vModel.editingReminderIndex ?? 0].activities.name = vModel.emoji
-                reminderString[vModel.editingReminderIndex ?? 0].isEmoji = true
-                
-            } else {
-                reminderString[vModel.editingReminderIndex ?? 0].status = vModel.selectedStatus
-                reminderString[vModel.editingReminderIndex ?? 0].colorHex = vModel.color.toHex() ?? "#FFFFFF"
-                reminderString[vModel.editingReminderIndex ?? 0].date = vModel.selectedDate
-                reminderString[vModel.editingReminderIndex ?? 0].time = vModel.selectedTime
-                reminderString[vModel.editingReminderIndex ?? 0].activities.name = vModel.title
-                reminderString[vModel.editingReminderIndex ?? 0].isEmoji = false
-            }
-            vModel.isEditing = false
-            vModel.selectedTime =  Date()
-            vModel.selectedDate =  Date()
-            vModel.selectedStatus = .pending
-            vModel.color = Color.clear
-            vModel.title = ""
+  
         } else {
             // new item
-            if vModel.title.isEmpty {
-                let newReminder = ReminderDataModel(
-                    id: UUID(), date: vModel.selectedDate,
-                    time: vModel.selectedTime, activities: ActivityEmoji(name: vModel.emoji),
-                    status: vModel.selectedStatus,
-                    colorHex: vModel.color.toHex() ?? "#FFFFFF",
-                    isEmoji: true)
-                modelContext.insert(newReminder)
-            } else {
+            if !vModel.title.isEmpty  {
                 mainVModel.incrementLiveActivitySize()
-                print("incrementLiveActivitySize \(mainVModel.liveActivitySize)")
                 let newReminder = ReminderDataModel(
                     id: UUID(), date: vModel.selectedDate,
-                    time: vModel.selectedTime, activities: ActivityEmoji(name: vModel.title),
+                    time: vModel.selectedTime, activities: ActivityEmoji(id: UUID(), name: vModel.title, isSelected: false, colorHex: vModel.color.toHex() ?? "#FFFFFF", startTime: Date(), complationTime: nil, taskType: .reminder),
                     status: vModel.selectedStatus,
                     colorHex: vModel.color.toHex() ?? "#FFFFFF",
                     isEmoji: false)

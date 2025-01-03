@@ -23,7 +23,7 @@ class RoutineDataModel: Identifiable {
     var isEmoji: Bool
     var isDeleted: Bool = false// New property added in version 2.
  
-    init(id: UUID, date: Date, time: Date? = nil, status: CompletionStatus = .pending, title: ActivityEmoji = ActivityEmoji(id: UUID(), name: "", isSelected: false), selectedDays: String = "1", colorHex: String = "",isEmoji: Bool = false) {
+    init(id: UUID, date: Date, time: Date? = nil, status: CompletionStatus = .pending, title: ActivityEmoji = ActivityEmoji(id: UUID(), name: "", isSelected: false, colorHex: ""), selectedDays: String = "1", colorHex: String = "",isEmoji: Bool = false) {
         self.id = id
         self.date = date
         self.time = time

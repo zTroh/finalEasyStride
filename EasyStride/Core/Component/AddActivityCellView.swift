@@ -48,7 +48,7 @@ fileprivate struct Icon: View {
     }
 }
 
-#Preview {
-    let activity = ActivityEmoji(name: "🏋🏿‍♂️")
-    AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
-}
+//#Preview {
+//    let activity = ActivityEmoji(name: "🏋🏿‍♂️")
+//    AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
+//}

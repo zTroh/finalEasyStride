@@ -12,12 +12,12 @@ struct RoutineDetailsView: View {
     let status: CompletionStatus
     let selectedDays: String
     let time: Date?
-
+    var lineLimit: Bool = false
     var body: some View {
         VStack(alignment: .leading) {
             // Routine Title with completion status
             MainTextView(title: title, color: .white)
-                .lineLimit(2)
+                .lineLimit(lineLimit ? 2 : nil)
                 .strikethrough(status == .complete) // Strikethrough if completed
                 .padding(.bottom, AppConstants.Spacing.small)
 

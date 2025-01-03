@@ -206,7 +206,7 @@ struct HomescreenMainContentView: View {
                 routine.status = .complete
                 
                 if !newItem.activities.contains(where: { $0.id == routine.id }) {
-                    newItem.activities.append(ActivityEmoji(id: routine.id, name: routine.title.name))
+                    newItem.activities.append(ActivityEmoji(id: routine.id, name: routine.title.name, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine))
                 }
             }
             
@@ -246,7 +246,7 @@ struct HomescreenMainContentView: View {
             
             // Add the routine activity to `currentDay.activities` if not already added
             if !currentDay.activities.contains(where: { $0.id == routine.id }) {
-                currentDay.activities.append(ActivityEmoji(id: routine.id, name: routine.title.name))
+                currentDay.activities.append(ActivityEmoji(id: routine.id, name: routine.title.name, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine))
             }
         }
         

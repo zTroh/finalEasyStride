@@ -19,7 +19,7 @@ class ReminderDataModel: Identifiable {
     var isEmoji: Bool
     var isDeleted: Bool = false // New property added in version 2.
  
-    init(id: UUID, date: Date, time: Date? = nil, activities: ActivityEmoji = ActivityEmoji(id: UUID(), name: "", isSelected: false), status: CompletionStatus = .pending, colorHex: String = "",isEmoji: Bool = false) {
+    init(id: UUID, date: Date, time: Date? = nil, activities: ActivityEmoji = ActivityEmoji(id: UUID(), name: "", isSelected: false, colorHex: ""), status: CompletionStatus = .pending, colorHex: String = "",isEmoji: Bool = false) {
         self.id = id
         self.date = date
         self.time = time

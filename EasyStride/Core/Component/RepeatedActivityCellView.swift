@@ -41,18 +41,18 @@ extension DayOfWeek {
     }
 }
 
-#Preview {
-    RepeatedActivityCellView(
-        repeatedActivityModel: RoutineDataModel(
-            id: UUID(),
-            date: Date(),
-            status: .pending,
-            title: ActivityEmoji(name: "Yoga"),
-            selectedDays: "1,3,5",
-            colorHex: "#FF5733",
-            isEmoji: false
-        ),
-        complete: false
-    )
-}
+//#Preview {
+//    RepeatedActivityCellView(
+//        repeatedActivityModel: RoutineDataModel(
+//            id: UUID(),
+//            date: Date(),
+//            status: .pending,
+//            title: ActivityEmoji(name: "Yoga"),
+//            selectedDays: "1,3,5",
+//            colorHex: "#FF5733",
+//            isEmoji: false
+//        ),
+//        complete: false
+//    )
+//}
 

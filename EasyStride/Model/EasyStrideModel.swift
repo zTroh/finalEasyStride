@@ -90,11 +90,19 @@ struct ActivityEmoji: Identifiable, Hashable, Codable {
     var name: String
     var isSelected: Bool
     var colorHex: String
-    
-    init(id: UUID = UUID(), name: String, isSelected: Bool = false,colorHex: String = ""){
+    var startTime: Date?
+    var complationTime: Date?
+    var daysOfWeek: String?
+    var taskType: TaskType?
+  
+    init(id: UUID, name: String, isSelected: Bool, colorHex: String, startTime: Date? = nil, complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil) {
         self.id = id
         self.name = name
         self.isSelected = isSelected
         self.colorHex = colorHex
+        self.startTime = startTime
+        self.complationTime = complationTime
+        self.daysOfWeek = daysOfWeek
+        self.taskType = taskType
     }
 }

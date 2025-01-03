@@ -170,18 +170,10 @@ struct RoutinedActivityView: View {
     func addOrUpdateReActivity() {
         if vModel.isEditing {
             if vModel.title.isEmpty {
-                vModel.editedRoutine?.title = ActivityEmoji(name: vModel.emoji)
-                vModel.editedRoutine?.time = vModel.selectedTime
-                vModel.editedRoutine?.selectedDays = vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-                vModel.editedRoutine?.colorHex = vModel.color.toHex() ?? "#FFFFFF"
-                vModel.editedRoutine?.isEmoji = true
+
                 
             } else {
-                vModel.editedRoutine?.title = ActivityEmoji(name: vModel.title)
-                vModel.editedRoutine?.time = vModel.selectedTime
-                vModel.editedRoutine?.selectedDays = vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-                vModel.editedRoutine?.colorHex = vModel.color.toHex() ?? "#FFFFFF"
-                vModel.editedRoutine?.isEmoji = false
+
                 
             }
             vModel.isEditing = false
@@ -192,12 +184,7 @@ struct RoutinedActivityView: View {
             vModel.title = ""
         } else {
             if vModel.title.isEmpty {
-                let newActivity = RoutineDataModel(
-                    id: UUID(), date: Date(), time: vModel.selectedTime,
-                    status: .pending, title: ActivityEmoji(name: vModel.emoji),
-                    selectedDays: vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","),
-                    colorHex: vModel.color.toHex() ?? "#FFFFFF", isEmoji: true)
-                modelContext.insert(newActivity)
+  
             } else {
                 mainVModel.incrementLiveActivitySize()
                 print("incrementLiveActivitySize \(mainVModel.liveActivitySize)")
@@ -206,7 +193,7 @@ struct RoutinedActivityView: View {
                     date: Date(),
                     time: vModel.selectedTime,
                     status: .pending,
-                    title: ActivityEmoji(name: vModel.title),
+                    title: ActivityEmoji(id: UUID(), name: vModel.title, isSelected: false, colorHex:  vModel.color.toHex() ?? "#FFFFFF"),
                     selectedDays: vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","),
                     colorHex: vModel.color.toHex() ?? "#FFFFFF",
                     isEmoji: false

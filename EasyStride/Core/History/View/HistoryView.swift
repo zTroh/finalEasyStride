@@ -889,13 +889,13 @@ fileprivate struct WeeklyActivityEmojiText: View {
     var body: some View {
         LazyVGrid(columns: gridItem) {
             // Only show non-emoji activities for the selected day
-            ForEach(secleted?.activities.filter { !vModel.isEmoji($0.name) } ?? [], id: \.self) { activity in
-                MainTextView(title: activity.name)
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.regularMaterial)
-                    .cornerRadius(10)
-            }
+//            ForEach(secleted?.activities.filter { !vModel.isEmoji($0.name) } ?? [], id: \.self) { activity in
+//                MainTextView(title: activity.name)
+//                    .padding()
+//                    .frame(maxWidth: .infinity, alignment: .leading)
+//                    .background(.regularMaterial)
+//                    .cornerRadius(10)
+//            }
         }
         .padding(.horizontal)
     }

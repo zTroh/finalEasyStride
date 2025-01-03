@@ -18,6 +18,10 @@ struct AppConstants {
         static let backgroundColorScheme: DefaultColorScheme = .system
         static let textColorLight = Color.black
         static let textColorDark = Color.white
+        
+        static let routine = Color.green
+        static let reminder = Color.purple
+        
         static let shadowColor = Color.black.opacity(0.2)
     }
     struct OpacityTests {
