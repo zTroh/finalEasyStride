@@ -13,7 +13,7 @@ struct MonthlyDayView: View {
     var body: some View {
         Button {
             selected.toggle()
-            if (day.activities.isEmpty && day.activitiesEmoji.isEmpty ){
+            if (day.activities.isEmpty){
                 if (activities.first(where:{ $0.date.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
                     selectedDay = day
                 }else {

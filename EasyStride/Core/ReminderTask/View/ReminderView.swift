@@ -44,7 +44,7 @@ struct ReminderView: View {
                             }
                         
                         VStack(alignment: .leading) {
-                            MainTextView(title: reminder.activities.name,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+                            MainTextView(title: reminder.text,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                                 .lineLimit(2)
                                 .strikethrough(reminder.status == .complete ? true : false)
                             SubTextView(title:getMonthAndYear(from: reminder.date),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
@@ -164,7 +164,7 @@ struct ReminderView: View {
                 mainVModel.incrementLiveActivitySize()
                 let newReminder = ReminderDataModel(
                     id: UUID(), date: vModel.selectedDate,
-                    time: vModel.selectedTime, activities: ActivityEmoji(id: UUID(), name: vModel.title, isSelected: false, colorHex: vModel.color.toHex() ?? "#FFFFFF", startTime: Date(), complationTime: nil, taskType: .reminder),
+                    time: vModel.selectedTime, text: vModel.title,
                     status: vModel.selectedStatus,
                     colorHex: vModel.color.toHex() ?? "#FFFFFF",
                     isEmoji: false)

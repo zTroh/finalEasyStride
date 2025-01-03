@@ -27,7 +27,7 @@ struct ActivityCellView: View {
             
             // Activity Details
             VStack(alignment: .leading) {
-                MainTextView(title: activity.name, color: getTextColor(for: resolvedColor))
+                MainTextView(title: activity.text, color: getTextColor(for: resolvedColor))
                     .padding(.bottom, AppConstants.Spacing.small)
                 
                 if taskType == .reminder {

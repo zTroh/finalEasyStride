@@ -120,7 +120,7 @@ fileprivate struct ReminderDetailView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-            MainTextView(title: reminder.activities.name, bigSize: true)
+            MainTextView(title: reminder.text, bigSize: true)
             VStack(alignment: .leading) {
                 SubTextView(title: getMonthAndYear(from: reminder.date),bigZise: true)
                 if let time = reminder.time {
@@ -140,7 +140,7 @@ fileprivate struct RoutineDetailView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-            MainTextView(title: routine.title.name,bigSize: true)
+            MainTextView(title: routine.text,bigSize: true)
             SubTextView(
                 title: formatSelectedDays(routine.selectedDays.split(separator: ",").map { String($0) }),
                 bigZise: true)
@@ -350,7 +350,7 @@ extension HomescreenInspectorSheetView {
                 
             } else {
                 // Add the activity to the current day's activities if marked as complete
-                let activityEmoji = ActivityEmoji(id: routine.id, name: routine.title.name, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
+                let activityEmoji = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
                 if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
                     currentDay.activities.append(activityEmoji)
                 }
@@ -378,7 +378,7 @@ extension HomescreenInspectorSheetView {
         )
         if routine.status == .complete {
             // Add the repeated activity as an `ActivityEmoji`
-            let actionActivity = ActivityEmoji(id: routine.id, name: routine.title.name, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
+            let actionActivity = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
             newDay.activities.append(actionActivity)
         }
         // Insert the new `EasyStride` into the model context

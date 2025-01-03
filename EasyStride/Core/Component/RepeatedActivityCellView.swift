@@ -25,7 +25,7 @@ struct RepeatedActivityCellView: View {
             }
             
             // MARK: - Activity Title Section
-            MidStringView(title: repeatedActivityModel.title.name)
+            MidStringView(title: repeatedActivityModel.text)
         }
     }
 }

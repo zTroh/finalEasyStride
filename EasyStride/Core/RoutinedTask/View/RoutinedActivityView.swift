@@ -45,7 +45,7 @@ struct RoutinedActivityView: View {
                                 }
                             
                             VStack(alignment: .leading) {
-                                MainTextView(title: repeated.title.name,color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
+                                MainTextView(title: repeated.text,color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
                                     .lineLimit(2)
                                     .strikethrough(repeated.status == .complete ? true : false)
                                 // Pass a split version of `repeated.selectedDays` to the helper function
@@ -193,7 +193,7 @@ struct RoutinedActivityView: View {
                     date: Date(),
                     time: vModel.selectedTime,
                     status: .pending,
-                    title: ActivityEmoji(id: UUID(), name: vModel.title, isSelected: false, colorHex:  vModel.color.toHex() ?? "#FFFFFF"),
+                    title: vModel.title,
                     selectedDays: vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","),
                     colorHex: vModel.color.toHex() ?? "#FFFFFF",
                     isEmoji: false

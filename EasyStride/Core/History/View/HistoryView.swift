@@ -165,7 +165,7 @@ struct InfiniteWeeklyView: View {
                                                     .stroke(Color.white, lineWidth: 2)
                                             }
                                         VStack(alignment: .leading) {
-                                            MainTextView(title: reminder.activities.name,color: Color.white)
+                                            MainTextView(title: reminder.text,color: Color.white)
                                                 .lineLimit(2)
                                                 .strikethrough(reminder.status == .complete ? true : false)
                                             SubTextView(title: getMonthAndYear(from: reminder.date),color: Color.white)
@@ -188,15 +188,15 @@ struct InfiniteWeeklyView: View {
                             }
                         }
                         .padding(.horizontal)
-                        LazyVGrid(columns: gridItem, alignment: .leading) {
-                            ForEach(filterMatchingReminders){ reminder in
-                                if reminder.isEmoji {
-                                    AddActivityCellView(activity: reminder.activities, activeDelete: false, smallImage: false, clear: true)
-                                }
-                                
-                            }
-                        }
-                        .padding([.horizontal])
+//                        LazyVGrid(columns: gridItem, alignment: .leading) {
+//                            ForEach(filterMatchingReminders){ reminder in
+//                                if reminder.isEmoji {
+//                                    AddActivityCellView(activity: reminder.text, activeDelete: false, smallImage: false, clear: true)
+//                                }
+//                                
+//                            }
+//                        }
+//                        .padding([.horizontal])
                         VStack(spacing: 20) {
                             ScalableTextView(bold: true, text: "\(selectedDay.date.formatMonthDay()) \(filterMatchingReminders.count > 0 ? "Activities" : "")", baseFontSize: 20, sizeMultiplier: 1.5, maxFontSize: 25)
                             WeeklyActivityEmojiText(secleted: selectedDay)
@@ -620,7 +620,7 @@ struct MonthView: View {
                                                                     .stroke(Color.white, lineWidth: 2)
                                                             }
                                                         VStack(alignment: .leading) {
-                                                            MainTextView(title: reminder.activities.name,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+                                                            MainTextView(title: reminder.text,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                                                                 .lineLimit(2)
                                                                 .strikethrough(reminder.status == .complete ? true : false)
                                                             SubTextView(title: getMonthAndYear(from: reminder.date),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
@@ -648,20 +648,20 @@ struct MonthView: View {
                                         .padding(.horizontal)
                                         .padding(.vertical, 10)
                                         .frame(maxWidth: .infinity)
-                                        LazyVGrid(columns: gridItem, alignment: .leading) {
-                                            ForEach(filterMatchingReminders){ reminder in
-                                                if reminder.isEmoji {
-                                                    AddActivityCellView(activity: reminder.activities, activeDelete: false, smallImage: true, clear: false)
-                                                }
-                                                
-                                            }
-                                        }
-                                        .padding([.horizontal])
-                                        .frame(maxWidth: .infinity)
+//                                        LazyVGrid(columns: gridItem, alignment: .leading) {
+//                                            ForEach(filterMatchingReminders){ reminder in
+//                                                if reminder.isEmoji {
+//                                                    AddActivityCellView(activity: reminder.activities, activeDelete: false, smallImage: true, clear: false)
+//                                                }
+//                                                
+//                                            }
+//                                        }
+//                                        .padding([.horizontal])
+//                                        .frame(maxWidth: .infinity)
                                     }
                                     .padding(.bottom)
                                 }
-                                if !(selectedDay?.activities.isEmpty)! || !(selectedDay?.activitiesEmoji.isEmpty)! {
+                                if !(selectedDay?.activities.isEmpty)! {
                                     VStack {
                                         SubHeaderTitleView(title:(selectedDay?.date.monthDayString())!)
 //                                        Text((selectedDay?.date.monthDayString())!)
@@ -679,7 +679,7 @@ struct MonthView: View {
                                             )
                                         LazyVGrid(columns: textGridItem) {
                                             ForEach(selectedDay!.activities){ activity in
-                                                MainTextView(title:activity.name,color: getTextColor(for: Color(hex: activity.colorHex) ?? randomColor))
+                                                MainTextView(title:activity.text,color: getTextColor(for: Color(hex: activity.colorHex) ?? randomColor))
                                                     .frame(maxWidth: .infinity, alignment: .leading)
                                                     .padding()
                                                     .background(Color(hex: activity.colorHex) ?? randomColor)
@@ -692,14 +692,14 @@ struct MonthView: View {
                                             }
                                             .padding(.horizontal)
                                         }.frame(maxWidth: .infinity)
-                                        LazyVGrid(columns: gridItem, alignment: .leading) {
-                                            ForEach(selectedDay!.activitiesEmoji){ activity in
-                                                
-                                                AddActivityCellView(activity: activity, activeDelete: false, smallImage: true, clear: false)
-                                                
-                                            }
-                                        }.padding(.horizontal)
-                                            .frame(maxWidth: .infinity)
+//                                        LazyVGrid(columns: gridItem, alignment: .leading) {
+//                                            ForEach(selectedDay!.activitiesEmoji){ activity in
+//                                                
+//                                                AddActivityCellView(activity: activity, activeDelete: false, smallImage: true, clear: false)
+//                                                
+//                                            }
+//                                        }.padding(.horizontal)
+//                                            .frame(maxWidth: .infinity)
                                     }
                                 }
                                 
@@ -773,7 +773,7 @@ struct MonthView: View {
     // Filter activities for the month the user is currently viewing based on the current month offset
     private var filterList: [EasyStride] {
         let currentDisplayedMonth = historyVModel.getStartOfMonth(monthOffset: monthOffset)
-        return days.filter { ($0.date.isSameMonthAndYear(as: currentDisplayedMonth)  && (!$0.activities.isEmpty || !$0.activitiesEmoji.isEmpty))}
+        return days.filter { ($0.date.isSameMonthAndYear(as: currentDisplayedMonth)  && (!$0.activities.isEmpty))}
     }
   
     // Group the filtered activities by the full Date (instead of dayOfMonth)
@@ -816,16 +816,16 @@ fileprivate struct MonthlyActivityList: View {
         // Emoji activities grid
         LazyVGrid(columns: gridItem, alignment: .leading) {
             ForEach(section.value) { item in
-                ForEach(filerList(for: item)) { activity in
-                    AddActivityCellView(activity: activity, activeDelete: false, smallImage: true, clear: false)
-                }
+//                ForEach(filerList(for: item)) { activity in
+//                    AddActivityCellView(activity: activity, activeDelete: false, smallImage: true, clear: false)
+//                }
             }
         }
         .frame(maxWidth: .infinity)
     }
-    private func filerList(for item:EasyStride) ->[ActivityEmoji] {
-        item.activitiesEmoji
-    }
+//    private func filerList(for item:EasyStride) ->[ActivityEmoji] {
+//        item.activitiesEmoji
+//    }
 }
 fileprivate struct MonthlyActivityTextList: View {
     var section: (key: Date, value: [EasyStride])
@@ -836,7 +836,7 @@ fileprivate struct MonthlyActivityTextList: View {
         LazyVGrid(columns: textGridItem) {
             ForEach(section.value) { item in
                 ForEach(filerList(for: item)) { activity in
-                    MainTextView(title: activity.name,color: getTextColor(for: Color(hex: activity.colorHex) ?? randomColor))
+                    MainTextView(title: activity.text,color: getTextColor(for: Color(hex: activity.colorHex) ?? randomColor))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
                         .background(Color(hex: activity.colorHex) ?? randomColor)
@@ -912,9 +912,9 @@ fileprivate struct WeeklyListItem: View {
     var body: some View {
         LazyVGrid(columns: gridItem) {
             // Only show activities for the selected day
-            ForEach(selectedDayActivities?.activitiesEmoji ?? []) { activity in
-                AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
-            }
+//            ForEach(selectedDayActivities?.activitiesEmoji ?? []) { activity in
+//                AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
+//            }
         }
     }
     

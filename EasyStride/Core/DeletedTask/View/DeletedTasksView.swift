@@ -19,10 +19,10 @@ struct DeletedTasksView: View {
         List {
 
             ForEach(deletedReminders) { reminder in
-                Text("\(reminder.activities.name)")
+                Text("\(reminder.text)")
             }
             ForEach(deletedRoutines) { routine in
-                Text("\(routine.title.name)")
+                Text("\(routine.text)")
             }
         }
     }

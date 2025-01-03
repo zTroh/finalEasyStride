@@ -19,7 +19,7 @@ struct ReminderCellView: View {
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: AppConstants.Colors.reminder)
-            ReminderDetailsView(title: reminder.activities.name, status: reminder.status, date: reminder.date, time: reminder.time, lineLimit: true)
+            ReminderDetailsView(title: reminder.text, status: reminder.status, date: reminder.date, time: reminder.time, lineLimit: true)
             CheckBoxIconView(iconName: reminder.status)
                 .checkBoxWithLottie(status: reminder.status, checkBoxSize: $checkBoxSize)
                 .onTapGesture {
@@ -53,7 +53,7 @@ struct ReminderCellView: View {
                 
             } else {
                 // Add the activity to the current day's activities if marked as complete
-                let activityEmoji = ActivityEmoji(id: reminder.id, name: reminder.activities.name, isSelected: false, colorHex: reminder.activities.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder)
+                let activityEmoji = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder)
                 if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
                     currentDay.activities.append(activityEmoji)
                 }
@@ -78,7 +78,7 @@ struct ReminderCellView: View {
         if reminder.status == .complete {
             // Add the routine activity as an `ActivityEmoji`
 
-            let actionActivity = ActivityEmoji(id: reminder.id, name: reminder.activities.name, isSelected: false, colorHex: reminder.activities.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder)
+            let actionActivity = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder)
             newDay.activities.append(actionActivity)
         }
         modelContext.insert(newDay)

@@ -19,7 +19,7 @@ struct RoutineCellView: View {
     var body: some View {
         HStack {
             StatusIndicatorView(color: .green)
-            RoutineDetailsView(title: routine.title.name, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, lineLimit: true)
+            RoutineDetailsView(title: routine.text, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, lineLimit: true)
             CheckBoxIconView(iconName: routine.status)
                 .checkBoxWithLottie(status: routine.status, checkBoxSize: $checkBoxSize)
                 .onTapGesture {
@@ -55,7 +55,7 @@ struct RoutineCellView: View {
                 
             } else {
                 // Add the activity to the current day's activities if marked as complete
-                let activityEmoji = ActivityEmoji(id: routine.id, name: routine.title.name, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
+                let activityEmoji = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
                 if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
                     currentDay.activities.append(activityEmoji)
                 }
@@ -85,7 +85,7 @@ struct RoutineCellView: View {
         if routine.status == .complete {
             // Add the routine activity as an `ActivityEmoji`
 
-            let actionActivity = ActivityEmoji(id: routine.id, name: routine.title.name, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
+            let actionActivity = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
             newDay.activities.append(actionActivity)
         }
         // Insert the new `EasyStride` into the model context
