@@ -12,8 +12,8 @@ import SwiftData
 
 struct ReminderView: View {
     @State private var vModel = CreateReminderViewModel()
-    @Query var reminders: [ReminderDataModel]
-    @Query(filter: #Predicate<ReminderDataModel>{ item in item.isEmoji == false}) var reminderString: [ReminderDataModel]
+    @Query(filter: ReminderDataModel.nunDeletedItemsPredicate()) private var reminders: [ReminderDataModel]
+//    @Query(filter: #Predicate<ReminderDataModel>{ item in item.isEmoji == false}) var reminderString: [ReminderDataModel]
     @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
     @State var showSingleScreen: Bool = true
     @Environment(\.modelContext) private var modelContext // Access

@@ -10,7 +10,8 @@ import SwiftData
 
 struct RoutinedActivityView: View {
     @State private var vModel = CreateReminderViewModel()
-    @Query var activities: [RoutineDataModel]
+    /// Query for fetching routines filtered by the current day's predicate.
+    @Query(filter: RoutineDataModel.currentDayPredicate()) private var activities: [RoutineDataModel]
     @State var showSingleScreen: Bool = true
     @Environment(\.modelContext) private var modelContext // Access
     @Environment(MainViewModel.self)  private var mainVModel: MainViewModel

@@ -7,7 +7,9 @@ struct TodayTasksView: View {
 
     /// View model for managing the addition of activities.
     @State private var addVModal = AddActivityModelView()
-
+    /// Access to the main view model for global state and actions.
+    /// Access to the main view model for global state and actions.
+    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     /// Query for fetching reminders filtered by the current predicate.
     @Query(filter: ReminderDataModel.currentPredicate()) private var reminders: [ReminderDataModel]
 
@@ -25,15 +27,14 @@ struct TodayTasksView: View {
         ZStack {
             // If there are pending/incomplete or completed activities, show the list view.
             if hasPendingActivities || hasCompletedActivities {
-                ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(alignment: .leading) {
+                List {
                         // Section for completed activities
                         completedActivitiesSection
                         
                         // Section for filtered incomplete activities
                         filteredIncompleteActivitiesSection
-                    }
                 }
+                .listStyle(.grouped)
             } else {
                 // If there are no activities at all, display a default "No Activities" message.
                 ContentUnavailableView(
@@ -43,7 +44,6 @@ struct TodayTasksView: View {
                 )
             }
         }
-        .padding(.horizontal)
         .navigationTitle(navigationTitle) // Set the navigation title dynamically based on the task type.
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -106,16 +106,36 @@ struct TodayTasksView: View {
                 // Display completed activities when available.
                 Section(header: HeaderTitleView(title: "Completed", bold: true).padding(.vertical, AppConstants.Padding.small)) {
                     ForEach(currentDay.activities) { activity in
-                        ActivityCellView(
-                            reminders: reminders,
-                            routines: routines,
-                            activity: activity,
-                            modelContext: modelContext,
-                            taskType: activity.taskType ?? .today,
-                            currentDay: currentDay,
-                            opacity: 9
-                        )
+                            ActivityCellView(
+                                reminders: reminders,
+                                routines: routines,
+                                activity: activity,
+                                modelContext: modelContext,
+                                taskType: activity.taskType ?? .today,
+                                currentDay: currentDay,
+                                opacity: 9
+                            )
+                            .swipeActions {
+                                
+                                Button {
+                                    withAnimation(.default) {
+                                        deleteActivity(activity)
+                                    }
+                                } label: {
+                                    HeaderIconView(iconName: AppConstants.IconNames.trashCan)
+                                }
+                                .tint(.red)
+                                Button {
+                                    
+                                } label: {
+                                    HeaderIconView(iconName: AppConstants.IconNames.edit)
+                                }
+                                .tint(.green)
+                            }
+                        
                     }
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 }
             } else {
                 // Show a "No Completed Activities" message when none exist.
@@ -144,6 +164,23 @@ struct TodayTasksView: View {
                                 color: getTextColor(for: Color(hex: reminder.colorHex) ?? .gray),
                                 modelContext: modelContext
                             )
+                            .swipeActions {
+                                
+                                Button {
+                                    withAnimation(.default) {
+                                        deleteReminder(reminder)
+                                    }
+                                } label: {
+                                    HeaderIconView(iconName: AppConstants.IconNames.trashCan)
+                                }
+                                .tint(.red)
+                                Button {
+                                    
+                                } label: {
+                                    HeaderIconView(iconName: AppConstants.IconNames.edit)
+                                }
+                                .tint(.green)
+                            }
                         case .routine(let routine):
                             RoutineCellView(
                                 routine: routine,
@@ -152,8 +189,27 @@ struct TodayTasksView: View {
                                 color: getTextColor(for: Color(hex: routine.colorHex) ?? .gray),
                                 modelContext: modelContext
                             )
+                            .swipeActions {
+                                
+                                Button {
+                                    withAnimation(.default) {
+                                        deleteRoutine(routine)
+                                    }
+                                } label: {
+                                    HeaderIconView(iconName: AppConstants.IconNames.trashCan)
+                                }
+                                .tint(.red)
+                                Button {
+                                    
+                                } label: {
+                                    HeaderIconView(iconName: AppConstants.IconNames.edit)
+                                }
+                                .tint(.green)
+                            }
                         }
                     }
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 }
             } else if hasCompletedActivities {
                 // Show a message when all activities are completed.
@@ -175,6 +231,115 @@ struct TodayTasksView: View {
 
     // MARK: - Functions
 
+    /// Deletes an activity from the current day and updates the related data.
+    private func deleteActivity(_ activity: ActivityEmoji) {
+        guard let currentDay = currentDay.first else { return }
+        
+        // Remove the activity from the current day's activities.
+        currentDay.activities.removeAll { $0.id == activity.id }
+        
+        // Handle deletion based on task type.
+        switch activity.taskType {
+        case .reminder:
+            if let reminderToDelete = reminders.first(where: { $0.id == activity.id }) {
+                deleteReminder(reminderToDelete)
+            }
+        case .routine:
+            if let routineToDelete = routines.first(where: { $0.id == activity.id }) {
+                deleteRoutine(routineToDelete)
+            }
+        default:
+            print("deleteActivity Unknown task type: \(activity.taskType ?? .today)")
+        }
+    }
+
+    /// Edits an activity (placeholder for future implementation).
+    private func editActivity(_ activity: ActivityEmoji) {
+        // Implement editing logic if required.
+    }
+
+    /// Deletes a reminder and updates the current day's status.
+    private func deleteReminder(_ reminder: ReminderDataModel) {
+        reminder.isDeleted = true
+        updateCurrentDayAfterDeletion(with: reminder.status)
+        saveContext()
+    }
+
+    /// Edits a reminder (placeholder for future implementation).
+    private func editReminder(_ reminder: ReminderDataModel) {
+        // Implement editing logic if required.
+    }
+
+    /// Deletes a routine and updates the current day's status.
+    private func deleteRoutine(_ routine: RoutineDataModel) {
+        routine.isDeleted = true
+        updateCurrentDayAfterDeletion(with: routine.status)
+        saveContext()
+    }
+
+    /// Edits a routine (placeholder for future implementation).
+    private func editRoutine(_ routine: RoutineDataModel) {
+        // Implement editing logic if required.
+
+    }
+
+    /// Updates the current day's status after an activity is deleted.
+    /// - Parameter status: The completion status of the deleted activity.
+    private func updateCurrentDayAfterDeletion(with status: CompletionStatus) {
+        guard let currentDay = currentDay.first else { return }
+
+        // Update the current day's status based on the remaining activities.
+        currentDay.status = updateCurrentDayIfNeeded(with: status)
+    }
+
+    /// Updates the current day's status based on the given status.
+    /// - Parameter status: The completion status to evaluate.
+    /// - Returns: The updated status for the current day.
+    private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
+        mainVModel.decrementLiveActivitySize() // Decrement the activity count.
+
+        switch status {
+        case .complete:
+            mainVModel.decrementLiveComplatedActivitySize()
+            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize != 0 {
+                return .checked
+            } else if mainVModel.liveComplatedActivitySize > 0 {
+                return .neutral
+            }
+            return .none
+            
+        case .pending:
+            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize != 0 {
+                return .checked
+            } else if mainVModel.liveComplatedActivitySize > 0 {
+                return .neutral
+            }
+            return .none
+            
+        case .xmardown:
+            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize != 0 {
+                return .checked
+            } else if mainVModel.liveComplatedActivitySize > 0 {
+                return .neutral
+            } else if mainVModel.liveComplatedActivitySize == 0 {
+                return .xmark
+            }
+            return .none
+        }
+    }
+
+    /// Saves the current context, printing a success or failure message.
+    private func saveContext() {
+        do {
+            try modelContext.save()
+            print("Context saved successfully!")
+        } catch {
+            print("Failed to save context: \(error.localizedDescription)")
+        }
+    }
+
+    
+    
     /// Retrieves combined pending and xmardown reminders and routines.
     func getPendingAndXmardownCombined(
         reminders: [ReminderDataModel],
