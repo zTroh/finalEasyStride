@@ -74,7 +74,7 @@ struct CheckBoxWithLottieModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .colorMultiply(status == .complete ? .green : .white) // Change color based on status
-            .overlay(Circle().stroke(Color.white, lineWidth: 2)) // Add a circular stroke
+            .overlay(Circle().stroke(Color(AppConstants.Colors.appMain), lineWidth: 2)) // Add a circular stroke
             .background(
                 GeometryReader { geometry in
                     Color.clear

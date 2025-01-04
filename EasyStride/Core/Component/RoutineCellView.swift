@@ -12,6 +12,7 @@ struct RoutineCellView: View {
     let routine: RoutineDataModel
     let currentDay: EasyStride?
     var opacity: Double = AppConstants.OpacityTests.background
+    var color = Color.white
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero
@@ -19,7 +20,7 @@ struct RoutineCellView: View {
     var body: some View {
         HStack {
             StatusIndicatorView(color: .green)
-            RoutineDetailsView(title: routine.text, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, lineLimit: true)
+            RoutineDetailsView(title: routine.text, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, lineLimit: true, color: color)
             CheckBoxIconView(iconName: routine.status)
                 .checkBoxWithLottie(status: routine.status, checkBoxSize: $checkBoxSize)
                 .onTapGesture {

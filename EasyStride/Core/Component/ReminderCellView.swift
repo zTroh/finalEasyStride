@@ -12,6 +12,7 @@ struct ReminderCellView: View {
     let reminder: ReminderDataModel
     let currentDay: EasyStride?
     var opacity: Double = AppConstants.OpacityTests.background
+    var color = Color.white
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
@@ -19,7 +20,7 @@ struct ReminderCellView: View {
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: AppConstants.Colors.reminder)
-            ReminderDetailsView(title: reminder.text, status: reminder.status, date: reminder.date, time: reminder.time, lineLimit: true)
+            ReminderDetailsView(title: reminder.text, status: reminder.status, date: reminder.date, time: reminder.time,color: color, lineLimit: true)
             CheckBoxIconView(iconName: reminder.status)
                 .checkBoxWithLottie(status: reminder.status, checkBoxSize: $checkBoxSize)
                 .onTapGesture {

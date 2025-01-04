@@ -13,10 +13,11 @@ struct RoutineDetailsView: View {
     let selectedDays: String
     let time: Date?
     var lineLimit: Bool = false
+    var color = Color.white
     var body: some View {
         VStack(alignment: .leading) {
             // Routine Title with completion status
-            MainTextView(title: title, color: .white)
+            MainTextView(title: title, color: color)
                 .lineLimit(lineLimit ? 2 : nil)
                 .strikethrough(status == .complete) // Strikethrough if completed
                 .padding(.bottom, AppConstants.Spacing.small)
@@ -24,11 +25,11 @@ struct RoutineDetailsView: View {
             // Selected Days for the routine
             SubTextView(
                 title: formatSelectedDays(selectedDays.split(separator: ",").map { String($0) }),
-                color: .white
+                color: color
             )
 
             // Routine Time
-            SubTextView(title: getTime(from: time ?? Date()), color: .white)
+            SubTextView(title: getTime(from: time ?? Date()), color: color)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
