@@ -23,15 +23,15 @@ struct SelectDateView: View {
 
     /// A binding to the selected date.
     @Binding var selectedDate: Date
-
+    var color: Color?
     // MARK: - Body
     var body: some View {
         HStack {
             // Icon representing the date selection feature
-            SettingSectionIconView(iconName: "calendar.badge.clock")
+            SettingSectionIconView(iconName: "calendar.badge.clock", color: color)
 
             // Text label for the date picker
-            MidStringView(title: "Date")
+            MidStringView(title: "Date",color: color)
             
             Spacer() // Spacer for layout adjustment
             

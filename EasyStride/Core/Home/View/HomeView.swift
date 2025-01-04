@@ -96,7 +96,8 @@ struct HomeView: View {
                 .presentationDragIndicator(.visible) // Displays drag indicator at the top
         }
         .sheet(isPresented: $showTaskViewSheet) {
-            SectionTaskView()
+//            SectionTaskView()
+            TodayTasksView()
         }
         // Application lifecycle event handlers
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in

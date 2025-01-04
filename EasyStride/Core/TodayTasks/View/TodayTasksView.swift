@@ -22,17 +22,19 @@ struct TodayTasksView: View {
     /// Access to the SwiftData model context for saving and updating data.
     @Environment(\.modelContext) private var modelContext: ModelContext
     @Environment(\.presentationMode) var presentationMode // Access the environment variable for dismissing the view.
+    @State private var addActivity = false
     // MARK: - Body
     var body: some View {
+        NavigationStack{
         ZStack {
             // If there are pending/incomplete or completed activities, show the list view.
             if hasPendingActivities || hasCompletedActivities {
                 List {
-                        // Section for completed activities
-                        completedActivitiesSection
-                        
-                        // Section for filtered incomplete activities
-                        filteredIncompleteActivitiesSection
+                    // Section for completed activities
+                    completedActivitiesSection
+                    
+                    // Section for filtered incomplete activities
+                    filteredIncompleteActivitiesSection
                 }
                 .listStyle(.grouped)
             } else {
@@ -44,13 +46,88 @@ struct TodayTasksView: View {
                 )
             }
         }
+        .sheet(isPresented: $addActivity) {
+            createNewActivityView()
+                .presentationDetents([.medium, .large])
+        }
         .navigationTitle(navigationTitle) // Set the navigation title dynamically based on the task type.
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { // Toolbar button on the top-right corner.
-                SubNavigationCloseButtonView(presentationMode: presentationMode)
+                HStack {
+                    AddButton(createNewActivity: $addActivity)
+                        .onAppear {
+                            addActivity = true
+                        }
+                }
+            }
+            ToolbarItem(placement: .topBarLeading) { // Toolbar button on the top-right corner.
+                HStack {
+                    SubNavigationCloseButtonView(presentationMode: presentationMode)
+                }
             }
             
+        }
+    }
+    }
+    // Helper function for input view
+    private func createNewActivityView() -> some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: AppConstants.Spacing.medium) {
+              
+                SelectActivityView(vModel: addVModal, title: $addVModal.activityString)
+                    .padding(.top, AppConstants.Spacing.medium)
+                if addVModal.taskType == .routine {
+                    SelectDaysOfTheWeekView(selectedDays: $addVModal.selectedDays)
+                    Divider()
+                }
+                SelectTimeView(startDate: $addVModal.selectedTime,color: addVModal.color)
+                
+                if addVModal.taskType == .reminder {
+                    Divider()
+                    SelectDateView(selectedDate: $addVModal.selectedDate,color: addVModal.color)
+                }
+                Divider()
+                VStack(alignment: .leading) {
+                    HStack {
+                        SettingSectionIconView(iconName: AppConstants.IconNames.taskComplatedTask, color: addVModal.color)
+                        MidStringView(title: "Task Type",color: addVModal.color)
+                    }
+                    TaskTypePickerView(selectedTaskType: $addVModal.taskType)
+                }
+                Divider()
+                HStack {
+                    ColorPicker(selection: $addVModal.color) {
+                        HStack {
+                            SettingSectionIconView(iconName: "paintbrush",color: addVModal.color)
+                            MidStringView(title: "Color",color: addVModal.color)
+                        }
+                    }
+                    SelectColorView(color: $addVModal.color)
+                }
+                Divider()
+                AddTaskNoteView(color: addVModal.color, notes: $addVModal.notes)
+                Divider()
+                Button {
+                    if addVModal.taskType == .reminder{
+                        addOrUpdateReminder()
+                    } else if addVModal.taskType == .routine {
+                        addOrUpdateReActivity()
+                    } else {
+                        addOrUpdateToDayActivty()
+                    }
+                } label: {
+                    HStack {
+                        SettingSectionIconView(iconName: "square.and.arrow.down")
+                        MidStringView(
+                            title: "Add")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .customButtonStyle(color: addVModal.color, backGroundColor: Color.green)
+                .safeAreaPadding(.bottom)
+            }
+            .padding()
         }
     }
 
@@ -327,6 +404,62 @@ struct TodayTasksView: View {
             return .none
         }
     }
+    func addOrUpdateReminder() {
+            // new item
+        if !addVModal.activityString.isEmpty  {
+                mainVModel.incrementLiveActivitySize()
+                let newReminder = ReminderDataModel(
+                    id: UUID(), date: addVModal.selectedDate,
+                    time: addVModal.selectedTime, text: addVModal.activityString,
+                    status: .pending,
+                    colorHex: addVModal.color.toHex() ?? "#FFFFFF",
+                    isEmoji: false)
+                modelContext.insert(newReminder)
+            addVModal.activityString = ""
+            
+            saveContext()
+            }
+    }
+    func addOrUpdateReActivity() {
+
+        if !addVModal.activityString.isEmpty  {
+            mainVModel.incrementLiveActivitySize()
+    let newActivity = RoutineDataModel(id: UUID(), date: Date(), time: addVModal.selectedTime, status: .pending, title: addVModal.activityString, selectedDays: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: addVModal.color.toHex() ?? "#FFFFFF",isEmoji: false, isDeleted: false)
+            modelContext.insert(newActivity)
+        
+    addVModal.activityString = ""
+    
+    saveContext()
+        }
+    }
+    func addOrUpdateToDayActivty() {
+       
+
+        if !addVModal.activityString.isEmpty  {
+            mainVModel.incrementLiveActivitySize()
+            let actionActivity = ActivityEmoji(id: UUID(), name: addVModal.activityString, isSelected: false, colorHex: addVModal.color.toHex() ?? "#FFFFFF", startTime: addVModal.selectedDate, complationTime: Date(), taskType: .today)
+            guard let currentDay = currentDay.first else {
+                // Get the current date
+                let currentDate = Date()
+                // Create a new `EasyStride` instance
+                let newDay = EasyStride(
+                    date: currentDate,
+                    dayOfMonth: Calendar.current.component(.day, from: currentDate),
+                    status: Status.none,
+                    dateMarked: currentDate
+                )
+                newDay.activities.append(actionActivity)
+                modelContext.insert(newDay)
+                addVModal.activityString = ""
+                saveContext()
+                return
+            }
+            currentDay.activities.append(actionActivity)
+            addVModal.activityString = ""
+            saveContext()
+        }
+    }
+
 
     /// Saves the current context, printing a success or failure message.
     private func saveContext() {
@@ -371,6 +504,24 @@ enum CombinedActivity: Identifiable {
             return reminder.id
         case .routine(let routine):
             return routine.id
+        }
+    }
+}
+fileprivate struct AddButton: View {
+    @Binding var createNewActivity: Bool
+    var body: some View {
+        Button {
+            withAnimation {
+                createNewActivity.toggle()
+            }
+        } label: {
+            if createNewActivity {
+                SubHeaderTitleView(title:"Cancel")
+            } else {
+                SubHeaderIconView(iconName: "plus")
+            }
+            
+            
         }
     }
 }

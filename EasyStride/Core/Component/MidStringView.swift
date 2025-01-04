@@ -22,9 +22,9 @@ struct MidStringView: View {
         ScalableTextView(
             bold: true, // Makes the text bold
             text: title, // Text content
-            baseFontSize: 15, // Base font size for mid-sized text
+            baseFontSize: 10, // Base font size for mid-sized text
             sizeMultiplier: 1.5, // Scaling factor for dynamic resizing
-            maxFontSize: 25 // Maximum allowable font size
+            maxFontSize: 15 // Maximum allowable font size
         )
         .foregroundStyle(color ?? Color.white) // Text color; defaults to white if not provided
     }

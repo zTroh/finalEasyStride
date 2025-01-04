@@ -11,7 +11,7 @@ import SwiftData
 
 
 struct ReminderView: View {
-    @State private var vModel = CreateReminderViewModel()
+    @State private var vModel = AddActivityModelView()
     @Query(filter: ReminderDataModel.nunDeletedItemsPredicate()) private var reminders: [ReminderDataModel]
 //    @Query(filter: #Predicate<ReminderDataModel>{ item in item.isEmoji == false}) var reminderString: [ReminderDataModel]
     /// Query for fetching the current day's EasyStride data.
@@ -78,13 +78,11 @@ struct ReminderView: View {
 
     }
     private func reminderInputView() -> some View {
-        VStack {
-            SelectActivityView(vModel: vModel, title: $vModel.title, emoji: $vModel.emoji)
-            Divider()
+        VStack(spacing: AppConstants.Spacing.medium) {
+            SelectActivityView(vModel: vModel, title: $vModel.activityString)
             SelectTimeView(startDate: $vModel.selectedTime)
-            if vModel.typeOfActivity == .remind {
-                SelectDateView(selectedDate: $vModel.selectedDate)
-            }
+            Divider()
+            SelectDateView(selectedDate: $vModel.selectedDate)
             Divider()
             HStack {
                 ColorPicker(selection: $vModel.color) {
@@ -99,7 +97,7 @@ struct ReminderView: View {
                 HStack {
                     SettingSectionIconView(iconName: "square.and.arrow.down")
                     MidStringView(
-                        title: vModel.isEditing ? "Update" : "Add")
+                        title:  "Add")
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -129,23 +127,20 @@ struct ReminderView: View {
         }
     }
     func addOrUpdateReminder() {
-        if vModel.isEditing {
-  
-        } else {
             // new item
-            if !vModel.title.isEmpty  {
+        if !vModel.activityString.isEmpty  {
                 mainVModel.incrementLiveActivitySize()
                 let newReminder = ReminderDataModel(
                     id: UUID(), date: vModel.selectedDate,
-                    time: vModel.selectedTime, text: vModel.title,
-                    status: vModel.selectedStatus,
+                    time: vModel.selectedTime, text: vModel.activityString,
+                    status: .pending,
                     colorHex: vModel.color.toHex() ?? "#FFFFFF",
                     isEmoji: false)
                 modelContext.insert(newReminder)
                 
             }
-            vModel.title = ""
-        }
+        vModel.activityString = ""
+        
         saveContext()
     }
 }

@@ -9,7 +9,7 @@ import Combine
 import SwiftData
 
 struct RoutinedActivityView: View {
-    @State private var vModel = CreateReminderViewModel()
+    @State private var vModel = AddActivityModelView()
     /// Query for fetching routines filtered by the current day's predicate.
     @Query(filter: RoutineDataModel.nunDeletedItemsPredicate()) private var routines: [RoutineDataModel]
     /// Query for fetching the current day's EasyStride data.
@@ -78,15 +78,11 @@ struct RoutinedActivityView: View {
         }
     // Helper function for input view
     private func reminderInputView() -> some View {
-        VStack {
-                SelectDaysOfTheWeekView(selectedDays: $vModel.selectedDays)
-            
-            SelectActivityView(vModel: vModel, title: $vModel.title, emoji: $vModel.emoji)
+        VStack(spacing: AppConstants.Spacing.medium) {
+            SelectActivityView(vModel: vModel, title: $vModel.activityString)
+            SelectDaysOfTheWeekView(selectedDays: $vModel.selectedDays)
             Divider()
             SelectTimeView(startDate: $vModel.selectedTime)
-            if vModel.typeOfActivity == .remind {
-                SelectDateView(selectedDate: $vModel.selectedDate)
-            }
             Divider()
             HStack {
                 ColorPicker(selection: $vModel.color) {
@@ -101,7 +97,7 @@ struct RoutinedActivityView: View {
                 HStack {
                     SettingSectionIconView(iconName: "square.and.arrow.down")
                     MidStringView(
-                        title: vModel.isEditing ? "Update" : "Add")
+                        title: "Add")
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -132,14 +128,11 @@ struct RoutinedActivityView: View {
         }
     }
     func addOrUpdateReActivity() {
-            if vModel.title.isEmpty {
-  
-            } else {
                 mainVModel.incrementLiveActivitySize()
-                let newActivity = RoutineDataModel(id: UUID(), date: Date(), time: vModel.selectedTime, status: .pending, title: vModel.title, selectedDays: vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: vModel.color.toHex() ?? "#FFFFFF",isEmoji: false, isDeleted: false)
+        let newActivity = RoutineDataModel(id: UUID(), date: Date(), time: vModel.selectedTime, status: .pending, title: vModel.activityString, selectedDays: vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: vModel.color.toHex() ?? "#FFFFFF",isEmoji: false, isDeleted: false)
                 modelContext.insert(newActivity)
-            }
-            vModel.title = ""
+            
+        vModel.activityString = ""
         
         saveContext()
     }

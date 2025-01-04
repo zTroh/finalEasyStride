@@ -17,59 +17,59 @@ struct HistoryView: View {
     var body: some View {
         ZStack {
             BackgroundColor()
-//            VStack {
-//                CalendarNavePageView(navPage: $navPage)
-//                if navPage == .week {
-//                    InfiniteWeeklyView(selectedDay: $historyVModel.selectedDay, weekStart: $historyVModel.weekStart, currentWeekOffset: $historyVModel.currentWeekOffset)
-//                        .transition(.scale(scale: 0.1, anchor: .center).combined(with: .opacity))
-//                } else {
-//                    VStack {
-//                        HStack {
-//                            HeaderTitleView(title: historyVModel.headerTitle(navPage: navPage), bold: true)
-//                            
-//                            Spacer()
-//                            
-//                                
-//                                if historyVModel.currentMonthOffset != 0 {
-//                                    
-//                                Button {
-//                                    withAnimation {
-//                                        historyVModel.currentMonthOffset = 0
-//                                        historyVModel.currentWeekOffset = 0
-//                                    }
-//                                    
-//                                } label: {
-//                                    HStack {
-//                                    Text("Curent")
-//                                        .foregroundStyle(.black)
-//                                    Image(systemName: "arrow.right.and.line.vertical.and.arrow.left")
-//                                    
-//                                        .padding( 5)
-//                                        .background(Capsule().fill(Color.black))
-//                                }
-//                                    .padding(5)
-//                                    .background(Capsule())
-//                                }
-//                                
-//                                    .transition(.move(edge: .trailing))
-//                            }
-//                            
-//                        }
-//                        .padding(.horizontal)
-//                        HStack(spacing: 8) {
-//                            ForEach(0..<7, id: \.self) { index in
-//                                ScalableTextView(bold: false, text: dayName(index: index), baseFontSize: 16, sizeMultiplier: 1.0, maxFontSize: 20)
-//                                    .frame(maxWidth: .infinity, maxHeight: 20)
-//                                    .foregroundColor(isWeekendDay(index: index) ? .red : .white)
-//                            }
-//                        }
-//                        .padding([.horizontal, .bottom])
-//                        InfiniteMonthlyView(weekStart: $historyVModel.weekStart, currentMonthOffset: $historyVModel.currentMonthOffset)
-//                    }
-//                    .transition(.scale(scale: 1, anchor: .center).combined(with: .opacity))
-//                }
-//                
-//            }
+            VStack {
+                CalendarNavePageView(navPage: $navPage)
+                if navPage == .week {
+                    InfiniteWeeklyView(selectedDay: $historyVModel.selectedDay, weekStart: $historyVModel.weekStart, currentWeekOffset: $historyVModel.currentWeekOffset)
+                        .transition(.scale(scale: 0.1, anchor: .center).combined(with: .opacity))
+                } else {
+                    VStack {
+                        HStack {
+                            HeaderTitleView(title: historyVModel.headerTitle(navPage: navPage), bold: true)
+                            
+                            Spacer()
+                            
+                                
+                                if historyVModel.currentMonthOffset != 0 {
+                                    
+                                Button {
+                                    withAnimation {
+                                        historyVModel.currentMonthOffset = 0
+                                        historyVModel.currentWeekOffset = 0
+                                    }
+                                    
+                                } label: {
+                                    HStack {
+                                    Text("Curent")
+                                        .foregroundStyle(.black)
+                                    Image(systemName: "arrow.right.and.line.vertical.and.arrow.left")
+                                    
+                                        .padding( 5)
+                                        .background(Capsule().fill(Color.black))
+                                }
+                                    .padding(5)
+                                    .background(Capsule())
+                                }
+                                
+                                    .transition(.move(edge: .trailing))
+                            }
+                            
+                        }
+                        .padding(.horizontal)
+                        HStack(spacing: 8) {
+                            ForEach(0..<7, id: \.self) { index in
+                                ScalableTextView(bold: false, text: dayName(index: index), baseFontSize: 16, sizeMultiplier: 1.0, maxFontSize: 20)
+                                    .frame(maxWidth: .infinity, maxHeight: 20)
+                                    .foregroundColor(isWeekendDay(index: index) ? .red : .white)
+                            }
+                        }
+                        .padding([.horizontal, .bottom])
+                        InfiniteMonthlyView(weekStart: $historyVModel.weekStart, currentMonthOffset: $historyVModel.currentMonthOffset)
+                    }
+                    .transition(.scale(scale: 1, anchor: .center).combined(with: .opacity))
+                }
+                
+            }
         }
         .overlay(
             CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
