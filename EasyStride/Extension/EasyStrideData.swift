@@ -101,7 +101,7 @@ extension RoutineDataModel {
     static func deletedItemsPredicate() -> Predicate<RoutineDataModel> {
         return #Predicate<RoutineDataModel> { routine in
             // Include routines marked as deleted.
-            routine.isDeleted == false
+            routine.isDeleted == true
         }
     }
     /// Predicate to fetch all nun deleted `RoutineDataModel` items.

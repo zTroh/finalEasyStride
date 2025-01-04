@@ -17,7 +17,6 @@ struct DeletedTasksView: View {
        
     var body: some View {
         List {
-
             ForEach(deletedReminders) { reminder in
                 Text("\(reminder.text)")
             }

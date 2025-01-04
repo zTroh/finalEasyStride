@@ -8,13 +8,14 @@ struct BackgroundColor: View {
     
     /// An array of colors used in the animation sequence.
     private let colorPhases = [
-        Color.red,
         Color(AppConstants.Colors.checkStatusColor),
         Color.blue,
         Color.black,
+        Color.red,
         Color.orange,
         Color.purple,
-        Color.pink
+        Color.pink,
+        Color.white
     ]
     
     /// Tracks the current animation phase index.
@@ -33,7 +34,7 @@ struct BackgroundColor: View {
                                 .blur(radius: 150.0) // Apply blur for gradient effect
                         }
                     }
-                    .animation(.easeInOut(duration: 6), value: currentPhaseIndex)
+                    .animation(.easeInOut(duration: 10), value: currentPhaseIndex)
                     .onAppear {
                         startPhaseAnimation()
                     }
@@ -48,7 +49,7 @@ struct BackgroundColor: View {
     
     /// Starts the animation loop for transitioning through color phases.
     private func startPhaseAnimation() {
-        Timer.scheduledTimer(withTimeInterval: 6.0, repeats: true) { _ in
+        Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { _ in
             withAnimation {
                 currentPhaseIndex = (currentPhaseIndex + 1) % colorPhases.count
             }

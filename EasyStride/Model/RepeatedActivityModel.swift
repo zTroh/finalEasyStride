@@ -21,9 +21,9 @@ class RoutineDataModel: Identifiable {
     var selectedDays: String
     var colorHex: String
     var isEmoji: Bool
-    var isDeleted: Bool = false// New property added in version 2.
+    var isDeleted: Bool
  
-    init(id: UUID, date: Date, time: Date? = nil, status: CompletionStatus = .pending, title: String = "", selectedDays: String = "1", colorHex: String = "",isEmoji: Bool = false) {
+    init(id: UUID, date: Date, time: Date? = nil, status: CompletionStatus = .pending, title: String = "", selectedDays: String = "1", colorHex: String = "",isEmoji: Bool = false, isDeleted: Bool = false) {
         self.id = id
         self.date = date
         self.time = time
@@ -32,6 +32,7 @@ class RoutineDataModel: Identifiable {
         self.selectedDays = selectedDays
         self.colorHex = colorHex
         self.isEmoji = isEmoji
+        self.isDeleted = isDeleted
     }
 
 }

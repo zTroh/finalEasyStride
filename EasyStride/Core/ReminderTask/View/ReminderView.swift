@@ -14,6 +14,8 @@ struct ReminderView: View {
     @State private var vModel = CreateReminderViewModel()
     @Query(filter: ReminderDataModel.nunDeletedItemsPredicate()) private var reminders: [ReminderDataModel]
 //    @Query(filter: #Predicate<ReminderDataModel>{ item in item.isEmoji == false}) var reminderString: [ReminderDataModel]
+    /// Query for fetching the current day's EasyStride data.
+    @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
     @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
     @State var showSingleScreen: Bool = true
     @Environment(\.modelContext) private var modelContext // Access
@@ -34,54 +36,25 @@ struct ReminderView: View {
         } else {
             List {
                 ForEach(reminders) { reminder in
-                    HStack() {
-                        RoundedRectangle(cornerRadius: 10)
-                            .fill(.purple)
-                            .frame(width: 10)
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 10)
-                                    .stroke(Color.white, lineWidth: 2)
-                            }
-                        
-                        VStack(alignment: .leading) {
-                            MainTextView(title: reminder.text,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                                .lineLimit(2)
-                                .strikethrough(reminder.status == .complete ? true : false)
-                            SubTextView(title:getMonthAndYear(from: reminder.date),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                            SubTextView(title: getTime(from: reminder.time ?? Date()),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        CheckBoxIconView(iconName:  reminder.status)
-                            .colorMultiply(reminder.status == .complete ? Color.green : Color.white)
-                            .overlay{
-                                Circle()
-                                    .stroke(Color.white, lineWidth: 2)
-                            }
-                            .onTapGesture {
-                                withAnimation {
-                                    complate(reminder)
-                                    
+                    ReminderCellView(reminder: reminder, currentDay: currentDay.first, opacity: 9, modelContext: modelContext)
+                        .swipeActions {
+                            
+                            Button {
+                                withAnimation(.default) {
+//                                   
                                 }
+                            } label: {
+                                HeaderIconView(iconName: AppConstants.IconNames.trashCan)
                             }
-                    }
-                    .swipeActions {
-                        
-                        Button {
-                            
-                        } label: {
-                            HeaderIconView(iconName: AppConstants.IconNames.trashCan)
+                            .tint(.red)
+                            Button {
+                                
+                            } label: {
+                                HeaderIconView(iconName: AppConstants.IconNames.edit)
+                            }
+                            .tint(.green)
                         }
-                        .tint(.red)
-                        Button {
-                            
-                        } label: {
-                            HeaderIconView(iconName: AppConstants.IconNames.edit)
-                        }
-                        .tint(.green)
-                    }
-                    .padding(10)
-                    .background(Color(hex: reminder.colorHex) ?? Color.gray)
-                    .cornerRadius(AppConstants.Sizes.cornerRadius)
+                    
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -90,6 +63,7 @@ struct ReminderView: View {
         }
     }
         .navigationTitle("Reminder")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar(content: {
             ToolbarItem(placement: .topBarTrailing) {
                 HStack {
