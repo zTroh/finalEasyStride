@@ -263,6 +263,7 @@ fileprivate struct EditStatusToggle: View {
         // Update reminders
         reminders.forEach { reminder in
             reminder.status = .pending
+            currentDay.activities.removeAll(where: { $0.id == reminder.id })
         }
         saveContext()
     }

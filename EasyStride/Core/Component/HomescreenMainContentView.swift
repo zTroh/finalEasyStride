@@ -212,6 +212,10 @@ struct HomescreenMainContentView: View {
             
             reminders.filter { $0.status != .complete }.forEach { reminder in
                 reminder.status = .complete
+                if !newItem.activities.contains(where: { $0.id == reminder.id }) {
+                    newItem.activities.append(ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder))
+                }
+                
             }
             mainVModel.incrementLiveComplatedActivitySize(by: routines.count + reminders.count)
         case .xmark:
@@ -222,6 +226,7 @@ struct HomescreenMainContentView: View {
             
             reminders.filter { $0.status != .xmardown }.forEach { reminder in
                 reminder.status = .xmardown
+                newItem.activities.removeAll(where: { $0.id == reminder.id })
             }
             mainVModel.liveComplatedActivitySize = 0
         default:
@@ -253,6 +258,10 @@ struct HomescreenMainContentView: View {
         // Update reminders
         reminders.filter { $0.status != .complete }.forEach { reminder in
             reminder.status = .complete
+            // Add the routine activity to `currentDay.activities` if not already added
+            if !currentDay.activities.contains(where: { $0.id == reminder.id }) {
+                currentDay.activities.append(ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder))
+            }
         }
         mainVModel.incrementLiveComplatedActivitySize(by: routines.count + reminders.count)
         // Save the updated context
@@ -272,6 +281,7 @@ struct HomescreenMainContentView: View {
         // Update reminders
         reminders.filter { $0.status != .xmardown }.forEach { reminder in
             reminder.status = .xmardown
+            currentDay.activities.removeAll(where: { $0.id == reminder.id })
         }
         mainVModel.liveComplatedActivitySize = 0
         // Save the updated context
@@ -289,6 +299,7 @@ struct HomescreenMainContentView: View {
         // Update reminders
         reminders.forEach { reminder in
             reminder.status = .pending
+            currentDay.activities.removeAll(where: { $0.id == reminder.id })
         }
         mainVModel.liveComplatedActivitySize = 0
         // Save the updated context

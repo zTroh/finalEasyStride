@@ -142,7 +142,6 @@ struct ReminderView: View {
         } else {
             let newItem = reminder
             newItem.status = .complete
-            
         }
         saveContext()
     }

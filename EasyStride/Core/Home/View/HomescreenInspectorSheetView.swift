@@ -225,9 +225,26 @@ extension HomescreenInspectorSheetView {
     }
     
     private func updateOrCreateCurrentDay(for reminder: ReminderDataModel) {
+        // Ensure the current day exists
         if let currentDay = currentDay {
-            currentDay.status = updateCurrentDayIfNeeded(with: reminder.status)
+            // Handle case when the repeated activity is marked as pending
+            if reminder.status == .pending {
+                // Remove the activity from the current day's activities
+                currentDay.activities.removeAll { $0.id == reminder.id }
+                currentDay.status = updateCurrentDayIfNeeded(with: .pending)
+                
+            } else {
+                // Add the activity to the current day's activities if marked as complete
+                let activityEmoji = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder)
+                if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
+                    currentDay.activities.append(activityEmoji)
+                }
+                // Update the status of the current day if needed
+                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
+                
+            }
         } else {
+            // Handle case when there is no `currentDay`
             createNewCurrentDay(with: reminder)
         }
     }
@@ -239,6 +256,12 @@ extension HomescreenInspectorSheetView {
             status: updateCurrentDayIfNeeded(with: reminder.status),
             dateMarked: currentDate
         )
+        if reminder.status == .complete {
+            // Add the routine activity as an `ActivityEmoji`
+
+            let actionActivity = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder)
+            newDay.activities.append(actionActivity)
+        }
         modelContext.insert(newDay)
     }
     
@@ -400,6 +423,8 @@ extension HomescreenInspectorSheetView {
                 if let currentDay = currentDay {
                     // Update the day's status after deletion
                     currentDay.status = updateCurrentDayIfNeededForDeletion(with: reminder.status)
+                    // Remove the activity associated with the deleted routine from the current day
+                    currentDay.activities.removeAll { $0.id == reminder.id }
                 } else {
                     // Create a new day entry if none exists
                     createNewCurrentDay(with: reminder)

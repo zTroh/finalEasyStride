@@ -3,7 +3,7 @@ import SwiftUI
 @Observable
 class AddActivityModelView {
     // MARK: - Published Properties
-    var taskType: TaskType = .reminder
+    var taskType: TaskType = .today
     var activityString: String = "" // Stores the text input from the emoji keyboard.
     // Limits for characters (screens) and emojis
     var selectedEmoji:String = "⚽️"

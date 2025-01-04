@@ -19,14 +19,14 @@ struct TodayTasksView: View {
 
     /// Access to the SwiftData model context for saving and updating data.
     @Environment(\.modelContext) private var modelContext: ModelContext
-
+    @Environment(\.presentationMode) var presentationMode // Access the environment variable for dismissing the view.
     // MARK: - Body
     var body: some View {
         ZStack {
             // If there are pending/incomplete or completed activities, show the list view.
             if hasPendingActivities || hasCompletedActivities {
                 ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
+                    LazyVStack(alignment: .leading) {
                         // Section for completed activities
                         completedActivitiesSection
                         
@@ -43,8 +43,15 @@ struct TodayTasksView: View {
                 )
             }
         }
-        .padding()
+        .padding(.horizontal)
         .navigationTitle(navigationTitle) // Set the navigation title dynamically based on the task type.
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { // Toolbar button on the top-right corner.
+                SubNavigationCloseButtonView(presentationMode: presentationMode)
+            }
+            
+        }
     }
 
     // MARK: - Computed Properties
@@ -97,9 +104,11 @@ struct TodayTasksView: View {
         Group {
             if let currentDay = currentDay.first, hasCompletedActivities {
                 // Display completed activities when available.
-                Section(header: HeaderTitleView(title: "Completed Activities", bold: true).padding(.vertical)) {
+                Section(header: HeaderTitleView(title: "Completed", bold: true).padding(.vertical, AppConstants.Padding.small)) {
                     ForEach(currentDay.activities) { activity in
                         ActivityCellView(
+                            reminders: reminders,
+                            routines: routines,
                             activity: activity,
                             modelContext: modelContext,
                             taskType: activity.taskType ?? .today,
@@ -124,7 +133,7 @@ struct TodayTasksView: View {
         Group {
             if hasPendingActivities {
                 // Display incomplete activities when available.
-                Section(header: HeaderTitleView(title: "Incomplete Activities", bold: true).padding(.vertical)) {
+                Section(header: HeaderTitleView(title: "Incomplete", bold: true).padding(.vertical, AppConstants.Padding.small)) {
                     ForEach(filteredIncompleteActivities) { activity in
                         switch activity {
                         case .reminder(let reminder):
