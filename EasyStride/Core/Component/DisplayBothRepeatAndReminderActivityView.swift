@@ -24,7 +24,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                     // Render Reminder Items
                     if !riminders.isEmpty {
                         ForEach(riminders) { reminder in
-                            ReminderCellView(reminder: reminder, currentDay: currentDay, modelContext: modelContext)
+                            ReminderCellView(reminder: reminder, currentDay: currentDay, lineLimit: true, modelContext: modelContext)
                                 .onTapGesture {
                                     triggerVibration(for: .impactOccurred)
                                     homeVModel.selectedReminder = reminder
@@ -36,7 +36,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                     // Render Routine Items
                     if !routines.isEmpty {
                         ForEach(routines) { routine in
-                            RoutineCellView(routine: routine, currentDay: currentDay, modelContext: modelContext)
+                            RoutineCellView(routine: routine, currentDay: currentDay, lineLimit: true, modelContext: modelContext)
                                 .onTapGesture {
                                     triggerVibration(for: .impactOccurred)
                                     homeVModel.selectedRoutine = routine

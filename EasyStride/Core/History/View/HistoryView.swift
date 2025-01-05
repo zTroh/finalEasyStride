@@ -80,7 +80,7 @@ struct HistoryView: View {
         .animation(.easeInOut, value: historyVModel.isWeeklyView)
         .toolbar(.hidden)
         .sheet(isPresented: $showTaskViewSheet) {
-            SectionTaskView()
+            TodayTasksView()
         }
     }
     func isWeekendDay(index: Int) -> Bool {

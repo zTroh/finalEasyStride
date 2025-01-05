@@ -20,11 +20,6 @@ class AddActivityModelView {
         // Combine emojis and text together, ensuring the limits apply
         activityString =  limitedCharacters
     }
-    
-    
-    
-    
-    
 }
 enum TaskType:String, CaseIterable,Codable  {
     case reminder
