@@ -49,13 +49,13 @@ enum DayOfWeek: Int, CaseIterable, Codable, Identifiable {
     // Helper method to get the integer representation of each day
     var day: String {
         switch self  {
-        case .sunday: return "sunday"
-        case .monday: return "monday"
-        case .tuesday: return "tuesday"
-        case .wednesday: return "wednesday"
-        case .thursday: return "thursday"
-        case .friday: return "friday"
-        case .saturday: return "saturday"
+        case .sunday: return "sun"
+        case .monday: return "mon"
+        case .tuesday: return "tue"
+        case .wednesday: return "wed"
+        case .thursday: return "thu"
+        case .friday: return "fri"
+        case .saturday: return "sat"
         }
     }
     
@@ -63,11 +63,16 @@ enum DayOfWeek: Int, CaseIterable, Codable, Identifiable {
 
 }
 extension DayOfWeek {
-    static func name(from dayNumber: String) -> String {
-        guard let dayInt = Int(dayNumber),
-              let day = DayOfWeek(rawValue: dayInt) else {
-            return "Unknown"
-        }
-        return day.day.capitalized
-    }
+    /// Converts an array of string representations of day values to an array of `DayOfWeek` enums.
+    static func from(strings: String) -> [DayOfWeek] {
+         return strings
+             .split(separator: ",")
+             .compactMap { part in
+                 if let intValue = Int(part), let day = DayOfWeek(rawValue: intValue) {
+                     return day
+                 }
+                 return nil
+             }
+     }
+     
 }

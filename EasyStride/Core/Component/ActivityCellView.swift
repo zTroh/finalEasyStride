@@ -54,7 +54,7 @@ struct ActivityCellView: View {
                 // Date and time for reminders
                 if taskType == .reminder {
                     SubTextView(
-                        title: getMonthAndYear(from: activity.startTime ?? Date()),
+                        title: "Start: \(getMonthAndYear(from: activity.startTime ?? Date()))",
                         color: getTextColor(for: resolvedColor)
                     )
                 }
@@ -69,7 +69,7 @@ struct ActivityCellView: View {
 
                 // Completion time
                 SubTextView(
-                    title: "Completed: \(getTime(from: activity.complationTime ?? Date()))",
+                    title: "End: \(getMonthAndYear(from: activity.complationTime ?? Date())) - \(getTime(from: activity.complationTime ?? Date()))",
                     color: getTextColor(for: resolvedColor)
                 )
             }
