@@ -15,6 +15,7 @@ struct TodayTasksView: View {
     @Environment(\.presentationMode) var presentationMode
     @State private var addActivity = false
     @State private var showAlert = false
+    @State private var showRequiredText = false
     
     // MARK: - Body
     var body: some View {
@@ -157,11 +158,18 @@ struct TodayTasksView: View {
     private func createNewActivityView() -> some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: AppConstants.Spacing.small) {
-                SelectActivityView(vModel: addVModal, title: $addVModal.activityString)
-                    .padding(.top, AppConstants.Spacing.medium)
+                VStack(alignment: .leading) {
+                    SelectActivityView(vModel: addVModal, color: addVModal.color, title: $addVModal.activityString)
+                        .padding(.top, AppConstants.Spacing.medium)
+                        .padding(.leading, showRequiredText ? AppConstants.Spacing.small : 0)
+                        .background(RoundedRectangle(cornerRadius: 10).stroke(showRequiredText ? Color.red : Color.clear, lineWidth: 2))
+                    if showRequiredText {
+                        MidStringView(title: "Field is required", color: .red)
+                    }
+                }
                 
                 if addVModal.taskType == .routine {
-                    SelectDaysOfTheWeekView(selectedDays: $addVModal.selectedDays)
+                    SelectDaysOfTheWeekView(selectedDays: $addVModal.selectedDays, color: addVModal.color)
                     Divider()
                 }
                 
@@ -181,9 +189,7 @@ struct TodayTasksView: View {
                     }
                     TaskTypePickerView(selectedTaskType: $addVModal.taskType)
                 }
-                
                 Divider()
-                
                 HStack {
                     ColorPicker(selection: $addVModal.color) {
                         HStack {
@@ -193,13 +199,9 @@ struct TodayTasksView: View {
                     }
                     SelectColorView(color: $addVModal.color)
                 }
-                
                 Divider()
-                
                 AddTaskNoteView(color: addVModal.color, notes: $addVModal.notes)
-                
                 Divider()
-                
                 Button {
                     handleAddOrUpdateActivity()
                 } label: {
@@ -217,7 +219,10 @@ struct TodayTasksView: View {
     }
     
     private func handleAddOrUpdateActivity() {
-        guard !addVModal.activityString.isEmpty else { return }
+        guard !addVModal.activityString.isEmpty else {
+            showRequiredText = true
+            return
+        }
         if addVModal.isEditing {
             if let editActivityID = addVModal.editActivityID {
                 editTodayActivity(editActivityID: editActivityID)
@@ -252,6 +257,7 @@ struct TodayTasksView: View {
         addVModal.selectedDate = Date()
         addVModal.selectedDays  = []
         addVModal.notes = ""
+        showRequiredText = false
         resetModalState()
     }
     
@@ -440,6 +446,9 @@ struct TodayTasksView: View {
     // MARK: - Edit Routine
     func editSubRoutine() {
         if let routine = routines.first(where: { $0.id == addVModal.editRoutineID }) {
+            
+            
+            
             routine.date = addVModal.selectedDate
             routine.time = addVModal.selectedTime
             routine.selectedDays = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")

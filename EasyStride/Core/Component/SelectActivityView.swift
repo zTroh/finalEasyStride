@@ -16,11 +16,11 @@ import MCEmojiPicker
 
 /// A view for selecting an activity by either choosing an emoji or entering a title.
 struct SelectActivityView: View {
-    // MARK: - Properties
-
+    // MARK: - Properties\
+    @FocusState private var isTextFieldFocused: Bool // For managing focus
     /// The view model managing the creation of reminders.
     var vModel: AddActivityModelView
-    
+    var color: Color = .white
     /// The binding to the title of the selected activity.
     @Binding var title: String
     
@@ -34,15 +34,23 @@ struct SelectActivityView: View {
                 Text("Enter \(vModel.taskType == .reminder ? "reminder's" : vModel.taskType == .routine ? "routine's" : "activity's")")
             }
             .frame(maxWidth: .infinity, maxHeight: 50)
+            .focused($isTextFieldFocused)
             .textFieldStyle(OutlinedTextFieldStyle())               // Rounded border for text field
             .onChange(of: title) { oldValue, newValue in
                 vModel.enforceTextFieldLimits()           // Enforces text field input limits
             }
             if !vModel.activityString.isEmpty {
-                SettingSectionIconView(iconName:"eraser.line.dashed", color: .white)
+                SettingSectionIconView(iconName:"eraser.line.dashed", color: color)
                     .onTapGesture { vModel.activityString = "" }
             }
         }
+        .onAppear {
+            // Automatically focus the text field when the view appears
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                isTextFieldFocused = true
+            }
+        }
+
         
     }
 }
