@@ -69,7 +69,7 @@ struct ActivityCellView: View {
 
                 // Completion time
                 SubTextView(
-                    title: "End: \(getMonthAndYear(from: activity.complationTime ?? Date())) - \(getTime(from: activity.complationTime ?? Date()))",
+                    title: "Completed: \(getMonthAndYear(from: activity.complationTime ?? Date())) - \(getTime(from: activity.complationTime ?? Date()))",
                     color: getTextColor(for: resolvedColor)
                 )
             }

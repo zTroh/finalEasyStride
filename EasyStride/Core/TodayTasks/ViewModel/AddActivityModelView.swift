@@ -4,7 +4,7 @@ import SwiftUI
 class AddActivityModelView {
     // MARK: - Published Properties
     var taskType: TaskType = .today
-    var editCurrentActivity: Bool?
+//    var editCurrentActivity: Bool?
     var activityString: String = "" // Stores the text input from the emoji keyboard.
     var notes: String = ""
     // Limits for characters (screens) and emojis
