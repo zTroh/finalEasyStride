@@ -44,7 +44,6 @@ struct SelectDateView: View {
             .labelsHidden() // Hide the label to save space
             .font(fontForSizeCategory(sizeCategory)) // Adjust font size based on user preferences
         }
-        .padding() // Add padding for consistent spacing
     }
 
     // MARK: - Helper Methods

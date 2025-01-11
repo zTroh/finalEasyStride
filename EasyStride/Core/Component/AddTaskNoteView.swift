@@ -21,19 +21,17 @@ struct AddTaskNoteView: View {
                     }
                 }) {
                     HStack {
-                        Image(systemName: "plus.circle")
-                        Text(isExpanded ? "Add Subtask" : "Any details?")
+                        SettingSectionIconView(iconName: "plus.circle", color: getTextColor(for: color ?? .white))
                             .fontWeight(.bold)
+                        MidStringView(title: isExpanded ? "Add Note" : "Any details?", color: getTextColor(for: color ?? .white))
                         Spacer()
-                        Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                        SettingSectionIconView(iconName: isExpanded ? "chevron.up" : "chevron.down", color: getTextColor(for: color ?? .white))
                             .font(.system(size: 16, weight: .semibold))
                     }
                     .padding()
                     .foregroundColor(.white)
                     .background(Color (color ?? .red))
-                    
                 }
-                
                 // Expanded Content
                 if isExpanded {
                     TextField("Add notes, meeting links or phone numbers...", text: $notes)

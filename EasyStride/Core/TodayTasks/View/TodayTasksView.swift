@@ -35,7 +35,9 @@ struct TodayTasksView: View {
                 }
             }
             .sheet(isPresented: $addActivity, onDismiss: {
-                resetInputItem()
+                if addVModal.isEditing {
+                    resetInputItem()
+                }
             }, content: {
                 createNewActivityView()
                     .presentationDetents([.medium, .large])
@@ -154,7 +156,7 @@ struct TodayTasksView: View {
     // MARK: - Helper Functions
     private func createNewActivityView() -> some View {
         ScrollView(.vertical, showsIndicators: false) {
-            VStack(spacing: AppConstants.Spacing.medium) {
+            VStack(spacing: AppConstants.Spacing.small) {
                 SelectActivityView(vModel: addVModal, title: $addVModal.activityString)
                     .padding(.top, AppConstants.Spacing.medium)
                 
@@ -172,7 +174,7 @@ struct TodayTasksView: View {
                 
                 Divider()
                 
-                VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
+                HStack(spacing: AppConstants.Spacing.small) {
                     HStack {
                         SettingSectionIconView(iconName: AppConstants.IconNames.taskComplatedTask, color: addVModal.color)
                         MidStringView(title: "Task Type", color: addVModal.color)
@@ -202,15 +204,16 @@ struct TodayTasksView: View {
                     handleAddOrUpdateActivity()
                 } label: {
                     HStack {
-                        SettingSectionIconView(iconName: "square.and.arrow.down")
-                        MidStringView(title: "Add")
+                        SettingSectionIconView(iconName: "square.and.arrow.down",color: getTextColor(for:  addVModal.color))
+                        MidStringView(title: addVModal.isEditing ? "Update" : "Add", color: getTextColor(for:  addVModal.color))
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .customButtonStyle(color: addVModal.color, backGroundColor: Color.green)
+                .customButtonStyle(color: nil, backGroundColor: addVModal.color)
                 .safeAreaPadding(.bottom)
             }
         }
+        .padding()
     }
     
     private func handleAddOrUpdateActivity() {

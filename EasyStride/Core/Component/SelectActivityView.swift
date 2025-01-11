@@ -30,37 +30,20 @@ struct SelectActivityView: View {
     // MARK: - Body
     var body: some View {
         HStack {
-            // Button to trigger the emoji picker
-//            Button(emoji) {
-//                isPresented.toggle() // Toggles the emoji picker visibility
-//            }
-//            .emojiPicker(
-//                isPresented: $isPresented,                 // Controls emoji picker visibility
-//                selectedEmoji: $emoji,                    // Binding to the selected emoji
-//                arrowDirection: .up,                      // Arrow direction for the emoji picker
-//                horizontalInset: .zero,                   // Horizontal padding
-//                isDismissAfterChoosing: true,             // Auto-dismiss picker after selection
-//                selectedEmojiCategoryTintColor: .systemBlue, // Tint color for emoji categories
-//                feedBackGeneratorStyle: .light            // Haptic feedback style
-//            )
-//            .frame(width: 50, height: 50)                 // Button size
-//            .background(.white)                           // Button background
-//            .cornerRadius(20)                             // Rounded corners
-//            .font(.title)                                 // Font size for the emoji
-            
-            // Divider between emoji and text field
-//            MidStringView(title: "") // Displays "Or" between options
-            
-            // TextField for entering activity title
-            
             TextField(text: $title) {
-                Text("Enter activity")    // Placeholder text
+                Text("Enter \(vModel.taskType == .reminder ? "reminder's" : vModel.taskType == .routine ? "routine's" : "activity's")")
             }
+            .frame(maxWidth: .infinity, maxHeight: 50)
             .textFieldStyle(OutlinedTextFieldStyle())               // Rounded border for text field
             .onChange(of: title) { oldValue, newValue in
                 vModel.enforceTextFieldLimits()           // Enforces text field input limits
             }
+            if !vModel.activityString.isEmpty {
+                SettingSectionIconView(iconName:"eraser.line.dashed", color: .white)
+                    .onTapGesture { vModel.activityString = "" }
+            }
         }
+        
     }
 }
 
