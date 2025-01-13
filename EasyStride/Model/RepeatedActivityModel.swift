@@ -22,8 +22,9 @@ class RoutineDataModel: Identifiable {
     var colorHex: String
     var isEmoji: Bool
     var isDeleted: Bool
+    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.routins)  var category: CategoryModel?
  
-    init(id: UUID, date: Date, time: Date? = nil, status: CompletionStatus = .pending, title: String = "", selectedDays: String = "1", colorHex: String = "",isEmoji: Bool = false, isDeleted: Bool = false) {
+    init(id: UUID, date: Date, time: Date? = nil, status: CompletionStatus = .pending, title: String = "", selectedDays: String = "1", colorHex: String = "",isEmoji: Bool = false, isDeleted: Bool = false, category: CategoryModel? = nil) {
         self.id = id
         self.date = date
         self.time = time
@@ -33,6 +34,7 @@ class RoutineDataModel: Identifiable {
         self.colorHex = colorHex
         self.isEmoji = isEmoji
         self.isDeleted = isDeleted
+        self.category = category
     }
 
 }

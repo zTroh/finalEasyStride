@@ -135,7 +135,7 @@ struct ReminderView: View {
                     time: vModel.selectedTime, text: vModel.activityString,
                     status: .pending,
                     colorHex: vModel.color.toHex() ?? "#FFFFFF",
-                    isEmoji: false)
+                    isEmoji: false, category: nil)
                 modelContext.insert(newReminder)
                 
             }

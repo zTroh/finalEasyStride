@@ -39,14 +39,14 @@ struct AppConstants {
         // MARK: - Colors
         struct AppStorage {
             static let hasSeenOnboarding =  "hasSeen"
-//            static let hasSeenOnboarding =  "hasSeenOnboarding"
+            //            static let hasSeenOnboarding =  "hasSeenOnboarding"
             static let accomplishedGoalMessages =  "accomplishedGoalMessages"
             static let incompleteGoalMessages =  "incompleteGoalMessages"
             static let partiallyAccomplishedMessages =  "partiallyAccomplishedMessages"
             static let headerMessage =  "headerMessage"
             static let currentDate =  "currentDate"
             static let statusActivityDictionary =  "statusActivityDictionary"
-
+            
         }
         
         
@@ -61,8 +61,8 @@ struct AppConstants {
     // MARK: - APP MESSAGE
     struct AppMessage {
         // Header Messages
-        static let appDescription = "EasyStride offers a flexible and guilt-free approach to tracking activities."
         static let noActivity = "No Activities"
+        static let appDescription = "EasyStride offers a flexible and guilt-free approach to tracking activities."
         static let noActivityFromHomeScreen = "Add Activities from the home screen!"
         static let noNoteAdded = "No note added!"
         static let addMultipleActivities = "Add multiple activites at a once!"
@@ -211,7 +211,7 @@ struct AppConstants {
         static let checkStatus = "Goal/Task was fully accomplished"
         static let xmarkStatus = "Goal/Task was not accomplished"
         static let neutralStatus = "Goal/Task was partially accomplished"
-
+        
     }
     // MARK: - Button Title
     struct ButtonTitle {
@@ -252,7 +252,7 @@ struct AppConstants {
     }
     // MARK: - Image Sizes
     struct ImageSize {
-
+        
         
     }
     // MARK: - Icon Names
@@ -283,6 +283,33 @@ struct AppConstants {
         static let taskComplatedTask: String = "checkmark.rectangle.stack.fill"
         static let taskIncomplatedTask: String = "xmark.bin.fill"
         static let taskAllComplatedTask: String = "trophy.fill"
+        // List of SF Symbols for categories
+        static  let sfSymbols = [
+            "airplane", "alarm", "apps.iphone", "bag", "australsign.bank.building", "banknote", "barcode", "barcode.viewfinder",
+            "basketball", "battery.100", "bicycle", "bicycle.circle", "figure.flexibility", "binoculars", "bolt",
+            "bolt.shield", "book", "brain", "briefcase", "briefcase.fill", "building.2", "building.columns",
+            "bubble.left", "bus", "calendar", "camera", "camera.macro", "car", "cart", "chart.bar",
+            "checkmark.circle", "clock", "creditcard", "crown", "cup.and.saucer", "coloncurrencysign.ring.dashed",
+            "desktopcomputer.and.arrow.down", "dollarsign.circle", "dumbbell",
+            "ear", "ear.badge.checkmark", "ear.fill", "figure.american.football", "figure.badminton",
+            "figure.basketball", "figure.boxing", "figure.climbing", "figure.core.training", "figure.fencing", "figure.gymnastics", "figure.handball","figure.strengthtraining.traditional",
+            "figure.hiking",
+            "figure.martial.arts", "figure.roll", "figure.run", "figure.snowboarding", "figure.stand",
+            "figure.stand.line.dotted.figure.stand", "figure.surfing",
+            "figure.volleyball", "figure.walk", "flag.checkered", "folder",
+            "folder.badge.person.crop", "fork.knife.circle", "frying.pan", "fuelpump", "gamecontroller", "gift", "giftcard", "globe", "graduationcap", "hammer", "hand.point.down.fill",
+            "hand.point.up.braille", "hand.point.up.left", "hand.raised", "hand.tap", "hand.wave",
+            "headphones", "headphones.circle", "heart", "heart.fill", "heart.text.square",
+            "heart.text.square.fill", "house", "lamp.desk", "laptopcomputer",
+            "leaf", "lightbulb.2", "lock.shield", "lungs.fill", "macwindow.badge.plus", "magnifyingglass",
+            "map", "medal", "moon","music.mic", "music.note", "network", "opticaldisc",
+            "paintbrush", "paintpalette", "pencil", "person", "person.2", "person.3", "person.3.sequence.fill",
+            "person.and.arrow.left.and.arrow.right", "person.circle", "person.crop.artframe",
+            "person.crop.circle", "person.fill", "person.wave.2","receipt","rosette","sailboat", "scissors", "shield.checkerboard",
+            "soccerball", "sparkles", "speedometer", "sportscourt", "star", "steeringwheel", "storefront",
+            "sun.max", "tag","tennis.racket", "ticket", "timer", "trash",
+            "trophy", "tshirt", "tree", "volleyball", "wand.and.rays.inverse", "waveform", "waveform.path", "waveform.path.ecg", "wifi", "wrench",
+        ]
         
     }
     struct LottieAnimation {
@@ -295,7 +322,7 @@ struct AppConstants {
         static let emojiInput: Int = 5
     }
     
-
+    
 }
 
 enum DefaultColorScheme {

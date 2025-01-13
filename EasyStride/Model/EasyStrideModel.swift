@@ -26,15 +26,16 @@ class EasyStride: Identifiable {
     var activities: [ActivityEmoji]
     var dateMarked: Date?
     var isDeleted: Bool = false // New property added in version 2.
+    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.EasyStride)  var category: CategoryModel?
     
-    
-    init(date: Date, dayOfMonth: Int?, status: Status?, actitvity: [ActivityEmoji] = [], dateMarked: Date? = nil) {
+    init(date: Date, dayOfMonth: Int?, status: Status?, actitvity: [ActivityEmoji] = [], dateMarked: Date? = nil, category: CategoryModel? = nil) {
         self.id = UUID()
         self.date = date
         self.dayOfMonth = dayOfMonth
         self.status = status
         self.activities = actitvity
         self.dateMarked = dateMarked
+        self.category = category
     }
     
     // Determine if the date is today.

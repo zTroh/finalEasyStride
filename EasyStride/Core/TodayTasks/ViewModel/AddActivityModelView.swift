@@ -15,10 +15,18 @@ class AddActivityModelView {
     var selectedDays: Set<DayOfWeek> = [] // Holds
     var endDate: Date? = nil
     var color: Color = Color.green
+    var selectedRepeatOption: String = "Never" 
     var isEditing: Bool = false
+    var categoryName: String = ""
+    var categoryColor: Color = Color.green
+    var categoryImage: String = AppConstants.IconNames.sfSymbols.randomElement() ?? ""
+    var selectedSymbols: Set<String> = []
     var editRoutineID: UUID?
     var editReminderID: UUID?
     var editActivityID: UUID?
+    // Available repeat options
+    var repeatOptions = ["Never", "Daily", "Weekly", "Monthly", "Yearly"]
+    
    
     var alertMessage = ""
     // Enforces the text field limits (3 emojis or 10 characters max)
@@ -34,3 +42,4 @@ enum TaskType:String, CaseIterable,Codable  {
     case routine
     case today
 }
+

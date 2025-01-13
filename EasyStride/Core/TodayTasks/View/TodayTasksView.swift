@@ -12,10 +12,12 @@ struct TodayTasksView: View {
     @Query(filter: RoutineDataModel.currentDayPredicate()) private var routines: [RoutineDataModel]
     @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
     @Environment(\.modelContext) private var modelContext: ModelContext
+
     @Environment(\.presentationMode) var presentationMode
     @State private var addActivity = false
     @State private var showAlert = false
     @State private var showRequiredText = false
+    @State private var showRCategorySheet = false
     
     // MARK: - Body
     var body: some View {
@@ -28,8 +30,7 @@ struct TodayTasksView: View {
                     }
                     .listStyle(.grouped)
                 } else {
-                    ContentUnavailableView(
-                        "No Activities",
+                    ContentUnavailableView(AppConstants.AppMessage.noActivity,
                         systemImage: AppConstants.IconNames.taskComplatedTask,
                         description: Text("You don't have any \(addVModal.taskType == .today ? "" : addVModal.taskType == .reminder ? "reminders" : "routines") activities yet.")
                     )
@@ -41,6 +42,12 @@ struct TodayTasksView: View {
                 }
             }, content: {
                 createNewActivityView()
+                    .presentationDetents([.medium, .large])
+            })
+            .sheet(isPresented: $showRCategorySheet, onDismiss: {
+                addActivity.toggle()
+            }, content: {
+                SFCategorySelectionView(name: $addVModal.categoryName, image: $addVModal.categoryImage, categoryColor: $addVModal.categoryColor)
                     .presentationDetents([.medium, .large])
             })
             .alert(isPresented: $showAlert) {
@@ -156,66 +163,103 @@ struct TodayTasksView: View {
     
     // MARK: - Helper Functions
     private func createNewActivityView() -> some View {
-        ScrollView(.vertical, showsIndicators: false) {
-            VStack(spacing: AppConstants.Spacing.small) {
-                VStack(alignment: .leading) {
-                    SelectActivityView(vModel: addVModal, color: addVModal.color, title: $addVModal.activityString)
-                        .padding(.top, AppConstants.Spacing.medium)
-                        .padding(.leading, showRequiredText ? AppConstants.Spacing.small : 0)
-                        .background(RoundedRectangle(cornerRadius: 10).stroke(showRequiredText ? Color.red : Color.clear, lineWidth: 2))
-                    if showRequiredText {
-                        MidStringView(title: "Field is required", color: .red)
-                    }
-                }
-                
-                if addVModal.taskType == .routine {
-                    SelectDaysOfTheWeekView(selectedDays: $addVModal.selectedDays, color: addVModal.color)
-                    Divider()
-                }
-                
-                SelectTimeView(startDate: $addVModal.selectedTime, color: addVModal.color)
-                
-                if addVModal.taskType == .reminder {
-                    Divider()
-                    SelectDateView(selectedDate: $addVModal.selectedDate, color: addVModal.color)
-                }
-                
-                Divider()
-                
-                HStack(spacing: AppConstants.Spacing.small) {
-                    HStack {
-                        SettingSectionIconView(iconName: AppConstants.IconNames.taskComplatedTask, color: addVModal.color)
-                        MidStringView(title: "Task Type", color: addVModal.color)
-                    }
-                    TaskTypePickerView(selectedTaskType: $addVModal.taskType)
-                }
-                Divider()
-                HStack {
-                    ColorPicker(selection: $addVModal.color) {
-                        HStack {
-                            SettingSectionIconView(iconName: "paintbrush", color: addVModal.color)
-                            MidStringView(title: "Color", color: addVModal.color)
+        NavigationStack {
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: AppConstants.Spacing.small) {
+                    VStack(alignment: .leading) {
+                        SelectActivityView(vModel: addVModal, color: addVModal.color, title: $addVModal.activityString)
+                            .padding(.top, AppConstants.Spacing.medium)
+                            .padding(.leading, showRequiredText ? AppConstants.Spacing.small : 0)
+                            .background(RoundedRectangle(cornerRadius: 10).stroke(showRequiredText ? Color.red : Color.clear, lineWidth: 2))
+                        if showRequiredText {
+                            MidStringView(title: "Field is required", color: .red)
                         }
                     }
-                    SelectColorView(color: $addVModal.color)
-                }
-                Divider()
-                AddTaskNoteView(color: addVModal.color, notes: $addVModal.notes)
-                Divider()
-                Button {
-                    handleAddOrUpdateActivity()
-                } label: {
-                    HStack {
-                        SettingSectionIconView(iconName: "square.and.arrow.down",color: getTextColor(for:  addVModal.color))
-                        MidStringView(title: addVModal.isEditing ? "Update" : "Add", color: getTextColor(for:  addVModal.color))
+                    
+                    if addVModal.taskType == .routine {
+                        SelectDaysOfTheWeekView(selectedDays: $addVModal.selectedDays, color: addVModal.color)
+                        Divider()
                     }
-                    .frame(maxWidth: .infinity)
+                    
+                    SelectTimeView(startDate: $addVModal.selectedTime, color: addVModal.color)
+                    
+                    if addVModal.taskType == .reminder {
+                        Divider()
+                        SelectDateView(selectedDate: $addVModal.selectedDate, color: addVModal.color)
+                        Divider()
+                        RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption, repeatOptions: addVModal.repeatOptions,color: addVModal.color)
+                    }
+                    
+                    Divider()
+                    
+                    HStack(spacing: AppConstants.Spacing.small) {
+                        HStack {
+                            SettingSectionIconView(iconName: AppConstants.IconNames.taskComplatedTask, color: addVModal.color)
+                            MidStringView(title: "Task Type", color: addVModal.color)
+                        }
+                        TaskTypePickerView(selectedTaskType: $addVModal.taskType)
+                    }
+                    Divider()
+                    HStack {
+                        
+                        NavigationLink(destination: SelectCategoryView(selectedSymbols: $addVModal.selectedSymbols)) {
+                        HStack {
+                            SettingSectionIconView(iconName: "tray.full", color: addVModal.color)
+                            MidStringView(title: "Category", color: addVModal.color)
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 12) {
+                                    ForEach(addVModal.selectedSymbols.sorted(), id: \.self) { symbol in
+                                        SelectedCategoryView(symbol: symbol, categoryName: symbol) {
+                                            addVModal.selectedSymbols.remove(symbol)
+                                        }
+                                        .id(symbol) // Assign unique IDs for scrolling
+                                    }
+                                }
+                                .padding()
+                            }
+                            .background(Color.black.opacity(0.1))
+                            .cornerRadius(10)
+                            .padding(.horizontal)
+                           
+                        }
+                    }
+                        NavigationLink {
+                            SFCategorySelectionView(name: $addVModal.categoryName, image: $addVModal.categoryImage, categoryColor: $addVModal.categoryColor)
+                        } label: {
+                            SettingSectionIconView(iconName: "plus", color: addVModal.color)
+                        }
+
                 }
-                .customButtonStyle(color: nil, backGroundColor: addVModal.color)
-                .safeAreaPadding(.bottom)
+                    Divider()
+                    HStack {
+                        ColorPicker(selection: $addVModal.color) {
+                            HStack {
+                                SettingSectionIconView(iconName: "paintbrush", color: addVModal.color)
+                                MidStringView(title: "Color", color: addVModal.color)
+                            }
+                        }
+                        SelectColorView(color: $addVModal.color)
+                    }
+                    Divider()
+                    AddTaskNoteView(color: addVModal.color, notes: $addVModal.notes)
+                    Divider()
+                    
+                    
+                    Button {
+                        handleAddOrUpdateActivity()
+                    } label: {
+                        HStack {
+                            SettingSectionIconView(iconName: "square.and.arrow.down",color: getTextColor(for:  addVModal.color))
+                            MidStringView(title: addVModal.isEditing ? "Update" : "Add", color: getTextColor(for:  addVModal.color))
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .customButtonStyle(color: nil, backGroundColor: addVModal.color)
+                    .safeAreaPadding(.bottom)
+                }
             }
+            .padding()
         }
-        .padding()
     }
     
     private func handleAddOrUpdateActivity() {
@@ -272,7 +316,7 @@ struct TodayTasksView: View {
             text: addVModal.activityString,
             status: .pending,
             colorHex: addVModal.color.toHex() ?? "#FFFFFF",
-            isEmoji: false
+            isEmoji: false, category: nil
         )
         modelContext.insert(newReminder)
         

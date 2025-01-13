@@ -1,0 +1,46 @@
+//
+//  CategoryIconsView.swift
+//  EasyStride
+//
+//  Created by Zlanny on 1/12/25.
+//
+
+import SwiftUI
+
+struct CategoryIconsView: View {
+    // MARK: - Properties
+    var filteredSymbols: [String]
+    @Binding var image: String
+    var color: Color
+    let columns = Array(repeating:  GridItem(.flexible()), count: 4)
+    var tapAction: (String) -> Void
+    
+    var body: some View {
+        // Grid of Categories
+        ScrollView {
+            LazyVGrid(
+                columns: columns,
+                spacing: AppConstants.Spacing.large
+            ) {
+                ForEach(filteredSymbols, id: \.self) { item in
+                    VStack {
+                        HeaderIconView(
+                            iconName: item,
+                            color: image == item ? color : Color.white
+                        )
+                        .onTapGesture {
+                            tapAction(item)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+#Preview {
+    CategoryIconsView(filteredSymbols: [], image: .constant(""), color: .green,tapAction: {_ in
+        
+    })
+}
