@@ -21,7 +21,7 @@ struct RoutineCellView: View {
     var body: some View {
         HStack {
             StatusIndicatorView(color: .green)
-            RoutineDetailsView(title: routine.text, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, lineLimit: lineLimit, color: color)
+            RoutineDetailsView(title: routine.text, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, lineLimit: lineLimit, color: getTextColor(for: color))
             CheckBoxIconView(iconName: routine.status)
                 .checkBoxWithLottie(status: routine.status, checkBoxSize: $checkBoxSize)
                 .onTapGesture {

@@ -21,7 +21,7 @@ struct ReminderCellView: View {
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: AppConstants.Colors.reminder)
-            ReminderDetailsView(title: reminder.text, status: reminder.status, date: reminder.date, time: reminder.time,color: color, lineLimit: lineLimit)
+            ReminderDetailsView(title: reminder.text, status: reminder.status, date: reminder.date, time: reminder.time,color: getTextColor(for: color), lineLimit: lineLimit)
             CheckBoxIconView(iconName: reminder.status)
                 .checkBoxWithLottie(status: reminder.status, checkBoxSize: $checkBoxSize)
                 .onTapGesture {

@@ -136,13 +136,13 @@ struct TodayTasksView: View {
     private func activityCell(for activity: CombinedActivity) -> some View {
         switch activity {
         case .reminder(let reminder):
-            return AnyView(ReminderCellView(reminder: reminder, currentDay: currentDay.first, modelContext: modelContext)
+            return AnyView(ReminderCellView(reminder: reminder, currentDay: currentDay.first, opacity: 9, modelContext: modelContext)
                 .swipeActions {
                     Button(role: .destructive) { deleteReminder(reminder) } label: { Text("Delete") }
                     Button { editReminder(editReminderID: reminder.id) } label: { Text("Edit") }
                 })
         case .routine(let routine):
-            return AnyView(RoutineCellView(routine: routine, currentDay: currentDay.first, modelContext: modelContext)
+            return AnyView(RoutineCellView(routine: routine, currentDay: currentDay.first, opacity: 9, modelContext: modelContext)
                 .swipeActions {
                     Button(role: .destructive) { deleteRoutine(routine) } label: { Text("Delete") }
                     Button { editRoutine(editRoutineID: routine.id) } label: { Text("Edit") }
