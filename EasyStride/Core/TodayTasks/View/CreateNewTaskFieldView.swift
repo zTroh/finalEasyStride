@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct CreateNewTaskFieldView: View {
-    @State private var addVModal = AddActivityModelView()
+    @Bindable var addVModal:AddActivityModelView
     var showRequiredText: Bool
     var body: some View {
                 VStack(spacing: AppConstants.Spacing.small) {
@@ -108,5 +108,5 @@ fileprivate struct CategoryShowingView: View {
 }
 
 #Preview {
-    CreateNewTaskFieldView(showRequiredText: true)
+    CreateNewTaskFieldView(addVModal: AddActivityModelView(), showRequiredText: true)
 }
