@@ -19,11 +19,12 @@ struct TodayTasksView: View {
     @State private var showRequiredText = false
     @State private var showRoutineRequiredText = false
     @State private var showRCategorySheet = false
-    
+    @State private var showRedoButton = false
+    @State private var timer:Timer?
     // MARK: - Body
     var body: some View {
         NavigationStack {
-            ZStack {
+            ZStack(alignment: .bottom) {
                 if hasPendingActivities || hasCompletedActivities {
                     List {
                         completedActivitiesSection
@@ -35,6 +36,11 @@ struct TodayTasksView: View {
                                            systemImage: AppConstants.IconNames.taskComplatedTask,
                                            description: Text("You don't have any \(addVModal.taskType == .today ? "" : addVModal.taskType == .reminder ? "reminders" : "routines") activities yet.")
                     )
+                }
+                // Integrate the RedoButtonView
+                RedoButtonView(showRedoButton: $showRedoButton, timer: $timer) {
+                    // Define what happens when the redo button is tapped
+                    redoLastAction()
                 }
             }
             .sheet(isPresented: $addActivity, onDismiss: {
@@ -51,9 +57,9 @@ struct TodayTasksView: View {
                         }
                     }
                     .padding()
-                    }
+                }
                 
-                    .presentationDetents([.medium, .large])
+                .presentationDetents([.medium, .large])
             })
             .alert(isPresented: $showAlert) {
                 Alert(
@@ -78,6 +84,65 @@ struct TodayTasksView: View {
             }
         }
     }
+    // MARK: - Redo Action
+    
+    /// Handles the redo logic for restoring the last action.
+    private func redoLastAction() {
+        withAnimation(.spring()) {
+            if let routine = addVModal.redoRoutine {
+                // Restore a deleted routine
+                routine.isDeleted = false
+            }
+            if let activity = addVModal.redoActivity {
+                // Restore a deleted activity in the current day
+                guard let currentDay = currentDay.first else { return }
+                let index = addVModal.redoActivityIndex ?? 0
+                currentDay.activities.insert(activity, at: index)
+            }
+            
+            if let reminder = addVModal.redoReminder {
+                // Restore a deleted reminder
+                reminder.isDeleted = false
+            }
+            // Save changes and dismiss the redo button
+            saveContext()
+            dismissRedoButton()
+            
+        }
+    }
+    
+    private func showRedoButtonWithTimer() {
+        showRedoButton = true
+        
+        // Invalidate any existing timer to prevent overlaps
+        timer?.invalidate()
+        
+        // Use a closure that does not strongly capture `self`
+        timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [showRedoButton] _ in
+            // Set `showRedoButton` to false safely
+            if showRedoButton == true {
+                withAnimation {
+                    dismissRedoButton()
+                }
+            }
+        }
+    }
+    
+    
+    /// Dismisses the redo button and clears redo-related state.
+    private func dismissRedoButton() {
+        // Hide the redo button
+        showRedoButton = false
+        
+        // Invalidate the timer to prevent further executions
+        timer?.invalidate()
+        
+        // Clear all redo-related data
+        addVModal.redoRoutine = nil
+        addVModal.redoActivity = nil
+        addVModal.redoReminder = nil
+        addVModal.redoActivityIndex = nil
+    }
     
     // MARK: - Sections
     private var completedActivitiesSection: some View {
@@ -87,9 +152,10 @@ struct TodayTasksView: View {
                     ForEach(currentDay.activities) { activity in
                         ActivityCellView(reminders: reminders, routines: routines, activity: activity, modelContext: modelContext, taskType: activity.taskType ?? .today, currentDay: currentDay, opacity: 9)
                             .swipeActions {
-                                Button(role: .destructive) { deleteActivity(activity) } label: { Text("Delete")
+                                Button(role: .destructive) { withAnimation { deleteActivity(activity)
+                                }} label: { Text("Delete")
                                 }
-                                Button { editActivity(activity) } label: { Text("Edit")
+                                Button {withAnimation{ editActivity(activity)} } label: { Text("Edit")
                                 }
                             }
                     }
@@ -138,14 +204,20 @@ struct TodayTasksView: View {
         case .reminder(let reminder):
             return AnyView(ReminderCellView(reminder: reminder, currentDay: currentDay.first, opacity: 9, color: getTextColor(for: Color(hex: reminder.colorHex) ?? .white), modelContext: modelContext)
                 .swipeActions {
-                    Button(role: .destructive) { deleteReminder(reminder) } label: { Text("Delete") }
-                    Button { editReminder(editReminderID: reminder.id) } label: { Text("Edit") }
+                    Button(role: .destructive) { withAnimation { deleteReminder(reminder)
+                    }} label: { Text("Delete") }
+                    Button {withAnimation {  editReminder(editReminderID: reminder.id)
+                    } } label: { Text("Edit") }
                 })
         case .routine(let routine):
             return AnyView(RoutineCellView(routine: routine, currentDay: currentDay.first, opacity: 9,color: getTextColor(for: Color(hex: routine.colorHex) ?? .white), modelContext: modelContext)
                 .swipeActions {
-                    Button(role: .destructive) { deleteRoutine(routine) } label: { Text("Delete") }
-                    Button { editRoutine(editRoutineID: routine.id) } label: { Text("Edit") }
+                    Button(role: .destructive) {withAnimation{
+                        deleteRoutine(routine)
+                    } } label: { Text("Delete") }
+                    Button { withAnimation {
+                        editRoutine(editRoutineID: routine.id)
+                    } } label: { Text("Edit") }
                 })
         }
     }
@@ -168,14 +240,14 @@ struct TodayTasksView: View {
             showRequiredText = true
             return
         }
-
+        
         // Validate routine-specific requirements
         if addVModal.taskType == .routine, addVModal.selectedDays.isEmpty {
             showRequiredText = false
             showRoutineRequiredText = true
             return
         }
-
+        
         // Check if the activity is being edited
         if addVModal.isEditing {
             handleEditActivity()
@@ -190,7 +262,7 @@ struct TodayTasksView: View {
                 addOrUpdateTodayActivity()
             }
         }
-
+        
         // Reset input fields and state
         resetInputItem()
     }
@@ -203,8 +275,8 @@ struct TodayTasksView: View {
             editSubReminder()
         }
     }
-
-
+    
+    
     
     private func resetModalState() {
         addVModal.isEditing = false
@@ -296,7 +368,10 @@ struct TodayTasksView: View {
     // MARK: - Delete Activity
     func deleteActivity(_ activity: ActivityEmoji) {
         guard let currentDay = currentDay.first else { return }
+        let index = currentDay.activities.firstIndex(of: activity)
         currentDay.activities.removeAll { $0.id == activity.id }
+        addVModal.redoActivityIndex = index
+        addVModal.redoActivity = activity
         if activity.taskType == .reminder {
             if let reminder = reminders.first(where: { $0.id == activity.id }) {
                 deleteReminder(reminder)
@@ -305,12 +380,16 @@ struct TodayTasksView: View {
             if let routine = routines.first(where: { $0.id == activity.id }) {
                 deleteRoutine(routine)
             }
+        } else {
+            showRedoButtonWithTimer()
         }
         saveContext()
     }
     
     // MARK: - Delete Reminder
     func deleteReminder(_ reminder: ReminderDataModel) {
+        showRedoButtonWithTimer()
+        addVModal.redoReminder = reminder
         reminder.isDeleted = true
         updateCurrentDayAfterDeletion(with: reminder.status)
         saveContext()
@@ -318,6 +397,8 @@ struct TodayTasksView: View {
     
     // MARK: - Delete Routine
     func deleteRoutine(_ routine: RoutineDataModel) {
+        showRedoButtonWithTimer()
+        addVModal.redoRoutine = routine
         routine.isDeleted = true
         updateCurrentDayAfterDeletion(with: routine.status)
         saveContext()

@@ -24,6 +24,15 @@ class AddActivityModelView {
     var editRoutineID: UUID?
     var editReminderID: UUID?
     var editActivityID: UUID?
+    var redoActivity: ActivityEmoji?
+    var redoActivityIndex: Int?
+    var redoRoutine: RoutineDataModel?
+    var redoReminder: ReminderDataModel?
+    
+    var redoEditActivity: ActivityEmoji?
+    var redoEditActivityIndex: Int?
+    var redoEditRoutine: RoutineDataModel?
+    var redoEditReminder: ReminderDataModel?
     // Available repeat options
     var repeatOptions = ["Never", "Daily", "Weekly", "Monthly", "Yearly"]
     
