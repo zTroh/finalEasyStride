@@ -110,7 +110,7 @@ fileprivate struct AddButton: View {
         Button {
             action()
         } label: {
-            SubTextView(title: "Add")
+            SubHeaderTitleView(title: "Add")
         }
     }
 }
