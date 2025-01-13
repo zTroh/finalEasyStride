@@ -26,16 +26,13 @@ struct SelectTimeView: View {
     // MARK: - Body
     var body: some View {
         HStack {
-            // Icon indicating the section is related to time
-            SettingSectionIconView(iconName: "clock.badge",color: color)
-
             // DatePicker for selecting the time
             DatePicker(
                 selection: $startDate, // Bind to the selected date
                 displayedComponents: [.hourAndMinute] // Show only hour and minute picker
             ) {
                 // Optional label displayed next to the picker
-                MidStringView(title: "Time (optional)", color: color)
+                MidStringView(title: "Time", color: color)
             }
         }
     }

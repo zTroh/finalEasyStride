@@ -13,7 +13,6 @@ struct RepeatSelectionView: View {
     var color: Color = .white
     var body: some View {
             HStack {
-                SettingSectionIconView(iconName:"repeat", color: color)
                 MidStringView(title: "Repeat", color: color)
                 Picker("", selection: $selectedRepeatOption) {
                     ForEach(repeatOptions, id: \.self) { option in

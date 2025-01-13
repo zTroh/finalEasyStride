@@ -17,6 +17,7 @@ struct TodayTasksView: View {
     @State private var addActivity = false
     @State private var showAlert = false
     @State private var showRequiredText = false
+    @State private var showRoutineRequiredText = false
     @State private var showRCategorySheet = false
     
     // MARK: - Body
@@ -44,7 +45,7 @@ struct TodayTasksView: View {
                 NavigationStack {
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack {
-                            CreateNewTaskFieldView(addVModal: addVModal, showRequiredText: showRequiredText)
+                            CreateNewTaskFieldView(addVModal: addVModal, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText)
                             Divider()
                             SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
                         }
@@ -162,27 +163,48 @@ struct TodayTasksView: View {
     }
     
     private func handleAddOrUpdateActivity() {
+        // Ensure the activity string is not empty
         guard !addVModal.activityString.isEmpty else {
             showRequiredText = true
             return
         }
+
+        // Validate routine-specific requirements
+        if addVModal.taskType == .routine, addVModal.selectedDays.isEmpty {
+            showRequiredText = false
+            showRoutineRequiredText = true
+            return
+        }
+
+        // Check if the activity is being edited
         if addVModal.isEditing {
-            if let editActivityID = addVModal.editActivityID {
-                editTodayActivity(editActivityID: editActivityID)
-            } else if let _ = addVModal.editRoutineID {
-                editSubRoutine()
-            } else if let _ = addVModal.editReminderID {
-                editSubReminder()
-            }
+            handleEditActivity()
         } else {
+            // Add a new activity based on the task type
             switch addVModal.taskType {
-            case .reminder: addReminder()
-            case .routine: addRoutine()
-            case .today: addOrUpdateTodayActivity()
+            case .reminder:
+                addReminder()
+            case .routine:
+                addRoutine()
+            case .today:
+                addOrUpdateTodayActivity()
             }
         }
+
+        // Reset input fields and state
         resetInputItem()
     }
+    private func handleEditActivity() {
+        if let editActivityID = addVModal.editActivityID {
+            editTodayActivity(editActivityID: editActivityID)
+        } else if let _ = addVModal.editRoutineID {
+            editSubRoutine()
+        } else if let _ = addVModal.editReminderID {
+            editSubReminder()
+        }
+    }
+
+
     
     private func resetModalState() {
         addVModal.isEditing = false
@@ -200,7 +222,7 @@ struct TodayTasksView: View {
         addVModal.selectedDate = Date()
         addVModal.selectedDays  = []
         addVModal.notes = ""
-        showRequiredText = false
+        showRoutineRequiredText = false
         resetModalState()
     }
     
