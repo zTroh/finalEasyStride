@@ -60,7 +60,7 @@ struct SelectedCategoryView: View {
             MidStringView(title: categoryName.capitalized)
                 .frame(maxWidth: .infinity)
             Button(action: onRemove) {
-                SettingSectionIconView(iconName:"plus")
+                SettingSectionIconView(iconName:AppConstants.IconNames.plus)
                     .rotationEffect(.degrees(45))
             }
         }

@@ -57,16 +57,24 @@ struct AppConstants {
         static let alertMessage: String = "You are about to overwrite the existing status. Do you want to continue?"
         static let alertButtonMessage: String = "Update"
         static let deleteTask: String = "Are you sure you want to delete this"
+        static let invalidDate: String = "Invalid Dates"
+        static let dataIsOrder: String = "The selected date is older than the current date!"
+        static let fieldRequired: String = "Field is required"
     }
     // MARK: - APP MESSAGE
     struct AppMessage {
         // Header Messages
+        static let noteTextFieldPlaceholder = "Add notes, meeting or phone numbers..."
         static let noActivity = "No Activities"
         static let appDescription = "EasyStride offers a flexible and guilt-free approach to tracking activities."
         static let noActivityFromHomeScreen = "Add Activities from the home screen!"
         static let noNoteAdded = "No note added!"
         static let addMultipleActivities = "Add multiple activites at a once!"
         static let adsRemoval = "Say something for user to remove ads"
+        static let completedActivities = "Completed Activitiess"
+        static let allActvitiesCompleted = "All Activities Completed"
+        static let noIncompleteActivities = "No Incomplete Activities"
+        static let noIncompleteActivitiesdescription = "You don't have any incomplete activities."
         static let headerMessage = [
             "Did you crush your goal today?",
             "You knock that task out like a boss?",
@@ -283,6 +291,14 @@ struct AppConstants {
         static let taskComplatedTask: String = "checkmark.rectangle.stack.fill"
         static let taskIncomplatedTask: String = "xmark.bin.fill"
         static let taskAllComplatedTask: String = "trophy.fill"
+        static let tray: String = "tray.full"
+        static let plus: String = "plus"
+        static let paintbrush: String = "paintbrush"
+        static let squareAndRrrow: String = "square.and.arrow.down"
+        static let eraser: String = "eraser.line.dashed"
+        static let pluscircle: String = "plus.circle"
+        static let chevronDown: String = "chevron.down"
+        static let chevronUpn: String = "chevron.up"
         // List of SF Symbols for categories
         static  let sfSymbols = [
             "airplane", "alarm", "apps.iphone", "bag", "australsign.bank.building", "banknote", "barcode", "barcode.viewfinder",

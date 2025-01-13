@@ -31,7 +31,7 @@ struct SelectActivityView: View {
     var body: some View {
         HStack {
             TextField(text: $title) {
-                Text("Enter \(vModel.taskType == .reminder ? "reminder's" : vModel.taskType == .routine ? "routine's" : "activity's")")
+                Text("Enter \(vModel.taskType == .reminder ? "reminder's" : vModel.taskType == .routine ? "routine's" : "activity") \(vModel.taskType == .today ? "you did today" : "")")
             }
             .frame(maxWidth: .infinity, maxHeight: 50)
             .focused($isTextFieldFocused)
@@ -40,7 +40,7 @@ struct SelectActivityView: View {
                 vModel.enforceTextFieldLimits()           // Enforces text field input limits
             }
             if !vModel.activityString.isEmpty {
-                SettingSectionIconView(iconName:"eraser.line.dashed", color: color)
+                SettingSectionIconView(iconName:AppConstants.IconNames.eraser, color: color)
                     .onTapGesture { vModel.activityString = "" }
             }
         }

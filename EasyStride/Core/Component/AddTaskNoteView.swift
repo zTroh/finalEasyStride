@@ -21,11 +21,11 @@ struct AddTaskNoteView: View {
                     }
                 }) {
                     HStack {
-                        SettingSectionIconView(iconName: "plus.circle", color: getTextColor(for: color ?? .white))
+                        SettingSectionIconView(iconName: AppConstants.IconNames.pluscircle, color: getTextColor(for: color ?? .white))
                             .fontWeight(.bold)
                         MidStringView(title: isExpanded ? "Add Note" : "Any details?", color: getTextColor(for: color ?? .white))
                         Spacer()
-                        SettingSectionIconView(iconName: isExpanded ? "chevron.up" : "chevron.down", color: getTextColor(for: color ?? .white))
+                        SettingSectionIconView(iconName: isExpanded ? AppConstants.IconNames.chevronUpn: AppConstants.IconNames.chevronDown, color: getTextColor(for: color ?? .white))
                             .font(.system(size: 16, weight: .semibold))
                     }
                     .padding()
@@ -34,7 +34,7 @@ struct AddTaskNoteView: View {
                 }
                 // Expanded Content
                 if isExpanded {
-                    TextField("Add notes, meeting links or phone numbers...", text: $notes)
+                    TextField(AppConstants.AppMessage.noteTextFieldPlaceholder, text: $notes)
                         .padding()
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }

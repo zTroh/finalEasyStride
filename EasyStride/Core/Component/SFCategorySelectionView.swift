@@ -30,7 +30,7 @@ struct SFCategorySelectionView: View {
                     HStack {
                         ColorPicker(selection: $categoryColor) {
                             HStack {
-                                SettingSectionIconView(iconName: "paintbrush")
+                                SettingSectionIconView(iconName: AppConstants.IconNames.paintbrush)
                                 MidStringView(title: "Color")
                             }
                         }
