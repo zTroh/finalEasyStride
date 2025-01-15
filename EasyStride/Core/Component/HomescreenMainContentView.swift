@@ -206,14 +206,14 @@ struct HomescreenMainContentView: View {
                 routine.status = .complete
                 
                 if !newItem.activities.contains(where: { $0.id == routine.id }) {
-                    newItem.activities.append(ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine))
+                    newItem.activities.append(ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.startDate, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine))
                 }
             }
             
             reminders.filter { $0.status != .complete }.forEach { reminder in
                 reminder.status = .complete
                 if !newItem.activities.contains(where: { $0.id == reminder.id }) {
-                    newItem.activities.append(ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder))
+                    newItem.activities.append(ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.startDate, complationTime: Date(), taskType: .reminder))
                 }
                 
             }
@@ -251,7 +251,7 @@ struct HomescreenMainContentView: View {
             
             // Add the routine activity to `currentDay.activities` if not already added
             if !currentDay.activities.contains(where: { $0.id == routine.id }) {
-                currentDay.activities.append(ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine))
+                currentDay.activities.append(ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.startDate, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine))
             }
         }
         
@@ -260,7 +260,7 @@ struct HomescreenMainContentView: View {
             reminder.status = .complete
             // Add the routine activity to `currentDay.activities` if not already added
             if !currentDay.activities.contains(where: { $0.id == reminder.id }) {
-                currentDay.activities.append(ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder))
+                currentDay.activities.append(ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.startDate, complationTime: Date(), taskType: .reminder))
             }
         }
         mainVModel.incrementLiveComplatedActivitySize(by: routines.count + reminders.count)

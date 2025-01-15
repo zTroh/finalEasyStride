@@ -20,13 +20,12 @@ import SwiftData
 @Model
 class EasyStride: Identifiable {
     var id: UUID
-    var date: Date
-    var status: Status?
-    var dayOfMonth: Int?
-    var activities: [ActivityEmoji]
-    var dateMarked: Date?
-    var isDeleted: Bool = false // New property added in version 2.
-    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.EasyStride)  var category: CategoryModel?
+    var date: Date = Date()
+    var status: Status? = Status.none
+    var dayOfMonth: Int? = nil
+    var activities: [ActivityEmoji] = []
+    var dateMarked: Date? = nil
+    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.easyStride)  var category: CategoryModel?
     
     init(date: Date, dayOfMonth: Int?, status: Status?, actitvity: [ActivityEmoji] = [], dateMarked: Date? = nil, category: CategoryModel? = nil) {
         self.id = UUID()
@@ -103,5 +102,28 @@ struct ActivityEmoji: Identifiable, Hashable, Codable {
         self.complationTime = complationTime
         self.daysOfWeek = daysOfWeek
         self.taskType = taskType
+    }
+}
+@Model
+class ActivityTask: Identifiable {
+    var id: UUID = UUID()
+    var text: String = ""
+    var colorHex: String = ""
+    var startTime: Date? = nil
+    var complationTime: Date? = nil
+    var daysOfWeek: String? = nil
+    var taskType: TaskType? = nil
+    var notes: String? = ""
+    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.activityTask)  var category: CategoryModel?
+    
+    init(id: UUID, name: String, colorHex: String, startTime: Date? = nil, complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "") {
+        self.id = id
+        self.text = name
+        self.colorHex = colorHex
+        self.startTime = startTime
+        self.complationTime = complationTime
+        self.daysOfWeek = daysOfWeek
+        self.taskType = taskType
+        self.notes = notes
     }
 }

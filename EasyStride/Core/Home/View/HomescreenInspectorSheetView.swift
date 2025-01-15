@@ -122,7 +122,7 @@ fileprivate struct ReminderDetailView: View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
             MainTextView(title: reminder.text, bigSize: true)
             VStack(alignment: .leading) {
-                SubTextView(title: getMonthAndYear(from: reminder.date),bigZise: true)
+                SubTextView(title: getMonthAndYear(from: reminder.startDate),bigZise: true)
                 if let time = reminder.time {
                     SubTextView(title: getTime(from: time),bigZise: true)
                 }
@@ -235,7 +235,7 @@ extension HomescreenInspectorSheetView {
                 
             } else {
                 // Add the activity to the current day's activities if marked as complete
-                let activityEmoji = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder)
+                let activityEmoji = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.startDate, complationTime: Date(), taskType: .reminder)
                 if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
                     currentDay.activities.append(activityEmoji)
                 }
@@ -259,7 +259,7 @@ extension HomescreenInspectorSheetView {
         if reminder.status == .complete {
             // Add the routine activity as an `ActivityEmoji`
 
-            let actionActivity = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder)
+            let actionActivity = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.startDate, complationTime: Date(), taskType: .reminder)
             newDay.activities.append(actionActivity)
         }
         modelContext.insert(newDay)
@@ -373,7 +373,7 @@ extension HomescreenInspectorSheetView {
                 
             } else {
                 // Add the activity to the current day's activities if marked as complete
-                let activityEmoji = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
+                let activityEmoji = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.startDate, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
                 if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
                     currentDay.activities.append(activityEmoji)
                 }
@@ -401,7 +401,7 @@ extension HomescreenInspectorSheetView {
         )
         if routine.status == .complete {
             // Add the repeated activity as an `ActivityEmoji`
-            let actionActivity = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
+            let actionActivity = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.startDate, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
             newDay.activities.append(actionActivity)
         }
         // Insert the new `EasyStride` into the model context

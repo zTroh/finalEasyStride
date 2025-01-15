@@ -131,7 +131,7 @@ struct ReminderView: View {
         if !vModel.activityString.isEmpty  {
                 mainVModel.incrementLiveActivitySize()
                 let newReminder = ReminderDataModel(
-                    id: UUID(), date: vModel.selectedDate,
+                    id: UUID(), startDate: vModel.selectedDate,
                     time: vModel.selectedTime, text: vModel.activityString,
                     status: .pending,
                     colorHex: vModel.color.toHex() ?? "#FFFFFF",

@@ -127,7 +127,7 @@ struct InfiniteWeeklyView: View {
 
         return reminder.filter { reminder in
             // Match dates
-            calendar.isDate(reminder.date, inSameDayAs: selectedDay.date)
+            calendar.isDate(reminder.startDate, inSameDayAs: selectedDay.date)
         }
     }
     var body: some View {
@@ -168,7 +168,7 @@ struct InfiniteWeeklyView: View {
                                             MainTextView(title: reminder.text,color: Color.white)
                                                 .lineLimit(2)
                                                 .strikethrough(reminder.status == .complete ? true : false)
-                                            SubTextView(title: getMonthAndYear(from: reminder.date),color: Color.white)
+                                            SubTextView(title: getMonthAndYear(from: reminder.startDate),color: Color.white)
                                             SubTextView(title: getTime(from: reminder.time ?? Date()),color: Color.white)
                                         }
                                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -543,7 +543,7 @@ struct MonthView: View {
 
         return reminder.filter { reminder in
             // Match dates
-            calendar.isDate(reminder.date, inSameDayAs: selectedDay.date)
+            calendar.isDate(reminder.startDate, inSameDayAs: selectedDay.date)
         }
     }
 
@@ -623,7 +623,7 @@ struct MonthView: View {
                                                             MainTextView(title: reminder.text,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                                                                 .lineLimit(2)
                                                                 .strikethrough(reminder.status == .complete ? true : false)
-                                                            SubTextView(title: getMonthAndYear(from: reminder.date),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+                                                            SubTextView(title: getMonthAndYear(from: reminder.startDate),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                                                             SubTextView(title: getTime(from: reminder.time ?? Date()),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                                                         }
                                                         .frame(maxWidth: .infinity, alignment: .leading)

@@ -129,7 +129,7 @@ struct RoutinedActivityView: View {
     }
     func addOrUpdateReActivity() {
                 mainVModel.incrementLiveActivitySize()
-        let newActivity = RoutineDataModel(id: UUID(), date: Date(), time: vModel.selectedTime, status: .pending, title: vModel.activityString, selectedDays: vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: vModel.color.toHex() ?? "#FFFFFF",isEmoji: false, isDeleted: false)
+        let newActivity = RoutineDataModel(id: UUID(), startDate: Date(), time: vModel.selectedTime, status: .pending, statusString: "", title: vModel.activityString, selectedDays: vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: vModel.color.toHex() ?? "#FFFFFF", isDeleted: false)
                 modelContext.insert(newActivity)
             
         vModel.activityString = ""

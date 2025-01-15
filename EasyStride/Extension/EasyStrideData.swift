@@ -50,7 +50,7 @@ extension ReminderDataModel {
 
         return #Predicate<ReminderDataModel> { day in
             // Include items with a date between the start and end of the current day and not marked as deleted.
-            day.date >= startOfDay && day.date <= endOfDay && !day.isDeleted
+            day.startDate >= startOfDay && day.startDate <= endOfDay && !day.isDeleted
         }
     }
 
@@ -60,7 +60,7 @@ extension ReminderDataModel {
 
         return #Predicate<ReminderDataModel> { day in
             // Include items with a date earlier than the start of the current day and not marked as deleted.
-            day.date < startOfDay && !day.isDeleted
+            day.startDate < startOfDay && !day.isDeleted
         }
     }
 

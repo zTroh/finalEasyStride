@@ -19,7 +19,8 @@ struct MigrationManager {
         return try ModelContainer(for: 
                                     EasyStride.self,
                                   ReminderDataModel.self,
-                                  RoutineDataModel.self
+                                  RoutineDataModel.self,
+                                  CategoryModel.self
         )
     }
     

@@ -304,7 +304,7 @@ struct TodayTasksView: View {
         mainVModel.incrementLiveActivitySize()
         let newReminder = ReminderDataModel(
             id: UUID(),
-            date: addVModal.selectedDate,
+            startDate: addVModal.selectedDate,
             time: addVModal.selectedTime,
             text: addVModal.activityString,
             status: .pending,
@@ -322,13 +322,12 @@ struct TodayTasksView: View {
         mainVModel.incrementLiveActivitySize()
         let newRoutine = RoutineDataModel(
             id: UUID(),
-            date: Date(),
+            startDate: Date(),
             time: addVModal.selectedTime,
-            status: .pending,
+            status: .pending, statusString: "pending",
             title: addVModal.activityString,
             selectedDays: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","),
             colorHex: addVModal.color.toHex() ?? "#FFFFFF",
-            isEmoji: false,
             isDeleted: false
         )
         modelContext.insert(newRoutine)
@@ -458,7 +457,7 @@ struct TodayTasksView: View {
             addActivity.toggle()
             addVModal.activityString = reminder.text
             addVModal.color = Color(hex: reminder.colorHex) ?? .gray
-            addVModal.selectedDate = reminder.date
+            addVModal.selectedDate = reminder.startDate
             addVModal.selectedTime = reminder.time ?? Date()
             addVModal.editReminderID = reminder.id
             
@@ -469,7 +468,7 @@ struct TodayTasksView: View {
         if let reminder = reminders.first(where: { $0.id == addVModal.editReminderID }) {
             reminder.text = addVModal.activityString
             reminder.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
-            reminder.date = addVModal.selectedDate
+            reminder.startDate = addVModal.selectedDate
             reminder.time = addVModal.selectedTime
             saveContext()
         }
@@ -495,7 +494,7 @@ struct TodayTasksView: View {
             
             
             
-            routine.date = addVModal.selectedDate
+            routine.startDate = addVModal.selectedDate
             routine.time = addVModal.selectedTime
             routine.selectedDays = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
             routine.text = addVModal.activityString
