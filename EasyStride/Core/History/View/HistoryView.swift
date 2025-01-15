@@ -17,59 +17,59 @@ struct HistoryView: View {
     var body: some View {
         ZStack {
             BackgroundColor()
-//            VStack {
-//                CalendarNavePageView(navPage: $navPage)
-//                if navPage == .week {
-//                    InfiniteWeeklyView(selectedDay: $historyVModel.selectedDay, weekStart: $historyVModel.weekStart, currentWeekOffset: $historyVModel.currentWeekOffset)
-//                        .transition(.scale(scale: 0.1, anchor: .center).combined(with: .opacity))
-//                } else {
-//                    VStack {
-//                        HStack {
-//                            HeaderTitleView(title: historyVModel.headerTitle(navPage: navPage), bold: true)
-//                            
-//                            Spacer()
-//                            
-//                                
-//                                if historyVModel.currentMonthOffset != 0 {
-//                                    
-//                                Button {
-//                                    withAnimation {
-//                                        historyVModel.currentMonthOffset = 0
-//                                        historyVModel.currentWeekOffset = 0
-//                                    }
-//                                    
-//                                } label: {
-//                                    HStack {
-//                                    Text("Curent")
-//                                        .foregroundStyle(.black)
-//                                    Image(systemName: "arrow.right.and.line.vertical.and.arrow.left")
-//                                    
-//                                        .padding( 5)
-//                                        .background(Capsule().fill(Color.black))
-//                                }
-//                                    .padding(5)
-//                                    .background(Capsule())
-//                                }
-//                                
-//                                    .transition(.move(edge: .trailing))
-//                            }
-//                            
-//                        }
-//                        .padding(.horizontal)
-//                        HStack(spacing: 8) {
-//                            ForEach(0..<7, id: \.self) { index in
-//                                ScalableTextView(bold: false, text: dayName(index: index), baseFontSize: 16, sizeMultiplier: 1.0, maxFontSize: 20)
-//                                    .frame(maxWidth: .infinity, maxHeight: 20)
-//                                    .foregroundColor(isWeekendDay(index: index) ? .red : .white)
-//                            }
-//                        }
-//                        .padding([.horizontal, .bottom])
-//                        InfiniteMonthlyView(weekStart: $historyVModel.weekStart, currentMonthOffset: $historyVModel.currentMonthOffset)
-//                    }
-//                    .transition(.scale(scale: 1, anchor: .center).combined(with: .opacity))
-//                }
-//                
-//            }
+            VStack {
+                CalendarNavePageView(navPage: $navPage)
+                if navPage == .week {
+                    InfiniteWeeklyView(selectedDay: $historyVModel.selectedDay, weekStart: $historyVModel.weekStart, currentWeekOffset: $historyVModel.currentWeekOffset)
+                        .transition(.scale(scale: 0.1, anchor: .center).combined(with: .opacity))
+                } else {
+                    VStack {
+                        HStack {
+                            HeaderTitleView(title: historyVModel.headerTitle(navPage: navPage), bold: true)
+                            
+                            Spacer()
+                            
+                                
+                                if historyVModel.currentMonthOffset != 0 {
+                                    
+                                Button {
+                                    withAnimation {
+                                        historyVModel.currentMonthOffset = 0
+                                        historyVModel.currentWeekOffset = 0
+                                    }
+                                    
+                                } label: {
+                                    HStack {
+                                    Text("Curent")
+                                        .foregroundStyle(.black)
+                                    Image(systemName: "arrow.right.and.line.vertical.and.arrow.left")
+                                    
+                                        .padding( 5)
+                                        .background(Capsule().fill(Color.black))
+                                }
+                                    .padding(5)
+                                    .background(Capsule())
+                                }
+                                
+                                    .transition(.move(edge: .trailing))
+                            }
+                            
+                        }
+                        .padding(.horizontal)
+                        HStack(spacing: 8) {
+                            ForEach(0..<7, id: \.self) { index in
+                                ScalableTextView(bold: false, text: dayName(index: index), baseFontSize: 16, sizeMultiplier: 1.0, maxFontSize: 20)
+                                    .frame(maxWidth: .infinity, maxHeight: 20)
+                                    .foregroundColor(isWeekendDay(index: index) ? .red : .white)
+                            }
+                        }
+                        .padding([.horizontal, .bottom])
+                        InfiniteMonthlyView(weekStart: $historyVModel.weekStart, currentMonthOffset: $historyVModel.currentMonthOffset)
+                    }
+                    .transition(.scale(scale: 1, anchor: .center).combined(with: .opacity))
+                }
+                
+            }
         }
         .overlay(
             CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
@@ -80,7 +80,7 @@ struct HistoryView: View {
         .animation(.easeInOut, value: historyVModel.isWeeklyView)
         .toolbar(.hidden)
         .sheet(isPresented: $showTaskViewSheet) {
-            SectionTaskView()
+            TodayTasksView()
         }
     }
     func isWeekendDay(index: Int) -> Bool {
@@ -165,7 +165,7 @@ struct InfiniteWeeklyView: View {
                                                     .stroke(Color.white, lineWidth: 2)
                                             }
                                         VStack(alignment: .leading) {
-                                            MainTextView(title: reminder.activities.name,color: Color.white)
+                                            MainTextView(title: reminder.text,color: Color.white)
                                                 .lineLimit(2)
                                                 .strikethrough(reminder.status == .complete ? true : false)
                                             SubTextView(title: getMonthAndYear(from: reminder.date),color: Color.white)
@@ -188,15 +188,15 @@ struct InfiniteWeeklyView: View {
                             }
                         }
                         .padding(.horizontal)
-                        LazyVGrid(columns: gridItem, alignment: .leading) {
-                            ForEach(filterMatchingReminders){ reminder in
-                                if reminder.isEmoji {
-                                    AddActivityCellView(activity: reminder.activities, activeDelete: false, smallImage: false, clear: true)
-                                }
-                                
-                            }
-                        }
-                        .padding([.horizontal])
+//                        LazyVGrid(columns: gridItem, alignment: .leading) {
+//                            ForEach(filterMatchingReminders){ reminder in
+//                                if reminder.isEmoji {
+//                                    AddActivityCellView(activity: reminder.text, activeDelete: false, smallImage: false, clear: true)
+//                                }
+//                                
+//                            }
+//                        }
+//                        .padding([.horizontal])
                         VStack(spacing: 20) {
                             ScalableTextView(bold: true, text: "\(selectedDay.date.formatMonthDay()) \(filterMatchingReminders.count > 0 ? "Activities" : "")", baseFontSize: 20, sizeMultiplier: 1.5, maxFontSize: 25)
                             WeeklyActivityEmojiText(secleted: selectedDay)
@@ -620,7 +620,7 @@ struct MonthView: View {
                                                                     .stroke(Color.white, lineWidth: 2)
                                                             }
                                                         VStack(alignment: .leading) {
-                                                            MainTextView(title: reminder.activities.name,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+                                                            MainTextView(title: reminder.text,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
                                                                 .lineLimit(2)
                                                                 .strikethrough(reminder.status == .complete ? true : false)
                                                             SubTextView(title: getMonthAndYear(from: reminder.date),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
@@ -648,20 +648,20 @@ struct MonthView: View {
                                         .padding(.horizontal)
                                         .padding(.vertical, 10)
                                         .frame(maxWidth: .infinity)
-                                        LazyVGrid(columns: gridItem, alignment: .leading) {
-                                            ForEach(filterMatchingReminders){ reminder in
-                                                if reminder.isEmoji {
-                                                    AddActivityCellView(activity: reminder.activities, activeDelete: false, smallImage: true, clear: false)
-                                                }
-                                                
-                                            }
-                                        }
-                                        .padding([.horizontal])
-                                        .frame(maxWidth: .infinity)
+//                                        LazyVGrid(columns: gridItem, alignment: .leading) {
+//                                            ForEach(filterMatchingReminders){ reminder in
+//                                                if reminder.isEmoji {
+//                                                    AddActivityCellView(activity: reminder.activities, activeDelete: false, smallImage: true, clear: false)
+//                                                }
+//                                                
+//                                            }
+//                                        }
+//                                        .padding([.horizontal])
+//                                        .frame(maxWidth: .infinity)
                                     }
                                     .padding(.bottom)
                                 }
-                                if !(selectedDay?.activities.isEmpty)! || !(selectedDay?.activitiesEmoji.isEmpty)! {
+                                if !(selectedDay?.activities.isEmpty)! {
                                     VStack {
                                         SubHeaderTitleView(title:(selectedDay?.date.monthDayString())!)
 //                                        Text((selectedDay?.date.monthDayString())!)
@@ -679,7 +679,7 @@ struct MonthView: View {
                                             )
                                         LazyVGrid(columns: textGridItem) {
                                             ForEach(selectedDay!.activities){ activity in
-                                                MainTextView(title:activity.name,color: getTextColor(for: Color(hex: activity.colorHex) ?? randomColor))
+                                                MainTextView(title:activity.text,color: getTextColor(for: Color(hex: activity.colorHex) ?? randomColor))
                                                     .frame(maxWidth: .infinity, alignment: .leading)
                                                     .padding()
                                                     .background(Color(hex: activity.colorHex) ?? randomColor)
@@ -692,14 +692,14 @@ struct MonthView: View {
                                             }
                                             .padding(.horizontal)
                                         }.frame(maxWidth: .infinity)
-                                        LazyVGrid(columns: gridItem, alignment: .leading) {
-                                            ForEach(selectedDay!.activitiesEmoji){ activity in
-                                                
-                                                AddActivityCellView(activity: activity, activeDelete: false, smallImage: true, clear: false)
-                                                
-                                            }
-                                        }.padding(.horizontal)
-                                            .frame(maxWidth: .infinity)
+//                                        LazyVGrid(columns: gridItem, alignment: .leading) {
+//                                            ForEach(selectedDay!.activitiesEmoji){ activity in
+//                                                
+//                                                AddActivityCellView(activity: activity, activeDelete: false, smallImage: true, clear: false)
+//                                                
+//                                            }
+//                                        }.padding(.horizontal)
+//                                            .frame(maxWidth: .infinity)
                                     }
                                 }
                                 
@@ -773,7 +773,7 @@ struct MonthView: View {
     // Filter activities for the month the user is currently viewing based on the current month offset
     private var filterList: [EasyStride] {
         let currentDisplayedMonth = historyVModel.getStartOfMonth(monthOffset: monthOffset)
-        return days.filter { ($0.date.isSameMonthAndYear(as: currentDisplayedMonth)  && (!$0.activities.isEmpty || !$0.activitiesEmoji.isEmpty))}
+        return days.filter { ($0.date.isSameMonthAndYear(as: currentDisplayedMonth)  && (!$0.activities.isEmpty))}
     }
   
     // Group the filtered activities by the full Date (instead of dayOfMonth)
@@ -816,16 +816,16 @@ fileprivate struct MonthlyActivityList: View {
         // Emoji activities grid
         LazyVGrid(columns: gridItem, alignment: .leading) {
             ForEach(section.value) { item in
-                ForEach(filerList(for: item)) { activity in
-                    AddActivityCellView(activity: activity, activeDelete: false, smallImage: true, clear: false)
-                }
+//                ForEach(filerList(for: item)) { activity in
+//                    AddActivityCellView(activity: activity, activeDelete: false, smallImage: true, clear: false)
+//                }
             }
         }
         .frame(maxWidth: .infinity)
     }
-    private func filerList(for item:EasyStride) ->[ActivityEmoji] {
-        item.activitiesEmoji
-    }
+//    private func filerList(for item:EasyStride) ->[ActivityEmoji] {
+//        item.activitiesEmoji
+//    }
 }
 fileprivate struct MonthlyActivityTextList: View {
     var section: (key: Date, value: [EasyStride])
@@ -836,7 +836,7 @@ fileprivate struct MonthlyActivityTextList: View {
         LazyVGrid(columns: textGridItem) {
             ForEach(section.value) { item in
                 ForEach(filerList(for: item)) { activity in
-                    MainTextView(title: activity.name,color: getTextColor(for: Color(hex: activity.colorHex) ?? randomColor))
+                    MainTextView(title: activity.text,color: getTextColor(for: Color(hex: activity.colorHex) ?? randomColor))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
                         .background(Color(hex: activity.colorHex) ?? randomColor)
@@ -889,13 +889,13 @@ fileprivate struct WeeklyActivityEmojiText: View {
     var body: some View {
         LazyVGrid(columns: gridItem) {
             // Only show non-emoji activities for the selected day
-            ForEach(secleted?.activities.filter { !vModel.isEmoji($0.name) } ?? [], id: \.self) { activity in
-                MainTextView(title: activity.name)
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.regularMaterial)
-                    .cornerRadius(10)
-            }
+//            ForEach(secleted?.activities.filter { !vModel.isEmoji($0.name) } ?? [], id: \.self) { activity in
+//                MainTextView(title: activity.name)
+//                    .padding()
+//                    .frame(maxWidth: .infinity, alignment: .leading)
+//                    .background(.regularMaterial)
+//                    .cornerRadius(10)
+//            }
         }
         .padding(.horizontal)
     }
@@ -912,9 +912,9 @@ fileprivate struct WeeklyListItem: View {
     var body: some View {
         LazyVGrid(columns: gridItem) {
             // Only show activities for the selected day
-            ForEach(selectedDayActivities?.activitiesEmoji ?? []) { activity in
-                AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
-            }
+//            ForEach(selectedDayActivities?.activitiesEmoji ?? []) { activity in
+//                AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
+//            }
         }
     }
     

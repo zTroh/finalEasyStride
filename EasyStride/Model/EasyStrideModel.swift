@@ -24,19 +24,18 @@ class EasyStride: Identifiable {
     var status: Status?
     var dayOfMonth: Int?
     var activities: [ActivityEmoji]
-    var activitiesEmoji: [ActivityEmoji]
     var dateMarked: Date?
     var isDeleted: Bool = false // New property added in version 2.
+    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.EasyStride)  var category: CategoryModel?
     
-    
-    init(date: Date, dayOfMonth: Int?, status: Status?, actitvity: [ActivityEmoji] = [], activitiesEmoji: [ActivityEmoji] = [], dateMarked: Date? = nil) {
+    init(date: Date, dayOfMonth: Int?, status: Status?, actitvity: [ActivityEmoji] = [], dateMarked: Date? = nil, category: CategoryModel? = nil) {
         self.id = UUID()
         self.date = date
         self.dayOfMonth = dayOfMonth
         self.status = status
         self.activities = actitvity
         self.dateMarked = dateMarked
-        self.activitiesEmoji = activitiesEmoji
+        self.category = category
     }
     
     // Determine if the date is today.
@@ -87,14 +86,22 @@ enum Status: String, CaseIterable,Codable {
 
 struct ActivityEmoji: Identifiable, Hashable, Codable {
     var id: UUID
-    var name: String
+    var text: String
     var isSelected: Bool
     var colorHex: String
-    
-    init(id: UUID = UUID(), name: String, isSelected: Bool = false,colorHex: String = ""){
+    var startTime: Date?
+    var complationTime: Date?
+    var daysOfWeek: String?
+    var taskType: TaskType?
+  
+    init(id: UUID, name: String, isSelected: Bool, colorHex: String, startTime: Date? = nil, complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil) {
         self.id = id
-        self.name = name
+        self.text = name
         self.isSelected = isSelected
         self.colorHex = colorHex
+        self.startTime = startTime
+        self.complationTime = complationTime
+        self.daysOfWeek = daysOfWeek
+        self.taskType = taskType
     }
 }

@@ -61,46 +61,46 @@ struct MigrationManager {
     /// Migration logic for version 2: Adds the `isDeleted` property to all models.
     /// - Parameter context: The current `ModelContext` for performing migrations.
     private func migrateToVersion2(context: ModelContext) throws {
-        // Update `EasyStride` model
-        try EasyStride.migrateToVersion2(context: context)
-        
-        // Update `ReminderDataModel` model
-        try ReminderDataModel.migrateToVersion2(context: context)
-        
-        // Update `RoutineDataModel` model
-        try RoutineDataModel.migrateToVersion2(context: context)
-        
-        // Save all changes
+//        // Update `EasyStride` model
+//        try EasyStride.migrateToVersion2(context: context)
+//        
+//        // Update `ReminderDataModel` model
+//        try ReminderDataModel.migrateToVersion2(context: context)
+//        
+//        // Update `RoutineDataModel` model
+//        try RoutineDataModel.migrateToVersion2(context: context)
+//        
+//        // Save all changes
         try context.save()
     }
 }
 
-// MARK: - EasyStride Migration
-extension EasyStride {
-    static func migrateToVersion2(context: ModelContext) throws {
-        let items = try context.fetch(FetchDescriptor<EasyStride>())
-        for item in items {
-            item.isDeleted = false
-        }
-    }
-}
-
-// MARK: - ReminderDataModel Migration
-extension ReminderDataModel {
-    static func migrateToVersion2(context: ModelContext) throws {
-        let items = try context.fetch(FetchDescriptor<ReminderDataModel>())
-        for item in items {
-            item.isDeleted = false
-        }
-    }
-}
-
-// MARK: - RoutineDataModel Migration
-extension RoutineDataModel {
-    static func migrateToVersion2(context: ModelContext) throws {
-        let items = try context.fetch(FetchDescriptor<RoutineDataModel>())
-        for item in items {
-            item.isDeleted = false
-        }
-    }
-}
+//// MARK: - EasyStride Migration
+//extension EasyStride {
+//    static func migrateToVersion2(context: ModelContext) throws {
+//        let items = try context.fetch(FetchDescriptor<EasyStride>())
+//        for item in items {
+//            item.isDeleted = false
+//        }
+//    }
+//}
+//
+//// MARK: - ReminderDataModel Migration
+//extension ReminderDataModel {
+//    static func migrateToVersion2(context: ModelContext) throws {
+//        let items = try context.fetch(FetchDescriptor<ReminderDataModel>())
+//        for item in items {
+//            item.isDeleted = false
+//        }
+//    }
+//}
+//
+//// MARK: - RoutineDataModel Migration
+//extension RoutineDataModel {
+//    static func migrateToVersion2(context: ModelContext) throws {
+//        let items = try context.fetch(FetchDescriptor<RoutineDataModel>())
+//        for item in items {
+//            item.isDeleted = false
+//        }
+//    }
+//}

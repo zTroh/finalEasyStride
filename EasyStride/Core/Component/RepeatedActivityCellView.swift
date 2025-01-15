@@ -25,7 +25,7 @@ struct RepeatedActivityCellView: View {
             }
             
             // MARK: - Activity Title Section
-            MidStringView(title: repeatedActivityModel.title.name)
+            MidStringView(title: repeatedActivityModel.text)
         }
     }
 }
@@ -41,18 +41,18 @@ extension DayOfWeek {
     }
 }
 
-#Preview {
-    RepeatedActivityCellView(
-        repeatedActivityModel: RoutineDataModel(
-            id: UUID(),
-            date: Date(),
-            status: .pending,
-            title: ActivityEmoji(name: "Yoga"),
-            selectedDays: "1,3,5",
-            colorHex: "#FF5733",
-            isEmoji: false
-        ),
-        complete: false
-    )
-}
+//#Preview {
+//    RepeatedActivityCellView(
+//        repeatedActivityModel: RoutineDataModel(
+//            id: UUID(),
+//            date: Date(),
+//            status: .pending,
+//            title: ActivityEmoji(name: "Yoga"),
+//            selectedDays: "1,3,5",
+//            colorHex: "#FF5733",
+//            isEmoji: false
+//        ),
+//        complete: false
+//    )
+//}
 

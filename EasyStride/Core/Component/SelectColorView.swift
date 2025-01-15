@@ -39,7 +39,6 @@ struct SelectColorView: View {
                 .buttonStyle(BorderlessButtonStyle()) // Avoid button padding
             }
         }
-        .padding() // Add padding for layout consistency
     }
 }
 

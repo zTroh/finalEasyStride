@@ -9,8 +9,11 @@ import Combine
 import SwiftData
 
 struct RoutinedActivityView: View {
-    @State private var vModel = CreateReminderViewModel()
-    @Query var activities: [RoutineDataModel]
+    @State private var vModel = AddActivityModelView()
+    /// Query for fetching routines filtered by the current day's predicate.
+    @Query(filter: RoutineDataModel.nunDeletedItemsPredicate()) private var routines: [RoutineDataModel]
+    /// Query for fetching the current day's EasyStride data.
+    @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
     @State var showSingleScreen: Bool = true
     @Environment(\.modelContext) private var modelContext // Access
     @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
@@ -20,7 +23,7 @@ struct RoutinedActivityView: View {
 
     var body: some View {
         ZStack {
-            if activities.isEmpty {
+            if routines.isEmpty {
                 ContentUnavailableView(" No Routines", systemImage: "tray.and.arrow.down.fill", description: Text("Tap to add routine +")
                 )
                 .onTapGesture {
@@ -28,66 +31,27 @@ struct RoutinedActivityView: View {
                         addRoutine.toggle()
                     }
                 }
-                .inspector(isPresented: $addRoutine) {
-                    reminderInputView()
-                        .presentationDetents([.medium, .large])
-                }
             } else {
                 List {
-                    ForEach(activities) { repeated in
-                        HStack() {
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(.green)
-                                .frame(width: 10)
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(Color.white, lineWidth: 2)
-                                }
-                            
-                            VStack(alignment: .leading) {
-                                MainTextView(title: repeated.title.name,color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
-                                    .lineLimit(2)
-                                    .strikethrough(repeated.status == .complete ? true : false)
-                                // Pass a split version of `repeated.selectedDays` to the helper function
-                                SubTextView(
-                                    title: formatSelectedDays(repeated.selectedDays.split(separator: ",").map { String($0) }),
-                                    color: .white
-                                )
-
-                                SubTextView(title: getTime(from: repeated.time ?? Date()),color: getTextColor(for: Color(hex: repeated.colorHex) ?? Color.gray))
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            CheckBoxIconView(iconName:  repeated.status)
-                                .colorMultiply(repeated.status == .complete ? Color.green : Color.white)
-                                .overlay{
-                                    Circle()
-                                        .stroke(Color.white, lineWidth: 2)
-                                }
-                                .onTapGesture {
-                                    withAnimation {
-                                        complate(repeated)
-                                        
+                    ForEach(routines) { routine in
+                        RoutineCellView(routine: routine, currentDay: currentDay.first, opacity: 9, modelContext: modelContext)
+                            .swipeActions {
+                                
+                                Button {
+                                    withAnimation(.default) {
+//                                        deleteActivity(activity)
                                     }
+                                } label: {
+                                    HeaderIconView(iconName: AppConstants.IconNames.trashCan)
                                 }
-                        }
-                        .swipeActions {
-                            
-                            Button {
-                                
-                            } label: {
-                                HeaderIconView(iconName: AppConstants.IconNames.trashCan)
+                                .tint(.red)
+                                Button {
+                                    
+                                } label: {
+                                    HeaderIconView(iconName: AppConstants.IconNames.edit)
+                                }
+                                .tint(.green)
                             }
-                            .tint(.red)
-                            Button {
-                                
-                            } label: {
-                                HeaderIconView(iconName: AppConstants.IconNames.edit)
-                            }
-                            .tint(.green)
-                        }
-                        .padding(10)
-                        .background(Color(hex: repeated.colorHex) ?? Color.gray)
-                        .cornerRadius(AppConstants.Sizes.cornerRadius)
                     }
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -98,6 +62,7 @@ struct RoutinedActivityView: View {
             }
         }
         .navigationTitle("Routine")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar(content: {
             ToolbarItem(placement: .topBarTrailing) {
                 HStack {
@@ -113,15 +78,11 @@ struct RoutinedActivityView: View {
         }
     // Helper function for input view
     private func reminderInputView() -> some View {
-        VStack {
-                SelectDaysOfTheWeekView(selectedDays: $vModel.selectedDays)
-            
-            SelectActivityView(vModel: vModel, title: $vModel.title, emoji: $vModel.emoji)
+        VStack(spacing: AppConstants.Spacing.medium) {
+            SelectActivityView(vModel: vModel, title: $vModel.activityString)
+            SelectDaysOfTheWeekView(selectedDays: $vModel.selectedDays)
             Divider()
             SelectTimeView(startDate: $vModel.selectedTime)
-            if vModel.typeOfActivity == .remind {
-                SelectDateView(selectedDate: $vModel.selectedDate)
-            }
             Divider()
             HStack {
                 ColorPicker(selection: $vModel.color) {
@@ -136,7 +97,7 @@ struct RoutinedActivityView: View {
                 HStack {
                     SettingSectionIconView(iconName: "square.and.arrow.down")
                     MidStringView(
-                        title: vModel.isEditing ? "Update" : "Add")
+                        title: "Add")
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -145,7 +106,6 @@ struct RoutinedActivityView: View {
         }
         .padding()
     }
-
 
     func complate(_ reminder: RoutineDataModel) {
         if reminder.status == .complete {
@@ -168,54 +128,12 @@ struct RoutinedActivityView: View {
         }
     }
     func addOrUpdateReActivity() {
-        if vModel.isEditing {
-            if vModel.title.isEmpty {
-                vModel.editedRoutine?.title = ActivityEmoji(name: vModel.emoji)
-                vModel.editedRoutine?.time = vModel.selectedTime
-                vModel.editedRoutine?.selectedDays = vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-                vModel.editedRoutine?.colorHex = vModel.color.toHex() ?? "#FFFFFF"
-                vModel.editedRoutine?.isEmoji = true
-                
-            } else {
-                vModel.editedRoutine?.title = ActivityEmoji(name: vModel.title)
-                vModel.editedRoutine?.time = vModel.selectedTime
-                vModel.editedRoutine?.selectedDays = vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-                vModel.editedRoutine?.colorHex = vModel.color.toHex() ?? "#FFFFFF"
-                vModel.editedRoutine?.isEmoji = false
-                
-            }
-            vModel.isEditing = false
-            vModel.selectedTime =  Date()
-            vModel.selectedDate =  Date()
-            vModel.selectedStatus = .pending
-            vModel.color = Color.clear
-            vModel.title = ""
-        } else {
-            if vModel.title.isEmpty {
-                let newActivity = RoutineDataModel(
-                    id: UUID(), date: Date(), time: vModel.selectedTime,
-                    status: .pending, title: ActivityEmoji(name: vModel.emoji),
-                    selectedDays: vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","),
-                    colorHex: vModel.color.toHex() ?? "#FFFFFF", isEmoji: true)
-                modelContext.insert(newActivity)
-            } else {
                 mainVModel.incrementLiveActivitySize()
-                print("incrementLiveActivitySize \(mainVModel.liveActivitySize)")
-                let newActivity = RoutineDataModel(
-                    id: UUID(),
-                    date: Date(),
-                    time: vModel.selectedTime,
-                    status: .pending,
-                    title: ActivityEmoji(name: vModel.title),
-                    selectedDays: vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","),
-                    colorHex: vModel.color.toHex() ?? "#FFFFFF",
-                    isEmoji: false
-                )
-
+        let newActivity = RoutineDataModel(id: UUID(), date: Date(), time: vModel.selectedTime, status: .pending, title: vModel.activityString, selectedDays: vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: vModel.color.toHex() ?? "#FFFFFF",isEmoji: false, isDeleted: false)
                 modelContext.insert(newActivity)
-            }
-            vModel.title = ""
-        }
+            
+        vModel.activityString = ""
+        
         saveContext()
     }
 }

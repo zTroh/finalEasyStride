@@ -19,7 +19,7 @@ struct AddActivityCellView: View {
     var body: some View {
         VStack {
             VStack(spacing: AppConstants.Spacing.small) {
-                ActivityEmojiImageView(title:  activity.name, smallImage: smallImage, color: getTextColor(for: randomColor))
+                ActivityEmojiImageView(title:  activity.text, smallImage: smallImage, color: getTextColor(for: randomColor))
                     .shadow(color: .black.opacity(0.4), radius: 2 , x: 5, y: 5)
 //                Icon(title: Date().formatHourMinute(), time: true)
             }
@@ -48,7 +48,7 @@ fileprivate struct Icon: View {
     }
 }
 
-#Preview {
-    let activity = ActivityEmoji(name: "🏋🏿‍♂️")
-    AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
-}
+//#Preview {
+//    let activity = ActivityEmoji(name: "🏋🏿‍♂️")
+//    AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
+//}

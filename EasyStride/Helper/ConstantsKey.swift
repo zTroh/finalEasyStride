@@ -18,6 +18,10 @@ struct AppConstants {
         static let backgroundColorScheme: DefaultColorScheme = .system
         static let textColorLight = Color.black
         static let textColorDark = Color.white
+        
+        static let routine = Color.green
+        static let reminder = Color.purple
+        
         static let shadowColor = Color.black.opacity(0.2)
     }
     struct OpacityTests {
@@ -35,14 +39,14 @@ struct AppConstants {
         // MARK: - Colors
         struct AppStorage {
             static let hasSeenOnboarding =  "hasSeen"
-//            static let hasSeenOnboarding =  "hasSeenOnboarding"
+            //            static let hasSeenOnboarding =  "hasSeenOnboarding"
             static let accomplishedGoalMessages =  "accomplishedGoalMessages"
             static let incompleteGoalMessages =  "incompleteGoalMessages"
             static let partiallyAccomplishedMessages =  "partiallyAccomplishedMessages"
             static let headerMessage =  "headerMessage"
             static let currentDate =  "currentDate"
             static let statusActivityDictionary =  "statusActivityDictionary"
-
+            
         }
         
         
@@ -53,16 +57,24 @@ struct AppConstants {
         static let alertMessage: String = "You are about to overwrite the existing status. Do you want to continue?"
         static let alertButtonMessage: String = "Update"
         static let deleteTask: String = "Are you sure you want to delete this"
+        static let invalidDate: String = "Invalid Dates"
+        static let dataIsOrder: String = "The selected date is older than the current date!"
+        static let fieldRequired: String = "Field is required"
     }
     // MARK: - APP MESSAGE
     struct AppMessage {
         // Header Messages
-        static let appDescription = "EasyStride offers a flexible and guilt-free approach to tracking activities."
+        static let noteTextFieldPlaceholder = "Add notes, meeting or phone numbers..."
         static let noActivity = "No Activities"
+        static let appDescription = "EasyStride offers a flexible and guilt-free approach to tracking activities."
         static let noActivityFromHomeScreen = "Add Activities from the home screen!"
         static let noNoteAdded = "No note added!"
         static let addMultipleActivities = "Add multiple activites at a once!"
         static let adsRemoval = "Say something for user to remove ads"
+        static let completedActivities = "Completed Activitiess"
+        static let allActvitiesCompleted = "All Activities Completed"
+        static let noIncompleteActivities = "No Incomplete Activities"
+        static let noIncompleteActivitiesdescription = "You don't have any incomplete activities."
         static let headerMessage = [
             "Did you crush your goal today?",
             "You knock that task out like a boss?",
@@ -207,7 +219,7 @@ struct AppConstants {
         static let checkStatus = "Goal/Task was fully accomplished"
         static let xmarkStatus = "Goal/Task was not accomplished"
         static let neutralStatus = "Goal/Task was partially accomplished"
-
+        
     }
     // MARK: - Button Title
     struct ButtonTitle {
@@ -248,7 +260,7 @@ struct AppConstants {
     }
     // MARK: - Image Sizes
     struct ImageSize {
-
+        
         
     }
     // MARK: - Icon Names
@@ -276,6 +288,45 @@ struct AppConstants {
         static let star: String = "star.fill"
         static let calendar: String = "calendar"
         static let clipboard: String = "arrow.triangle.2.circlepath.doc.on.clipboard"
+        static let taskComplatedTask: String = "checkmark.rectangle.stack.fill"
+        static let taskIncomplatedTask: String = "xmark.bin.fill"
+        static let taskAllComplatedTask: String = "trophy.fill"
+        static let tray: String = "tray.full"
+        static let plus: String = "plus"
+        static let paintbrush: String = "paintbrush"
+        static let squareAndRrrow: String = "square.and.arrow.down"
+        static let eraser: String = "eraser.line.dashed"
+        static let pluscircle: String = "plus.circle"
+        static let chevronDown: String = "chevron.down"
+        static let chevronUpn: String = "chevron.up"
+        // List of SF Symbols for categories
+        static  let sfSymbols = [
+            "airplane", "alarm", "apps.iphone", "bag", "australsign.bank.building", "banknote", "barcode", "barcode.viewfinder",
+            "basketball", "battery.100", "bicycle", "bicycle.circle", "figure.flexibility", "binoculars", "bolt",
+            "bolt.shield", "book", "brain", "briefcase", "briefcase.fill", "building.2", "building.columns",
+            "bubble.left", "bus", "calendar", "camera", "camera.macro", "car", "cart", "chart.bar",
+            "checkmark.circle", "clock", "creditcard", "crown", "cup.and.saucer", "coloncurrencysign.ring.dashed",
+            "desktopcomputer.and.arrow.down", "dollarsign.circle", "dumbbell",
+            "ear", "ear.badge.checkmark", "ear.fill", "figure.american.football", "figure.badminton",
+            "figure.basketball", "figure.boxing", "figure.climbing", "figure.core.training", "figure.fencing", "figure.gymnastics", "figure.handball","figure.strengthtraining.traditional",
+            "figure.hiking",
+            "figure.martial.arts", "figure.roll", "figure.run", "figure.snowboarding", "figure.stand",
+            "figure.stand.line.dotted.figure.stand", "figure.surfing",
+            "figure.volleyball", "figure.walk", "flag.checkered", "folder",
+            "folder.badge.person.crop", "fork.knife.circle", "frying.pan", "fuelpump", "gamecontroller", "gift", "giftcard", "globe", "graduationcap", "hammer", "hand.point.down.fill",
+            "hand.point.up.braille", "hand.point.up.left", "hand.raised", "hand.tap", "hand.wave",
+            "headphones", "headphones.circle", "heart", "heart.fill", "heart.text.square",
+            "heart.text.square.fill", "house", "lamp.desk", "laptopcomputer",
+            "leaf", "lightbulb.2", "lock.shield", "lungs.fill", "macwindow.badge.plus", "magnifyingglass",
+            "map", "medal", "moon","music.mic", "music.note", "network", "opticaldisc",
+            "paintbrush", "paintpalette", "pencil", "person", "person.2", "person.3", "person.3.sequence.fill",
+            "person.and.arrow.left.and.arrow.right", "person.circle", "person.crop.artframe",
+            "person.crop.circle", "person.fill", "person.wave.2","receipt","rosette","sailboat", "scissors", "shield.checkerboard",
+            "soccerball", "sparkles", "speedometer", "sportscourt", "star", "steeringwheel", "storefront",
+            "sun.max", "tag","tennis.racket", "ticket", "timer", "trash",
+            "trophy", "tshirt", "tree", "volleyball", "wand.and.rays.inverse", "waveform", "waveform.path", "waveform.path.ecg", "wifi", "wrench",
+        ]
+        
     }
     struct LottieAnimation {
         static let confetti: String = "Confetti.json"
@@ -287,7 +338,7 @@ struct AppConstants {
         static let emojiInput: Int = 5
     }
     
-
+    
 }
 
 enum DefaultColorScheme {

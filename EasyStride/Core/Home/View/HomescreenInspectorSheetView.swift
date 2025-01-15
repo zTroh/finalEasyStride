@@ -120,7 +120,7 @@ fileprivate struct ReminderDetailView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-            MainTextView(title: reminder.activities.name, bigSize: true)
+            MainTextView(title: reminder.text, bigSize: true)
             VStack(alignment: .leading) {
                 SubTextView(title: getMonthAndYear(from: reminder.date),bigZise: true)
                 if let time = reminder.time {
@@ -140,7 +140,7 @@ fileprivate struct RoutineDetailView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-            MainTextView(title: routine.title.name,bigSize: true)
+            MainTextView(title: routine.text,bigSize: true)
             SubTextView(
                 title: formatSelectedDays(routine.selectedDays.split(separator: ",").map { String($0) }),
                 bigZise: true)
@@ -225,9 +225,26 @@ extension HomescreenInspectorSheetView {
     }
     
     private func updateOrCreateCurrentDay(for reminder: ReminderDataModel) {
+        // Ensure the current day exists
         if let currentDay = currentDay {
-            currentDay.status = updateCurrentDayIfNeeded(with: reminder.status)
+            // Handle case when the repeated activity is marked as pending
+            if reminder.status == .pending {
+                // Remove the activity from the current day's activities
+                currentDay.activities.removeAll { $0.id == reminder.id }
+                currentDay.status = updateCurrentDayIfNeeded(with: .pending)
+                
+            } else {
+                // Add the activity to the current day's activities if marked as complete
+                let activityEmoji = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder)
+                if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
+                    currentDay.activities.append(activityEmoji)
+                }
+                // Update the status of the current day if needed
+                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
+                
+            }
         } else {
+            // Handle case when there is no `currentDay`
             createNewCurrentDay(with: reminder)
         }
     }
@@ -239,6 +256,12 @@ extension HomescreenInspectorSheetView {
             status: updateCurrentDayIfNeeded(with: reminder.status),
             dateMarked: currentDate
         )
+        if reminder.status == .complete {
+            // Add the routine activity as an `ActivityEmoji`
+
+            let actionActivity = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder)
+            newDay.activities.append(actionActivity)
+        }
         modelContext.insert(newDay)
     }
     
@@ -339,18 +362,18 @@ extension HomescreenInspectorSheetView {
     
     /// Updates the `currentDay` with the specified repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func updateOrCreateCurrentDay(for repeated: RoutineDataModel) {
+    private func updateOrCreateCurrentDay(for routine: RoutineDataModel) {
         // Ensure the current day exists
         if let currentDay = currentDay {
             // Handle case when the repeated activity is marked as pending
-            if repeated.status == .pending {
+            if routine.status == .pending {
                 // Remove the activity from the current day's activities
-                currentDay.activities.removeAll { $0.id == repeated.id }
+                currentDay.activities.removeAll { $0.id == routine.id }
                 currentDay.status = updateCurrentDayIfNeeded(with: .pending)
                 
             } else {
                 // Add the activity to the current day's activities if marked as complete
-                let activityEmoji = ActivityEmoji(id: repeated.id, name: repeated.title.name)
+                let activityEmoji = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
                 if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
                     currentDay.activities.append(activityEmoji)
                 }
@@ -360,12 +383,12 @@ extension HomescreenInspectorSheetView {
             }
         } else {
             // Handle case when there is no `currentDay`
-            createNewCurrentDay(with: repeated)
+            createNewCurrentDay(with: routine)
         }
     }
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func createNewCurrentDay(with repeated: RoutineDataModel) {
+    private func createNewCurrentDay(with routine: RoutineDataModel) {
         // Get the current date
         let currentDate = Date()
         
@@ -373,12 +396,12 @@ extension HomescreenInspectorSheetView {
         let newDay = EasyStride(
             date: currentDate,
             dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: updateCurrentDayIfNeeded(with: repeated.status),
+            status: updateCurrentDayIfNeeded(with: routine.status),
             dateMarked: currentDate
         )
-        if repeated.status == .complete {
+        if routine.status == .complete {
             // Add the repeated activity as an `ActivityEmoji`
-            let actionActivity = ActivityEmoji(id: repeated.id, name: repeated.title.name)
+            let actionActivity = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
             newDay.activities.append(actionActivity)
         }
         // Insert the new `EasyStride` into the model context
@@ -400,6 +423,8 @@ extension HomescreenInspectorSheetView {
                 if let currentDay = currentDay {
                     // Update the day's status after deletion
                     currentDay.status = updateCurrentDayIfNeededForDeletion(with: reminder.status)
+                    // Remove the activity associated with the deleted routine from the current day
+                    currentDay.activities.removeAll { $0.id == reminder.id }
                 } else {
                     // Create a new day entry if none exists
                     createNewCurrentDay(with: reminder)

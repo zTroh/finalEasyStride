@@ -96,7 +96,8 @@ struct HomeView: View {
                 .presentationDragIndicator(.visible) // Displays drag indicator at the top
         }
         .sheet(isPresented: $showTaskViewSheet) {
-            SectionTaskView()
+//            SectionTaskView()
+            TodayTasksView()
         }
         // Application lifecycle event handlers
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
@@ -263,6 +264,7 @@ fileprivate struct EditStatusToggle: View {
         // Update reminders
         reminders.forEach { reminder in
             reminder.status = .pending
+            currentDay.activities.removeAll(where: { $0.id == reminder.id })
         }
         saveContext()
     }

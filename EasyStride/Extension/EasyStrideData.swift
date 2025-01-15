@@ -71,6 +71,15 @@ extension ReminderDataModel {
             item.isDeleted == true
         }
     }
+    
+    /// Predicate to fetch all nun deleted `ReminderDataModel` items.
+    static func nunDeletedItemsPredicate() -> Predicate<ReminderDataModel> {
+        return #Predicate<ReminderDataModel> { item in
+            // Include items marked as deleted.
+            item.isDeleted != true
+        }
+    }
+    
 }
 
 // MARK: - RoutineDataModel Predicates
@@ -93,6 +102,13 @@ extension RoutineDataModel {
         return #Predicate<RoutineDataModel> { routine in
             // Include routines marked as deleted.
             routine.isDeleted == true
+        }
+    }
+    /// Predicate to fetch all nun deleted `RoutineDataModel` items.
+    static func nunDeletedItemsPredicate() -> Predicate<RoutineDataModel> {
+        return #Predicate<RoutineDataModel> { routine in
+            // Include routines marked as deleted.
+            routine.isDeleted != true
         }
     }
 }

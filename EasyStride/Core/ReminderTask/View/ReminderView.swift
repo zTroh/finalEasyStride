@@ -11,9 +11,11 @@ import SwiftData
 
 
 struct ReminderView: View {
-    @State private var vModel = CreateReminderViewModel()
-    @Query var reminders: [ReminderDataModel]
-    @Query(filter: #Predicate<ReminderDataModel>{ item in item.isEmoji == false}) var reminderString: [ReminderDataModel]
+    @State private var vModel = AddActivityModelView()
+    @Query(filter: ReminderDataModel.nunDeletedItemsPredicate()) private var reminders: [ReminderDataModel]
+//    @Query(filter: #Predicate<ReminderDataModel>{ item in item.isEmoji == false}) var reminderString: [ReminderDataModel]
+    /// Query for fetching the current day's EasyStride data.
+    @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
     @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
     @State var showSingleScreen: Bool = true
     @Environment(\.modelContext) private var modelContext // Access
@@ -34,54 +36,25 @@ struct ReminderView: View {
         } else {
             List {
                 ForEach(reminders) { reminder in
-                    HStack() {
-                        RoundedRectangle(cornerRadius: 10)
-                            .fill(.purple)
-                            .frame(width: 10)
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 10)
-                                    .stroke(Color.white, lineWidth: 2)
-                            }
-                        
-                        VStack(alignment: .leading) {
-                            MainTextView(title: reminder.activities.name,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                                .lineLimit(2)
-                                .strikethrough(reminder.status == .complete ? true : false)
-                            SubTextView(title:getMonthAndYear(from: reminder.date),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                            SubTextView(title: getTime(from: reminder.time ?? Date()),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        CheckBoxIconView(iconName:  reminder.status)
-                            .colorMultiply(reminder.status == .complete ? Color.green : Color.white)
-                            .overlay{
-                                Circle()
-                                    .stroke(Color.white, lineWidth: 2)
-                            }
-                            .onTapGesture {
-                                withAnimation {
-                                    complate(reminder)
-                                    
+                    ReminderCellView(reminder: reminder, currentDay: currentDay.first, opacity: 9, modelContext: modelContext)
+                        .swipeActions {
+                            
+                            Button {
+                                withAnimation(.default) {
+//                                   
                                 }
+                            } label: {
+                                HeaderIconView(iconName: AppConstants.IconNames.trashCan)
                             }
-                    }
-                    .swipeActions {
-                        
-                        Button {
-                            
-                        } label: {
-                            HeaderIconView(iconName: AppConstants.IconNames.trashCan)
+                            .tint(.red)
+                            Button {
+                                
+                            } label: {
+                                HeaderIconView(iconName: AppConstants.IconNames.edit)
+                            }
+                            .tint(.green)
                         }
-                        .tint(.red)
-                        Button {
-                            
-                        } label: {
-                            HeaderIconView(iconName: AppConstants.IconNames.edit)
-                        }
-                        .tint(.green)
-                    }
-                    .padding(10)
-                    .background(Color(hex: reminder.colorHex) ?? Color.gray)
-                    .cornerRadius(AppConstants.Sizes.cornerRadius)
+                    
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -90,6 +63,7 @@ struct ReminderView: View {
         }
     }
         .navigationTitle("Reminder")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar(content: {
             ToolbarItem(placement: .topBarTrailing) {
                 HStack {
@@ -104,13 +78,11 @@ struct ReminderView: View {
 
     }
     private func reminderInputView() -> some View {
-        VStack {
-            SelectActivityView(vModel: vModel, title: $vModel.title, emoji: $vModel.emoji)
-            Divider()
+        VStack(spacing: AppConstants.Spacing.medium) {
+            SelectActivityView(vModel: vModel, title: $vModel.activityString)
             SelectTimeView(startDate: $vModel.selectedTime)
-            if vModel.typeOfActivity == .remind {
-                SelectDateView(selectedDate: $vModel.selectedDate)
-            }
+            Divider()
+            SelectDateView(selectedDate: $vModel.selectedDate)
             Divider()
             HStack {
                 ColorPicker(selection: $vModel.color) {
@@ -125,7 +97,7 @@ struct ReminderView: View {
                 HStack {
                     SettingSectionIconView(iconName: "square.and.arrow.down")
                     MidStringView(
-                        title: vModel.isEditing ? "Update" : "Add")
+                        title:  "Add")
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -142,7 +114,6 @@ struct ReminderView: View {
         } else {
             let newItem = reminder
             newItem.status = .complete
-            
         }
         saveContext()
     }
@@ -156,53 +127,20 @@ struct ReminderView: View {
         }
     }
     func addOrUpdateReminder() {
-        if vModel.isEditing {
-            if vModel.title.isEmpty {
-                reminderString[vModel.editingReminderIndex ?? 0].status = vModel.selectedStatus
-                reminderString[vModel.editingReminderIndex ?? 0].colorHex = vModel.color.toHex() ?? "#FFFFFF"
-                reminderString[vModel.editingReminderIndex ?? 0].date = vModel.selectedDate
-                reminderString[vModel.editingReminderIndex ?? 0].time = vModel.selectedTime
-                reminderString[vModel.editingReminderIndex ?? 0].activities.name = vModel.emoji
-                reminderString[vModel.editingReminderIndex ?? 0].isEmoji = true
-                
-            } else {
-                reminderString[vModel.editingReminderIndex ?? 0].status = vModel.selectedStatus
-                reminderString[vModel.editingReminderIndex ?? 0].colorHex = vModel.color.toHex() ?? "#FFFFFF"
-                reminderString[vModel.editingReminderIndex ?? 0].date = vModel.selectedDate
-                reminderString[vModel.editingReminderIndex ?? 0].time = vModel.selectedTime
-                reminderString[vModel.editingReminderIndex ?? 0].activities.name = vModel.title
-                reminderString[vModel.editingReminderIndex ?? 0].isEmoji = false
-            }
-            vModel.isEditing = false
-            vModel.selectedTime =  Date()
-            vModel.selectedDate =  Date()
-            vModel.selectedStatus = .pending
-            vModel.color = Color.clear
-            vModel.title = ""
-        } else {
             // new item
-            if vModel.title.isEmpty {
-                let newReminder = ReminderDataModel(
-                    id: UUID(), date: vModel.selectedDate,
-                    time: vModel.selectedTime, activities: ActivityEmoji(name: vModel.emoji),
-                    status: vModel.selectedStatus,
-                    colorHex: vModel.color.toHex() ?? "#FFFFFF",
-                    isEmoji: true)
-                modelContext.insert(newReminder)
-            } else {
+        if !vModel.activityString.isEmpty  {
                 mainVModel.incrementLiveActivitySize()
-                print("incrementLiveActivitySize \(mainVModel.liveActivitySize)")
                 let newReminder = ReminderDataModel(
                     id: UUID(), date: vModel.selectedDate,
-                    time: vModel.selectedTime, activities: ActivityEmoji(name: vModel.title),
-                    status: vModel.selectedStatus,
+                    time: vModel.selectedTime, text: vModel.activityString,
+                    status: .pending,
                     colorHex: vModel.color.toHex() ?? "#FFFFFF",
-                    isEmoji: false)
+                    isEmoji: false, category: nil)
                 modelContext.insert(newReminder)
                 
             }
-            vModel.title = ""
-        }
+        vModel.activityString = ""
+        
         saveContext()
     }
 }

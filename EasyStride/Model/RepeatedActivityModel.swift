@@ -17,21 +17,24 @@ class RoutineDataModel: Identifiable {
     var date: Date
     var time: Date?
     var status: CompletionStatus
-    var title: ActivityEmoji
+    var text: String
     var selectedDays: String
     var colorHex: String
     var isEmoji: Bool
-    var isDeleted: Bool = false// New property added in version 2.
+    var isDeleted: Bool
+    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.routins)  var category: CategoryModel?
  
-    init(id: UUID, date: Date, time: Date? = nil, status: CompletionStatus = .pending, title: ActivityEmoji = ActivityEmoji(id: UUID(), name: "", isSelected: false), selectedDays: String = "1", colorHex: String = "",isEmoji: Bool = false) {
+    init(id: UUID, date: Date, time: Date? = nil, status: CompletionStatus = .pending, title: String = "", selectedDays: String = "1", colorHex: String = "",isEmoji: Bool = false, isDeleted: Bool = false, category: CategoryModel? = nil) {
         self.id = id
         self.date = date
         self.time = time
         self.status = status
-        self.title = title
+        self.text = title
         self.selectedDays = selectedDays
         self.colorHex = colorHex
         self.isEmoji = isEmoji
+        self.isDeleted = isDeleted
+        self.category = category
     }
 
 }
@@ -48,13 +51,13 @@ enum DayOfWeek: Int, CaseIterable, Codable, Identifiable {
     // Helper method to get the integer representation of each day
     var day: String {
         switch self  {
-        case .sunday: return "sunday"
-        case .monday: return "monday"
-        case .tuesday: return "tuesday"
-        case .wednesday: return "wednesday"
-        case .thursday: return "thursday"
-        case .friday: return "friday"
-        case .saturday: return "saturday"
+        case .sunday: return "sun"
+        case .monday: return "mon"
+        case .tuesday: return "tue"
+        case .wednesday: return "wed"
+        case .thursday: return "thu"
+        case .friday: return "fri"
+        case .saturday: return "sat"
         }
     }
     
@@ -62,11 +65,16 @@ enum DayOfWeek: Int, CaseIterable, Codable, Identifiable {
 
 }
 extension DayOfWeek {
-    static func name(from dayNumber: String) -> String {
-        guard let dayInt = Int(dayNumber),
-              let day = DayOfWeek(rawValue: dayInt) else {
-            return "Unknown"
-        }
-        return day.day.capitalized
-    }
+    /// Converts an array of string representations of day values to an array of `DayOfWeek` enums.
+    static func from(strings: String) -> [DayOfWeek] {
+         return strings
+             .split(separator: ",")
+             .compactMap { part in
+                 if let intValue = Int(part), let day = DayOfWeek(rawValue: intValue) {
+                     return day
+                 }
+                 return nil
+             }
+     }
+     
 }

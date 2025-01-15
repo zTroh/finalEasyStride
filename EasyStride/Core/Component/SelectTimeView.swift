@@ -21,23 +21,20 @@ struct SelectTimeView: View {
 
     /// A binding to the selected start date, allowing real-time updates as the user selects a time.
     @Binding var startDate: Date
+    var color: Color?
 
     // MARK: - Body
     var body: some View {
         HStack {
-            // Icon indicating the section is related to time
-            SettingSectionIconView(iconName: "clock.badge")
-
             // DatePicker for selecting the time
             DatePicker(
                 selection: $startDate, // Bind to the selected date
                 displayedComponents: [.hourAndMinute] // Show only hour and minute picker
             ) {
                 // Optional label displayed next to the picker
-                MidStringView(title: "Time (optional)")
+                MidStringView(title: "Time", color: color)
             }
         }
-        .padding(.horizontal) // Add horizontal padding for layout consistency
     }
 }
 
