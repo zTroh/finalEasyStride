@@ -31,6 +31,7 @@ struct HomeView: View {
     @State private var showingInspector: Bool = false
     @State private var animationDirection: Edge = .leading
     @State private var showTaskViewSheet = false
+    @State private var refranchItem: Bool = false
     /// Array to track animation states for scaling, offsetting, and visibility.
     @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
     // MARK: - Body
@@ -43,7 +44,6 @@ struct HomeView: View {
         ZStack {
             // Background gradient or animation
             BackgroundColor()
-            
             // Main content stack
             VStack(spacing: 0) {
                 mainContent
@@ -59,9 +59,6 @@ struct HomeView: View {
                     CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
                         .frame(maxWidth: .infinity, alignment: .bottomTrailing)
                         .padding()
-                    
-                    
-                        
                 }
             }
             .onChange(of: currentDay.first?.status) { oldValue, newValue in
@@ -71,50 +68,58 @@ struct HomeView: View {
                     animationDirection = .leading
                 }
             }
-        .overlay(
-            HStack {
-                if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
-                    EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, currentDay: currentDay.first, reminders: reminders, routines: routines, animationStates: $animationStates)
-                        .padding()
+            .overlay(
+                HStack {
+                    if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
+                        EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, currentDay: currentDay.first, reminders: reminders, routines: routines, animationStates: $animationStates)
+                            .padding()
+                    }
+                    Spacer()
+                    if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
+                        CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
+                            .padding()
+                    }
+                },
+                alignment: .bottomTrailing
+                
+            )
+            .padding(.bottom)
+            // Sheet for InspectorView
+            .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
+                HomescreenInspectorSheetView(homeVModel: homeVModel, currentDay: currentDay.first, activeActivityCount: (reminders.count + routines.count))
+                    .presentationDetents([.medium, .large]) // Customizable detents for sheet size
+                    .presentationBackgroundInteraction(.automatic) // Allows interactions with background content
+                    .presentationCompactAdaptation(.sheet) // Adapts to sheet presentation
+                    .presentationDragIndicator(.visible) // Displays drag indicator at the top
+            }
+            .sheet(isPresented: $showTaskViewSheet) {
+                //            SectionTaskView()
+                TodayTasksView()
+            }
+            // Application lifecycle event handlers
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                // Handle actions when the app enters the background
+                handleAppDidEnterBackground()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                // Handle actions when the app becomes active
+                let today = Calendar.current.startOfDay(for: Date())
+                if let  currentDay = currentDay.first {
+                    if currentDay.date < today {
+                        createNewDay(for: today)
+                    }
+                } else {
+                    createNewDay(for: today)
                 }
-                Spacer()
-                if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
-                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
-                        .padding()
-                }
-            },
-            alignment: .bottomTrailing
-            
-        )
-        .padding(.bottom)
-        // Sheet for InspectorView
-        .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
-            HomescreenInspectorSheetView(homeVModel: homeVModel, currentDay: currentDay.first, activeActivityCount: (reminders.count + routines.count))
-                .presentationDetents([.medium, .large]) // Customizable detents for sheet size
-                .presentationBackgroundInteraction(.automatic) // Allows interactions with background content
-                .presentationCompactAdaptation(.sheet) // Adapts to sheet presentation
-                .presentationDragIndicator(.visible) // Displays drag indicator at the top
+                
+            }
+            // Cleanup when the view disappears
+            .onDisappear {
+                // Perform necessary cleanup
+            }
+            // Enforce dark mode for the view
+            .preferredColorScheme(.dark)
         }
-        .sheet(isPresented: $showTaskViewSheet) {
-//            SectionTaskView()
-            TodayTasksView()
-        }
-        // Application lifecycle event handlers
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
-            // Handle actions when the app enters the background
-            handleAppDidEnterBackground()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            // Handle actions when the app becomes active
-            handleAppDidBecomeActive()
-        }
-        // Cleanup when the view disappears
-        .onDisappear {
-            // Perform necessary cleanup
-        }
-        // Enforce dark mode for the view
-        .preferredColorScheme(.dark)
-    }
     }
 }
 
@@ -192,17 +197,25 @@ extension HomeView {
             }
         }
     }
-    /// Handles the app becoming active, checking for day changes and triggering data refresh if needed.
-    private func handleAppDidBecomeActive() {
-        let userDefaults = UserDefaults.standard
-        let currentDate = Date()
-        
-        // Check if the saved date matches the current date
-        if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
-           Calendar.current.isDate(lastSavedDate, inSameDayAs: currentDate) {
-            return // No need to refetch
+
+    /// Saves changes to the SwiftData context.
+    private func saveContext() {
+        do {
+            try modelContext.save()
+            print("Context saved successfully!")
+        } catch {
+            print("Failed to save context: \(error.localizedDescription)")
         }
-        // CREATE THE LOGIC TO MAKE THE APP REFRESH HERE
+    }
+    private func createNewDay(for date: Date) {
+        let newItem = EasyStride(
+            date: date,
+            dayOfMonth: Calendar.current.component(.day, from: date),
+            status: Status.none,
+            dateMarked: date
+        )
+        modelContext.insert(newItem)
+        saveContext()
     }
 }
 
@@ -259,7 +272,7 @@ fileprivate struct EditStatusToggle: View {
         // Update routines
         routines.forEach { routine in
             routine.status = .pending
-             currentDay.activities.removeAll(where: { $0.id == routine.id })
+            currentDay.activities.removeAll(where: { $0.id == routine.id })
         }
         // Update reminders
         reminders.forEach { reminder in

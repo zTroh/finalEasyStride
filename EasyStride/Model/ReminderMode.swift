@@ -17,12 +17,12 @@ class ReminderDataModel: Identifiable {
     var status: CompletionStatus = CompletionStatus.pending
     var statusString: String = ""
     var colorHex: String = ""
-    var isEmoji: Bool = false
+    var icon: String = ""
     var isDeleted: Bool = false
     var notes: String? = ""
     @Relationship(deleteRule: .nullify, inverse: \CategoryModel.reminders)  var category: CategoryModel?
  
-    init(id: UUID, startDate: Date, time: Date? = nil, text: String = "", status: CompletionStatus = .pending,statusString: String = "", colorHex: String = "",isEmoji: Bool = false, isDeleted: Bool = false, category: CategoryModel? = nil, notes: String? = nil) {
+    init(id: UUID, startDate: Date, time: Date? = nil, text: String = "", status: CompletionStatus = .pending,statusString: String = "", colorHex: String = "",icon: String = "", isDeleted: Bool = false, category: CategoryModel? = nil, notes: String? = nil) {
         self.id = id
         self.startDate = startDate
         self.time = time
@@ -30,7 +30,7 @@ class ReminderDataModel: Identifiable {
         self.status = status
         self.statusString = statusString
         self.colorHex = colorHex
-        self.isEmoji = isEmoji
+        self.icon = icon
         self.isDeleted = isDeleted
         self.category = category
         self.notes = notes

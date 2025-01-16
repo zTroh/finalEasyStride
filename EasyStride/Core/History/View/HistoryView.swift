@@ -155,35 +155,35 @@ struct InfiniteWeeklyView: View {
                         }
                         LazyVGrid(columns: textGridItem){
                             ForEach(filterMatchingReminders){ reminder in
-                                if !reminder.isEmoji {
-                                    HStack(spacing: 20) {
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .fill(.purple)
-                                            .frame(width: 10)
-                                            .overlay {
-                                                RoundedRectangle(cornerRadius: 10)
-                                                    .stroke(Color.white, lineWidth: 2)
-                                            }
-                                        VStack(alignment: .leading) {
-                                            MainTextView(title: reminder.text,color: Color.white)
-                                                .lineLimit(2)
-                                                .strikethrough(reminder.status == .complete ? true : false)
-                                            SubTextView(title: getMonthAndYear(from: reminder.startDate),color: Color.white)
-                                            SubTextView(title: getTime(from: reminder.time ?? Date()),color: Color.white)
-                                        }
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        CheckBoxIconView(iconName:  reminder.status)
-                                            .colorMultiply(reminder.status == .complete ? Color.green : Color.white)
-                                                .onTapGesture {
-                                                    withAnimation {
-                                                        complate(reminder)
-                                                    }
-                                                }
-                                    }
-                                    .padding(10)
-                                    .background(.regularMaterial)
-                                    .cornerRadius(10)
-                                }
+//                                if !reminder.isEmoji {
+//                                    HStack(spacing: 20) {
+//                                        RoundedRectangle(cornerRadius: 10)
+//                                            .fill(.purple)
+//                                            .frame(width: 10)
+//                                            .overlay {
+//                                                RoundedRectangle(cornerRadius: 10)
+//                                                    .stroke(Color.white, lineWidth: 2)
+//                                            }
+//                                        VStack(alignment: .leading) {
+//                                            MainTextView(title: reminder.text,color: Color.white)
+//                                                .lineLimit(2)
+//                                                .strikethrough(reminder.status == .complete ? true : false)
+//                                            SubTextView(title: getMonthAndYear(from: reminder.startDate),color: Color.white)
+//                                            SubTextView(title: getTime(from: reminder.time ?? Date()),color: Color.white)
+//                                        }
+//                                        .frame(maxWidth: .infinity, alignment: .leading)
+//                                        CheckBoxIconView(iconName:  reminder.status)
+//                                            .colorMultiply(reminder.status == .complete ? Color.green : Color.white)
+//                                                .onTapGesture {
+//                                                    withAnimation {
+//                                                        complate(reminder)
+//                                                    }
+//                                                }
+//                                    }
+//                                    .padding(10)
+//                                    .background(.regularMaterial)
+//                                    .cornerRadius(10)
+//                                }
                                 
                             }
                         }
@@ -610,38 +610,38 @@ struct MonthView: View {
                                             )
                                         LazyVGrid(columns: textGridItem) {
                                             ForEach(filterMatchingReminders){ reminder in
-                                                if !reminder.isEmoji {
-                                                    HStack(spacing: 20) {
-                                                        RoundedRectangle(cornerRadius: 10)
-                                                            .fill(.purple)
-                                                            .frame(width: 10)
-                                                            .overlay {
-                                                                RoundedRectangle(cornerRadius: 10)
-                                                                    .stroke(Color.white, lineWidth: 2)
-                                                            }
-                                                        VStack(alignment: .leading) {
-                                                            MainTextView(title: reminder.text,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                                                                .lineLimit(2)
-                                                                .strikethrough(reminder.status == .complete ? true : false)
-                                                            SubTextView(title: getMonthAndYear(from: reminder.startDate),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                                                            SubTextView(title: getTime(from: reminder.time ?? Date()),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                                                        }
-                                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                                        CheckBoxIconView(iconName:  reminder.status)
-                                                                .colorMultiply(reminder.status == .complete ? getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray) : Color.gray)
-                                                                .onTapGesture {
-                                                                    withAnimation {
-                                                                        complate(reminder)
-                                                                    }
-                                                                }
-                                                    }
-                                                    .padding(12)
-                                                    .background(Color(hex: reminder.colorHex) ?? randomColor)
-                                                    .cornerRadius(10)
-                                                    .onAppear {
-                                                        randomColor = Color.random
-                                                    }
-                                                }
+//                                                if !reminder.isEmoji {
+//                                                    HStack(spacing: 20) {
+//                                                        RoundedRectangle(cornerRadius: 10)
+//                                                            .fill(.purple)
+//                                                            .frame(width: 10)
+//                                                            .overlay {
+//                                                                RoundedRectangle(cornerRadius: 10)
+//                                                                    .stroke(Color.white, lineWidth: 2)
+//                                                            }
+//                                                        VStack(alignment: .leading) {
+//                                                            MainTextView(title: reminder.text,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+//                                                                .lineLimit(2)
+//                                                                .strikethrough(reminder.status == .complete ? true : false)
+//                                                            SubTextView(title: getMonthAndYear(from: reminder.startDate),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+//                                                            SubTextView(title: getTime(from: reminder.time ?? Date()),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+//                                                        }
+//                                                        .frame(maxWidth: .infinity, alignment: .leading)
+//                                                        CheckBoxIconView(iconName:  reminder.status)
+//                                                                .colorMultiply(reminder.status == .complete ? getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray) : Color.gray)
+//                                                                .onTapGesture {
+//                                                                    withAnimation {
+//                                                                        complate(reminder)
+//                                                                    }
+//                                                                }
+//                                                    }
+//                                                    .padding(12)
+//                                                    .background(Color(hex: reminder.colorHex) ?? randomColor)
+//                                                    .cornerRadius(10)
+//                                                    .onAppear {
+//                                                        randomColor = Color.random
+//                                                    }
+//                                                }
                                                 
                                             }
                                         }

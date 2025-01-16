@@ -308,8 +308,7 @@ struct TodayTasksView: View {
             time: addVModal.selectedTime,
             text: addVModal.activityString,
             status: .pending,
-            colorHex: addVModal.color.toHex() ?? "#FFFFFF",
-            isEmoji: false, category: nil
+            colorHex: addVModal.color.toHex() ?? "#FFFFFF", category: nil
         )
         modelContext.insert(newReminder)
         

@@ -40,6 +40,7 @@ struct EasyStrideApp: App {
                 }
             }
             .environment(\.modelContext, modelContainer.mainContext)
+            
             .onAppear {
                 performMigrations()
             }
