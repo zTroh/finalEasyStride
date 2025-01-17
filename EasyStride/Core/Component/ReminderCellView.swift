@@ -17,18 +17,32 @@ struct ReminderCellView: View {
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
-
+    @State private var isExpanded: Bool = false // Tracks whether the section is expanded
     var body: some View {
-        HStack(spacing: AppConstants.Spacing.small) {
-            StatusIndicatorView(color: AppConstants.Colors.reminder)
-            ReminderDetailsView(title: reminder.text, status: reminder.status, date: reminder.startDate, time: reminder.time,color: color, lineLimit: lineLimit)
-            CheckBoxIconView(iconName: reminder.status)
-                .checkBoxWithLottie(status: reminder.status, checkBoxSize: $checkBoxSize)
-                .onTapGesture {
-                    toggleCompletion(for: reminder)
-                }
+        VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
+            HStack(spacing: AppConstants.Spacing.small) {
+                StatusIndicatorView(color: AppConstants.Colors.reminder)
+                ReminderDetailsView(title: reminder.text, note: reminder.notes, status: reminder.status, date: reminder.startDate, time: reminder.time,color: color, lineLimit: lineLimit)
+                CheckBoxIconView(iconName: reminder.status)
+                    .checkBoxWithLottie(status: reminder.status, checkBoxSize: $checkBoxSize)
+                    .onTapGesture {
+                        toggleCompletion(for: reminder)
+                    }
+            }
+            .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: opacity)
+            if let notes = reminder.notes, !notes.isEmpty, isExpanded {
+                SubTextView(title: notes, color: .black)
+                    .padding([.horizontal, .bottom])
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
         }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: opacity)
+        .background(Color(AppConstants.Colors.notePadColor))
+        .cornerRadius(AppConstants.Sizes.cornerRadius)
+        .onTapGesture {
+            withAnimation {
+                isExpanded.toggle()
+            }
+        }
     }
 
     private var resolvedColor: Color {
@@ -55,7 +69,7 @@ struct ReminderCellView: View {
                 
             } else {
                 // Add the activity to the current day's activities if marked as complete
-                let activityEmoji = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.startDate, complationTime: Date(), taskType: .reminder)
+                let activityEmoji = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.startDate, complationTime: Date(), taskType: .reminder,notes: reminder.notes)
                 if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
                     currentDay.activities.append(activityEmoji)
                 }
@@ -80,7 +94,7 @@ struct ReminderCellView: View {
         if reminder.status == .complete {
             // Add the routine activity as an `ActivityEmoji`
 
-            let actionActivity = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.startDate, complationTime: Date(), taskType: .reminder)
+            let actionActivity = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.startDate, complationTime: Date(), taskType: .reminder,notes: reminder.notes)
             newDay.activities.append(actionActivity)
         }
         modelContext.insert(newDay)

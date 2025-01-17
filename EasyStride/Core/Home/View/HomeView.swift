@@ -113,10 +113,6 @@ struct HomeView: View {
                 }
                 
             }
-            // Cleanup when the view disappears
-            .onDisappear {
-                // Perform necessary cleanup
-            }
             // Enforce dark mode for the view
             .preferredColorScheme(.dark)
         }
@@ -146,13 +142,13 @@ extension HomeView {
         
         switch currentDay.first?.status {
         case .checked:
-            message = homeVModel.accomplishedGoalMessages
+            message = mainVModel.accomplishedGoalMessages
         case .xmark:
-            message = homeVModel.incompleteGoalMessages
+            message = mainVModel.incompleteGoalMessages
         case .neutral:
-            message = homeVModel.partiallyAccomplishedMessages
+            message = mainVModel.partiallyAccomplishedMessages
         default:
-            message = homeVModel.headerMessage
+            message = mainVModel.headerMessage
         }
         
         return HeaderMessage(message: message)

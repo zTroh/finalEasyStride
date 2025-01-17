@@ -25,9 +25,9 @@ class EasyStride: Identifiable {
     var dayOfMonth: Int? = nil
     var activities: [ActivityEmoji] = []
     var dateMarked: Date? = nil
-    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.easyStride)  var category: CategoryModel?
+    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.easyStride)  var category: [CategoryModel]?
     
-    init(date: Date, dayOfMonth: Int?, status: Status?, actitvity: [ActivityEmoji] = [], dateMarked: Date? = nil, category: CategoryModel? = nil) {
+    init(date: Date, dayOfMonth: Int?, status: Status?, actitvity: [ActivityEmoji] = [], dateMarked: Date? = nil, category: [CategoryModel]? = nil) {
         self.id = UUID()
         self.date = date
         self.dayOfMonth = dayOfMonth
@@ -92,8 +92,8 @@ struct ActivityEmoji: Identifiable, Hashable, Codable {
     var complationTime: Date?
     var daysOfWeek: String?
     var taskType: TaskType?
-  
-    init(id: UUID, name: String, isSelected: Bool, colorHex: String, startTime: Date? = nil, complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil) {
+    var notes: String? = ""
+    init(id: UUID, name: String, isSelected: Bool, colorHex: String, startTime: Date? = nil, complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "") {
         self.id = id
         self.text = name
         self.isSelected = isSelected
@@ -102,6 +102,7 @@ struct ActivityEmoji: Identifiable, Hashable, Codable {
         self.complationTime = complationTime
         self.daysOfWeek = daysOfWeek
         self.taskType = taskType
+        self.notes = notes
     }
 }
 @Model
@@ -114,9 +115,9 @@ class ActivityTask: Identifiable {
     var daysOfWeek: String? = nil
     var taskType: TaskType? = nil
     var notes: String? = ""
-    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.activityTask)  var category: CategoryModel?
+    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.activityTask)  var category: [CategoryModel]?
     
-    init(id: UUID, name: String, colorHex: String, startTime: Date? = nil, complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "") {
+    init(id: UUID, name: String, colorHex: String, startTime: Date? = nil, complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "",category: [CategoryModel]?) {
         self.id = id
         self.text = name
         self.colorHex = colorHex
@@ -125,5 +126,6 @@ class ActivityTask: Identifiable {
         self.daysOfWeek = daysOfWeek
         self.taskType = taskType
         self.notes = notes
+        self.category = category
     }
 }

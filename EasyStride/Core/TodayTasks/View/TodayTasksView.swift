@@ -308,7 +308,8 @@ struct TodayTasksView: View {
             time: addVModal.selectedTime,
             text: addVModal.activityString,
             status: .pending,
-            colorHex: addVModal.color.toHex() ?? "#FFFFFF", category: nil
+            colorHex: addVModal.color.toHex() ?? "#FFFFFF", icon: "", category: nil,
+            notes: addVModal.notes
         )
         modelContext.insert(newReminder)
         
@@ -326,8 +327,8 @@ struct TodayTasksView: View {
             status: .pending, statusString: "pending",
             title: addVModal.activityString,
             selectedDays: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","),
-            colorHex: addVModal.color.toHex() ?? "#FFFFFF",
-            isDeleted: false
+            icon: "", colorHex: addVModal.color.toHex() ?? "#FFFFFF", category: nil,
+            notes: addVModal.notes
         )
         modelContext.insert(newRoutine)
         saveContext()
@@ -345,7 +346,8 @@ struct TodayTasksView: View {
                 colorHex: addVModal.color.toHex() ?? "#FFFFFF",
                 startTime: addVModal.selectedDate,
                 complationTime: Date(),
-                taskType: .today
+                taskType: .today,
+                notes: addVModal.notes
             )
             currentDay.activities.append(newActivity)
             
@@ -357,7 +359,8 @@ struct TodayTasksView: View {
                 colorHex: addVModal.color.toHex() ?? "#FFFFFF",
                 startTime: addVModal.selectedDate,
                 complationTime: Date(),
-                taskType: .today
+                taskType: .today,
+                notes: addVModal.notes
             ))
         }
         saveContext()
@@ -410,6 +413,7 @@ struct TodayTasksView: View {
             activity.complationTime = Date()
             activity.startTime = addVModal.selectedTime
             activity.text = addVModal.activityString
+            activity.notes = addVModal.notes
             if activity.taskType == .routine {
                 activity.daysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
                 let routine = routines.first { $0.id == activity.id }
@@ -418,6 +422,7 @@ struct TodayTasksView: View {
                     routine.colorHex = activity.colorHex
                     routine.selectedDays =  addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
                     routine.time = activity.startTime
+                    routine.notes = activity.notes
                 }
             }
             
@@ -427,6 +432,7 @@ struct TodayTasksView: View {
                     reminder.text = activity.text
                     reminder.colorHex = activity.colorHex
                     reminder.time = activity.startTime
+                    reminder.notes = activity.notes
                 }
             }
             currentDay.activities[index] = activity
@@ -444,6 +450,7 @@ struct TodayTasksView: View {
         addVModal.selectedTime = activity.startTime ?? Date()
         addVModal.editActivityID = activity.id
         addVModal.taskType = activity.taskType ?? .today
+        addVModal.notes = activity.notes ?? ""
         if activity.taskType == .routine, let daysOfWeek = activity.daysOfWeek {
             addVModal.selectedDays = Set(DayOfWeek.from(strings: daysOfWeek))
         }
@@ -458,8 +465,8 @@ struct TodayTasksView: View {
             addVModal.color = Color(hex: reminder.colorHex) ?? .gray
             addVModal.selectedDate = reminder.startDate
             addVModal.selectedTime = reminder.time ?? Date()
+            addVModal.notes = reminder.notes ?? ""
             addVModal.editReminderID = reminder.id
-            
         }
     }
     // MARK: - Edit Reminder
@@ -469,6 +476,7 @@ struct TodayTasksView: View {
             reminder.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
             reminder.startDate = addVModal.selectedDate
             reminder.time = addVModal.selectedTime
+            reminder.notes = addVModal.notes
             saveContext()
         }
         
@@ -483,21 +491,21 @@ struct TodayTasksView: View {
             addVModal.color = Color(hex: routine.colorHex) ?? .gray
             addVModal.selectedTime = routine.time ?? Date()
             addVModal.selectedDays = Set(DayOfWeek.from(strings: routine.selectedDays))
+            addVModal.notes = routine.notes ?? ""
             addVModal.editRoutineID = routine.id
+            
         }
         
     }
     // MARK: - Edit Routine
     func editSubRoutine() {
         if let routine = routines.first(where: { $0.id == addVModal.editRoutineID }) {
-            
-            
-            
             routine.startDate = addVModal.selectedDate
             routine.time = addVModal.selectedTime
             routine.selectedDays = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
             routine.text = addVModal.activityString
             routine.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
+            routine.notes = addVModal.notes
             saveContext()
         }
         

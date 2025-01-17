@@ -19,10 +19,10 @@ class ReminderDataModel: Identifiable {
     var colorHex: String = ""
     var icon: String = ""
     var isDeleted: Bool = false
-    var notes: String? = ""
-    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.reminders)  var category: CategoryModel?
+    var notes: String? = nil
+    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.reminders)  var category: [CategoryModel]?
  
-    init(id: UUID, startDate: Date, time: Date? = nil, text: String = "", status: CompletionStatus = .pending,statusString: String = "", colorHex: String = "",icon: String = "", isDeleted: Bool = false, category: CategoryModel? = nil, notes: String? = nil) {
+    init(id: UUID, startDate: Date, time: Date? = nil, text: String = "", status: CompletionStatus = .pending,statusString: String = "", colorHex: String = "",icon: String = "", isDeleted: Bool = false, category: [CategoryModel]? = nil, notes: String? = nil) {
         self.id = id
         self.startDate = startDate
         self.time = time

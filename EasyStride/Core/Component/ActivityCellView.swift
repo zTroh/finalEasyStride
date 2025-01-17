@@ -11,6 +11,7 @@ import SwiftData
 /// A reusable view representing a single activity (reminder or routine) with its details.
 struct ActivityCellView: View {
     // MARK: - Properties
+    @State private var isExpanded: Bool = false // Tracks whether the section is expanded
     /// Query for fetching reminders filtered by the current predicate.
     let reminders: [ReminderDataModel]?
 
@@ -39,56 +40,76 @@ struct ActivityCellView: View {
 
     // MARK: - Body
     var body: some View {
-        HStack {
-            // Status Indicator for non-today tasks
-            if taskType != .today {
-                StatusIndicatorView(color: indicatorColor)
-            }
-            
-            // Activity Details
-            VStack(alignment: .leading) {
-                // Main title text
-                MainTextView(title: activity.text, color: getTextColor(for: resolvedColor))
-                    .padding(.bottom, AppConstants.Spacing.small)
-
-                // Date and time for reminders
-                if taskType == .reminder {
-                    SubTextView(
-                        title: "Start: \(getMonthAndYear(from: activity.startTime ?? Date()))",
-                        color: getTextColor(for: resolvedColor)
-                    )
+            VStack(alignment: .leading){
+            HStack {
+                // Status Indicator for non-today tasks
+                if taskType != .today {
+                    StatusIndicatorView(color: indicatorColor)
                 }
-
-                // Selected days for routines
-                if taskType == .routine, let daysOfWeek = activity.daysOfWeek {
-                    SubTextView(
-                        title: formatSelectedDays(daysOfWeek.split(separator: ",").map { String($0) }),
-                        color: getTextColor(for: resolvedColor)
-                    )
-                }
-
-                // Completion time
-                SubTextView(
-                    title: "Completed: \(getMonthAndYear(from: activity.complationTime ?? Date())) - \(getTime(from: activity.complationTime ?? Date()))",
-                    color: getTextColor(for: resolvedColor)
-                )
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            
-            // Completion Checkbox for non-today tasks
-            if taskType != .today {
-                CheckBoxIconView(iconName: .complete)
-                    .checkBoxWithLottie(status: .complete, checkBoxSize: $checkBoxSize)
-                    .onTapGesture {
-                        toggleCompletion()
+                // Activity Details
+                VStack(alignment: .leading) {
+                    // Main title text
+                    VStack(alignment: .leading, spacing: 0){
+                        MainTextView(title: activity.text, color: getTextColor(for: resolvedColor))
+                        if let notes = activity.notes, !notes.isEmpty {
+                            SmallImageView(iconName: AppConstants.IconNames.textAppend, color: getTextColor(for: resolvedColor))
+                        }
                     }
+                    .padding(.bottom, AppConstants.Spacing.small)
+                    
+                    // Date and time for reminders
+                    if taskType == .reminder {
+                        SubTextView(
+                            title: "Start: \(getMonthAndYear(from: activity.startTime ?? Date()))",
+                            color: getTextColor(for: resolvedColor)
+                        )
+                    }
+                    
+                    // Selected days for routines
+                    if taskType == .routine, let daysOfWeek = activity.daysOfWeek {
+                        SubTextView(
+                            title: formatSelectedDays(daysOfWeek.split(separator: ",").map { String($0) }),
+                            color: getTextColor(for: resolvedColor)
+                        )
+                    }
+                    
+                    // Completion time
+                    SubTextView(
+                        title: "Completed: \(getMonthAndYear(from: activity.complationTime ?? Date())) - \(getTime(from: activity.complationTime ?? Date()))",
+                        color: getTextColor(for: resolvedColor)
+                    )
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                
+                // Completion Checkbox for non-today tasks
+                if taskType != .today {
+                    CheckBoxIconView(iconName: .complete)
+                        .checkBoxWithLottie(status: .complete, checkBoxSize: $checkBoxSize)
+                        .onTapGesture {
+                            toggleCompletion()
+                        }
+                }
+            }
+            .activityBackgroundWithOverlay(
+                resolvedColor: resolvedColor,
+                strokeColor: resolvedColor,
+                opacity: opacity
+            )
+            // Expanded Content
+            if let notes = activity.notes, !notes.isEmpty, isExpanded {
+                SubTextView(title: notes, color: .black)
+                    .padding()
+                    .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .activityBackgroundWithOverlay(
-            resolvedColor: resolvedColor,
-            strokeColor: resolvedColor,
-            opacity: opacity
-        )
+            .background(Color(AppConstants.Colors.notePadColor))
+            .cornerRadius(AppConstants.Sizes.cornerRadius)
+            .onTapGesture {
+                withAnimation {
+                    isExpanded.toggle()
+                }
+            }
+    
     }
     private func toggleCompletion() {
         withAnimation {

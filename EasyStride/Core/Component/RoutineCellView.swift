@@ -17,20 +17,33 @@ struct RoutineCellView: View {
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero
-
+    @State private var isExpanded: Bool = false // Tracks whether the section is expanded
     var body: some View {
-        HStack {
-            StatusIndicatorView(color: .green)
-            RoutineDetailsView(title: routine.text, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, lineLimit: lineLimit, color: color)
-            CheckBoxIconView(iconName: routine.status)
-                .checkBoxWithLottie(status: routine.status, checkBoxSize: $checkBoxSize)
-                .onTapGesture {
-                    toggleCompletion(for: routine)
-                }
+        VStack (alignment: .leading, spacing: AppConstants.Spacing.small){
+            HStack {
+                StatusIndicatorView(color: .green)
+                RoutineDetailsView(title: routine.text, note: routine.notes, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, lineLimit: lineLimit, color: color)
+                CheckBoxIconView(iconName: routine.status)
+                    .checkBoxWithLottie(status: routine.status, checkBoxSize: $checkBoxSize)
+                    .onTapGesture {
+                        toggleCompletion(for: routine)
+                    }
+            }
+            .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: opacity)
+            if let notes = routine.notes, !notes.isEmpty, isExpanded {
+                SubTextView(title: notes, color: .black)
+                    .padding([.horizontal, .bottom])
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
         }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: opacity)
+        .background(Color(AppConstants.Colors.notePadColor))
+        .cornerRadius(AppConstants.Sizes.cornerRadius)
+        .onTapGesture {
+            withAnimation {
+                isExpanded.toggle()
+            }
+        }
     }
-
     private var resolvedColor: Color {
         Color(hex: routine.colorHex) ?? .gray
     }
@@ -57,7 +70,7 @@ struct RoutineCellView: View {
                 
             } else {
                 // Add the activity to the current day's activities if marked as complete
-                let activityEmoji = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.startDate, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
+                let activityEmoji = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.startDate, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine,notes: routine.notes)
                 if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
                     currentDay.activities.append(activityEmoji)
                 }
@@ -87,7 +100,7 @@ struct RoutineCellView: View {
         if routine.status == .complete {
             // Add the routine activity as an `ActivityEmoji`
 
-            let actionActivity = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.startDate, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine)
+            let actionActivity = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.startDate, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine,notes: routine.notes)
             newDay.activities.append(actionActivity)
         }
         // Insert the new `EasyStride` into the model context

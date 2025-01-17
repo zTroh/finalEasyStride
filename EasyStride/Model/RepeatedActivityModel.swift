@@ -23,10 +23,10 @@ class RoutineDataModel: Identifiable {
     var icon: String = ""
     var colorHex: String = ""
     var isDeleted: Bool = false
-    var notes: String? = ""
-    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.routins)  var category: CategoryModel?
+    var notes: String? = nil
+    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.routins)  var category: [CategoryModel]?
  
-    init(id: UUID, startDate: Date, time: Date? = nil, status: CompletionStatus = .pending,statusString: String , title: String = "", selectedDays: String = "1",icon: String = "", colorHex: String = "", isDeleted: Bool = false, category: CategoryModel? = nil, notes: String? = nil) {
+    init(id: UUID, startDate: Date, time: Date? = nil, status: CompletionStatus = .pending,statusString: String , title: String = "", selectedDays: String = "1",icon: String = "", colorHex: String = "", isDeleted: Bool = false, category: [CategoryModel]? = nil, notes: String? = nil) {
         self.id = id
         self.startDate = startDate
         self.time = time

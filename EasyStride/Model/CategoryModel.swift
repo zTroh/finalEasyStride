@@ -14,7 +14,7 @@ class CategoryModel: Identifiable {
     var status: Status? = Status.none
     var colorHex: String = ""
     var isDeleted: Bool = false
-    var notes: String? = ""
+    var notes: String? = nil
     @Relationship(deleteRule: .nullify) var routins: [RoutineDataModel]? = nil
     @Relationship(deleteRule: .nullify) var reminders: [ReminderDataModel]? = nil
     @Relationship(deleteRule: .nullify) var easyStride: [EasyStride]? = nil
@@ -41,7 +41,7 @@ class CategoryModel: Identifiable {
         reminders: [ReminderDataModel]? = nil,
         easyStride: [EasyStride]? = nil,
         activityTask: [ActivityTask]? = nil,
-        notes: String? = ""
+        notes: String? = nil
     ) {
         self.id = id
         self.startDate = startDate

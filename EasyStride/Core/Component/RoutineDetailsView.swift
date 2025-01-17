@@ -9,6 +9,7 @@ import SwiftUI
 
 struct RoutineDetailsView: View {
     let title: String
+    let note: String?
     let status: CompletionStatus
     let selectedDays: String
     let time: Date?
@@ -17,9 +18,15 @@ struct RoutineDetailsView: View {
     var body: some View {
         VStack(alignment: .leading) {
             // Routine Title with completion status
+            VStack(alignment: .leading, spacing: 0){
             MainTextView(title: title, color: color)
                 .lineLimit(lineLimit ? 2 : nil)
                 .strikethrough(status == .complete) // Strikethrough if completed
+                if let notes = note, !notes.isEmpty {
+                    SmallImageView(iconName: AppConstants.IconNames.textAppend, color: color)
+                }
+            
+        }
                 .padding(.bottom, AppConstants.Spacing.small)
 
             // Selected Days for the routine
@@ -37,7 +44,7 @@ struct RoutineDetailsView: View {
 
 #Preview {
     RoutineDetailsView(
-        title: "Morning Exercise",                   // Example title
+        title: "Morning Exercise", note: "",                   // Example title
         status: .pending,                            // Example status
         selectedDays: "1,3,5",                       // Example selected days (e.g., Monday, Wednesday, Friday)
         time: Date()                                 // Example time (current date/time)
