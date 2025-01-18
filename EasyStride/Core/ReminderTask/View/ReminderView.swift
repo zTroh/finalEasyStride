@@ -22,7 +22,8 @@ struct ReminderView: View {
     @State private var alertOptions: [AlertTime] = AlertTime.allCases
     @State private var selectedAlert: AlertTime = .none
     @State private var addReinder = false
-
+    /// All curent day activities
+    @Query(filter: ActivityTaskModel.currentPredicate()) private var currentActivities: [ActivityTaskModel]
     var body: some View {
         ZStack {
         if reminders.isEmpty {
@@ -36,7 +37,7 @@ struct ReminderView: View {
         } else {
             List {
                 ForEach(reminders) { reminder in
-                    ReminderCellView(reminder: reminder, currentDay: currentDay.first, opacity: 9, modelContext: modelContext)
+                    ReminderCellView(reminder: reminder, currentDay: currentDay.first, opacity: 9, modelContext: modelContext, currentActivities: currentActivities)
                         .swipeActions {
                             
                             Button {

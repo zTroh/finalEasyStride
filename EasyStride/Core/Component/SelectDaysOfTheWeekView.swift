@@ -23,7 +23,7 @@ struct SelectDaysOfTheWeekView: View {
                     toggleDaySelection(day)
                 }) {
                     SmallStringButtonView(
-                        title: day.day.capitalized, // Display the name of the day
+                        title: day.shortDayNames.capitalized, // Display the name of the day
                         color: selectedDays.contains(day) ? getTextColor(for:  color) : Color.white // Highlight if selected
                     )
                     .padding(.vertical)

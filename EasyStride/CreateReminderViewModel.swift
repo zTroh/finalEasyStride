@@ -28,7 +28,7 @@ class CreateReminderViewModel {
     var groupingRoutine: GroupingOption = .time
     var typeOfActivity: ActivityType = .routine
     var editedReminder: ReminderDataModel?
-    var editeCurrentDayActivity:  ActivityEmoji?
+    var editeCurrentDayActivity:  ActivityTaskModel?
     
     var redoTimer: Timer?
     var editedRoutine: RoutineDataModel?

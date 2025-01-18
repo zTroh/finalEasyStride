@@ -23,6 +23,8 @@ struct HomeView: View {
     @Query(filter: RoutineDataModel.currentDayPredicate()) var routines: [RoutineDataModel]
     /// Tracks the currently selected day.
     @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
+    /// All curent day activities
+    @Query(filter: ActivityTaskModel.currentPredicate()) private var currentActivities: [ActivityTaskModel]
     
     /// Indicates whether the settings view is currently being shown.
     @State private var showSettingsView = false
@@ -48,9 +50,9 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 mainContent
                 HomescreenMainContentView(
-                    currentDay: currentDay,
+                    currentDay: currentDay.first,
                     reminders: reminders,
-                    routines: routines,
+                    routines: routines, currentActivities: currentActivities,
                     homeVModel: homeVModel,
                     showingInspector: $showingInspector, animationStates: $animationStates
                 )
@@ -71,7 +73,7 @@ struct HomeView: View {
             .overlay(
                 HStack {
                     if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
-                        EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, currentDay: currentDay.first, reminders: reminders, routines: routines, animationStates: $animationStates)
+                        EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, currentDay: currentDay.first, currentActivities: currentActivities, reminders: reminders, routines: routines, animationStates: $animationStates)
                             .padding()
                     }
                     Spacer()
@@ -86,7 +88,7 @@ struct HomeView: View {
             .padding(.bottom)
             // Sheet for InspectorView
             .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
-                HomescreenInspectorSheetView(homeVModel: homeVModel, currentDay: currentDay.first, activeActivityCount: (reminders.count + routines.count))
+                HomescreenInspectorSheetView(homeVModel: homeVModel,mainVModel: mainVModel, currentDay: currentDay.first,currentActivities: currentActivities)
                     .presentationDetents([.medium, .large]) // Customizable detents for sheet size
                     .presentationBackgroundInteraction(.automatic) // Allows interactions with background content
                     .presentationCompactAdaptation(.sheet) // Adapts to sheet presentation
@@ -183,17 +185,12 @@ extension HomeView {
     /// Handles the app entering the background.
     private func handleAppDidEnterBackground() {
         guard let currentDay = currentDay.first else { return }
-        if currentDay.activities.isEmpty && currentDay.activities.isEmpty && currentDay.status == Status.none {
+        if currentDay.status == Status.none {
             modelContext.delete(currentDay)
-            do {
-                try modelContext.save() // Save the changes.
-                print("Context saved successfully!") // Log success message.
-            } catch {
-                print("Failed to save context: \(error.localizedDescription)") // Log error details.
-            }
+            saveContext()
         }
     }
-
+    
     /// Saves changes to the SwiftData context.
     private func saveContext() {
         do {
@@ -232,6 +229,7 @@ fileprivate struct EditStatusToggle: View {
     var modelContext: ModelContext
     var mainVModel: MainViewModel
     let currentDay: EasyStride?
+    let currentActivities: [ActivityTaskModel]?
     let reminders: [ReminderDataModel]
     let routines: [RoutineDataModel]
     @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
@@ -264,16 +262,20 @@ fileprivate struct EditStatusToggle: View {
     /// Automatically deselects all current activities for the given day status.
     private func autoDeselecteAllCurrentActivities() {
         guard let currentDay = currentDay else { return }
-        
+        guard let currentActivities = currentActivities else { return }
         // Update routines
         routines.forEach { routine in
             routine.status = .pending
-            currentDay.activities.removeAll(where: { $0.id == routine.id })
+            if let findCurrentItem = currentActivities.first(where: {$0.id == routine.id}){
+                modelContext.delete(findCurrentItem)
+            }
         }
         // Update reminders
         reminders.forEach { reminder in
             reminder.status = .pending
-            currentDay.activities.removeAll(where: { $0.id == reminder.id })
+            if let findCurrentItem = currentActivities.first(where: {$0.id == reminder.id}){
+                modelContext.delete(findCurrentItem)
+            }
         }
         saveContext()
     }

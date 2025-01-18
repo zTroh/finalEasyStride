@@ -17,16 +17,14 @@ class CategoryModel: Identifiable {
     var notes: String? = nil
     @Relationship(deleteRule: .nullify) var routins: [RoutineDataModel]? = nil
     @Relationship(deleteRule: .nullify) var reminders: [ReminderDataModel]? = nil
-    @Relationship(deleteRule: .nullify) var easyStride: [EasyStride]? = nil
-    @Relationship(deleteRule: .nullify) var activityTask: [ActivityTask]? = nil
+    @Relationship(deleteRule: .nullify) var activityTask: [ActivityTaskModel]? = nil
 
     /// Computed property for total activity count
     var activityCount: Int {
         let routinsCount = routins?.count ?? 0
         let remindersCount = reminders?.count ?? 0
-        let easyStrideCount = easyStride?.count ?? 0
         let activityTaskCount = activityTask?.count ?? 0
-        return routinsCount + remindersCount + easyStrideCount + activityTaskCount
+        return routinsCount + remindersCount + activityTaskCount
     }
 
     init(
@@ -39,8 +37,7 @@ class CategoryModel: Identifiable {
         isDeleted: Bool = false,
         routins: [RoutineDataModel]? = nil,
         reminders: [ReminderDataModel]? = nil,
-        easyStride: [EasyStride]? = nil,
-        activityTask: [ActivityTask]? = nil,
+        activityTask: [ActivityTaskModel]? = nil,
         notes: String? = nil
     ) {
         self.id = id
@@ -52,7 +49,6 @@ class CategoryModel: Identifiable {
         self.isDeleted = isDeleted
         self.routins = routins
         self.reminders = reminders
-        self.easyStride = easyStride
         self.activityTask = activityTask
         self.notes = notes
     }

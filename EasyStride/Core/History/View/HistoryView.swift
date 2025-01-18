@@ -9,13 +9,17 @@ import SwiftUI
 import SwiftData
 
 struct HistoryView: View {
+    
+    
     @State private var historyVModel = HistoryViewModel() // ViewModel for managing home view state
     @Environment(\.modelContext) private var modelContext // Access to SwiftData context
     @Query private var easyStrides: [EasyStride]
+    @Query(filter: ActivityTaskModel.currentPredicate()) private var currentActivities: [ActivityTaskModel]
     @State private var navPage: CalendarNagivationPage = .week
     @State private var showTaskViewSheet = false
     var body: some View {
         ZStack {
+            /*
             BackgroundColor()
             VStack {
                 CalendarNavePageView(navPage: $navPage)
@@ -29,9 +33,9 @@ struct HistoryView: View {
                             
                             Spacer()
                             
+                            
+                            if historyVModel.currentMonthOffset != 0 {
                                 
-                                if historyVModel.currentMonthOffset != 0 {
-                                    
                                 Button {
                                     withAnimation {
                                         historyVModel.currentMonthOffset = 0
@@ -40,18 +44,18 @@ struct HistoryView: View {
                                     
                                 } label: {
                                     HStack {
-                                    Text("Curent")
-                                        .foregroundStyle(.black)
-                                    Image(systemName: "arrow.right.and.line.vertical.and.arrow.left")
-                                    
-                                        .padding( 5)
-                                        .background(Capsule().fill(Color.black))
-                                }
+                                        Text("Curent")
+                                            .foregroundStyle(.black)
+                                        Image(systemName: "arrow.right.and.line.vertical.and.arrow.left")
+                                        
+                                            .padding( 5)
+                                            .background(Capsule().fill(Color.black))
+                                    }
                                     .padding(5)
                                     .background(Capsule())
                                 }
                                 
-                                    .transition(.move(edge: .trailing))
+                                .transition(.move(edge: .trailing))
                             }
                             
                         }
@@ -70,6 +74,7 @@ struct HistoryView: View {
                 }
                 
             }
+             */
         }
         .overlay(
             CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
@@ -101,6 +106,7 @@ struct HistoryView: View {
         
         return weekdaySymbols[index]
     }
+    
 }
 // MARK: - InfiniteWeeklyView
 
@@ -116,6 +122,7 @@ struct InfiniteWeeklyView: View {
     @State private var currentDaySetIndex: Int = 0
     @State private var timer: Timer? = nil
     @State private var isPaused: Bool = false // Track if the auto-scrolling is paused
+    @Query private var currentActivities: [ActivityTaskModel]
     private let gridItem = Array(repeating: GridItem(.flexible()), count: 4) // Define grid layout
     
     private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1) // For non-emoji activities
@@ -124,7 +131,7 @@ struct InfiniteWeeklyView: View {
     var filterMatchingReminders: [ReminderDataModel] {
         guard let selectedDay = selectedDay else {return []}
         let calendar = Calendar.current
-
+        
         return reminder.filter { reminder in
             // Match dates
             calendar.isDate(reminder.startDate, inSameDayAs: selectedDay.date)
@@ -132,6 +139,7 @@ struct InfiniteWeeklyView: View {
     }
     var body: some View {
         GeometryReader { geometry in
+            /*
             VStack {
                 // Dynamic TabView, centered initially, moves to top when ScrollView appears
                 TabView(selection: $currentDaySetIndex) {
@@ -155,48 +163,48 @@ struct InfiniteWeeklyView: View {
                         }
                         LazyVGrid(columns: textGridItem){
                             ForEach(filterMatchingReminders){ reminder in
-//                                if !reminder.isEmoji {
-//                                    HStack(spacing: 20) {
-//                                        RoundedRectangle(cornerRadius: 10)
-//                                            .fill(.purple)
-//                                            .frame(width: 10)
-//                                            .overlay {
-//                                                RoundedRectangle(cornerRadius: 10)
-//                                                    .stroke(Color.white, lineWidth: 2)
-//                                            }
-//                                        VStack(alignment: .leading) {
-//                                            MainTextView(title: reminder.text,color: Color.white)
-//                                                .lineLimit(2)
-//                                                .strikethrough(reminder.status == .complete ? true : false)
-//                                            SubTextView(title: getMonthAndYear(from: reminder.startDate),color: Color.white)
-//                                            SubTextView(title: getTime(from: reminder.time ?? Date()),color: Color.white)
-//                                        }
-//                                        .frame(maxWidth: .infinity, alignment: .leading)
-//                                        CheckBoxIconView(iconName:  reminder.status)
-//                                            .colorMultiply(reminder.status == .complete ? Color.green : Color.white)
-//                                                .onTapGesture {
-//                                                    withAnimation {
-//                                                        complate(reminder)
-//                                                    }
-//                                                }
-//                                    }
-//                                    .padding(10)
-//                                    .background(.regularMaterial)
-//                                    .cornerRadius(10)
-//                                }
+                                //                                if !reminder.isEmoji {
+                                //                                    HStack(spacing: 20) {
+                                //                                        RoundedRectangle(cornerRadius: 10)
+                                //                                            .fill(.purple)
+                                //                                            .frame(width: 10)
+                                //                                            .overlay {
+                                //                                                RoundedRectangle(cornerRadius: 10)
+                                //                                                    .stroke(Color.white, lineWidth: 2)
+                                //                                            }
+                                //                                        VStack(alignment: .leading) {
+                                //                                            MainTextView(title: reminder.text,color: Color.white)
+                                //                                                .lineLimit(2)
+                                //                                                .strikethrough(reminder.status == .complete ? true : false)
+                                //                                            SubTextView(title: getMonthAndYear(from: reminder.startDate),color: Color.white)
+                                //                                            SubTextView(title: getTime(from: reminder.time ?? Date()),color: Color.white)
+                                //                                        }
+                                //                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                //                                        CheckBoxIconView(iconName:  reminder.status)
+                                //                                            .colorMultiply(reminder.status == .complete ? Color.green : Color.white)
+                                //                                                .onTapGesture {
+                                //                                                    withAnimation {
+                                //                                                        complate(reminder)
+                                //                                                    }
+                                //                                                }
+                                //                                    }
+                                //                                    .padding(10)
+                                //                                    .background(.regularMaterial)
+                                //                                    .cornerRadius(10)
+                                //                                }
                                 
                             }
                         }
                         .padding(.horizontal)
-//                        LazyVGrid(columns: gridItem, alignment: .leading) {
-//                            ForEach(filterMatchingReminders){ reminder in
-//                                if reminder.isEmoji {
-//                                    AddActivityCellView(activity: reminder.text, activeDelete: false, smallImage: false, clear: true)
-//                                }
-//                                
-//                            }
-//                        }
-//                        .padding([.horizontal])
+                        //                        LazyVGrid(columns: gridItem, alignment: .leading) {
+                        //                            ForEach(filterMatchingReminders){ reminder in
+                        //                                if reminder.isEmoji {
+                        //                                    AddActivityCellView(activity: reminder.text, activeDelete: false, smallImage: false, clear: true)
+                        //                                }
+                        //
+                        //                            }
+                        //                        }
+                        //                        .padding([.horizontal])
                         VStack(spacing: 20) {
                             ScalableTextView(bold: true, text: "\(selectedDay.date.formatMonthDay()) \(filterMatchingReminders.count > 0 ? "Activities" : "")", baseFontSize: 20, sizeMultiplier: 1.5, maxFontSize: 25)
                             WeeklyActivityEmojiText(secleted: selectedDay)
@@ -218,16 +226,17 @@ struct InfiniteWeeklyView: View {
                 print("newV \(newV)")
                 print("oldV \(oldV)")
             }
+            */
         }
-//        .sheet(isPresented: $displayRemider) {
-////            CreateReminderView(dismiss: $dismissCreateReminder)
-//        }
-//        .overlay(
-//            CreateAllActivitiesView(displayRemider: $displayRemider)
-//                .padding(),
-//            alignment: .bottomTrailing
-//            
-//        )
+        //        .sheet(isPresented: $displayRemider) {
+        ////            CreateReminderView(dismiss: $dismissCreateReminder)
+        //        }
+        //        .overlay(
+        //            CreateAllActivitiesView(displayRemider: $displayRemider)
+        //                .padding(),
+        //            alignment: .bottomTrailing
+        //
+        //        )
     }
     
     func complate(_ reminder: ReminderDataModel) {
@@ -382,20 +391,22 @@ struct InfiniteWeeklyView: View {
 
 // MARK: - InfiniteMonthlyView
 struct InfiniteMonthlyView: View {
-//    @Binding var selectedDay: EasyStride?
+    //    @Binding var selectedDay: EasyStride?
     @Binding var weekStart: WeekStart
     @Binding var currentMonthOffset: Int
     @State private var months: [Int] = Array(-5...5) // Optimized smaller range of months
     @Query var days: [EasyStride]
     @Query var reminder: [ReminderDataModel]
+    @Query private var routines: [RoutineDataModel]
     @State private var displayRemider = false
     @State private var displayRepeated = false
     @State private var dismissCreateReminder = false
+    @Environment(\.modelContext) private var modelContext: ModelContext
+    @Query private var currentActivities: [ActivityTaskModel]
     var body: some View {
         TabView(selection: $currentMonthOffset) {
             ForEach(months, id: \.self) { offset in
-                MonthView(monthOffset: offset, weekStart: $weekStart, days: days,reminder: reminder)
-                    .tag(offset)
+                MonthView(monthOffset: offset, weekStart: $weekStart, days: days, currentActivities: currentActivities, reminder: reminder, routines: routines)
                     .onAppear {
                         // Append more months dynamically when reaching the last month
                         if offset == months.last {
@@ -408,18 +419,18 @@ struct InfiniteMonthlyView: View {
                     }
             }
         }
-//        .overlay(
-//            CreateAllActivitiesView(displayRemider: $displayRemider)
-//                .padding(),
-//            alignment: .bottomTrailing
-//            
-//        )
-//        .sheet(isPresented: $displayRepeated) {
-//            RepeatedActivityView()
-//        }
-//        .sheet(isPresented: $displayRemider) {
-//            CreateReminderView(dismiss: $dismissCreateReminder)
-//        }
+        //        .overlay(
+        //            CreateAllActivitiesView(displayRemider: $displayRemider)
+        //                .padding(),
+        //            alignment: .bottomTrailing
+        //
+        //        )
+        //        .sheet(isPresented: $displayRepeated) {
+        //            RepeatedActivityView()
+        //        }
+        //        .sheet(isPresented: $displayRemider) {
+        //            CreateReminderView(dismiss: $dismissCreateReminder)
+        //        }
         .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
         
     }
@@ -514,13 +525,14 @@ struct WeekView: View {
                             onDayTapped()
                         }
                         
-                        if !dayModel.activities.isEmpty {
-                            onDayTapped()
-                        }
+//                        if !dayModel.activities.isEmpty {
+//                            onDayTapped()
+//                        }
                     }
                 }
             }
-        }    }
+        }
+    }
 }
 
 struct MonthView: View {
@@ -530,7 +542,9 @@ struct MonthView: View {
     @State private var selectedDay: EasyStride?
     @Binding var weekStart: WeekStart
     let days: [EasyStride]
-   let reminder: [ReminderDataModel]
+    let currentActivities: [ActivityTaskModel]
+    let reminder: [ReminderDataModel]
+    let routines: [RoutineDataModel]
     @State var vModel = AddActivityModelView()
     private let gridItem = Array(repeating: GridItem(.flexible()), count: 4) // Define grid layout
     private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1) // For non-emoji activities
@@ -540,13 +554,13 @@ struct MonthView: View {
     var filterMatchingReminders: [ReminderDataModel] {
         guard let selectedDay = selectedDay else {return []}
         let calendar = Calendar.current
-
+        
         return reminder.filter { reminder in
             // Match dates
             calendar.isDate(reminder.startDate, inSameDayAs: selectedDay.date)
         }
     }
-
+    
     
     var daysInMonth: [EasyStride] {
         let calendar = Calendar.current
@@ -586,7 +600,7 @@ struct MonthView: View {
             }
             .padding(.horizontal)
             ZStack {
-                if (orderedList.isEmpty && filterMatchingReminders.isEmpty ){
+                if (filterList.isEmpty && filterMatchingReminders.isEmpty ){
                     Spacer()
                     ContentUnavailableView(" No activities", systemImage: "tray.and.arrow.down.fill", description: Text(""))
                 } else {
@@ -610,104 +624,104 @@ struct MonthView: View {
                                             )
                                         LazyVGrid(columns: textGridItem) {
                                             ForEach(filterMatchingReminders){ reminder in
-//                                                if !reminder.isEmoji {
-//                                                    HStack(spacing: 20) {
-//                                                        RoundedRectangle(cornerRadius: 10)
-//                                                            .fill(.purple)
-//                                                            .frame(width: 10)
-//                                                            .overlay {
-//                                                                RoundedRectangle(cornerRadius: 10)
-//                                                                    .stroke(Color.white, lineWidth: 2)
-//                                                            }
-//                                                        VStack(alignment: .leading) {
-//                                                            MainTextView(title: reminder.text,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-//                                                                .lineLimit(2)
-//                                                                .strikethrough(reminder.status == .complete ? true : false)
-//                                                            SubTextView(title: getMonthAndYear(from: reminder.startDate),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-//                                                            SubTextView(title: getTime(from: reminder.time ?? Date()),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-//                                                        }
-//                                                        .frame(maxWidth: .infinity, alignment: .leading)
-//                                                        CheckBoxIconView(iconName:  reminder.status)
-//                                                                .colorMultiply(reminder.status == .complete ? getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray) : Color.gray)
-//                                                                .onTapGesture {
-//                                                                    withAnimation {
-//                                                                        complate(reminder)
-//                                                                    }
-//                                                                }
-//                                                    }
-//                                                    .padding(12)
-//                                                    .background(Color(hex: reminder.colorHex) ?? randomColor)
-//                                                    .cornerRadius(10)
-//                                                    .onAppear {
-//                                                        randomColor = Color.random
-//                                                    }
-//                                                }
+                                                //                                                if !reminder.isEmoji {
+                                                //                                                    HStack(spacing: 20) {
+                                                //                                                        RoundedRectangle(cornerRadius: 10)
+                                                //                                                            .fill(.purple)
+                                                //                                                            .frame(width: 10)
+                                                //                                                            .overlay {
+                                                //                                                                RoundedRectangle(cornerRadius: 10)
+                                                //                                                                    .stroke(Color.white, lineWidth: 2)
+                                                //                                                            }
+                                                //                                                        VStack(alignment: .leading) {
+                                                //                                                            MainTextView(title: reminder.text,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+                                                //                                                                .lineLimit(2)
+                                                //                                                                .strikethrough(reminder.status == .complete ? true : false)
+                                                //                                                            SubTextView(title: getMonthAndYear(from: reminder.startDate),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+                                                //                                                            SubTextView(title: getTime(from: reminder.time ?? Date()),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
+                                                //                                                        }
+                                                //                                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                                //                                                        CheckBoxIconView(iconName:  reminder.status)
+                                                //                                                                .colorMultiply(reminder.status == .complete ? getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray) : Color.gray)
+                                                //                                                                .onTapGesture {
+                                                //                                                                    withAnimation {
+                                                //                                                                        complate(reminder)
+                                                //                                                                    }
+                                                //                                                                }
+                                                //                                                    }
+                                                //                                                    .padding(12)
+                                                //                                                    .background(Color(hex: reminder.colorHex) ?? randomColor)
+                                                //                                                    .cornerRadius(10)
+                                                //                                                    .onAppear {
+                                                //                                                        randomColor = Color.random
+                                                //                                                    }
+                                                //                                                }
                                                 
                                             }
                                         }
                                         .padding(.horizontal)
                                         .padding(.vertical, 10)
                                         .frame(maxWidth: .infinity)
-//                                        LazyVGrid(columns: gridItem, alignment: .leading) {
-//                                            ForEach(filterMatchingReminders){ reminder in
-//                                                if reminder.isEmoji {
-//                                                    AddActivityCellView(activity: reminder.activities, activeDelete: false, smallImage: true, clear: false)
-//                                                }
-//                                                
-//                                            }
-//                                        }
-//                                        .padding([.horizontal])
-//                                        .frame(maxWidth: .infinity)
+                                        //                                        LazyVGrid(columns: gridItem, alignment: .leading) {
+                                        //                                            ForEach(filterMatchingReminders){ reminder in
+                                        //                                                if reminder.isEmoji {
+                                        //                                                    AddActivityCellView(activity: reminder.activities, activeDelete: false, smallImage: true, clear: false)
+                                        //                                                }
+                                        //
+                                        //                                            }
+                                        //                                        }
+                                        //                                        .padding([.horizontal])
+                                        //                                        .frame(maxWidth: .infinity)
                                     }
                                     .padding(.bottom)
                                 }
-                                if !(selectedDay?.activities.isEmpty)! {
-                                    VStack {
-                                        SubHeaderTitleView(title:(selectedDay?.date.monthDayString())!)
-//                                        Text((selectedDay?.date.monthDayString())!)
-                                            .padding()
-                                            .frame(maxWidth: .infinity)
-                                            .background(.thinMaterial)
-                                            .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
-                                            .overlay(
-                                                // Inner shadow effect
-                                                RoundedRectangle(cornerRadius: 0)
-                                                    .stroke(Color.clear, lineWidth: 4)
-                                                    .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
-                                                    .clipShape(RoundedRectangle(cornerRadius: 0))
-                                                    .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
-                                            )
-                                        LazyVGrid(columns: textGridItem) {
-                                            ForEach(selectedDay!.activities){ activity in
-                                                MainTextView(title:activity.text,color: getTextColor(for: Color(hex: activity.colorHex) ?? randomColor))
-                                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                                    .padding()
-                                                    .background(Color(hex: activity.colorHex) ?? randomColor)
-                                                    .cornerRadius(10)
-                                                    .onAppear {
-                                                        randomColor = Color.random
-                                                    }
-                                                
-                                                
-                                            }
-                                            .padding(.horizontal)
-                                        }.frame(maxWidth: .infinity)
-//                                        LazyVGrid(columns: gridItem, alignment: .leading) {
-//                                            ForEach(selectedDay!.activitiesEmoji){ activity in
+//                                if !(selectedDay?.activities.isEmpty)! {
+//                                    VStack {
+//                                        SubHeaderTitleView(title:(selectedDay?.date.monthDayString())!)
+//                                        //                                        Text((selectedDay?.date.monthDayString())!)
+//                                            .padding()
+//                                            .frame(maxWidth: .infinity)
+//                                            .background(.thinMaterial)
+//                                            .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
+//                                            .overlay(
+//                                                // Inner shadow effect
+//                                                RoundedRectangle(cornerRadius: 0)
+//                                                    .stroke(Color.clear, lineWidth: 4)
+//                                                    .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
+//                                                    .clipShape(RoundedRectangle(cornerRadius: 0))
+//                                                    .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
+//                                            )
+//                                        LazyVGrid(columns: textGridItem) {
+//                                            ForEach(selectedDay!.activities){ activity in
+//                                                MainTextView(title:activity.text,color: getTextColor(for: Color(hex: activity.colorHex) ?? randomColor))
+//                                                    .frame(maxWidth: .infinity, alignment: .leading)
+//                                                    .padding()
+//                                                    .background(Color(hex: activity.colorHex) ?? randomColor)
+//                                                    .cornerRadius(10)
+//                                                    .onAppear {
+//                                                        randomColor = Color.random
+//                                                    }
 //                                                
-//                                                AddActivityCellView(activity: activity, activeDelete: false, smallImage: true, clear: false)
 //                                                
 //                                            }
-//                                        }.padding(.horizontal)
-//                                            .frame(maxWidth: .infinity)
-                                    }
-                                }
+//                                            .padding(.horizontal)
+//                                        }.frame(maxWidth: .infinity)
+//                                        //                                        LazyVGrid(columns: gridItem, alignment: .leading) {
+//                                        //                                            ForEach(selectedDay!.activitiesEmoji){ activity in
+//                                        //
+//                                        //                                                AddActivityCellView(activity: activity, activeDelete: false, smallImage: true, clear: false)
+//                                        //
+//                                        //                                            }
+//                                        //                                        }.padding(.horizontal)
+//                                        //                                            .frame(maxWidth: .infinity)
+//                                    }
+//                                }
                                 
                                 
                             } else {
-                                ForEach(orderedList, id: \.key) { section in
+                                ForEach(filterList, id: \.self) { activity in
                                     VStack(alignment: .leading, spacing: 10) {
-                                        SubHeaderTitleView(title:section.key.monthDayString())
+                                        SubHeaderTitleView(title:activity.startTime.monthDayString())
                                             .padding()
                                             .frame(maxWidth: .infinity)
                                             .background(.thinMaterial)
@@ -721,12 +735,8 @@ struct MonthView: View {
                                                     .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
                                             )
                                         VStack(spacing: 15) {
-                                            MonthlyActivityTextList(section: section)
+                                            MonthlyActivityTextList(currentActivities: filterList, reminders: reminder, routines: routines, currentDay: nil, modelContext: modelContext)
                                                 .padding(.horizontal)
-                                            // Emoji activities grid
-                                            MonthlyActivityList(section: section)
-                                                .padding(.horizontal)
-                                                .frame(maxWidth: .infinity)
                                         }
                                     }
                                     .padding(.bottom)
@@ -735,7 +745,7 @@ struct MonthView: View {
                             
                         }
                     }
-                
+                    
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -746,9 +756,9 @@ struct MonthView: View {
             .cornerRadius(25, corners: [.topLeft, .topRight])
             
         }
-
-
-       
+        
+        
+        
     }
     func complate(_ reminder: ReminderDataModel) {
         if reminder.status == .complete {
@@ -771,24 +781,24 @@ struct MonthView: View {
     }
     
     // Filter activities for the month the user is currently viewing based on the current month offset
-    private var filterList: [EasyStride] {
+    private var filterList: [ActivityTaskModel] {
         let currentDisplayedMonth = historyVModel.getStartOfMonth(monthOffset: monthOffset)
-        return days.filter { ($0.date.isSameMonthAndYear(as: currentDisplayedMonth)  && (!$0.activities.isEmpty))}
+        return currentActivities.filter { $0.startTime.isSameMonthAndYear(as: currentDisplayedMonth)}
     }
-  
+    
     // Group the filtered activities by the full Date (instead of dayOfMonth)
-    private var orderedList: [(key: Date, value: [EasyStride])] {
-        let groupedByDate: [Date: [EasyStride]] = Dictionary(grouping: filterList, by: { $0.date })
-
-
-        return  groupedByDate.sorted(by: { $0.key > $1.key })
-    }
-
-//    // Helper function to group EasyStride objects by dayOfMonth
-//       private func groupedByDayOfMonth() -> [(key: Int, value: [EasyStride])] {
-//           let grouped = Dictionary(grouping: filterList) { $0.dayOfMonth ?? 0 }
-//           return grouped.sorted { $0.key < $1.key } // Sort by dayOfMonth
-//       }
+//    private var orderedList: [(key: Date, value: [EasyStride])] {
+//        let groupedByDate: [Date: [EasyStride]] = Dictionary(grouping: filterList, by: { $0.date })
+//        
+//        
+//        return  groupedByDate.sorted(by: { $0.key > $1.key })
+//    }
+    
+    //    // Helper function to group EasyStride objects by dayOfMonth
+    //       private func groupedByDayOfMonth() -> [(key: Int, value: [EasyStride])] {
+    //           let grouped = Dictionary(grouping: filterList) { $0.dayOfMonth ?? 0 }
+    //           return grouped.sorted { $0.key < $1.key } // Sort by dayOfMonth
+    //       }
     // Helper function to get the start of the current month
     func startOfCurrentMonth() -> Date {
         let calendar = Calendar.current
@@ -808,49 +818,22 @@ struct MonthView: View {
     }
 }
 
-fileprivate struct MonthlyActivityList: View {
-    var section: (key: Date, value: [EasyStride])
-    @State var vModel = AddActivityModelView()
-    private let gridItem = Array(repeating: GridItem(.flexible()), count: 4) // Define grid layout
-    var body: some View {
-        // Emoji activities grid
-        LazyVGrid(columns: gridItem, alignment: .leading) {
-            ForEach(section.value) { item in
-//                ForEach(filerList(for: item)) { activity in
-//                    AddActivityCellView(activity: activity, activeDelete: false, smallImage: true, clear: false)
-//                }
-            }
-        }
-        .frame(maxWidth: .infinity)
-    }
-//    private func filerList(for item:EasyStride) ->[ActivityEmoji] {
-//        item.activitiesEmoji
-//    }
-}
 fileprivate struct MonthlyActivityTextList: View {
-    var section: (key: Date, value: [EasyStride])
-    @State var vModel = AddActivityModelView()
-    private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1) // For non-emoji activities
-    @State private var randomColor = Color.clear
+    let currentActivities: [ActivityTaskModel]
+    let reminders: [ReminderDataModel]?
+    let routines: [RoutineDataModel]?
+    let currentDay: EasyStride?
+    var modelContext: ModelContext
+    
+    private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1)
     var body: some View {
         LazyVGrid(columns: textGridItem) {
-            ForEach(section.value) { item in
-                ForEach(filerList(for: item)) { activity in
-                    MainTextView(title: activity.text,color: getTextColor(for: Color(hex: activity.colorHex) ?? randomColor))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding()
-                        .background(Color(hex: activity.colorHex) ?? randomColor)
-                        .cornerRadius(10)
-                        .onAppear {
-                            randomColor = Color.random
-                        }
+                ForEach(currentActivities) { activity in
+                    ActivityCellView(reminders: reminders, routines: routines, activity: activity, currentActivities: currentActivities, modelContext: modelContext, taskType: activity.taskType ?? .today, currentDay: currentDay, opacity: 9)
                 }
-            }
+            
         }
         .frame(maxWidth: .infinity)
-    }
-    private func filerList(for item:EasyStride) ->[ActivityEmoji] {
-        item.activities
     }
 }
 fileprivate struct BackToCurrentMonthButton:View {
@@ -889,13 +872,13 @@ fileprivate struct WeeklyActivityEmojiText: View {
     var body: some View {
         LazyVGrid(columns: gridItem) {
             // Only show non-emoji activities for the selected day
-//            ForEach(secleted?.activities.filter { !vModel.isEmoji($0.name) } ?? [], id: \.self) { activity in
-//                MainTextView(title: activity.name)
-//                    .padding()
-//                    .frame(maxWidth: .infinity, alignment: .leading)
-//                    .background(.regularMaterial)
-//                    .cornerRadius(10)
-//            }
+            //            ForEach(secleted?.activities.filter { !vModel.isEmoji($0.name) } ?? [], id: \.self) { activity in
+            //                MainTextView(title: activity.name)
+            //                    .padding()
+            //                    .frame(maxWidth: .infinity, alignment: .leading)
+            //                    .background(.regularMaterial)
+            //                    .cornerRadius(10)
+            //            }
         }
         .padding(.horizontal)
     }
@@ -912,9 +895,9 @@ fileprivate struct WeeklyListItem: View {
     var body: some View {
         LazyVGrid(columns: gridItem) {
             // Only show activities for the selected day
-//            ForEach(selectedDayActivities?.activitiesEmoji ?? []) { activity in
-//                AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
-//            }
+            //            ForEach(selectedDayActivities?.activitiesEmoji ?? []) { activity in
+            //                AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
+            //            }
         }
     }
     

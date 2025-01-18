@@ -14,33 +14,33 @@ struct ActivityCellView: View {
     @State private var isExpanded: Bool = false // Tracks whether the section is expanded
     /// Query for fetching reminders filtered by the current predicate.
     let reminders: [ReminderDataModel]?
-
+    
     /// Query for fetching routines filtered by the current day's predicate.
     let routines: [RoutineDataModel]?
     /// Access to the main view model for global state and actions.
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
-
+    
     /// The activity data model being displayed.
-    let activity: ActivityEmoji
-
+    let activity: ActivityTaskModel
+    let currentActivities: [ActivityTaskModel]
     /// The SwiftData model context for saving or modifying data.
     var modelContext: ModelContext
-
+    
     /// Specifies the type of task (e.g., `today`, `reminder`, or `routine`).
     var taskType: TaskType
-
+    
     /// Tracks the size of the checkbox view for animations.
     @State private var checkBoxSize: CGSize = .zero
-
+    
     /// Represents the current day's activities, if available.
     let currentDay: EasyStride?
-
+    
     /// Sets the opacity for the activity's background overlay.
     var opacity: Double = AppConstants.OpacityTests.background
-
+    
     // MARK: - Body
     var body: some View {
-            VStack(alignment: .leading){
+        VStack(alignment: .leading){
             HStack {
                 // Status Indicator for non-today tasks
                 if taskType != .today {
@@ -60,7 +60,7 @@ struct ActivityCellView: View {
                     // Date and time for reminders
                     if taskType == .reminder {
                         SubTextView(
-                            title: "Start: \(getMonthAndYear(from: activity.startTime ?? Date()))",
+                            title: "Start: \(getMonthAndYear(from: activity.startTime))",
                             color: getTextColor(for: resolvedColor)
                         )
                     }
@@ -102,14 +102,14 @@ struct ActivityCellView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-            .background(Color(AppConstants.Colors.notePadColor))
-            .cornerRadius(AppConstants.Sizes.cornerRadius)
-            .onTapGesture {
-                withAnimation {
-                    isExpanded.toggle()
-                }
+        .background(Color(AppConstants.Colors.notePadColor))
+        .cornerRadius(AppConstants.Sizes.cornerRadius)
+        .onTapGesture {
+            withAnimation {
+                isExpanded.toggle()
             }
-    
+        }
+        
     }
     private func toggleCompletion() {
         withAnimation {
@@ -129,12 +129,14 @@ struct ActivityCellView: View {
                 newRoutine.status = .pending
             }
         }
-        currentDay?.activities.removeAll { $0.id == activity.id }
+        if let currentActivities = currentActivities.first(where: { $0.id == activity.id }) {
+            modelContext.delete(currentActivities)
+        }
         currentDay?.status = updateCurrentDayIfNeeded()
     }
     private func updateCurrentDayIfNeeded() -> Status {
-            mainVModel.decrementLiveComplatedActivitySize()
-            return mainVModel.liveComplatedActivitySize == 0 ? .none : .neutral
+        mainVModel.decrementLiveComplatedActivitySize()
+        return mainVModel.liveComplatedActivitySize == 0 ? .none : .neutral
     }
     // Save the context after any changes
     private func saveContext() {
@@ -146,7 +148,7 @@ struct ActivityCellView: View {
         }
     }
     // MARK: - Helpers
-
+    
     /// Determines the appropriate color for the status indicator based on the task type.
     private var indicatorColor: Color {
         switch taskType {
@@ -158,7 +160,7 @@ struct ActivityCellView: View {
             return .clear
         }
     }
-
+    
     /// Resolves the activity's color based on its `colorHex` value.
     private var resolvedColor: Color {
         Color(hex: activity.colorHex) ?? .gray

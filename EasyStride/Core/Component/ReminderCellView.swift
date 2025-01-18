@@ -16,6 +16,7 @@ struct ReminderCellView: View {
     var lineLimit: Bool = false
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     var modelContext: ModelContext
+    let currentActivities: [ActivityTaskModel]
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
     @State private var isExpanded: Bool = false // Tracks whether the section is expanded
     var body: some View {
@@ -60,43 +61,39 @@ struct ReminderCellView: View {
 
     private func updateOrCreateCurrentDay(for reminder: ReminderDataModel) {
         // Ensure the current day exists
-        if let currentDay = currentDay {
-            // Handle case when the repeated activity is marked as pending
-            if reminder.status == .pending {
-                // Remove the activity from the current day's activities
-                currentDay.activities.removeAll { $0.id == reminder.id }
+        if reminder.status == .pending {
+            if let currentActivities = currentActivities.first(where: { $0.id == reminder.id }) {
+                modelContext.delete(currentActivities)
+            }
+            if let currentDay = currentDay {
                 currentDay.status = updateCurrentDayIfNeeded(with: .pending)
-                
-            } else {
-                // Add the activity to the current day's activities if marked as complete
-                let activityEmoji = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.startDate, complationTime: Date(), taskType: .reminder,notes: reminder.notes)
-                if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
-                    currentDay.activities.append(activityEmoji)
-                }
-                // Update the status of the current day if needed
-                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
-                
             }
         } else {
-            // Handle case when there is no `currentDay`
-            createNewCurrentDay(with: reminder)
+            let newActivity = ActivityTaskModel(id: reminder.id, name: reminder.text, colorHex: reminder.colorHex, startTime: reminder.time ?? Date(), complationTime: Date(), taskType: .reminder,notes: reminder.notes,category: reminder.category)
+            modelContext.insert(newActivity)
+            if let currentDay = currentDay {
+                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
+            } else {
+                createNewCurrentDay(with: reminder.status)
+            }
         }
+
     }
 
-    private func createNewCurrentDay(with reminder: ReminderDataModel) {
+    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func createNewCurrentDay(with status: CompletionStatus) {
+        // Get the current date
         let currentDate = Date()
+        
+        // Create a new `EasyStride` instance
         let newDay = EasyStride(
             date: currentDate,
             dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: updateCurrentDayIfNeeded(with: reminder.status),
+            status: updateCurrentDayIfNeeded(with: status),
             dateMarked: currentDate
         )
-        if reminder.status == .complete {
-            // Add the routine activity as an `ActivityEmoji`
-
-            let actionActivity = ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.startDate, complationTime: Date(), taskType: .reminder,notes: reminder.notes)
-            newDay.activities.append(actionActivity)
-        }
+        // Insert the new `EasyStride` into the model context
         modelContext.insert(newDay)
     }
 

@@ -8,13 +8,14 @@ import UIKit
 /// A view to display repeated and reminder activities in a scrollable, draggable interface.
 struct DisplayBothRepeatAndReminderActivityView: View {
     // MARK: - Properties
-    var homeVModel: HomeViewModel
     let riminders: [ReminderDataModel]
     let routines: [RoutineDataModel]
     let currentDay: EasyStride?
-    var mainVModel: MainViewModel
+    let currentActivities: [ActivityTaskModel]
+    @Binding var selectedReminder: ReminderDataModel?
+    @Binding var selectedRoutine: RoutineDataModel?
+//    var mainVModel: MainViewModel
     @Binding var showingInspector: Bool
-    @Environment(\.modelContext) private  var modelContext: ModelContext
 
     // MARK: - Body
     var body: some View {
@@ -24,10 +25,10 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                     // Render Reminder Items
                     if !riminders.isEmpty {
                         ForEach(riminders) { reminder in
-                            DisplayReminderCellView(reminder: reminder, currentDay: currentDay, modelContext: modelContext)
+                            DisplayReminderCellView(currentActivities: currentActivities, reminder: reminder, currentDay: currentDay)
                                 .onTapGesture {
                                     triggerVibration(for: .impactOccurred)
-                                    homeVModel.selectedReminder = reminder
+                                    selectedReminder = reminder
                                     showingInspector.toggle()
                                 }
                             
@@ -36,10 +37,10 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                     // Render Routine Items
                     if !routines.isEmpty {
                         ForEach(routines) { routine in
-                            DisplayRoutineCellView(routine: routine, currentDay: currentDay, modelContext: modelContext)
+                            DisplayRoutineCellView(currentActivities: currentActivities, routine: routine, currentDay: currentDay)
                                 .onTapGesture {
                                     triggerVibration(for: .impactOccurred)
-                                    homeVModel.selectedRoutine = routine
+                                    selectedRoutine = routine
                                     showingInspector.toggle()
                                 }
                         }

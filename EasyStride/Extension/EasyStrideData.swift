@@ -39,6 +39,19 @@ extension EasyStride {
         }
     }
 }
+extension ActivityTaskModel {
+    /// Predicate to filter `EasyStride` items for the current day.
+    static func currentPredicate() -> Predicate<ActivityTaskModel> {
+        // Get the start and end of the current day.
+        let startOfDay = Calendar.current.startOfDay(for: Date.now)
+        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+
+        return #Predicate<ActivityTaskModel> { item in
+            // Include items with a date between the start and end of the current day.
+            item.startTime >= startOfDay && item.startTime <= endOfDay
+        }
+    }
+}
 
 // MARK: - ReminderDataModel Predicates
 extension ReminderDataModel {

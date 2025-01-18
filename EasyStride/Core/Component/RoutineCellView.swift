@@ -16,6 +16,7 @@ struct RoutineCellView: View {
     var lineLimit: Bool = false
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     var modelContext: ModelContext
+    let currentActivities: [ActivityTaskModel]
     @State private var checkBoxSize: CGSize = .zero
     @State private var isExpanded: Bool = false // Tracks whether the section is expanded
     var body: some View {
@@ -61,32 +62,27 @@ struct RoutineCellView: View {
     /// - Parameter repeated: The `RoutineDataModel` representing the routine activity.
     private func updateOrCreateCurrentDay(for routine: RoutineDataModel) {
         // Ensure the current day exists
-        if let currentDay = currentDay {
-            // Handle case when the repeated activity is marked as pending
-            if routine.status == .pending {
-                // Remove the activity from the current day's activities
-                currentDay.activities.removeAll { $0.id == routine.id }
+        if routine.status == .pending {
+            if let currentActivities = currentActivities.first(where: { $0.id == routine.id }) {
+                modelContext.delete(currentActivities)
+            }
+            if let currentDay = currentDay {
                 currentDay.status = updateCurrentDayIfNeeded(with: .pending)
-                
-            } else {
-                // Add the activity to the current day's activities if marked as complete
-                let activityEmoji = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.startDate, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine,notes: routine.notes)
-                if !currentDay.activities.contains(where: { $0.id == activityEmoji.id }) {
-                    currentDay.activities.append(activityEmoji)
-                }
-                // Update the status of the current day if needed
-                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
-                
             }
         } else {
-            // Handle case when there is no `currentDay`
-            createNewCurrentDay(with: routine)
+            let newActivity = ActivityTaskModel(id: routine.id, name: routine.text, colorHex: routine.colorHex, startTime: routine.time ?? Date(), complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine,notes: routine.notes,category: routine.category)
+            modelContext.insert(newActivity)
+            if let currentDay = currentDay {
+                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
+            } else {
+                createNewCurrentDay(with: routine.status)
+            }
         }
     }
 
-    /// Creates a new `EasyStride` instance for the current day with the given routine activity.
-    /// - Parameter routine: The `RoutineDataModel` representing the repeated activity.
-    private func createNewCurrentDay(with routine: RoutineDataModel) {
+    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func createNewCurrentDay(with status: CompletionStatus) {
         // Get the current date
         let currentDate = Date()
         
@@ -94,15 +90,9 @@ struct RoutineCellView: View {
         let newDay = EasyStride(
             date: currentDate,
             dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: updateCurrentDayIfNeeded(with: routine.status),
+            status: updateCurrentDayIfNeeded(with: status),
             dateMarked: currentDate
         )
-        if routine.status == .complete {
-            // Add the routine activity as an `ActivityEmoji`
-
-            let actionActivity = ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.startDate, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine,notes: routine.notes)
-            newDay.activities.append(actionActivity)
-        }
         // Insert the new `EasyStride` into the model context
         modelContext.insert(newDay)
     }

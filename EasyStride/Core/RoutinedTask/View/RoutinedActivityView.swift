@@ -20,7 +20,8 @@ struct RoutinedActivityView: View {
     @State private var alertOptions: [AlertTime] = AlertTime.allCases
     @State private var selectedAlert: AlertTime = .none
     @State private var addRoutine = false
-
+    /// All curent day activities
+    @Query(filter: ActivityTaskModel.currentPredicate()) private var currentActivities: [ActivityTaskModel]
     var body: some View {
         ZStack {
             if routines.isEmpty {
@@ -34,7 +35,7 @@ struct RoutinedActivityView: View {
             } else {
                 List {
                     ForEach(routines) { routine in
-                        RoutineCellView(routine: routine, currentDay: currentDay.first, opacity: 9, modelContext: modelContext)
+                        RoutineCellView(routine: routine, currentDay: currentDay.first, opacity: 9, modelContext: modelContext, currentActivities: currentActivities)
                             .swipeActions {
                                 
                                 Button {

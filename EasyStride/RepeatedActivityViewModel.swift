@@ -8,8 +8,6 @@
 import SwiftUI
 @Observable
 class RepeatedActivityViewModel {
-    var activities: [RoutineDataModel] = []
-       var newActivity: ActivityEmoji?
     var selectedDays: Set<DayOfWeek> = [] // Holds selected days of the week
         var title: String = ""
         var emoji: String = ""

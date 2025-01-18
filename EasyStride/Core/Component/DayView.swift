@@ -12,6 +12,7 @@ struct MonthlyDayView: View {
     // MARK: - Body
     var body: some View {
         Button {
+            /*
             selected.toggle()
             if (day.activities.isEmpty){
                 if (activities.first(where:{ $0.startDate.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
@@ -26,7 +27,7 @@ struct MonthlyDayView: View {
                     selectedDay = day
                 }
             }
-
+            */
         } label: {
             dayContent
         }
@@ -92,10 +93,12 @@ struct WeekDayView: View {
     var body: some View {
 
             Button {
+                /*
                 if day.activities.isEmpty {
                     selected.toggle()
                 }
                 onDayTapped()
+                */
             } label: {
                 VStack() {
                     dayOfWeekShort

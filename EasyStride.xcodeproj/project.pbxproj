@@ -7,9 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		DAB8A9DD2D3A2EB4003D111C /* SmallImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB8A9DC2D3A2EB4003D111C /* SmallImageView.swift */; };
-		DAB8A9DF2D3A3381003D111C /* DisplayRoutineCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB8A9DE2D3A3381003D111C /* DisplayRoutineCellView.swift */; };
-		DAB8A9E12D3A363B003D111C /* DisplayReminderCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB8A9E02D3A363B003D111C /* DisplayReminderCellView.swift */; };
 		DAC7B33B2D1D530300548C54 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = DAC7B33A2D1D530300548C54 /* Lottie */; };
 		DAC7B33E2D1D53FB00548C54 /* MCEmojiPicker in Frameworks */ = {isa = PBXBuildFile; productRef = DAC7B33D2D1D53FB00548C54 /* MCEmojiPicker */; };
 /* End PBXBuildFile section */
@@ -35,9 +32,6 @@
 		8BC6AE642C9E6662004247AF /* EasyStride.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EasyStride.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC6AE742C9E6666004247AF /* EasyStrideTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC6AE7E2C9E6666004247AF /* EasyStrideUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		DAB8A9DC2D3A2EB4003D111C /* SmallImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmallImageView.swift; sourceTree = "<group>"; };
-		DAB8A9DE2D3A3381003D111C /* DisplayRoutineCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayRoutineCellView.swift; sourceTree = "<group>"; };
-		DAB8A9E02D3A363B003D111C /* DisplayReminderCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayReminderCellView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -101,9 +95,6 @@
 		8BC6AE5B2C9E6662004247AF = {
 			isa = PBXGroup;
 			children = (
-				DAB8A9DE2D3A3381003D111C /* DisplayRoutineCellView.swift */,
-				DAB8A9E02D3A363B003D111C /* DisplayReminderCellView.swift */,
-				DAB8A9DC2D3A2EB4003D111C /* SmallImageView.swift */,
 				8BC6AE662C9E6662004247AF /* EasyStride */,
 				8BC6AE772C9E6666004247AF /* EasyStrideTests */,
 				8BC6AE812C9E6666004247AF /* EasyStrideUITests */,
@@ -272,9 +263,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DAB8A9DD2D3A2EB4003D111C /* SmallImageView.swift in Sources */,
-				DAB8A9DF2D3A3381003D111C /* DisplayRoutineCellView.swift in Sources */,
-				DAB8A9E12D3A363B003D111C /* DisplayReminderCellView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
