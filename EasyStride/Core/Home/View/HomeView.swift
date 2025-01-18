@@ -261,7 +261,6 @@ fileprivate struct EditStatusToggle: View {
     }
     /// Automatically deselects all current activities for the given day status.
     private func autoDeselecteAllCurrentActivities() {
-        guard let currentDay = currentDay else { return }
         guard let currentActivities = currentActivities else { return }
         // Update routines
         routines.forEach { routine in

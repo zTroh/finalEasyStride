@@ -72,6 +72,13 @@ func getMonthAndYear(from date: Date) -> String {
      }
 
 }
+/// Checks if the first date is older than the current date.
+ /// - Parameters:
+ ///   - firstDate: The date to be checked.
+ ///   - currentDate: The current date for comparison.
+private func isDateOder(firstDate: Date, currentDate: Date) -> Bool {
+    firstDate < Calendar.current.startOfDay(for: currentDate)
+ }
 
 func seccesVibration(){
     let generator = UISelectionFeedbackGenerator()

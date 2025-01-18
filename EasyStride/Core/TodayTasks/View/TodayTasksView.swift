@@ -284,8 +284,8 @@ struct TodayTasksView: View {
         addVModal.editActivityID = nil
         addVModal.editRoutineID = nil
         addVModal.editReminderID = nil
-        showAlert = false
         addVModal.activityString = ""
+        showAlert = false
         addActivity = false
     }
     private func resetInputItem() {
@@ -302,19 +302,19 @@ struct TodayTasksView: View {
     // MARK: - Add or Update Reminder
     func addReminder() {
         guard !addVModal.activityString.isEmpty else { return }
-        mainVModel.incrementLiveActivitySize()
-        let newReminder = ReminderDataModel(
-            id: UUID(),
-            startDate: addVModal.selectedDate,
-            time: addVModal.selectedTime,
-            text: addVModal.activityString,
-            status: .pending,
-            colorHex: addVModal.color.toHex() ?? "#FFFFFF", icon: "", category: nil,
-            notes: addVModal.notes
-        )
-        modelContext.insert(newReminder)
-        
-        saveContext()
+        let startOfDay = Calendar.current.startOfDay(for: Date())
+            mainVModel.incrementLiveActivitySize()
+            let newReminder = ReminderDataModel(
+                id: UUID(),
+                startDate: addVModal.selectedDate,
+                time: addVModal.selectedTime,
+                text: addVModal.activityString,
+                status: .pending,
+                colorHex: addVModal.color.toHex() ?? "#FFFFFF", icon: "", category: nil,
+                notes: addVModal.notes
+            )
+            modelContext.insert(newReminder)
+            saveContext()
     }
     
     // MARK: - Add or Update Routine
@@ -548,21 +548,6 @@ extension TodayTasksView {
         }
         return .none
     }
-    
-    
-//    /// Creates a new day and adds the provided activity.
-//    /// - Parameter activity: The activity to add to the new day.
-//    private func createNewDay(for activity: ActivityTask) {
-//        let currentDate = Date()
-//        let newDay = EasyStride(
-//            date: currentDate,
-//            dayOfMonth: Calendar.current.component(.day, from: currentDate),
-//            status: Status.none,
-//            dateMarked: currentDate
-//        )
-//        newDay.activities.append(activity)
-//        modelContext.insert(newDay)
-//    }
     
     /// Retrieves combined pending and xmardown reminders and routines.
     func getPendingAndXmardownCombined(

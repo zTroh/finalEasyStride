@@ -19,7 +19,7 @@ struct HistoryView: View {
     @State private var showTaskViewSheet = false
     var body: some View {
         ZStack {
-            /*
+            
             BackgroundColor()
             VStack {
                 CalendarNavePageView(navPage: $navPage)
@@ -74,7 +74,7 @@ struct HistoryView: View {
                 }
                 
             }
-             */
+             
         }
         .overlay(
             CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
@@ -139,7 +139,7 @@ struct InfiniteWeeklyView: View {
     }
     var body: some View {
         GeometryReader { geometry in
-            /*
+            
             VStack {
                 // Dynamic TabView, centered initially, moves to top when ScrollView appears
                 TabView(selection: $currentDaySetIndex) {
@@ -150,11 +150,11 @@ struct InfiniteWeeklyView: View {
                 }
                 .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
                 .frame(height: geometry.size.height * 0.26) // Dynamic height for the TabView (20% of the screen)
-                .offset(y: selectedDay == nil || selectedDay?.activities.isEmpty == true ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0) // Center it first, move it to top
+                .offset(y: selectedDay == nil  ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0) // Center it first, move it to top
                 .animation(.easeInOut, value: selectedDay) // Smooth animation to move the TabView
                 
                 // Conditionally show the ScrollView only when there is a selected day with activities
-                if let selectedDay = selectedDay, !selectedDay.activities.isEmpty {
+                if let selectedDay = selectedDay {
                     ScrollView(.vertical, showsIndicators: false) {
                         if filterMatchingReminders.count > 0 {
                             ScalableTextView(bold: true, text: "\(selectedDay.date.formatMonthDay()) Reminders", baseFontSize: 20, sizeMultiplier: 1.5, maxFontSize: 25)
@@ -226,7 +226,7 @@ struct InfiniteWeeklyView: View {
                 print("newV \(newV)")
                 print("oldV \(oldV)")
             }
-            */
+            
         }
         //        .sheet(isPresented: $displayRemider) {
         ////            CreateReminderView(dismiss: $dismissCreateReminder)

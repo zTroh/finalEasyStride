@@ -299,8 +299,7 @@ struct HomescreenMainContentView: View {
     }
     /// Automatically deselects all current activities for the given day status.
     private func autoDeselecteAllCurrentActivities() {
-        guard let currentDay = currentDay else { return }
-        
+
         // Update routines
         routines.forEach { routine in
             routine.status = .pending

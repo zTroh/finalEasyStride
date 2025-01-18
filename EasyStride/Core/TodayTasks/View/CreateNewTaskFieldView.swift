@@ -11,6 +11,7 @@ struct CreateNewTaskFieldView: View {
     @Bindable var addVModal:AddActivityModelView
     var showRequiredText: Bool
     var showRoutineRequiredText: Bool
+    @Environment(\.presentationMode) var presentationMode
     var body: some View {
         VStack(spacing: AppConstants.Spacing.small) {
             VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
@@ -80,6 +81,11 @@ struct CreateNewTaskFieldView: View {
             Divider()
             AddTaskNoteView(color: addVModal.color, notes: $addVModal.notes)
                 .safeAreaPadding(.bottom)
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                SubNavigationCloseButtonView(presentationMode: presentationMode)
+            }
         }
     }
 }
