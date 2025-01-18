@@ -21,6 +21,7 @@ struct ReminderCellView: View {
     @State private var isExpanded: Bool = false // Tracks whether the section is expanded
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
+            VStack {
             HStack(spacing: AppConstants.Spacing.small) {
                 StatusIndicatorView(color: AppConstants.Colors.reminder)
                 ReminderDetailsView(title: reminder.text, note: reminder.notes, status: reminder.status, date: reminder.startDate, time: reminder.time,color: color, lineLimit: lineLimit)
@@ -30,6 +31,10 @@ struct ReminderCellView: View {
                         toggleCompletion(for: reminder)
                     }
             }
+                if let category = reminder.category, category.count > 0  {
+                    CateroyListView(categoryList: category)
+                }
+        }
             .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: opacity)
             if let notes = reminder.notes, !notes.isEmpty, isExpanded {
                 SubTextView(title: notes, color: .black)

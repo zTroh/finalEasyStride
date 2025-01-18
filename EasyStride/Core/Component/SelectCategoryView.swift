@@ -57,16 +57,16 @@ struct SelectedCategoryView: View {
     
     var body: some View {
         HStack {
-            SettingSectionIconView(iconName: category.icon)
-            MidStringView(title: category.name.capitalized)
+            DisplayCategoryIconView(iconName: category.icon,color: getTextColor(for: Color(category.colorHex)))
+            MidStringView(title: category.name.capitalized,color: getTextColor(for: Color(category.colorHex)))
                 .frame(maxWidth: .infinity)
             Button(action: onRemove) {
-                SettingSectionIconView(iconName: AppConstants.IconNames.plus)
+                DisplayCategoryIconView(iconName: AppConstants.IconNames.plus,color: getTextColor(for: Color(category.colorHex)))
                     .rotationEffect(.degrees(45))
             }
         }
         .padding(AppConstants.Spacing.small)
-        .frame(minWidth: 150, maxWidth: 200)
+        .frame(minWidth: 100, maxWidth: 200)
         .background(Color(hex: category.colorHex))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
     }
@@ -97,7 +97,7 @@ struct CategorysIconView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.random.opacity(0.3))
+                        .background(Color(hex: categorie.colorHex))
                         .overlay(
                             RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
                                 .stroke(allSeletedCategories.contains(categorie) ? Color.white.opacity(0.3) : Color.clear, lineWidth: AppConstants.Sizes.cornerRadius)

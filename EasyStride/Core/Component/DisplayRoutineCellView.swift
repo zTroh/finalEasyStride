@@ -18,6 +18,7 @@ struct DisplayRoutineCellView: View {
     @State private var checkBoxSize: CGSize = .zero
     @State private var isExpanded: Bool = false // Tracks whether the section is expanded
     var body: some View {
+        VStack {
         HStack {
             StatusIndicatorView(color: .green)
             RoutineDetailsView(title: routine.text, note: routine.notes, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, lineLimit: true, color: .white)
@@ -27,6 +28,10 @@ struct DisplayRoutineCellView: View {
                     toggleCompletion(for: routine)
                 }
         }
+            if let category = routine.category, category.count > 0  {
+                CateroyListView(categoryList: category)
+            }
+    }
         .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: opacity)
         .cornerRadius(AppConstants.Sizes.cornerRadius)
     }

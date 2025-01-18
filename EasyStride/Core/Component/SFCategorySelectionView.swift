@@ -52,13 +52,14 @@ struct SFCategorySelectionView: View {
                         if addVModal.categoryName.isEmpty {
                             showRequiredText.toggle()
                         } else {
-                            let newCategory = CategoryModel(id: UUID(),icon: addVModal.categoryImage, name: addVModal.categoryName, colorHex: addVModal.color.toHex() ?? "#FFFFFF",notes: addVModal.categoryNote)
+                            let newCategory = CategoryModel(id: UUID(),icon: addVModal.categoryImage, name: addVModal.categoryName, colorHex: addVModal.categoryColor.toHex() ?? "#FFFFFF",notes: addVModal.categoryNote)
                             modelContext.insert(newCategory)
                             showRequiredText.toggle()
                             addVModal.categoryName = ""
                             addVModal.categoryNote = ""
                             addVModal.categoryImage = "house"
                             addVModal.categoryColor = .blue
+                            addVModal.allSeletedCategories.append(newCategory)
                             presentationMode.wrappedValue.dismiss()
                         }
                     }

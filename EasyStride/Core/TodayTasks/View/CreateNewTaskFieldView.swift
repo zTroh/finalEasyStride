@@ -99,7 +99,7 @@ fileprivate struct CategoryShowingView: View {
                 HStack(spacing: 12) {
                     ForEach(addVModal.allSeletedCategories, id: \.self) { category in
                         SelectedCategoryView(category: category) {
-//                            addVModal.allSeletedCategories.remove(category)
+                            addVModal.allSeletedCategories.removeAll { $0.id == category.id }
                         }
                         .id(category.id) // Assign unique IDs for scrolling
                     }

@@ -120,7 +120,6 @@ fileprivate struct ReminderDetailView: View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
             MainTextView(title: reminder.text, bigSize: true)
             VStack(alignment: .leading) {
-                SubTextView(title: getMonthAndYear(from: reminder.startDate),bigZise: true)
                 Divider()
                 VStack(alignment: .leading){
                 if let time = reminder.time {
@@ -130,6 +129,10 @@ fileprivate struct ReminderDetailView: View {
                     }
                 }
             }
+                if let category = reminder.category {
+                    Divider()
+                    CateroyListView(categoryList: category)
+                }
                 if let note = reminder.notes {
                     Divider()
                     SubTextView(
@@ -161,6 +164,10 @@ fileprivate struct RoutineDetailView: View {
                         SubTextView(title: "Completed: \(getMonthAndYear(from: time)) - \(getTime(from: time))",bigZise: true)
                     }
                 }
+            }
+            if let category = routine.category {
+                Divider()
+                CateroyListView(categoryList: category)
             }
             if let note = routine.notes {
                 Divider()

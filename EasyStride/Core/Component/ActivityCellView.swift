@@ -41,6 +41,7 @@ struct ActivityCellView: View {
     // MARK: - Body
     var body: some View {
         VStack(alignment: .leading){
+            VStack {
             HStack {
                 // Status Indicator for non-today tasks
                 if taskType != .today {
@@ -52,7 +53,7 @@ struct ActivityCellView: View {
                     VStack(alignment: .leading, spacing: 0){
                         MainTextView(title: activity.text, color: getTextColor(for: resolvedColor))
                         if let notes = activity.notes, !notes.isEmpty {
-                                SmallImageView(iconName: AppConstants.IconNames.textAppend, color: getTextColor(for: resolvedColor))
+                            SmallImageView(iconName: AppConstants.IconNames.textAppend, color: getTextColor(for: resolvedColor))
                         }
                     }
                     .padding(.bottom, AppConstants.Spacing.small)
@@ -90,6 +91,10 @@ struct ActivityCellView: View {
                         }
                 }
             }
+                if let category = activity.category, category.count > 0  {
+                    CateroyListView(categoryList: category)
+                }
+        }
             .activityBackgroundWithOverlay(
                 resolvedColor: resolvedColor,
                 strokeColor: resolvedColor,

@@ -16,15 +16,20 @@ struct DisplayReminderCellView: View {
     @Environment(\.modelContext) private  var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
     var body: some View {
-            HStack(spacing: AppConstants.Spacing.small) {
-                StatusIndicatorView(color: AppConstants.Colors.reminder)
-                ReminderDetailsView(title: reminder.text, note: reminder.notes, status: reminder.status, date: reminder.startDate, time: reminder.time,color: .white, lineLimit: true)
-                CheckBoxIconView(iconName: reminder.status)
-                    .checkBoxWithLottie(status: reminder.status, checkBoxSize: $checkBoxSize)
-                    .onTapGesture {
-                        toggleCompletion(for: reminder)
-                    }
+        VStack {
+        HStack(spacing: AppConstants.Spacing.small) {
+            StatusIndicatorView(color: AppConstants.Colors.reminder)
+            ReminderDetailsView(title: reminder.text, note: reminder.notes, status: reminder.status, date: reminder.startDate, time: reminder.time,color: .white, lineLimit: true)
+            CheckBoxIconView(iconName: reminder.status)
+                .checkBoxWithLottie(status: reminder.status, checkBoxSize: $checkBoxSize)
+                .onTapGesture {
+                    toggleCompletion(for: reminder)
+                }
+        }
+            if let category = reminder.category, category.count > 0  {
+                CateroyListView(categoryList: category)
             }
+    }
             .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: AppConstants.OpacityTests.background)
     }
 
