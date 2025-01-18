@@ -18,8 +18,10 @@ class AddActivityModelView {
     var selectedRepeatOption: String = "Never" 
     var isEditing: Bool = false
     var categoryName: String = ""
+    var categoryNote: String = ""
     var categoryColor: Color = Color.green
     var categoryImage: String = AppConstants.IconNames.sfSymbols.randomElement() ?? ""
+    var allSeletedCategories: [CategoryModel] = []
     var selectedSymbols: Set<String> = []
     var editRoutineID: UUID?
     var editReminderID: UUID?

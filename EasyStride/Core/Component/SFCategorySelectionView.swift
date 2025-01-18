@@ -1,13 +1,13 @@
 import SwiftUI
+import SwiftData
 
 struct SFCategorySelectionView: View {
     // State to track selected symbols
+    @Bindable var addVModal:AddActivityModelView
     @State private var searchText: String = ""
-    @Binding var name: String
-    @Binding var image: String
     @Environment(\.presentationMode) var presentationMode
     @State private var showRequiredText = false
-    @Binding var categoryColor: Color
+    var modelContext: ModelContext
     var filteredSymbols: [String] {
         if searchText.isEmpty {
             return AppConstants.IconNames.sfSymbols
@@ -24,21 +24,21 @@ struct SFCategorySelectionView: View {
                     SearchFiledView(searchText: $searchText)
                 }
                 GroupBox {
-                    CreateCatgoryView(image: image, showRequiredText: showRequiredText, name: $name, color: categoryColor)
+                    CreateCatgoryView(image: addVModal.categoryImage, showRequiredText: showRequiredText, name: $addVModal.categoryName, note: $addVModal.categoryNote, color: addVModal.categoryColor)
                 }
                 GroupBox {
                     HStack {
-                        ColorPicker(selection: $categoryColor) {
+                        ColorPicker(selection: $addVModal.categoryColor) {
                             HStack {
                                 MidStringView(title: "Background")
                             }
                         }
-                        SelectColorView(color: $categoryColor)
+                        SelectColorView(color: $addVModal.categoryColor)
                     }
                 }
                 GroupBox {
-                    CategoryIconsView(filteredSymbols: filteredSymbols, image: $image, color: categoryColor){ name in
-                        image = name
+                    CategoryIconsView(filteredSymbols: filteredSymbols, image: $addVModal.categoryImage, color: addVModal.categoryColor){ name in
+                        addVModal.categoryImage = name
                     }
                 }
                 .navigationTitle("Create Categories")
@@ -48,9 +48,18 @@ struct SFCategorySelectionView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    AddButton(iconName: name){
-                        if name.isEmpty {
+                    AddButton(){
+                        if addVModal.categoryName.isEmpty {
                             showRequiredText.toggle()
+                        } else {
+                            let newCategory = CategoryModel(id: UUID(),icon: addVModal.categoryImage, name: addVModal.categoryName, colorHex: addVModal.color.toHex() ?? "#FFFFFF",notes: addVModal.categoryNote)
+                            modelContext.insert(newCategory)
+                            showRequiredText.toggle()
+                            addVModal.categoryName = ""
+                            addVModal.categoryNote = ""
+                            addVModal.categoryImage = "house"
+                            addVModal.categoryColor = .blue
+                            presentationMode.wrappedValue.dismiss()
                         }
                     }
                     
@@ -79,6 +88,7 @@ struct CreateCatgoryView: View {
     let image: String
     var showRequiredText: Bool
     @Binding var name: String
+    @Binding var note: String
     var color: Color
     var body: some View {
         // Selected Categories
@@ -93,8 +103,9 @@ struct CreateCatgoryView: View {
                     .background(RoundedRectangle(cornerRadius: 10).stroke(showRequiredText ? Color.red : Color.clear, lineWidth: 2))
                 if showRequiredText {
                     MidStringView(title: "Field is required", color: .red)
-                        
                 }
+                TextField("Note (optional)", text: $note)
+                    .textFieldStyle(RoundedBorderTextFieldStyle())
             }
             if !name.isEmpty {
                 SettingSectionIconView(iconName:"eraser.line.dashed", color: .red)
@@ -104,7 +115,6 @@ struct CreateCatgoryView: View {
     }
 }
 fileprivate struct AddButton: View {
-    let iconName: String
     let action: () -> Void
     var body: some View {
         Button {
@@ -115,9 +125,9 @@ fileprivate struct AddButton: View {
     }
 }
 
-struct SFCategorySelectionView_Previews: PreviewProvider {
-    static var previews: some View {
-        SFCategorySelectionView(name: .constant("previews"), image: .constant(AppConstants.IconNames.sfSymbols.randomElement() ?? ""), categoryColor: .constant(Color.random))
-    }
-}
+//struct SFCategorySelectionView_Previews: PreviewProvider {
+//    static var previews: some View {
+//        SFCategorySelectionView(addVModal: AddActivityModelView(), modelContext: <#ModelContext#>)
+//    }
+//}
 

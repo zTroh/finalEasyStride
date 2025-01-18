@@ -53,7 +53,7 @@ struct TodayTasksView: View {
                 NavigationStack {
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack {
-                            CreateNewTaskFieldView(addVModal: addVModal, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText)
+                            CreateNewTaskFieldView(addVModal: addVModal, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
                             Divider()
                             SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
                         }

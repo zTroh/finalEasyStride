@@ -6,24 +6,26 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct SelectCategoryView: View {
     // State to track selected symbols
-    @Binding var selectedSymbols: Set<String>
-    @State private var lastSelectedSymbol: String? // Tracks the last selected symbol for scrolling
+    @Bindable var addVModal:AddActivityModelView
+    @Query var categories: [CategoryModel]
+    @State private var lastSelectedSymbol: UUID? // Tracks the last selected symbol for scrolling
         
     var body: some View {
         VStack(spacing: AppConstants.Spacing.medium) {
-            if !selectedSymbols.isEmpty {
+            if !addVModal.allSeletedCategories.isEmpty {
                          // Horizontal ScrollView with ScrollViewReader for selected symbols
                          ScrollViewReader { proxy in
                              ScrollView(.horizontal, showsIndicators: false) {
                                  HStack(spacing: 12) {
-                                     ForEach(selectedSymbols.sorted(), id: \.self) { symbol in
-                                         SelectedCategoryView(symbol: symbol, categoryName: symbol) {
-                                             selectedSymbols.remove(symbol)
+                                     ForEach(addVModal.allSeletedCategories, id: \.self) { category in
+                                         SelectedCategoryView(category:category) {
+                                             addVModal.allSeletedCategories.removeAll { $0.id == category.id }
                                          }
-                                         .id(symbol) // Assign unique IDs for scrolling
+                                         .id(category.id) // Assign unique IDs for scrolling
                                      }
                                  }
                                  .padding(AppConstants.Spacing.small)
@@ -41,7 +43,7 @@ struct SelectCategoryView: View {
                          }
                      }
             GroupBox {
-                CategorysIconView(filteredSymbols: AppConstants.IconNames.sfSymbols, selectedSymbols: $selectedSymbols, lastSelectedSymbol: $lastSelectedSymbol)
+                CategorysIconView(categories: categories, allSeletedCategories: $addVModal.allSeletedCategories, lastSelectedSymbol: $lastSelectedSymbol)
             }
         }
         .padding()
@@ -50,67 +52,73 @@ struct SelectCategoryView: View {
     
 }
 struct SelectedCategoryView: View {
-    let symbol: String
-    let categoryName: String
+    let category: CategoryModel
     let onRemove: () -> Void
     
     var body: some View {
         HStack {
-            SettingSectionIconView(iconName:symbol)
-            MidStringView(title: categoryName.capitalized)
+            SettingSectionIconView(iconName: category.icon)
+            MidStringView(title: category.name.capitalized)
                 .frame(maxWidth: .infinity)
             Button(action: onRemove) {
-                SettingSectionIconView(iconName:AppConstants.IconNames.plus)
+                SettingSectionIconView(iconName: AppConstants.IconNames.plus)
                     .rotationEffect(.degrees(45))
             }
         }
         .padding(AppConstants.Spacing.small)
         .frame(minWidth: 150, maxWidth: 200)
-        .background(Color.blue)
+        .background(Color(hex: category.colorHex))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
     }
 }
 
 struct CategorysIconView: View {
-    var filteredSymbols: [String]
-    @Binding var selectedSymbols: Set<String>
-    @Binding var lastSelectedSymbol: String?
+    var categories: [CategoryModel]
+    @Binding var allSeletedCategories: [CategoryModel]
+    @Binding var lastSelectedSymbol: UUID?
     let columns = Array(repeating:  GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 3)
     var body: some View {
         // Grid of Categories
-        ScrollView {
-            LazyVGrid(columns:columns, spacing: AppConstants.Spacing.medium) {
-                ForEach(filteredSymbols, id: \.self) { item in
-                    Button(action: {
-                        withAnimation {
-                            toggleSelection(for: item)
-                            lastSelectedSymbol = item
+        if !categories.isEmpty {
+            ScrollView {
+                LazyVGrid(columns:columns, spacing: AppConstants.Spacing.medium) {
+                    ForEach(categories, id: \.self) { categorie in
+                        Button(action: {
+                            withAnimation {
+                                toggleSelection(for: categorie)
+                                lastSelectedSymbol = categorie.id
+                            }
+                        }) {
+                            VStack(spacing: AppConstants.Spacing.small) {
+                                HeaderIconView(iconName: categorie.icon)
+                                MidStringView(title: categorie.name)
+                                    .lineLimit(1)
+                            }
                         }
-                    }) {
-                        VStack(spacing: AppConstants.Spacing.medium) {
-                            HeaderIconView(iconName: item)
-                            MidStringView(title: item)
-                                .lineLimit(1)
-                        }
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.random.opacity(0.3))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
+                                .stroke(allSeletedCategories.contains(categorie) ? Color.white.opacity(0.3) : Color.clear, lineWidth: AppConstants.Sizes.cornerRadius)
+                        )
+                        .cornerRadius(AppConstants.Sizes.cornerRadius)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.random.opacity(0.3))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                            .stroke(selectedSymbols.contains(item) ? Color.white.opacity(0.3) : Color.clear, lineWidth: AppConstants.Sizes.cornerRadius)
-                    )
-                    .cornerRadius(AppConstants.Sizes.cornerRadius)
                 }
             }
+        } else {
+            ContentUnavailableView("No category found",
+                                   systemImage: AppConstants.IconNames.taskIncomplatedTask,
+                                   description: Text("head backwards and click on the plus (+) button to add a new category")
+            )
         }
     }
     // Function to toggle selection
-    private func toggleSelection(for symbol: String) {
-        if selectedSymbols.contains(symbol) {
-            selectedSymbols.remove(symbol)
+    private func toggleSelection(for categoryModel: CategoryModel) {
+        if allSeletedCategories.contains(categoryModel) {
+            allSeletedCategories.removeAll { $0.id == categoryModel.id }
         } else {
-            selectedSymbols.insert(symbol)
+            allSeletedCategories.append(categoryModel)
         }
     }
 }

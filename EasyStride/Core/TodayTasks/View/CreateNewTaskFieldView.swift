@@ -6,11 +6,13 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct CreateNewTaskFieldView: View {
     @Bindable var addVModal:AddActivityModelView
     var showRequiredText: Bool
     var showRoutineRequiredText: Bool
+    var modelContext: ModelContext
     @Environment(\.presentationMode) var presentationMode
     var body: some View {
         VStack(spacing: AppConstants.Spacing.small) {
@@ -55,16 +57,15 @@ struct CreateNewTaskFieldView: View {
             Divider()
             HStack(spacing: AppConstants.Spacing.medium) {
                 
-                NavigationLink(destination: SelectCategoryView(selectedSymbols: $addVModal.selectedSymbols)) {
+                NavigationLink(destination: SelectCategoryView(addVModal: addVModal)) {
                     HStack  {
                         //                                SettingSectionIconView(iconName: AppConstants.IconNames.tray, color: addVModal.color)
                         MidStringView(title: "Category", color: addVModal.color)
                     }
                     CategoryShowingView(addVModal: addVModal)
-                    
                 }
                 NavigationLink {
-                    SFCategorySelectionView(name: $addVModal.categoryName, image: $addVModal.categoryImage, categoryColor: $addVModal.categoryColor)
+                    SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                 } label: {
                     SettingSectionIconView(iconName: AppConstants.IconNames.pluscircle, color: addVModal.color)
                 }
@@ -94,13 +95,13 @@ fileprivate struct CategoryShowingView: View {
     var addVModal: AddActivityModelView
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            if !addVModal.selectedSymbols.isEmpty {
+            if !addVModal.allSeletedCategories.isEmpty {
                 HStack(spacing: 12) {
-                    ForEach(addVModal.selectedSymbols.sorted(), id: \.self) { symbol in
-                        SelectedCategoryView(symbol: symbol, categoryName: symbol) {
-                            addVModal.selectedSymbols.remove(symbol)
+                    ForEach(addVModal.allSeletedCategories, id: \.self) { category in
+                        SelectedCategoryView(category: category) {
+//                            addVModal.allSeletedCategories.remove(category)
                         }
-                        .id(symbol) // Assign unique IDs for scrolling
+                        .id(category.id) // Assign unique IDs for scrolling
                     }
                 }
                 
@@ -115,6 +116,6 @@ fileprivate struct CategoryShowingView: View {
     }
 }
 
-#Preview {
-    CreateNewTaskFieldView(addVModal: AddActivityModelView(), showRequiredText: true, showRoutineRequiredText: false )
-}
+//#Preview {
+//    CreateNewTaskFieldView(addVModal: AddActivityModelView(), showRequiredText: true, showRoutineRequiredText: false, modelContext: ModelContext )
+//}

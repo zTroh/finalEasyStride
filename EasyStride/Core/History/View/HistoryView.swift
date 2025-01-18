@@ -404,7 +404,7 @@ struct InfiniteMonthlyView: View {
     var body: some View {
         TabView(selection: $currentMonthOffset) {
             ForEach(months, id: \.self) { offset in
-                MonthView(monthOffset: offset, weekStart: $weekStart, days: days, currentActivities: currentActivities, reminder: reminder, routines: routines)
+                MonthView(monthOffset: offset, weekStart: $weekStart, days: days, reminder: reminder, routines: routines)
                     .onAppear {
                         // Append more months dynamically when reaching the last month
                         if offset == months.last {
@@ -540,7 +540,7 @@ struct MonthView: View {
     @State private var selectedDay: EasyStride?
     @Binding var weekStart: WeekStart
     let days: [EasyStride]
-    let currentActivities: [ActivityTaskModel]
+    @Query private var  currentActivities: [ActivityTaskModel]
     let reminder: [ReminderDataModel]
     let routines: [RoutineDataModel]
     @State var vModel = AddActivityModelView()
@@ -587,7 +587,7 @@ struct MonthView: View {
         }
         return monthDays
     }
-    
+
     var body: some View {
         VStack {
             // Month grid display
