@@ -19,7 +19,6 @@ struct HistoryView: View {
     @State private var showTaskViewSheet = false
     var body: some View {
         ZStack {
-            
             BackgroundColor()
             VStack {
                 CalendarNavePageView(navPage: $navPage)
@@ -53,9 +52,9 @@ struct HistoryView: View {
                                     }
                                     .padding(5)
                                     .background(Capsule())
-                                }
-                                
-                                .transition(.move(edge: .trailing))
+                                }.background(.green)
+                                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                                    .clipShape(Capsule())
                             }
                             
                         }
@@ -207,7 +206,6 @@ struct InfiniteWeeklyView: View {
                         //                        .padding([.horizontal])
                         VStack(spacing: 20) {
                             ScalableTextView(bold: true, text: "\(selectedDay.date.formatMonthDay()) \(filterMatchingReminders.count > 0 ? "Activities" : "")", baseFontSize: 20, sizeMultiplier: 1.5, maxFontSize: 25)
-                            WeeklyActivityEmojiText(secleted: selectedDay)
                             WeeklyListItem(days: days, secleted: selectedDay)
                         }
                     }
@@ -863,27 +861,6 @@ fileprivate struct HomeIcon: View {
     }
 }
 
-fileprivate struct WeeklyActivityEmojiText: View {
-    @State var vModel = AddActivityModelView()
-    var secleted: EasyStride?
-    
-    private let gridItem:[GridItem] = Array(repeating: GridItem(.flexible()), count: 1)
-    
-    var body: some View {
-        LazyVGrid(columns: gridItem) {
-            // Only show non-emoji activities for the selected day
-            //            ForEach(secleted?.activities.filter { !vModel.isEmoji($0.name) } ?? [], id: \.self) { activity in
-            //                MainTextView(title: activity.name)
-            //                    .padding()
-            //                    .frame(maxWidth: .infinity, alignment: .leading)
-            //                    .background(.regularMaterial)
-            //                    .cornerRadius(10)
-            //            }
-        }
-        .padding(.horizontal)
-    }
-}
-
 
 fileprivate struct WeeklyListItem: View {
     @State var vModel = AddActivityModelView()
@@ -895,9 +872,9 @@ fileprivate struct WeeklyListItem: View {
     var body: some View {
         LazyVGrid(columns: gridItem) {
             // Only show activities for the selected day
-            //            ForEach(selectedDayActivities?.activitiesEmoji ?? []) { activity in
-            //                AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
-            //            }
+//                        ForEach(selectedDayActivities?.activitiesEmoji ?? []) { activity in
+//                            AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
+//                        }
         }
     }
     

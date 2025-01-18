@@ -32,7 +32,6 @@ import SwiftUI
     }
     
     func headerTitleDate() -> Date {
-        print("......this is the data \((getStartOfMonth(monthOffset: currentMonthOffset)).formatDateString())")
         return getStartOfWeek(weekOffset: currentWeekOffset)
     }
     

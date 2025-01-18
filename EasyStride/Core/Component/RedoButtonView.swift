@@ -22,18 +22,19 @@ struct RedoButtonView: View {
                 Button {
                 redoAction()
                 } label: {
-                    HStack {
-                        SettingSectionIconView(iconName:"arrow.uturn.backward.circle.fill")
+                    HStack(spacing: AppConstants.Spacing.small) {
+                        SettingSectionIconView(iconName:"arrow.uturn.backward.circle.fill", color: .white)
+                            .background(.black)
+                            .clipShape(Circle())
                         MidStringView(title: "Redo")
                     }
-                    .frame(maxWidth: .infinity)
+                    .padding(.trailing)
                 }
-                .frame(maxWidth: .infinity, maxHeight: AppConstants.Sizes.buttonHeight)
-                .padding()
+                .padding(AppConstants.Spacing.small)
                 .background(.green)
                 .transition(.move(edge: .trailing).combined(with: .opacity))
                 .animation(.easeInOut, value: showRedoButton)
-                .cornerRadius(AppConstants.Sizes.cornerRadius)
+                .clipShape(Capsule())
             }
         }
         .padding()
@@ -45,8 +46,8 @@ struct RedoButtonView: View {
     }
 }
 
-//#Preview {
-//    RedoButtonView(showRedoButton: .constant(true), timer: .constant(Timer.TimerPublisher(interval: .milliseconds(100), on: .main, schedule: RunLoop.main)){
-//        
-//    }, redoAction: <#() -> Void#>
-//}
+#Preview {
+    RedoButtonView(showRedoButton: .constant(true), timer: .constant(nil)) {
+        
+    }
+}

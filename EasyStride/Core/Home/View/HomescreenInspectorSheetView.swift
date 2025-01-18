@@ -121,8 +121,19 @@ fileprivate struct ReminderDetailView: View {
             MainTextView(title: reminder.text, bigSize: true)
             VStack(alignment: .leading) {
                 SubTextView(title: getMonthAndYear(from: reminder.startDate),bigZise: true)
+                Divider()
+                VStack(alignment: .leading){
                 if let time = reminder.time {
-                    SubTextView(title: getTime(from: time),bigZise: true)
+                    SubTextView(title: "\(reminder.status == .complete ? "Started" : "Start"): \(getTime(from: reminder.startDate))",bigZise: true)
+                    if reminder.status == .complete {
+                        SubTextView(title: "Completed: \(getMonthAndYear(from: time)) - \(getTime(from: time))",bigZise: true)
+                    }
+                }
+            }
+                if let note = reminder.notes {
+                    Divider()
+                    SubTextView(
+                        title: note)
                 }
             }
         }
@@ -142,8 +153,19 @@ fileprivate struct RoutineDetailView: View {
             SubTextView(
                 title: formatSelectedDays(routine.selectedDays.split(separator: ",").map { String($0) }),
                 bigZise: true)
-            if let time = routine.time  {
-                SubTextView(title: getMonthAndYear(from: time),bigZise: true)
+            Divider()
+            VStack(alignment: .leading){
+                if let time = routine.time  {
+                    SubTextView(title: "\(routine.status == .complete ? "Started" : "Start"): \(getTime(from: routine.startDate))",bigZise: true)
+                    if routine.status == .complete {
+                        SubTextView(title: "Completed: \(getMonthAndYear(from: time)) - \(getTime(from: time))",bigZise: true)
+                    }
+                }
+            }
+            if let note = routine.notes {
+                Divider()
+                SubTextView(
+                    title: note)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
