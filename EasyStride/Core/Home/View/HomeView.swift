@@ -108,15 +108,17 @@ struct HomeView: View {
                 let today = Calendar.current.startOfDay(for: Date())
                 if let  currentDay = currentDay.first {
                     if currentDay.date < today {
+                        print("creante a new day from the inside ")
                         createNewDay(for: today)
                     }
                 } else {
+                    print("creante a new day")
                     createNewDay(for: today)
                 }
-                
+                print("coming from the homescreen")
             }
             // Enforce dark mode for the view
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(.light)
         }
     }
 }
@@ -186,6 +188,7 @@ extension HomeView {
     private func handleAppDidEnterBackground() {
         guard let currentDay = currentDay.first else { return }
         if currentDay.status == Status.none {
+            print("im deleting from background home screen")
             modelContext.delete(currentDay)
             saveContext()
         }
@@ -195,9 +198,9 @@ extension HomeView {
     private func saveContext() {
         do {
             try modelContext.save()
-            print("Context saved successfully!")
+            print("Context saved successfully! home screen")
         } catch {
-            print("Failed to save context: \(error.localizedDescription)")
+            print("Failed to save context: \(error.localizedDescription) home screen")
         }
     }
     private func createNewDay(for date: Date) {
