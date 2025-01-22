@@ -85,6 +85,82 @@ func seccesVibration(){
     generator.selectionChanged()
 }
 
+
+func shouldDisplayReminder(_ reminder: ReminderDataModel) -> Bool {
+    let calendar = Calendar.current
+    let today = Date()
+    let todayComponents = calendar.dateComponents([.day, .month, .weekday], from: today)
+    
+    switch reminder.recurrence {
+    case .none:
+        // No recurrence, show only if the startDate is today
+        return calendar.isDate(today, inSameDayAs: reminder.startDate)
+        
+    case .weekly:
+        // Check if today is in the recurrenceDays
+        guard let weekday = todayComponents.weekday else { return false }
+        let recurringDays = reminder.recurrenceDays.split(separator: ",").compactMap { Int($0) }
+        return recurringDays.contains(weekday)
+        
+    case .monthly:
+        // Check if today is the same day of the month as the reminder
+        return todayComponents.day == calendar.component(.day, from: reminder.startDate)
+        
+    case .yearly:
+        // Check if today is the same month and day as the reminder
+        let reminderComponents = calendar.dateComponents([.day, .month], from: reminder.startDate)
+        return todayComponents.day == reminderComponents.day && todayComponents.month == reminderComponents.month
+    }
+}
+
+func generateRecurringDates(for reminder: ReminderDataModel) -> [Date] {
+    let calendar = Calendar.current
+    let today = Date()
+    var dates: [Date] = []
+    
+    switch reminder.recurrence {
+    case .weekly:
+        // Generate dates for the current week based on recurrenceDays
+        let weekdays = reminder.recurrenceDays.split(separator: ",").compactMap { Int($0) }
+        let currentWeek = calendar.dateInterval(of: .weekOfYear, for: today)
+        
+        if let startOfWeek = currentWeek?.start {
+            for weekday in weekdays {
+                if let recurringDate = calendar.date(bySetting: .weekday, value: weekday, of: startOfWeek) {
+                    dates.append(recurringDate)
+                }
+            }
+        }
+        
+    case .monthly:
+        // Generate dates for the current month
+        let dayOfMonth = calendar.component(.day, from: reminder.startDate)
+        let month = calendar.component(.month, from: today)
+        let year = calendar.component(.year, from: today)
+        
+        if let recurringDate = calendar.date(from: DateComponents(year: year, month: month, day: dayOfMonth)) {
+            dates.append(recurringDate)
+        }
+        
+    case .yearly:
+        // Generate dates for the current year
+        let components = calendar.dateComponents([.month, .day], from: reminder.startDate)
+        let year = calendar.component(.year, from: today)
+        
+        if let recurringDate = calendar.date(from: DateComponents(year: year, month: components.month, day: components.day)) {
+            dates.append(recurringDate)
+        }
+        
+    default:
+        break
+    }
+    
+    return dates.filter { $0 >= today } // Only include future or current dates
+}
+
+
+
+
 enum VibrationType {
     case success
     case impactOccurred

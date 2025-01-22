@@ -118,7 +118,7 @@ struct HomeView: View {
                 print("coming from the homescreen")
             }
             // Enforce dark mode for the view
-            .preferredColorScheme(.light)
+            .preferredColorScheme(.dark)
         }
     }
 }
