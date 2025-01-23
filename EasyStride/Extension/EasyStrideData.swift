@@ -52,16 +52,12 @@ extension ActivityTaskModel {
             item.startTime >= startOfDay && item.startTime <= endOfDay
         }
     }
-    //    /// Predicate to filter `ReminderDataModel` items for the current day.
-//    static func currentMonthPredicate(date: Date) -> Predicate<ReminderDataModel> {
-//        
-//        let  currentDisplayedMonth = date
-//        return #Predicate<ReminderDataModel> { day in
-//            // Include items with a date between the start and end of the current day and not marked as deleted.
-//            day.startDate.isSameMonthAndYear(as: currentDisplayedMonth) &&  !day.isDeleted
-//        }
-//        
-//    }
+    /// Predicate to fetch all deleted `EasyStride` items.
+    static func returnRminderAndRoutines() -> Predicate<ActivityTaskModel> {
+        return #Predicate<ActivityTaskModel> {
+            ($0.routine != nil || $0.reminder != nil) && !$0.isDeleted
+        }
+    }
 }
 
 
