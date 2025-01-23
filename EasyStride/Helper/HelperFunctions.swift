@@ -117,7 +117,7 @@ func generateRecurringDates(for reminder: ReminderDataModel) -> [Date] {
     let calendar = Calendar.current
     let today = Date()
     var dates: [Date] = []
-    
+
     switch reminder.recurrence {
     case .weekly:
         // Generate dates for the current week based on recurrenceDays
@@ -131,7 +131,7 @@ func generateRecurringDates(for reminder: ReminderDataModel) -> [Date] {
                 }
             }
         }
-        
+
     case .monthly:
         // Generate dates for the current month
         let dayOfMonth = calendar.component(.day, from: reminder.startDate)
@@ -141,7 +141,7 @@ func generateRecurringDates(for reminder: ReminderDataModel) -> [Date] {
         if let recurringDate = calendar.date(from: DateComponents(year: year, month: month, day: dayOfMonth)) {
             dates.append(recurringDate)
         }
-        
+
     case .yearly:
         // Generate dates for the current year
         let components = calendar.dateComponents([.month, .day], from: reminder.startDate)
@@ -151,10 +151,11 @@ func generateRecurringDates(for reminder: ReminderDataModel) -> [Date] {
             dates.append(recurringDate)
         }
         
-    default:
-        break
+    case .none:
+        // If no recurrence, include only the original start date
+        dates.append(reminder.startDate)
     }
-    
+
     return dates.filter { $0 >= today } // Only include future or current dates
 }
 
