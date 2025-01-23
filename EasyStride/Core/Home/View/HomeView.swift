@@ -23,7 +23,8 @@ struct HomeView: View {
     @Query(filter: RoutineDataModel.currentDayPredicate()) var routines: [RoutineDataModel]
     /// Tracks the currently selected day.
     @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
-    @Query(filter: ActivityTaskModel.returnRminderAndRoutines()) private var allMyRoutinesAndReminder: [ActivityTaskModel]
+    /// All curent day activities
+    @Query(filter: ActivityTaskModel.currentPredicate()) private var currentActivities: [ActivityTaskModel]
     /// Indicates whether the settings view is currently being shown.
     @State private var showSettingsView = false
     @State private var sidePosition: CGFloat = 0
