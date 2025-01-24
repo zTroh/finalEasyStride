@@ -19,7 +19,6 @@ func fetchRoutinesForToday(using modelContext: ModelContext) async -> [RoutineDa
     do {
         return try modelContext.fetch(FetchDescriptor<RoutineDataModel>(predicate: predicate))
     } catch {
-        print("Error fetching routines for today: \(error.localizedDescription)")
         return []
     }
 }
@@ -38,7 +37,6 @@ func fetchActivityTasksForToday(using modelContext: ModelContext) async -> [Acti
     do {
         return try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: predicate))
     } catch {
-        print("Error fetching activity tasks for today: \(error.localizedDescription)")
         return []
     }
 }
@@ -55,7 +53,6 @@ func fetchRemindersForToday(using modelContext: ModelContext) async -> [Reminder
     do {
         return try modelContext.fetch(FetchDescriptor<ReminderDataModel>(predicate: predicate))
     } catch {
-        print("Error fetching reminders for today: \(error.localizedDescription)")
         return []
     }
 }
@@ -101,31 +98,50 @@ func synchronizeActivityTasksWithReminders(
     activityTasks: [ActivityTaskModel],
     modelContext: ModelContext
 ) {
-
     for reminder in reminders {
-        // Check if an ActivityTaskModel with the same reminder ID already exists
-        // Generate dates for the current recurrence period (weekly, monthly, yearly)
+        // Generate recurring dates for the current recurrence period (weekly, monthly, yearly)
         let generatedDates = generateRecurringDates(for: reminder)
+
+        // If no dates are generated, fall back to the reminder's start date
+        if generatedDates.isEmpty {
+            if !activityTasks.contains(where: { $0.reminder?.id == reminder.id && $0.startTime == reminder.startDate }) {
+                let newActivityTask = ActivityTaskModel(
+                    id: UUID(),
+                    name: reminder.text,
+                    colorHex: reminder.colorHex,
+                    startTime: reminder.startDate,
+                    complationTime: nil,
+                    daysOfWeek: nil,
+                    taskType: .reminder,
+                    notes: reminder.notes,
+                    category: reminder.category
+                )
+                newActivityTask.reminder = reminder
+                modelContext.insert(newActivityTask)
+            }
+        }
+
+        // Process each generated date
         for date in generatedDates {
-        if !activityTasks.contains(where: { $0.reminder?.id == reminder.id && $0.startTime == date }) {
-            // Create a new ActivityTaskModel if no match is found
-            let newActivityTask = ActivityTaskModel(
-                id: UUID(),
-                name: reminder.text,
-                colorHex: reminder.colorHex,
-                startTime: reminder.startDate,
-                complationTime: nil,
-                daysOfWeek: nil,
-                taskType: .reminder,
-                notes: reminder.notes,
-                category: reminder.category
-            )
-            newActivityTask.reminder = reminder
-            modelContext.insert(newActivityTask)
+            if !activityTasks.contains(where: { $0.reminder?.id == reminder.id && $0.startTime == date }) {
+                let newActivityTask = ActivityTaskModel(
+                    id: UUID(),
+                    name: reminder.text,
+                    colorHex: reminder.colorHex,
+                    startTime: date,
+                    complationTime: nil,
+                    daysOfWeek: nil,
+                    taskType: .reminder,
+                    notes: reminder.notes,
+                    category: reminder.category
+                )
+                newActivityTask.reminder = reminder
+                modelContext.insert(newActivityTask)
+            }
         }
     }
-    }
-    
+
+    // Save changes to the model context
     do {
         try modelContext.save()
         print("Synchronization complete. New ActivityTaskModels for reminders created if needed.")
@@ -133,4 +149,5 @@ func synchronizeActivityTasksWithReminders(
         print("Failed to save new ActivityTaskModels for reminders: \(error.localizedDescription)")
     }
 }
+
 

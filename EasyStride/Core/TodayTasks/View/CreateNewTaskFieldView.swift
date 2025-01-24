@@ -43,7 +43,7 @@ struct CreateNewTaskFieldView: View {
                 Divider()
                 SelectDateView(selectedDate: $addVModal.selectedDate, color: addVModal.color)
                 Divider()
-                RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption, repeatOptions: addVModal.repeatOptions,color: addVModal.color)
+                RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption,color: addVModal.color)
             }
             
             Divider()

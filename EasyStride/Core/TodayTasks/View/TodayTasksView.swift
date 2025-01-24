@@ -312,8 +312,11 @@ struct TodayTasksView: View {
                 text: addVModal.activityString,
                 status: .pending,
                 colorHex: addVModal.color.toHex() ?? "#FFFFFF", icon: "", category: addVModal.allSeletedCategories,
-                notes: addVModal.notes
+                notes: addVModal.notes,
+                recurrence: addVModal.selectedRepeatOption
             )
+        newReminder.recurrenceDays = generateRecurrenceDays(from: newReminder)
+        print("newReminder.recurrenceDays: \(newReminder.recurrenceDays)")
             modelContext.insert(newReminder)
             saveContext()
     }

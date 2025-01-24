@@ -15,7 +15,7 @@ class AddActivityModelView {
     var selectedDays: Set<DayOfWeek> = [] // Holds
     var endDate: Date? = nil
     var color: Color = Color.green
-    var selectedRepeatOption: String = "Never" 
+    var selectedRepeatOption:RecurrenceType = .none
     var isEditing: Bool = false
     var categoryName: String = ""
     var categoryNote: String = ""
@@ -35,8 +35,6 @@ class AddActivityModelView {
     var redoEditActivityIndex: Int?
     var redoEditRoutine: RoutineDataModel?
     var redoEditReminder: ReminderDataModel?
-    // Available repeat options
-    var repeatOptions = ["Never", "Daily", "Weekly", "Monthly", "Yearly"]
     
    
     var alertMessage = ""
