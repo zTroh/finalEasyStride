@@ -9,34 +9,31 @@ import SwiftUI
 import SwiftData
 
 struct DisplayRoutineCellView: View {
-    let currentActivities: [ActivityTaskModel]
-    let routine: RoutineDataModel
+    let activity: ActivityTaskModel
     let currentDay: EasyStride?
-    var opacity: Double = AppConstants.OpacityTests.background
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.modelContext) private  var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero
-    @State private var isExpanded: Bool = false // Tracks whether the section is expanded
     var body: some View {
         VStack {
         HStack {
             StatusIndicatorView(color: .green)
-            RoutineDetailsView(title: routine.text, note: routine.notes, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, lineLimit: true, color: .white)
-            CheckBoxIconView(iconName: routine.status)
-                .checkBoxWithLottie(status: routine.status, checkBoxSize: $checkBoxSize)
+            RoutineDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, selectedDays: activity.routine?.selectedDays ?? "", time: activity.routine?.time, lineLimit: true, color: .white)
+            CheckBoxIconView(iconName: activity.isComplete)
+                .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
                 .onTapGesture {
-                    toggleCompletion(for: routine)
+//                    toggleCompletion(for: routine)
                 }
         }
-            if let category = routine.category, category.count > 0  {
+            if let category = activity.category, category.count > 0  {
                 CateroyListView(categoryList: category)
             }
     }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: opacity)
+        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: AppConstants.OpacityTests.background)
         .cornerRadius(AppConstants.Sizes.cornerRadius)
     }
     private var resolvedColor: Color {
-        Color(hex: routine.colorHex) ?? .gray
+        Color(hex: activity.colorHex) ?? .gray
     }
     
     private func toggleCompletion(for routine: RoutineDataModel) {
@@ -52,22 +49,22 @@ struct DisplayRoutineCellView: View {
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
     private func updateOrCreateCurrentDay(for routine: RoutineDataModel) {
         // Ensure the current day exists
-        if routine.status == .pending {
-            if let currentActivities = currentActivities.first(where: { $0.id == routine.id }) {
-                modelContext.delete(currentActivities)
-            }
-            if let currentDay = currentDay {
-                currentDay.status = updateCurrentDayIfNeeded(with: .pending)
-            }
-        } else {
-            let newActivity = ActivityTaskModel(id: routine.id, name: routine.text, colorHex: routine.colorHex, startTime: routine.time ?? Date(), complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine,notes: routine.notes,category: routine.category)
-            modelContext.insert(newActivity)
-            if let currentDay = currentDay {
-                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
-            } else {
-                createNewCurrentDay(with: routine.status)
-            }
-        }
+//        if routine.status == .pending {
+//            if let currentActivities = currentActivities.first(where: { $0.id == routine.id }) {
+//                modelContext.delete(currentActivities)
+//            }
+//            if let currentDay = currentDay {
+//                currentDay.status = updateCurrentDayIfNeeded(with: .pending)
+//            }
+//        } else {
+//            let newActivity = ActivityTaskModel(id: routine.id, name: routine.text, colorHex: routine.colorHex, startTime: routine.time ?? Date(), complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine,notes: routine.notes,category: routine.category)
+//            modelContext.insert(newActivity)
+//            if let currentDay = currentDay {
+//                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
+//            } else {
+//                createNewCurrentDay(with: routine.status)
+//            }
+//        }
     }
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.

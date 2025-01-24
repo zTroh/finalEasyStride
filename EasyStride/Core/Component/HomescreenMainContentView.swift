@@ -47,8 +47,7 @@ struct HomescreenMainContentView: View {
                 if !isCurrrentActivitySizeZeo {
                     // Display reminders and repeated tasks.
                     DisplayBothRepeatAndReminderActivityView(
-                        riminders: reminders, routines: routines,
-                        currentDay: currentDay, currentActivities: currentActivities,selectedReminder: $homeVModel.selectedReminder,
+                        currentDay: currentDay,selectedReminder: $homeVModel.selectedReminder,
                         selectedRoutine: $homeVModel.selectedRoutine,
                         showingInspector: $showingInspector
                     )
@@ -69,17 +68,7 @@ struct HomescreenMainContentView: View {
                 }
             }
             .animation(.easeInOut, value: currentDay)
-            LottieView(animation: .named(AppConstants.LottieAnimation.confetti))
-                .configure { lottieView in
-                    lottieView.contentMode = .scaleAspectFill // Use a compatible content mode
-                }
-                .playbackMode(playConfitte)
-                .animationDidFinish { _ in
-                    DispatchQueue.main.async {
-                        playConfitte = .paused
-                    }
-                }
-                .allowsHitTesting(false) // Prevents user interaction
+            CreateLottieView(playConfitte: $playConfitte)
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             // Safely unwrap the current day's status
@@ -387,6 +376,25 @@ fileprivate struct AnswerStatus: View {
         }
     }
 }
+
+fileprivate struct CreateLottieView: View {
+    @Binding var playConfitte:LottiePlaybackMode
+    var body: some View {
+        LottieView(animation: .named(AppConstants.LottieAnimation.confetti))
+            .configure { lottieView in
+                lottieView.contentMode = .scaleAspectFill // Use a compatible content mode
+            }
+            .playbackMode(playConfitte)
+            .animationDidFinish { _ in
+                DispatchQueue.main.async {
+                    playConfitte = .paused
+                }
+            }
+            .allowsHitTesting(false) // Prevents user interaction
+    }
+}
+
+
 //#Preview {
 //    HomescreenMainContentView(currentDay: [EasyStride], reminders: <#[ReminderDataModel]#>, routines: <#[RoutineDataModel]#>, homeVModel: <#HomeViewModel#>, showingInspector: <#Binding<Bool>#>, sidePosition: <#Binding<CGFloat>#>)
 //}

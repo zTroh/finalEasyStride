@@ -9,8 +9,8 @@ import SwiftUI
 import SwiftData
 
 struct DisplayReminderCellView: View {
-    let currentActivities: [ActivityTaskModel]
-    let reminder: ReminderDataModel
+    /// The activity data model being displayed.
+    let activity: ActivityTaskModel
     let currentDay: EasyStride?
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.modelContext) private  var modelContext: ModelContext
@@ -19,14 +19,14 @@ struct DisplayReminderCellView: View {
         VStack {
         HStack(spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: AppConstants.Colors.reminder)
-            ReminderDetailsView(title: reminder.text, note: reminder.notes, status: reminder.status, date: reminder.startDate, time: reminder.time,color: .white, lineLimit: true)
-            CheckBoxIconView(iconName: reminder.status)
-                .checkBoxWithLottie(status: reminder.status, checkBoxSize: $checkBoxSize)
+            ReminderDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, date: activity.startTime, time: activity.reminder?.time,color: .white, lineLimit: true)
+            CheckBoxIconView(iconName: activity.isComplete)
+                .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
                 .onTapGesture {
-                    toggleCompletion(for: reminder)
+//                    toggleCompletion(for: reminder)
                 }
         }
-            if let category = reminder.category, category.count > 0  {
+            if let category = activity.category, category.count > 0  {
                 CateroyListView(categoryList: category)
             }
     }
@@ -34,7 +34,7 @@ struct DisplayReminderCellView: View {
     }
 
     private var resolvedColor: Color {
-        Color(hex: reminder.colorHex) ?? .gray
+        Color(hex: activity.colorHex) ?? .gray
     }
 
     private func toggleCompletion(for reminder: ReminderDataModel) {
@@ -49,22 +49,22 @@ struct DisplayReminderCellView: View {
     private func updateOrCreateCurrentDay(for reminder: ReminderDataModel) {
         // Ensure the current day exists
         // Ensure the current day exists
-        if reminder.status == .pending {
-            if let currentActivities = currentActivities.first(where: { $0.id == reminder.id }) {
-                modelContext.delete(currentActivities)
-            }
-            if let currentDay = currentDay {
-                currentDay.status = updateCurrentDayIfNeeded(with: .pending)
-            }
-        } else {
-            let newActivity = ActivityTaskModel(id: reminder.id, name: reminder.text, colorHex: reminder.colorHex, startTime: reminder.time ?? Date(), complationTime: Date(), taskType: .reminder,notes: reminder.notes,category: reminder.category)
-            modelContext.insert(newActivity)
-            if let currentDay = currentDay {
-                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
-            } else {
-                createNewCurrentDay(with: reminder.status)
-            }
-        }
+//        if reminder.status == .pending {
+//            if let currentActivities = currentActivities.first(where: { $0.id == reminder.id }) {
+//                modelContext.delete(currentActivities)
+//            }
+//            if let currentDay = currentDay {
+//                currentDay.status = updateCurrentDayIfNeeded(with: .pending)
+//            }
+//        } else {
+//            let newActivity = ActivityTaskModel(id: reminder.id, name: reminder.text, colorHex: reminder.colorHex, startTime: reminder.time ?? Date(), complationTime: Date(), taskType: .reminder,notes: reminder.notes,category: reminder.category)
+//            modelContext.insert(newActivity)
+//            if let currentDay = currentDay {
+//                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
+//            } else {
+//                createNewCurrentDay(with: reminder.status)
+//            }
+//        }
     }
 
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.

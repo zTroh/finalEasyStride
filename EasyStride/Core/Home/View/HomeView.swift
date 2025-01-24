@@ -173,9 +173,9 @@ extension HomeView {
     private func getAnimationDirection(for status: Status) -> Edge {
         switch status {
         case .checked:
-            return .top
+            return .leading
         case .xmark:
-            return .bottom
+            return .trailing
         case .neutral:
             return .leading
         case .none:
