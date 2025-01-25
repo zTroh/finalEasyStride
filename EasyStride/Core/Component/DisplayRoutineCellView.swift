@@ -22,7 +22,7 @@ struct DisplayRoutineCellView: View {
             CheckBoxIconView(iconName: activity.isComplete)
                 .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
                 .onTapGesture {
-//                    toggleCompletion(for: routine)
+                    toggleCompletion()
                 }
         }
             if let category = activity.category, category.count > 0  {
@@ -36,35 +36,28 @@ struct DisplayRoutineCellView: View {
         Color(hex: activity.colorHex) ?? .gray
     }
     
-    private func toggleCompletion(for routine: RoutineDataModel) {
+    private func toggleCompletion() {
         withAnimation {
             triggerVibration(for: .impactOccurred)
-            routine.status = (routine.status == .complete) ? .pending : .complete
-            updateOrCreateCurrentDay(for: routine)
-            saveContext()
+            activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
+            updateOrCreateCurrentDay()
+            saveContext(modelContext: modelContext)
         }
     }
     
     /// Updates the `currentDay` with the specified repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func updateOrCreateCurrentDay(for routine: RoutineDataModel) {
+    private func updateOrCreateCurrentDay() {
         // Ensure the current day exists
-//        if routine.status == .pending {
-//            if let currentActivities = currentActivities.first(where: { $0.id == routine.id }) {
-//                modelContext.delete(currentActivities)
-//            }
-//            if let currentDay = currentDay {
-//                currentDay.status = updateCurrentDayIfNeeded(with: .pending)
-//            }
-//        } else {
-//            let newActivity = ActivityTaskModel(id: routine.id, name: routine.text, colorHex: routine.colorHex, startTime: routine.time ?? Date(), complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine,notes: routine.notes,category: routine.category)
-//            modelContext.insert(newActivity)
-//            if let currentDay = currentDay {
-//                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
-//            } else {
-//                createNewCurrentDay(with: routine.status)
-//            }
-//        }
+        guard let _ = currentDay else {
+            createNewCurrentDay(with: activity.isComplete)
+            return
+        }
+        if activity.isComplete == .pending {
+            mainVModel.dayStatus?.status = updateCurrentDayIfNeeded(with: .pending)
+        } else {
+            mainVModel.dayStatus?.status = updateCurrentDayIfNeeded(with: .complete)
+        }
     }
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
@@ -80,15 +73,8 @@ struct DisplayRoutineCellView: View {
             dateMarked: currentDate
         )
         // Insert the new `EasyStride` into the model context
+        mainVModel.dayStatus = newDay
         modelContext.insert(newDay)
-    }
-    
-    private func saveContext() {
-        do {
-            try modelContext.save()
-        } catch {
-            print("Failed to save context: \(error.localizedDescription)")
-        }
     }
     
     private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {

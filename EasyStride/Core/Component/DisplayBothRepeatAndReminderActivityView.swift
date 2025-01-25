@@ -8,11 +8,9 @@ import UIKit
 /// A view to display repeated and reminder activities in a scrollable, draggable interface.
 struct DisplayBothRepeatAndReminderActivityView: View {
     // MARK: - Properties
-    @Query(filter: ActivityTaskModel.returnRminderAndRoutines(), animation: .bouncy) private var activity: [ActivityTaskModel]
-    
+    var activity: [ActivityTaskModel]
     let currentDay: EasyStride?
-    @Binding var selectedReminder: ReminderDataModel?
-    @Binding var selectedRoutine: RoutineDataModel?
+    @Binding var selectedActivity: ActivityTaskModel?
 //    var mainVModel: MainViewModel
     @Binding var showingInspector: Bool
 
@@ -23,15 +21,16 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                 LazyVStack {
                     ForEach(activity) { activity in
                         ActivityItemView(activity: activity, currentDay: currentDay)
+                            .onTapGesture {
+                                triggerVibration(for: .impactOccurred)
+                                selectedActivity = activity
+                                showingInspector.toggle()
+                            }
                     }
                 }
                 .padding()
-                .onAppear{
-                    print("thanks")
-                }
             }
         }
-        .padding(.vertical)
     }
 }
 

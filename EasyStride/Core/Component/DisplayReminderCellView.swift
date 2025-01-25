@@ -23,7 +23,7 @@ struct DisplayReminderCellView: View {
             CheckBoxIconView(iconName: activity.isComplete)
                 .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
                 .onTapGesture {
-//                    toggleCompletion(for: reminder)
+                    toggleCompletion()
                 }
         }
             if let category = activity.category, category.count > 0  {
@@ -37,34 +37,28 @@ struct DisplayReminderCellView: View {
         Color(hex: activity.colorHex) ?? .gray
     }
 
-    private func toggleCompletion(for reminder: ReminderDataModel) {
+    private func toggleCompletion() {
         withAnimation {
             triggerVibration(for: .impactOccurred)
-            reminder.status = (reminder.status == .complete) ? .pending : .complete
-            updateOrCreateCurrentDay(for: reminder)
-            saveContext()
+            activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
+            updateOrCreateCurrentDay()
+            saveContext(modelContext: modelContext)
         }
     }
 
-    private func updateOrCreateCurrentDay(for reminder: ReminderDataModel) {
-        // Ensure the current day exists
-        // Ensure the current day exists
-//        if reminder.status == .pending {
-//            if let currentActivities = currentActivities.first(where: { $0.id == reminder.id }) {
-//                modelContext.delete(currentActivities)
-//            }
-//            if let currentDay = currentDay {
-//                currentDay.status = updateCurrentDayIfNeeded(with: .pending)
-//            }
-//        } else {
-//            let newActivity = ActivityTaskModel(id: reminder.id, name: reminder.text, colorHex: reminder.colorHex, startTime: reminder.time ?? Date(), complationTime: Date(), taskType: .reminder,notes: reminder.notes,category: reminder.category)
-//            modelContext.insert(newActivity)
-//            if let currentDay = currentDay {
-//                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
-//            } else {
-//                createNewCurrentDay(with: reminder.status)
-//            }
-//        }
+    private func updateOrCreateCurrentDay() {
+        guard let _ = currentDay else {
+            createNewCurrentDay(with: activity.isComplete)
+            return
+        }
+       
+        
+        if activity.isComplete == .pending {
+            mainVModel.dayStatus?.status = updateCurrentDayIfNeeded(with: .pending)
+        } else {
+            mainVModel.dayStatus?.status = updateCurrentDayIfNeeded(with: .complete)
+        }
+        
     }
 
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
@@ -81,16 +75,10 @@ struct DisplayReminderCellView: View {
             dateMarked: currentDate
         )
         // Insert the new `EasyStride` into the model context
+        mainVModel.dayStatus = newDay
         modelContext.insert(newDay)
     }
 
-    private func saveContext() {
-        do {
-            try modelContext.save()
-        } catch {
-            print("Failed to save context: \(error.localizedDescription)")
-        }
-    }
 
     private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
         switch status {

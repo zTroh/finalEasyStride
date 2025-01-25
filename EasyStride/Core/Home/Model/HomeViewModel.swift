@@ -14,10 +14,8 @@ import Observation
 @Observable class HomeViewModel {
     // MARK: - Properties
     /// Stores the currently selected reminder (if any).
-    var selectedReminder: ReminderDataModel?
-    /// Stores the currently selected routine (if any).
-    var selectedRoutine: RoutineDataModel?
-    
+    var selectedActivity: ActivityTaskModel?
+
     // MARK: - Convert Day Status to Icon Name
     /// Converts a day status into the corresponding icon name.
     /// - Parameter status: The status to convert (e.g., checked, xmark, or neutral).
@@ -34,7 +32,6 @@ import Observation
     // MARK: - Reset Selections
     /// Resets the selected reminder and routine to nil.
     func resetSelection() {
-        selectedReminder = nil
-        selectedRoutine = nil
+        selectedActivity = nil
     }
 }

@@ -19,11 +19,8 @@ struct HomescreenInspectorSheetView: View {
     /// ViewModel for managing the state and logic of the home view.
     var homeVModel: HomeViewModel
     @Bindable var mainVModel: MainViewModel
-    /// Represents the current day information.
-    let currentDay: EasyStride?
-    let currentActivities: [ActivityTaskModel]
     @Environment(\.presentationMode) var presentationMode
-    
+    @State private var playConfitte:LottiePlaybackMode = .paused
     /// SwiftData context for saving or modifying data.
     @Environment(\.modelContext) private var modelContext
     /// Tracks whether the edit activity sheet is being presented.
@@ -39,28 +36,26 @@ struct HomescreenInspectorSheetView: View {
                 
                 VStack(spacing: AppConstants.Spacing.medium) {
                     // MARK: - Display Details for Reminder or Routine
-                    
-                    /// Display the details of a selected reminder if available.
-                    if let reminder = homeVModel.selectedReminder {
+                    if let reminder = homeVModel.selectedActivity?.reminder {
                         detailSection(
-                            content: ReminderDetailView(reminder: reminder),
+                            content: ReminderDetailView(reminder: homeVModel.selectedActivity!),
                             status: reminder.status
                         )
                         Divider()
-                        InspectorStatusToggleView(status: reminder.status, color: Color(AppConstants.Colors.checkStatusColor)) {
-                            toggleCompletion(for: reminder)
+                        InspectorStatusToggleView(status: homeVModel.selectedActivity!.isComplete, color: Color(AppConstants.Colors.checkStatusColor)) {
+                            toggleCompletion()
                         }
                     }
                     
                     /// Display the details of a selected routine if available.
-                    if let routine = homeVModel.selectedRoutine {
+                    if let routine = homeVModel.selectedActivity?.routine {
                         detailSection(
-                            content: RoutineDetailView(routine: routine),
+                            content: RoutineDetailView(routine: homeVModel.selectedActivity!),
                             status: routine.status
                         )
                         Divider()
                         InspectorStatusToggleView(status: routine.status, color: Color(AppConstants.Colors.checkStatusColor)) {
-                            toggleCompletion(for: routine)
+                            toggleCompletion()
                         }
                         
                     }
@@ -71,7 +66,7 @@ struct HomescreenInspectorSheetView: View {
                 .padding(.horizontal)
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationTitle(
-                    homeVModel.selectedReminder != nil ? "Reminder Details" : "Routine Details"
+                    homeVModel.selectedActivity?.reminder != nil ? "Reminder Details" : "Routine Details"
                 )
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -79,24 +74,16 @@ struct HomescreenInspectorSheetView: View {
                     }
                 }
                 .sheet(isPresented: $editeActivity) {
-                    RoutinedActivityView()
+                    TodayTasksView()
                 }
-                LottieView(animation: .named("Confetti.json"))
-                    .configure { lottieView in
-                        lottieView.contentMode = .scaleToFill
-                    }
-                    .playbackMode(mainVModel.playConfitte)
-                    .animationDidFinish { _ in
-                        mainVModel.playConfitte = .paused
-                    }
-                    .allowsHitTesting(false)
+                CreateLottieView(playConfitte: $playConfitte)
             }
             .actionSheet(isPresented: $showActionSheet) {
-                ActionSheet(title: Text(homeVModel.selectedReminder != nil ? " \(AppConstants.AlertUtility.deleteTask) reminder?": " \(AppConstants.AlertUtility.deleteTask)  routine?"),
+                ActionSheet(title: Text(homeVModel.selectedActivity?.reminder != nil ? " \(AppConstants.AlertUtility.deleteTask) reminder?": " \(AppConstants.AlertUtility.deleteTask)  routine?"),
                             buttons: [
                                 .cancel(),
                                 .destructive(
-                                    Text(homeVModel.selectedReminder != nil ? "Delete Reminder" : "Delete Routine"),
+                                    Text(homeVModel.selectedActivity?.reminder != nil ? "Delete Reminder" : "Delete Routine"),
                                     action: {
                                         withAnimation {
                                             triggerVibration(for: .impactOccurred)
@@ -114,7 +101,7 @@ struct HomescreenInspectorSheetView: View {
 /// Displays detailed information about a reminder.
 fileprivate struct ReminderDetailView: View {
     /// The reminder to display details for.
-    let reminder: ReminderDataModel
+    let reminder: ActivityTaskModel
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
@@ -122,18 +109,17 @@ fileprivate struct ReminderDetailView: View {
             VStack(alignment: .leading) {
                 Divider()
                 VStack(alignment: .leading){
-                if let time = reminder.time {
-                    SubTextView(title: "\(reminder.status == .complete ? "Started" : "Start"): \(getTime(from: reminder.startDate))",bigZise: true)
-                    if reminder.status == .complete {
-                        SubTextView(title: "Completed: \(getMonthAndYear(from: time)) - \(getTime(from: time))",bigZise: true)
+                    SubTextView(title: "\(reminder.isComplete == .complete ? "Time" : "Start"): \(getTime(from: reminder.startTime))",bigZise: true)
+                    if reminder.isComplete == .complete {
+                        SubTextView(title: "Completed: \(getMonthAndYear(from: reminder.complationTime!)) - \(getTime(from: reminder.complationTime!))",bigZise: true)
                     }
+                    
                 }
-            }
-                if let category = reminder.category {
+                if let category = reminder.category, !category.isEmpty {
                     Divider()
                     CateroyListView(categoryList: category)
                 }
-                if let note = reminder.notes {
+                if let note = reminder.notes, !note.isEmpty {
                     Divider()
                     SubTextView(
                         title: note)
@@ -148,28 +134,26 @@ fileprivate struct ReminderDetailView: View {
 /// Displays detailed information about a routine.
 fileprivate struct RoutineDetailView: View {
     /// The routine to display details for.
-    let routine: RoutineDataModel
+    let routine: ActivityTaskModel
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
             MainTextView(title: routine.text,bigSize: true)
             SubTextView(
-                title: formatSelectedDays(routine.selectedDays.split(separator: ",").map { String($0) }),
+                title: formatSelectedDays(routine.daysOfWeek!.split(separator: ",").map { String($0) }),
                 bigZise: true)
             Divider()
             VStack(alignment: .leading){
-                if let time = routine.time  {
-                    SubTextView(title: "\(routine.status == .complete ? "Started" : "Start"): \(getTime(from: routine.startDate))",bigZise: true)
-                    if routine.status == .complete {
-                        SubTextView(title: "Completed: \(getMonthAndYear(from: time)) - \(getTime(from: time))",bigZise: true)
-                    }
+                SubTextView(title: "\(routine.isComplete == .complete ? "Time" : "Start"): \(getTime(from: routine.startTime))",bigZise: true)
+                if routine.isComplete == .complete {
+                    SubTextView(title: "Completed: \(getMonthAndYear(from: routine.complationTime!)) - \(getTime(from: routine.complationTime!))",bigZise: true)
                 }
             }
-            if let category = routine.category {
+            if let category = routine.category, !category.isEmpty {
                 Divider()
                 CateroyListView(categoryList: category)
             }
-            if let note = routine.notes {
+            if let note = routine.notes, !note.isEmpty {
                 Divider()
                 SubTextView(
                     title: note)
@@ -220,10 +204,8 @@ extension HomescreenInspectorSheetView {
     /// Background color based on the selected reminder or routine
     private var selectedItemBackground: some View {
         Group {
-            if let reminder = homeVModel.selectedReminder {
+            if let reminder = homeVModel.selectedActivity {
                 Color(hex: reminder.colorHex)?.opacity(0.2)
-            } else if let routine = homeVModel.selectedRoutine {
-                Color(hex: routine.colorHex)?.opacity(0.2)
             } else {
                 Color.clear
             }
@@ -241,54 +223,39 @@ extension HomescreenInspectorSheetView {
     ///   - If the current status is `.complete`, it is changed to `.pending`.
     ///   - If the current status is `.pending`, it is changed to `.complete`.
     /// - Animation: Includes an animation for the toggle effect.
-    private func toggleCompletion(for reminder: ReminderDataModel) {
+    private func toggleCompletion() {
         withAnimation {
+            guard let actitivy = homeVModel.selectedActivity else { return }
             triggerVibration(for: .impactOccurred)
-            reminder.status = (reminder.status == .complete) ? .pending : .complete
-            mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: reminder.status == .complete ? 1 : 0, loopMode: reminder.status == .complete ? .playOnce : .autoReverse))
-            updateOrCreateCurrentDay(for: reminder)
-            saveContext()
+            homeVModel.selectedActivity?.isComplete = (actitivy.isComplete == .complete) ? .pending : .complete
+            playConfitte = .playing(.fromProgress(0, toProgress: homeVModel.selectedActivity?.isComplete == .complete ? 1 : 0, loopMode: homeVModel.selectedActivity?.isComplete == .complete ? .playOnce : .autoReverse))
+            if homeVModel.selectedActivity?.isComplete == .complete {
+                homeVModel.selectedActivity?.complationTime = Date()
+            } else {
+                homeVModel.selectedActivity?.complationTime = nil
+            }
+            updateOrCreateCurrentDay()
+            saveContext(modelContext: modelContext)
         }
     }
     
-    private func updateOrCreateCurrentDay(for reminder: ReminderDataModel) {
-        
+    private func updateOrCreateCurrentDay() {
         // Ensure the current day exists
-        if reminder.status == .pending {
-            if let currentActivities = currentActivities.first(where: { $0.id == reminder.id }) {
-                modelContext.delete(currentActivities)
-            }
-            if let currentDay = currentDay {
-                currentDay.status = updateCurrentDayIfNeeded(with: .pending)
+        if homeVModel.selectedActivity?.isComplete == .pending {
+            if mainVModel.dayStatus != nil {
+                mainVModel.dayStatus?.status = updateCurrentDayIfNeeded(with: .pending)
             }
         } else {
-            let newActivity = ActivityTaskModel(id: reminder.id, name: reminder.text, colorHex: reminder.colorHex, startTime: reminder.time ?? Date(), complationTime: Date(), taskType: .reminder,notes: reminder.notes,category: reminder.category)
-            modelContext.insert(newActivity)
-            if let currentDay = currentDay {
-                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
+            if mainVModel.dayStatus != nil {
+                mainVModel.dayStatus?.status = updateCurrentDayIfNeeded(with: .complete)
             } else {
-                createNewCurrentDay(with: reminder.status)
+                guard let status = homeVModel.selectedActivity?.isComplete else { return }
+                createNewCurrentDay(with: status)
             }
         }
         
     }
     
-    /// Toggles the completion status of a routine.
-    /// - Parameter routine: The routine whose status needs to be toggled.
-    /// - Action:
-    ///   - Updates the routine's status.
-    ///   - Synchronizes the current day's activities based on the updated status.
-    /// - Animation: Includes an animation for the toggle effect.
-    private func toggleCompletion(for routine: RoutineDataModel) {
-        withAnimation {
-            triggerVibration(for: .impactOccurred)
-            routine.status = (routine.status == .complete) ? .pending : .complete
-            mainVModel.playConfitte = .playing(.fromProgress(0, toProgress:  routine.status == .complete ? 1 : 0, loopMode:  routine.status == .complete ? .playOnce : .autoReverse))
-            
-            updateOrCreateCurrentDay(for: routine)
-            saveContext()
-        }
-    }
     
     /// Updates the status of the current day based on the completion status of an activity.
     /// - Parameter status: The completion status of the activity, either `.complete`, `.pending`, or other.
@@ -365,30 +332,6 @@ extension HomescreenInspectorSheetView {
             return .none
         }
     }
-    
-    
-    
-    /// Updates the `currentDay` with the specified repeated activity.
-    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func updateOrCreateCurrentDay(for routine: RoutineDataModel) {
-        // Ensure the current day exists
-        if routine.status == .pending {
-            if let currentActivities = currentActivities.first(where: { $0.id == routine.id }) {
-                modelContext.delete(currentActivities)
-            }
-            if let currentDay = currentDay {
-                currentDay.status = updateCurrentDayIfNeeded(with: .pending)
-            }
-        } else {
-            let newActivity = ActivityTaskModel(id: routine.id, name: routine.text, colorHex: routine.colorHex, startTime: routine.time ?? Date(), complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine,notes: routine.notes,category: routine.category)
-            modelContext.insert(newActivity)
-            if let currentDay = currentDay {
-                currentDay.status = updateCurrentDayIfNeeded(with: .complete)
-            } else {
-                createNewCurrentDay(with: routine.status)
-            }
-        }
-    }
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
     private func createNewCurrentDay(with status: CompletionStatus) {
@@ -403,6 +346,7 @@ extension HomescreenInspectorSheetView {
             dateMarked: currentDate
         )
         // Insert the new `EasyStride` into the model context
+        mainVModel.dayStatus = newDay
         modelContext.insert(newDay)
     }
     /// Deletes the selected activity, whether it is a reminder or routine.
@@ -414,57 +358,27 @@ extension HomescreenInspectorSheetView {
     private func deleteActivity() {
         withAnimation {
             // Handle the deletion of a selected reminder
-            if let reminder = homeVModel.selectedReminder {
-                reminder.isDeleted = true // Mark the reminder as deleted
-                if reminder.status == .complete {
-                    if let currentActivities = currentActivities.first(where: { $0.id == reminder.id }) {
-                        modelContext.delete(currentActivities)
-                    }
-                    // Check if there is a current day entry
-                    if let currentDay = currentDay {
-                        // Update the day's status after deletion
-                        currentDay.status = updateCurrentDayIfNeededForDeletion(with: reminder.status)
-                    }
-                }
-                
-                
-                // Handle the deletion of a selected routine
-            } else if let routine = homeVModel.selectedRoutine {
-                routine.isDeleted = true // Mark the routine as deleted
-                if routine.status == .complete {
-                    if let currentActivities = currentActivities.first(where: { $0.id == routine.id }) {
-                        modelContext.delete(currentActivities)
-                    }
-                    // Check if there is a current day entry
-                    if let currentDay = currentDay {
-                        // Update the day's status after deletion
-                        currentDay.status = updateCurrentDayIfNeededForDeletion(with: routine.status)
-                    }
-                }
-                
+            guard let activity = homeVModel.selectedActivity else { return }
+            homeVModel.selectedActivity?.isDeleted = true
+            if activity.reminder != nil {
+                let originalReminder = activity.reminder
+                originalReminder?.isDeleted = true
             }
+            if activity.routine != nil {
+                let originalRoutine = activity.routine
+                originalRoutine?.isDeleted = true
+            }
+            // Check if there is a current day entry
+            if mainVModel.dayStatus  != nil {
+                // Update the day's status after deletion
+                mainVModel.dayStatus?.status = updateCurrentDayIfNeededForDeletion(with: activity.isComplete)
+            }
+            
         }
-        
         // Save changes to the data context
-        saveContext()
-        
+        saveContext(modelContext: modelContext)
         // Dismiss the current sheet or view after deletion
         presentationMode.wrappedValue.dismiss()
-    }
-    
-    
-    /// Saves changes to the SwiftData context.
-    /// - Action:
-    ///   - Attempts to persist changes made to the data model.
-    /// - Error Handling:
-    ///   - Prints an error message if the save operation fails.
-    private func saveContext() {
-        do {
-            try modelContext.save() // Save the changes.
-            print("Context saved successfully!") // Log success message.
-        } catch {
-            print("Failed to save context: \(error.localizedDescription)") // Log error details.
-        }
     }
 }
 /// Enumeration representing the types of actions available in the `InspectorView`.

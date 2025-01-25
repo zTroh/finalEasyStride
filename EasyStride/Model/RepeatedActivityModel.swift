@@ -56,7 +56,7 @@ enum DayOfWeek: Int, CaseIterable, Codable, Identifiable {
         switch self  {
         case .sunday: return "sunday"
         case .monday: return "mondays"
-        case .tuesday: return "tuetuesday"
+        case .tuesday: return "tuesday"
         case .wednesday: return "wednesday"
         case .thursday: return "thurday"
         case .friday: return "friday"
@@ -69,7 +69,7 @@ enum DayOfWeek: Int, CaseIterable, Codable, Identifiable {
         switch self  {
         case .sunday: return "sun"
         case .monday: return "mon"
-        case .tuesday: return "tuet"
+        case .tuesday: return "tue"
         case .wednesday: return "wed"
         case .thursday: return "thu"
         case .friday: return "fri"

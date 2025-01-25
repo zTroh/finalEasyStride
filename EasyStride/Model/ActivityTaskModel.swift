@@ -18,6 +18,7 @@ class ActivityTaskModel: Identifiable {
     var taskType: TaskType? = nil
     var notes: String? = ""
     var isComplete: CompletionStatus = CompletionStatus.pending
+    var isCompleteString : String {self.isComplete.rawValue}
     var routine: RoutineDataModel? = nil
     var reminder: ReminderDataModel? = nil
     var isDeleted: Bool = false
