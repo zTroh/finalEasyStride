@@ -12,7 +12,7 @@ struct EasyStrideApp: App {
             fatalError("Failed to initialize ModelContainer: \(error)")
         }
     }()
-
+    
     @State private var viewVisible = true
     private let migrationManager = MigrationManager()
     @State private var settingsViewModel = SettingViewModel()
@@ -20,7 +20,7 @@ struct EasyStrideApp: App {
     @State var mainVModel: MainViewModel = MainViewModel()
     @AppStorage(AppConstants.UserDefault.AppStorage.hasSeenOnboarding) var hasSeenOnboarding: Bool = false
     @State private var testing = false
-
+    
     var body: some Scene {
         WindowGroup {
             Group {
@@ -54,7 +54,7 @@ struct EasyStrideApp: App {
             }
         }
     }
-
+    
     // MARK: Perform Migrations
     private func performMigrations() {
         let targetSchemaVersion = 2 // Update to latest version
@@ -64,27 +64,30 @@ struct EasyStrideApp: App {
             print("Migration failed: \(error)")
         }
     }
-
+    
     // MARK: Synchronize Data on App Launch
     private func synchronizeDataOnAppLaunch() {
         Task { @MainActor in
             await synchronizeData()
         }
     }
-
+    
     // MARK: Main Synchronization Function
     @MainActor
     private func synchronizeData() async {
         let modelContext = modelContainer.mainContext
         
         // Fetch routines, reminders, and activity tasks sequentially
-           let routines = await fetchRoutinesForToday(using: modelContext)
-           let reminders = await fetchRemindersForToday(using: modelContext)
-           let activityTasks = await fetchActivityTasksForToday(using: modelContext)
-           
-           // Synchronize activity tasks with routines and reminders
-           synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext)
-           synchronizeActivityTasksWithReminders(reminders: reminders, activityTasks: activityTasks, modelContext: modelContext)
+        let routines = await fetchRoutinesForToday(using: modelContext)
+        let reminders = await fetchRemindersForToday(using: modelContext)
+        let activityTasks = await fetchActivityTasksForToday(using: modelContext)
+        let easyStride = await fetchEasyStrideModelForToday(using: modelContext)
+        
+        // Synchronize activity tasks with routines and reminders
+        synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext)
+        synchronizeActivityTasksWithReminders(reminders: reminders, activityTasks: activityTasks, modelContext: modelContext)
+        mainVModel.dayStatus = easyStride.first
+        
     }
 }
 

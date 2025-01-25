@@ -11,13 +11,8 @@ import SwiftData
 // MARK: - Fetch Routines for Today
 @MainActor
 func fetchRoutinesForToday(using modelContext: ModelContext) async -> [RoutineDataModel] {
-    let today = Calendar.current.component(.weekday, from: Date())
-    let predicate = #Predicate<RoutineDataModel> {
-        $0.selectedDays.contains("\(today)") && !$0.isDeleted
-    }
-    
     do {
-        return try modelContext.fetch(FetchDescriptor<RoutineDataModel>(predicate: predicate))
+        return try modelContext.fetch(FetchDescriptor<RoutineDataModel>(predicate: RoutineDataModel.currentDayPredicate()))
     } catch {
         return []
     }
@@ -26,32 +21,29 @@ func fetchRoutinesForToday(using modelContext: ModelContext) async -> [RoutineDa
 // MARK: - Fetch Activity Tasks for Today
 @MainActor
 func fetchActivityTasksForToday(using modelContext: ModelContext) async -> [ActivityTaskModel] {
-    let todayStart = Calendar.current.startOfDay(for: Date())
-    let tomorrowStart = Calendar.current.date(byAdding: .day, value: 1, to: todayStart)!
-    
-    let predicate = #Predicate<ActivityTaskModel> { activity in
-        !activity.isDeleted &&
-        activity.startTime >= todayStart && activity.startTime < tomorrowStart
-    }
     
     do {
-        return try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: predicate))
+        return try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.currentPredicate()))
     } catch {
         return []
     }
 }
+// MARK: - Fetch Activity Tasks for Today
+@MainActor
+func fetchEasyStrideModelForToday(using modelContext: ModelContext) async -> [EasyStride] {
+    do {
+        return try modelContext.fetch(FetchDescriptor<EasyStride>(predicate: EasyStride.currentPredicate()))
+        
+    } catch {
+        return []
+    }
+}
+
+
 @MainActor
 func fetchRemindersForToday(using modelContext: ModelContext) async -> [ReminderDataModel] {
-    let todayStart = Calendar.current.startOfDay(for: Date())
-    let tomorrowStart = Calendar.current.date(byAdding: .day, value: 1, to: todayStart)!
-    
-    let predicate = #Predicate<ReminderDataModel> {
-        !$0.isDeleted &&
-        $0.startDate >= todayStart && $0.startDate < tomorrowStart
-    }
-    
     do {
-        return try modelContext.fetch(FetchDescriptor<ReminderDataModel>(predicate: predicate))
+        return try modelContext.fetch(FetchDescriptor<ReminderDataModel>(predicate: ReminderDataModel.currentPredicate()))
     } catch {
         return []
     }
@@ -83,13 +75,7 @@ func synchronizeActivityTasks(
             modelContext.insert(newActivityTask)
         }
     }
-    
-    do {
-        try modelContext.save()
-        print("Synchronization complete. New ActivityTaskModels created if needed.")
-    } catch {
-        print("Failed to save new ActivityTaskModels: \(error.localizedDescription)")
-    }
+    saveContext(modelContext: modelContext)
 }
 // MARK: - Synchronize Activity Tasks with Reminders
 @MainActor
@@ -101,7 +87,7 @@ func synchronizeActivityTasksWithReminders(
     for reminder in reminders {
         // Generate recurring dates for the current recurrence period (weekly, monthly, yearly)
         let generatedDates = generateRecurringDates(for: reminder)
-
+        
         // If no dates are generated, fall back to the reminder's start date
         if generatedDates.isEmpty {
             if !activityTasks.contains(where: { $0.reminder?.id == reminder.id && $0.startTime == reminder.startDate }) {
@@ -120,7 +106,7 @@ func synchronizeActivityTasksWithReminders(
                 modelContext.insert(newActivityTask)
             }
         }
-
+        
         // Process each generated date
         for date in generatedDates {
             if !activityTasks.contains(where: { $0.reminder?.id == reminder.id && $0.startTime == date }) {
@@ -140,14 +126,7 @@ func synchronizeActivityTasksWithReminders(
             }
         }
     }
-
-    // Save changes to the model context
-    do {
-        try modelContext.save()
-        print("Synchronization complete. New ActivityTaskModels for reminders created if needed.")
-    } catch {
-        print("Failed to save new ActivityTaskModels for reminders: \(error.localizedDescription)")
-    }
+    saveContext(modelContext: modelContext)
 }
 
 

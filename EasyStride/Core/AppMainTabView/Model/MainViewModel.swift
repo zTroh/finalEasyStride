@@ -23,6 +23,7 @@ class MainViewModel {
     var incompleteGoalMessages: String = ""
     /// Stores a message for when goals are partially accomplished.
     var partiallyAccomplishedMessages: String = ""
+    var dayStatus: EasyStride?
     init() {
         getUserDefaultMessages()
     }

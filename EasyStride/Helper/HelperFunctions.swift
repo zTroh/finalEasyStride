@@ -7,6 +7,7 @@
 
 import SwiftUI
 import UIKit
+import SwiftData
 
 // Function to determine whether the text should be black or white based on the background color brightness
 func getTextColor(for backgroundColor: Color) -> Color {
@@ -206,7 +207,14 @@ func generateRecurrenceDays(from reminder: ReminderDataModel) -> String {
         return "\(month),\(day)"
     }
 }
-
+func saveContext(modelContext: ModelContext) {
+    do {
+        try modelContext.save()
+        print("Synchronization complete created if needed.")
+    } catch {
+        print("Failed to save new ActivityTaskModels for : \(error.localizedDescription)")
+    }
+}
 
 enum VibrationType {
     case success
