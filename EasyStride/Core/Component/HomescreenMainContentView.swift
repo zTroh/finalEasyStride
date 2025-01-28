@@ -185,15 +185,15 @@ struct HomescreenMainContentView: View {
         )
         switch dayStatus {
         case .checked:
-            print("case .checked")
             activities.filter { $0.isComplete != .complete }.forEach { activity in
                 activity.isComplete = .complete
+                activity.isCompleteString = CompletionStatus.complete.rawValue
             }
             mainVModel.incrementLiveComplatedActivitySize(by: activities.count)
         case .xmark:
-            print(" case .xmark")
             activities.forEach { activity in
                 activity.isComplete = .xmardown
+                activity.isCompleteString = CompletionStatus.xmardown.rawValue
             }
             mainVModel.liveComplatedActivitySize = 0
         default:
@@ -211,10 +211,9 @@ struct HomescreenMainContentView: View {
     /// Automatically completes all current activities for the given day status.
     private func autoComplateAllCurrentActivities(dayStatus: Status) {
         if dayStatus == .checked {
-            print(" if dayStatus == .checked")
             activities.filter { $0.isComplete != .complete }.forEach { activity in
-                print("filter xmark")
                 activity.isComplete = .complete
+                activity.isCompleteString = CompletionStatus.complete.rawValue
             }
             mainVModel.incrementLiveComplatedActivitySize(by: activities.count)
             // Save the updated context
@@ -225,10 +224,9 @@ struct HomescreenMainContentView: View {
     /// Automatically Xmark all current activities for the given day status.
     private func autoXmarkAllCurrentActivities(dayStatus: Status) {
         if dayStatus == .xmark {
-            print("if dayStatus == .xmark")
             activities.forEach { activity in
-                print("filter xmark")
                 activity.isComplete = .xmardown
+                activity.isCompleteString = CompletionStatus.xmardown.rawValue
             }
             mainVModel.liveComplatedActivitySize = 0
             // Save the updated context

@@ -161,6 +161,7 @@ func generateRecurringDates(for reminder: ReminderDataModel) -> [Date] {
         }
         
     case .none:
+        print("..... none")
         dates.append(reminder.startDate)
     }
 
@@ -182,7 +183,6 @@ func generateRecurrenceDays(from reminder: ReminderDataModel) -> String {
     switch reminder.recurrence {
     case .none:
         // No recurrence, return empty string
-        
         return ""
 
     case .weekly:

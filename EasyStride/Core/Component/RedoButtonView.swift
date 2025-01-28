@@ -30,7 +30,7 @@ struct RedoButtonView: View {
                     }
                     .padding(.trailing)
                 }
-                .padding(AppConstants.Spacing.small)
+                .padding()
                 .background(.green)
                 .transition(.move(edge: .trailing).combined(with: .opacity))
                 .animation(.easeInOut, value: showRedoButton)

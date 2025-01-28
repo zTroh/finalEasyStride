@@ -40,6 +40,7 @@ struct DisplayRoutineCellView: View {
         withAnimation {
             triggerVibration(for: .impactOccurred)
             activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
+            activity.isCompleteString = activity.isComplete.rawValue
             updateOrCreateCurrentDay()
             saveContext(modelContext: modelContext)
         }

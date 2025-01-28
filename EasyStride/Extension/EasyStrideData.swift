@@ -51,6 +51,8 @@ extension ActivityTaskModel {
             // Include items with a date between the start and end of the current day.
             item.startTime >= startOfDay && item.startTime <= endOfDay && !item.isDeleted
         }
+        
+        
     }
     /// Predicate to fetch all deleted `EasyStride` items.
     static func returnRminderAndRoutines() -> Predicate<ActivityTaskModel> {
@@ -61,6 +63,27 @@ extension ActivityTaskModel {
             // Include items with a date between the start and end of the current day.
             (item.startTime >= startOfDay && item.startTime <= endOfDay && !item.isDeleted &&
              (item.routine != nil || item.reminder != nil))
+        }
+    }
+    /// Predicate to fetch all deleted `EasyStride` items.
+    static func returnInComplatedActivityTaskModel() -> Predicate<ActivityTaskModel> {
+        let startOfDay = Calendar.current.startOfDay(for: Date.now)
+        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+        
+        return #Predicate<ActivityTaskModel> { item in
+            // Include items with a date between the start and end of the current day.
+            (item.startTime >= startOfDay && item.startTime <= endOfDay && !item.isDeleted &&
+             (item.routine != nil || item.reminder != nil) && !item.isCompleteString.contains("complete"))
+        }
+    }
+    /// Predicate to fetch all deleted `EasyStride` items.
+    static func complatedActivity() -> Predicate<ActivityTaskModel> {
+        let startOfDay = Calendar.current.startOfDay(for: Date.now)
+        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+        
+        return #Predicate<ActivityTaskModel> { item in
+            // Include items with a date between the start and end of the current day.
+            (item.startTime >= startOfDay && item.startTime <= endOfDay && !item.isDeleted && item.isCompleteString.contains("complete"))
         }
     }
 }

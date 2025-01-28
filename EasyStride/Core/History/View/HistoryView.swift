@@ -827,7 +827,7 @@ fileprivate struct MonthlyActivityTextList: View {
     var body: some View {
         LazyVGrid(columns: textGridItem) {
                 ForEach(currentActivities) { activity in
-                    ActivityCellView(reminders: reminders, routines: routines, activity: activity, currentActivities: currentActivities, modelContext: modelContext, taskType: activity.taskType ?? .today, currentDay: currentDay, opacity: 9)
+                    ActivityCellView(activity: activity, modelContext: modelContext)
                 }
             
         }

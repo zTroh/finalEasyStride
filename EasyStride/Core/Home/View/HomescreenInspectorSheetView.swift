@@ -111,7 +111,7 @@ fileprivate struct ReminderDetailView: View {
                 VStack(alignment: .leading){
                     SubTextView(title: "\(reminder.isComplete == .complete ? "Time" : "Start"): \(getTime(from: reminder.startTime))",bigZise: true)
                     if reminder.isComplete == .complete {
-                        SubTextView(title: "Completed: \(getMonthAndYear(from: reminder.complationTime!)) - \(getTime(from: reminder.complationTime!))",bigZise: true)
+                        SubTextView(title: "Completed: \(getMonthAndYear(from: reminder.complationTime ?? Date())) - \(getTime(from: reminder.complationTime ?? Date()))",bigZise: true)
                     }
                     
                 }
@@ -146,7 +146,7 @@ fileprivate struct RoutineDetailView: View {
             VStack(alignment: .leading){
                 SubTextView(title: "\(routine.isComplete == .complete ? "Time" : "Start"): \(getTime(from: routine.startTime))",bigZise: true)
                 if routine.isComplete == .complete {
-                    SubTextView(title: "Completed: \(getMonthAndYear(from: routine.complationTime!)) - \(getTime(from: routine.complationTime!))",bigZise: true)
+                    SubTextView(title: "Completed: \(getMonthAndYear(from: routine.complationTime ?? Date())) - \(getTime(from: routine.complationTime ?? Date()))",bigZise: true)
                 }
             }
             if let category = routine.category, !category.isEmpty {
@@ -229,6 +229,10 @@ extension HomescreenInspectorSheetView {
             triggerVibration(for: .impactOccurred)
             homeVModel.selectedActivity?.isComplete = (actitivy.isComplete == .complete) ? .pending : .complete
             playConfitte = .playing(.fromProgress(0, toProgress: homeVModel.selectedActivity?.isComplete == .complete ? 1 : 0, loopMode: homeVModel.selectedActivity?.isComplete == .complete ? .playOnce : .autoReverse))
+            
+            homeVModel.selectedActivity?.isCompleteString = homeVModel.selectedActivity?.isComplete.rawValue ?? CompletionStatus.pending.rawValue
+            
+            
             if homeVModel.selectedActivity?.isComplete == .complete {
                 homeVModel.selectedActivity?.complationTime = Date()
             } else {
@@ -373,12 +377,11 @@ extension HomescreenInspectorSheetView {
                 // Update the day's status after deletion
                 mainVModel.dayStatus?.status = updateCurrentDayIfNeededForDeletion(with: activity.isComplete)
             }
-            
+            // Save changes to the data context
+            saveContext(modelContext: modelContext)
+            // Dismiss the current sheet or view after deletion
+            presentationMode.wrappedValue.dismiss()
         }
-        // Save changes to the data context
-        saveContext(modelContext: modelContext)
-        // Dismiss the current sheet or view after deletion
-        presentationMode.wrappedValue.dismiss()
     }
 }
 /// Enumeration representing the types of actions available in the `InspectorView`.

@@ -91,6 +91,7 @@ func synchronizeActivityTasksWithReminders(
         // If no dates are generated, fall back to the reminder's start date
         if generatedDates.isEmpty {
             if !activityTasks.contains(where: { $0.reminder?.id == reminder.id && $0.startTime == reminder.startDate }) {
+                print("generating new activity task")
                 let newActivityTask = ActivityTaskModel(
                     id: UUID(),
                     name: reminder.text,
@@ -109,6 +110,7 @@ func synchronizeActivityTasksWithReminders(
         
         // Process each generated date
         for date in generatedDates {
+            print("what is this date: \(date)")
             if !activityTasks.contains(where: { $0.reminder?.id == reminder.id && $0.startTime == date }) {
                 let newActivityTask = ActivityTaskModel(
                     id: UUID(),

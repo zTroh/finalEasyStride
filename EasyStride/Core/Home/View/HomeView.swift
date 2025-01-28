@@ -48,7 +48,7 @@ struct HomeView: View {
                                           showingInspector: $showingInspector, animationStates: $animationStates
                 )
                 /// Displays a button to create all activities if no current day exists or if the current day's status is `.none`.
-                if mainVModel.dayStatus == nil || mainVModel.dayStatus == nil {
+                if mainVModel.dayStatus == nil || mainVModel.dayStatus?.status == Status.none {
                     CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
                         .frame(maxWidth: .infinity, alignment: .bottomTrailing)
                         .padding()
@@ -76,7 +76,6 @@ struct HomeView: View {
                 alignment: .bottomTrailing
                 
             )
-            .padding(.bottom)
             // Sheet for InspectorView
             .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
                 HomescreenInspectorSheetView(homeVModel: homeVModel,mainVModel: mainVModel)
@@ -207,8 +206,8 @@ fileprivate struct EditStatusToggle: View {
     /// Automatically deselects all current activities for the given day status.
     private func autoDeselecteAllCurrentActivities() {
         activities?.forEach { activity in
-            print("filter xmark")
             activity.isComplete = .pending
+            activity.isCompleteString = CompletionStatus.pending.rawValue
         }
     }
 }
