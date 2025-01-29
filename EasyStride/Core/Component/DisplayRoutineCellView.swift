@@ -19,7 +19,7 @@ struct DisplayRoutineCellView: View {
         VStack {
         HStack {
             StatusIndicatorView(color: .green)
-            RoutineDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, selectedDays: activity.routine?.selectedDays ?? "", time: activity.routine?.time, lineLimit: true, color: opacity ? .white : getTextColor(for: resolvedColor))
+            RoutineDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, lineLimit: true, color: opacity ? .white : getTextColor(for: resolvedColor))
             CheckBoxIconView(iconName: activity.isComplete)
                 .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
                 .onTapGesture {

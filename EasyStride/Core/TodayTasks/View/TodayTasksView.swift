@@ -33,6 +33,7 @@ struct TodayTasksView: View {
     @State private var showRCategorySheet = false
     @State private var showRedoButton = false
     @State private var timer:Timer?
+    let passingEditActivity: ActivityTaskModel?
     // MARK: - Body
     var body: some View {
         NavigationStack {
@@ -81,6 +82,12 @@ struct TodayTasksView: View {
                                dismissButton: .default(Text("OK"))
                            )
                        }
+            .onAppear {
+                if passingEditActivity != nil {
+                    addVModal.isEditing = true
+                    editActivity(passingEditActivity!)
+                }
+            }
             .onDisappear {
                 resetInputItem()
             }
@@ -181,7 +188,7 @@ struct TodayTasksView: View {
             if !inComplatedActivities.isEmpty {
                 Section(header: HeaderTitleView(title: "Incomplete", bold: true)) {
                     ForEach(inComplatedActivities) { activity in
-                        ActivityItemView(activity: activity, currentDay: currentDay.first, opacity: false)
+                        TodayActivityItemView(activity: activity, currentDay: currentDay.first)
                             .swipeActions {
                                 Button(role: .destructive) { withAnimation {
                                     triggerVibration(for: .impactOccurred)
@@ -628,13 +635,7 @@ fileprivate struct AddButton: View {
                 createNewActivity.toggle()
             }
         } label: {
-            if createNewActivity {
-                SubHeaderTitleView(title:"Cancel")
-            } else {
-                SubHeaderIconView(iconName: AppConstants.IconNames.plus)
-            }
-            
-            
+                SubHeaderTitleView(title: createNewActivity ?  "Cancel" : "Add")
         }
     }
 }
@@ -644,7 +645,7 @@ private func isDateOlder(_ firstDate: Date, than currentDate: Date) -> Bool {
     return firstDate < currentDate
 }
 #Preview {
-    TodayTasksView()
+    TodayTasksView(passingEditActivity: nil)
 }
 
 

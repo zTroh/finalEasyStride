@@ -31,52 +31,59 @@ struct HomescreenInspectorSheetView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                // Background color based on the selected item
-                selectedItemBackground
-                
-                VStack(spacing: AppConstants.Spacing.medium) {
-                    // MARK: - Display Details for Reminder or Routine
-                    if let reminder = homeVModel.selectedActivity?.reminder {
-                        detailSection(
-                            content: ReminderDetailView(reminder: homeVModel.selectedActivity!),
-                            status: reminder.status
-                        )
-                        Divider()
-                        InspectorStatusToggleView(status: homeVModel.selectedActivity!.isComplete, color: Color(AppConstants.Colors.checkStatusColor)) {
-                            toggleCompletion()
-                        }
-                    }
+                if homeVModel.selectedActivity != nil {
+                    // Background color based on the selected item
+                    selectedItemBackground
                     
-                    /// Display the details of a selected routine if available.
-                    if let routine = homeVModel.selectedActivity?.routine {
-                        detailSection(
-                            content: RoutineDetailView(routine: homeVModel.selectedActivity!),
-                            status: routine.status
-                        )
-                        Divider()
-                        InspectorStatusToggleView(status: routine.status, color: Color(AppConstants.Colors.checkStatusColor)) {
-                            toggleCompletion()
+                    VStack(spacing: AppConstants.Spacing.medium) {
+                        // MARK: - Display Details for Reminder or Routine
+                        if let reminder = homeVModel.selectedActivity?.reminder {
+                            detailSection(
+                                content: ReminderDetailView(reminder: homeVModel.selectedActivity!),
+                                status: reminder.status
+                            )
+                            Divider()
+                            InspectorStatusToggleView(status: homeVModel.selectedActivity!.isComplete, color: Color(AppConstants.Colors.checkStatusColor)) {
+                                toggleCompletion()
+                            }
                         }
                         
+                        /// Display the details of a selected routine if available.
+                        if let routine = homeVModel.selectedActivity?.routine {
+                            detailSection(
+                                content: RoutineDetailView(routine: homeVModel.selectedActivity!),
+                                status: routine.status
+                            )
+                            Divider()
+                            InspectorStatusToggleView(status: homeVModel.selectedActivity!.isComplete, color: Color(AppConstants.Colors.checkStatusColor)) {
+                                toggleCompletion()
+                            }
+                            
+                        }
+                        // MARK: - Action Buttons
+                        /// Displays buttons for editing or deleting the selected item.
+                        actionButtons
                     }
-                    // MARK: - Action Buttons
-                    /// Displays buttons for editing or deleting the selected item.
-                    actionButtons
-                }
-                .padding(.horizontal)
-                .navigationBarTitleDisplayMode(.inline)
-                .navigationTitle(
-                    homeVModel.selectedActivity?.reminder != nil ? "Reminder Details" : "Routine Details"
-                )
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        SubNavigationCloseButtonView(presentationMode: presentationMode)
+                    .padding(.horizontal)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .navigationTitle(
+                        homeVModel.selectedActivity?.reminder != nil ? "Reminder Details" : "Routine Details"
+                    )
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            SubNavigationCloseButtonView(presentationMode: presentationMode)
+                        }
                     }
+                    .sheet(isPresented: $editeActivity) {
+                        TodayTasksView(passingEditActivity: homeVModel.selectedActivity)
+                    }
+                    CreateLottieView(playConfitte: $playConfitte)
+
+                } else {
+                    ContentUnavailableView(AppConstants.AppMessage.noActivity,
+                                           systemImage: AppConstants.IconNames.someWrong,
+                                           description: Text("Some error occurred while trying to fetch your activity!"))
                 }
-                .sheet(isPresented: $editeActivity) {
-                    TodayTasksView()
-                }
-                CreateLottieView(playConfitte: $playConfitte)
             }
             .actionSheet(isPresented: $showActionSheet) {
                 ActionSheet(title: Text(homeVModel.selectedActivity?.reminder != nil ? " \(AppConstants.AlertUtility.deleteTask) reminder?": " \(AppConstants.AlertUtility.deleteTask)  routine?"),
@@ -140,7 +147,7 @@ fileprivate struct RoutineDetailView: View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
             MainTextView(title: routine.text,bigSize: true)
             SubTextView(
-                title: formatSelectedDays(routine.daysOfWeek!.split(separator: ",").map { String($0) }),
+                title: formatSelectedDays(routine.daysOfWeek!.split(separator: ",").map { String($0)}.sorted()) ,
                 bigZise: true)
             Divider()
             VStack(alignment: .leading){

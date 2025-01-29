@@ -269,6 +269,7 @@ struct AppConstants {
     // MARK: - Icon Names
     struct IconNames {
         static let history: String = "calendar"
+        static let someWrong: String = "exclamationmark.triangle"
         static let home: String = "heart.text.clipboard.fill"
         static let settings: String = "gear.circle"
         static let edit: String = "square.and.pencil"

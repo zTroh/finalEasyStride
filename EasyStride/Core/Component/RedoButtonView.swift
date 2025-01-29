@@ -12,9 +12,9 @@ struct RedoButtonView: View {
                     redoAction()
                 } label: {
                     HStack(spacing: AppConstants.Spacing.medium) {
-                        HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: .white)
+                        HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: .black)
                             .padding(AppConstants.Padding.small)
-                            .background(.black)
+                            .background(.white)
                             .clipShape(Circle())
                         MidStringView(title: "Redo")
                     }

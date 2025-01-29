@@ -86,7 +86,7 @@ struct HomeView: View {
             }
             .sheet(isPresented: $showTaskViewSheet) {
                 //            SectionTaskView()
-                TodayTasksView()
+                TodayTasksView(passingEditActivity: nil)
             }
             // Application lifecycle event handlers
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
