@@ -20,7 +20,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
             ScrollView {
                 LazyVStack {
                     ForEach(activity) { activity in
-                        ActivityItemView(activity: activity, currentDay: currentDay)
+                        ActivityItemView(activity: activity, currentDay: currentDay, opacity: true)
                             .onTapGesture {
                                 triggerVibration(for: .impactOccurred)
                                 selectedActivity = activity

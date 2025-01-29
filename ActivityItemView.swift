@@ -12,15 +12,16 @@ struct ActivityItemView: View {
     /// The activity data model being displayed.
     let activity: ActivityTaskModel
     let currentDay: EasyStride?
+    let opacity: Bool
     /// Tracks the size of the checkbox view for animations.
     @State private var checkBoxSize: CGSize = .zero
     // MARK: - Body
     var body: some View {
         ZStack {
             if activity.taskType == .reminder {
-                DisplayReminderCellView(activity: activity, currentDay: currentDay)
+                DisplayReminderCellView(activity: activity, currentDay: currentDay, opacity: opacity)
             } else {
-                DisplayRoutineCellView(activity: activity, currentDay: currentDay)
+                DisplayRoutineCellView(activity: activity, currentDay: currentDay, opacity: opacity)
             }
         }
     }

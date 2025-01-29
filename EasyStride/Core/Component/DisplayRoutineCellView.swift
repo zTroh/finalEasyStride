@@ -14,11 +14,12 @@ struct DisplayRoutineCellView: View {
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.modelContext) private  var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero
+    let opacity: Bool
     var body: some View {
         VStack {
         HStack {
             StatusIndicatorView(color: .green)
-            RoutineDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, selectedDays: activity.routine?.selectedDays ?? "", time: activity.routine?.time, lineLimit: true, color: .white)
+            RoutineDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, selectedDays: activity.routine?.selectedDays ?? "", time: activity.routine?.time, lineLimit: true, color: opacity ? .white : getTextColor(for: resolvedColor))
             CheckBoxIconView(iconName: activity.isComplete)
                 .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
                 .onTapGesture {
@@ -29,7 +30,7 @@ struct DisplayRoutineCellView: View {
                 CateroyListView(categoryList: category)
             }
     }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: AppConstants.OpacityTests.background)
+        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: opacity ? AppConstants.OpacityTests.background : 9)
         .cornerRadius(AppConstants.Sizes.cornerRadius)
     }
     private var resolvedColor: Color {
@@ -78,15 +79,49 @@ struct DisplayRoutineCellView: View {
         modelContext.insert(newDay)
     }
     
+    /// Updates the status of the current day based on the completion status of an activity.
+    /// - Parameter status: The completion status of the activity, either `.complete`, `.pending`, or other.
+    /// - Returns: The updated `Status` for the current day:
+    ///   - `.checked`: All activities are complete.
+    ///   - `.neutral`: Some activities are complete, but not all.
+    ///   - `.none`: No activities are completed.
     private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
+        
         switch status {
         case .complete:
+            // Decrement the count of completed activities
             mainVModel.incrementLiveComplatedActivitySize()
-            return mainVModel.isActivitiesCompleted() ? .checked : .neutral
+            
+            // If all activities are complete and there are still live activities
+            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+                return .checked
+            }
+            // If there are still some completed activities but not all
+            else if mainVModel.liveComplatedActivitySize > 0 {
+                return .neutral
+            }
+            // No completed or live activities remaining
+            return .none
+            
         case .pending:
             mainVModel.decrementLiveComplatedActivitySize()
-            return mainVModel.liveComplatedActivitySize == 0 ? .none : .neutral
+            // Check if all activities are complete or there are no live activities
+            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+                return .checked
+            }
+            // If there are no live or completed activities
+            else if mainVModel.liveActivitySize == 0 && mainVModel.liveComplatedActivitySize == 0 {
+                return .none
+            }
+            // If some activities are completed
+            else if mainVModel.liveComplatedActivitySize > 0 {
+                return .neutral
+            }
+            // Default fallback
+            return .none
+            
         default:
+            // Default to `.none` if the status doesn't match known cases
             return .none
         }
     }

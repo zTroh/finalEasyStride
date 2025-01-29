@@ -15,11 +15,13 @@ struct DisplayReminderCellView: View {
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.modelContext) private  var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
+    let opacity: Bool
     var body: some View {
+        
         VStack {
         HStack(spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: AppConstants.Colors.reminder)
-            ReminderDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, date: activity.startTime, time: activity.reminder?.time,color: .white, lineLimit: true)
+            ReminderDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, date: activity.startTime, time: activity.reminder?.time,color: opacity ? .white : getTextColor(for: resolvedColor), lineLimit: true)
             CheckBoxIconView(iconName: activity.isComplete)
                 .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
                 .onTapGesture {
@@ -30,7 +32,8 @@ struct DisplayReminderCellView: View {
                 CateroyListView(categoryList: category)
             }
     }
-            .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: AppConstants.OpacityTests.background)
+        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: opacity ? AppConstants.OpacityTests.background : 9)
+        
     }
 
     private var resolvedColor: Color {
@@ -53,7 +56,6 @@ struct DisplayReminderCellView: View {
             return
         }
        
-        
         if activity.isComplete == .pending {
             mainVModel.dayStatus?.status = updateCurrentDayIfNeeded(with: .pending)
         } else {
@@ -79,18 +81,52 @@ struct DisplayReminderCellView: View {
         mainVModel.dayStatus = newDay
         modelContext.insert(newDay)
     }
-
-
+    
+    /// Updates the status of the current day based on the completion status of an activity.
+    /// - Parameter status: The completion status of the activity, either `.complete`, `.pending`, or other.
+    /// - Returns: The updated `Status` for the current day:
+    ///   - `.checked`: All activities are complete.
+    ///   - `.neutral`: Some activities are complete, but not all.
+    ///   - `.none`: No activities are completed.
     private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
+        
         switch status {
         case .complete:
+            // Decrement the count of completed activities
             mainVModel.incrementLiveComplatedActivitySize()
-            return mainVModel.isActivitiesCompleted() ? .checked : .neutral
+            
+            // If all activities are complete and there are still live activities
+            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+                return .checked
+            }
+            // If there are still some completed activities but not all
+            else if mainVModel.liveComplatedActivitySize > 0 {
+                return .neutral
+            }
+            // No completed or live activities remaining
+            return .none
+            
         case .pending:
             mainVModel.decrementLiveComplatedActivitySize()
-            return mainVModel.liveComplatedActivitySize == 0 ? .none : .neutral
+            // Check if all activities are complete or there are no live activities
+            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+                return .checked
+            }
+            // If there are no live or completed activities
+            else if mainVModel.liveActivitySize == 0 && mainVModel.liveComplatedActivitySize == 0 {
+                return .none
+            }
+            // If some activities are completed
+            else if mainVModel.liveComplatedActivitySize > 0 {
+                return .neutral
+            }
+            // Default fallback
+            return .none
+            
         default:
+            // Default to `.none` if the status doesn't match known cases
             return .none
         }
     }
+
 }

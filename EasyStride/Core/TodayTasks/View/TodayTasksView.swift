@@ -173,7 +173,7 @@ struct TodayTasksView: View {
             if !inComplatedActivities.isEmpty {
                 Section(header: HeaderTitleView(title: "Incomplete", bold: true)) {
                     ForEach(inComplatedActivities) { activity in
-                        ActivityItemView(activity: activity, currentDay: currentDay.first)
+                        ActivityItemView(activity: activity, currentDay: currentDay.first, opacity: false)
                             .swipeActions {
                                 Button(role: .destructive) { withAnimation { deleteActivity(activity)
                                 }} label: { Text("Delete")
@@ -288,9 +288,25 @@ struct TodayTasksView: View {
             category: addVModal.allSeletedCategories
         )
         newActivityTask.reminder = newReminder
+
         modelContext.insert(newReminder)
         modelContext.insert(newActivityTask)
+        updateDayStatusForCreatedReminderAndRoutine()
         saveContext(modelContext: modelContext)
+    }
+    
+    private func updateDayStatusForCreatedReminderAndRoutine() {
+        let startOfDay = Calendar.current.startOfDay(for: Date.now)
+        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+            // Include items with a date between the start and end of the current day.
+        if (addVModal.selectedDate >= startOfDay && addVModal.selectedDate <= endOfDay) {
+            mainVModel.incrementLiveActivitySize()
+            if mainVModel.dayStatus != nil {
+                if mainVModel.liveComplatedActivitySize > 0 {
+                    mainVModel.dayStatus?.status = .neutral
+                }
+            }
+        }
     }
     
     // MARK: - Add or Update Routine
@@ -314,6 +330,21 @@ struct TodayTasksView: View {
         newActivityTask.routine = newRoutine
         modelContext.insert(newActivityTask)
         modelContext.insert(newRoutine)
+        let calendar = Calendar.current
+        let currentWeekday = calendar.component(.weekday, from: Date()) // Get the current weekday as an integer
+        let currentWeekdayString = "\(currentWeekday)" // Convert the weekday to a string
+
+        // Check if the current weekday exists in the `daysOfWeek` string
+        if let daysOfWeek = newActivityTask.daysOfWeek, daysOfWeek.contains(currentWeekdayString) {
+            mainVModel.incrementLiveActivitySize()
+            // Proceed only if `dayStatus` is not nil
+            if let dayStatus = mainVModel.dayStatus {
+                // Update the status to `.neutral` if there are completed activities
+                if mainVModel.liveComplatedActivitySize > 0 {
+                    dayStatus.status = .neutral
+                }
+            }
+        }
         saveContext(modelContext: modelContext)
     }
     
