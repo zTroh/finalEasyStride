@@ -119,8 +119,10 @@ fileprivate struct AddButton: View {
     let action: () -> Void
     var body: some View {
         Button {
+            triggerVibration(for: .impactOccurred)
             action()
         } label: {
+            
             SubHeaderTitleView(title: "Add")
         }
     }

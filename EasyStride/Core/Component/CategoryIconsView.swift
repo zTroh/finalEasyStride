@@ -29,6 +29,7 @@ struct CategoryIconsView: View {
                             color: image == item ? color : Color.white
                         )
                         .onTapGesture {
+                            triggerVibration(for: .impactOccurred)
                             tapAction(item)
                         }
                     }

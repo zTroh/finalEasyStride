@@ -23,6 +23,7 @@ struct SelectCategoryView: View {
                                  HStack(spacing: 12) {
                                      ForEach(addVModal.allSeletedCategories, id: \.self) { category in
                                          SelectedCategoryView(category:category) {
+                                             triggerVibration(for: .impactOccurred)
                                              addVModal.allSeletedCategories.removeAll { $0.id == category.id }
                                          }
                                          .id(category.id) // Assign unique IDs for scrolling
@@ -85,6 +86,7 @@ struct CategorysIconView: View {
                     ForEach(categories, id: \.self) { categorie in
                         Button(action: {
                             withAnimation {
+                                triggerVibration(for: .impactOccurred)
                                 toggleSelection(for: categorie)
                                 lastSelectedSymbol = categorie.id
                             }

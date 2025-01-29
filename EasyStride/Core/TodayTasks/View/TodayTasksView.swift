@@ -1,6 +1,13 @@
 
 import SwiftUI
 import SwiftData
+enum TodayTasksViewState {
+    case idle
+    case showAlert
+    case showRequiredText
+    case showRoutineRequiredText
+    case showRedoButton
+}
 
 /// A view to display today's tasks, divided into completed and incomplete sections based on the task type.
 struct TodayTasksView: View {
@@ -17,6 +24,8 @@ struct TodayTasksView: View {
     
     
     @Environment(\.presentationMode) var presentationMode
+    @State private var viewState: TodayTasksViewState = .idle
+    
     @State private var addActivity = false
     @State private var showAlert = false
     @State private var showRequiredText = false
@@ -41,8 +50,9 @@ struct TodayTasksView: View {
                     )
                 }
                 // Integrate the RedoButtonView
-                RedoButtonView(showRedoButton: $showRedoButton, timer: $timer) {
+                RedoButtonView(viewState: $viewState, timer: $timer) {
                     // Define what happens when the redo button is tapped
+                    triggerVibration(for: .impactOccurred)
                     redoLastAction()
                 }
             }
@@ -64,13 +74,13 @@ struct TodayTasksView: View {
                 
                 .presentationDetents([.medium, .large])
             })
-            .alert(isPresented: $showAlert) {
-                Alert(
-                    title: Text(AppConstants.AlertUtility.invalidDate),
-                    message: Text(AppConstants.AlertUtility.dataIsOrder),
-                    dismissButton: .default(Text("OK"))
-                )
-            }
+            .alert(isPresented: Binding(get: { viewState == .showAlert }, set: { _ in viewState = .idle })) {
+                           Alert(
+                               title: Text(AppConstants.AlertUtility.invalidDate),
+                               message: Text(AppConstants.AlertUtility.dataIsOrder),
+                               dismissButton: .default(Text("OK"))
+                           )
+                       }
             .onDisappear {
                 resetInputItem()
             }
@@ -112,34 +122,20 @@ struct TodayTasksView: View {
     }
     
     private func showRedoButtonWithTimer() {
-        showRedoButton = true
-        
-        // Invalidate any existing timer to prevent overlaps
-        timer?.invalidate()
-        
-        // Use a closure that does not strongly capture `self`
-        timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [showRedoButton] _ in
-            // Set `showRedoButton` to false safely
-            if showRedoButton == true {
-                withAnimation {
-                    dismissRedoButton()
-                }
-            }
-        }
-    }
-    
+          viewState = .showRedoButton
+          timer?.invalidate()
+          timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { _ in
+              withAnimation { dismissRedoButton() }
+          }
+      }
     
     /// Dismisses the redo button and clears redo-related state.
     private func dismissRedoButton() {
-        // Hide the redo button
-        showRedoButton = false
-        
-        // Invalidate the timer to prevent further executions
+        viewState = .idle
         timer?.invalidate()
         addVModal.redoActivity = nil
         addVModal.redoActivityIndex = nil
     }
-    
     // MARK: - Sections
     private var completedActivitiesSection: some View {
         Group {
@@ -148,10 +144,22 @@ struct TodayTasksView: View {
                     ForEach(currentActivities) { activity in
                         ActivityCellView(activity: activity, modelContext: modelContext)
                             .swipeActions {
-                                Button(role: .destructive) { withAnimation { deleteActivity(activity)
-                                }} label: { Text("Delete")
+                                Button(role: .destructive) { withAnimation {
+                                    triggerVibration(for: .impactOccurred)
+                                    deleteActivity(activity)
+                                }} label: {
+                                    VStack(spacing: AppConstants.Spacing.small) {
+                                        SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
+                                        Image(systemName: "square.and.arrow.up")
+                                        Text("Delete")
+                                    }
                                 }
-                                Button {withAnimation{ editActivity(activity)} } label: { Text("Edit")
+                                Button {withAnimation{
+                                    triggerVibration(for: .impactOccurred)
+                                    editActivity(activity)} } label: { VStack(spacing: AppConstants.Spacing.small){
+                                    SettingSectionIconView(iconName: AppConstants.IconNames.edit)
+                                    Text("Edit")
+                                }
                                 }
                             }
                     }
@@ -175,10 +183,24 @@ struct TodayTasksView: View {
                     ForEach(inComplatedActivities) { activity in
                         ActivityItemView(activity: activity, currentDay: currentDay.first, opacity: false)
                             .swipeActions {
-                                Button(role: .destructive) { withAnimation { deleteActivity(activity)
-                                }} label: { Text("Delete")
+                                Button(role: .destructive) { withAnimation {
+                                    triggerVibration(for: .impactOccurred)
+                                    deleteActivity(activity)
+                                }} label: {
+                                    VStack(spacing: AppConstants.Spacing.small) {
+                                        SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
+                                        Image(systemName: "square.and.arrow.up")
+                                        Text("Delete")
+                                    }
+                                    
                                 }
-                                Button {withAnimation{ editActivity(activity)} } label: { Text("Edit")
+                                Button {withAnimation{
+                                    triggerVibration(for: .impactOccurred)
+                                    editActivity(activity)} } label: {
+                                    VStack(spacing: AppConstants.Spacing.small){
+                                        SettingSectionIconView(iconName: AppConstants.IconNames.edit)
+                                        Text("Edit")
+                                    }
                                 }
                             }
                     }
@@ -360,23 +382,29 @@ struct TodayTasksView: View {
         modelContext.insert(newActivity)
         saveContext(modelContext: modelContext)
     }
-    
     // MARK: - Delete Activity
     func deleteActivity(_ activity: ActivityTaskModel) {
         activity.isDeleted = true
         addVModal.redoActivity = activity
+        
         if activity.taskType == .reminder {
             activity.reminder?.isDeleted = true
         } else if activity.taskType == .routine {
             activity.routine?.isDeleted = true
         }
-        
+
         if mainVModel.dayStatus == nil {
             createNewCurrentDayDelete(with: activity.isComplete)
         } else {
             mainVModel.dayStatus?.status = updateCurrentDayIfNeededForDeletion(with: activity.isComplete)
         }
+
+        // **🔹 Show Redo Button when deleting**
+        viewState = .showRedoButton
+        
+        // Start auto-dismiss timer
         showRedoButtonWithTimer()
+        
         saveContext(modelContext: modelContext)
     }
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
@@ -444,6 +472,7 @@ struct TodayTasksView: View {
                 activity.reminder?.notes = addVModal.notes
             }
         }
+        print( "No Data")
         saveContext(modelContext: modelContext)
     }
     
@@ -577,6 +606,7 @@ fileprivate struct SubmitButton: View {
     let action: () -> Void
     var body: some View {
         Button {
+            triggerVibration(for: .impactOccurred)
             action()
         } label: {
             HStack {
@@ -594,6 +624,7 @@ fileprivate struct AddButton: View {
     var body: some View {
         Button {
             withAnimation {
+                triggerVibration(for: .impactOccurred)
                 createNewActivity.toggle()
             }
         } label: {

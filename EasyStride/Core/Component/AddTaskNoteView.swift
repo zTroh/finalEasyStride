@@ -17,6 +17,7 @@ struct AddTaskNoteView: View {
                 // Header Section
                 Button(action: {
                     withAnimation(.easeInOut) {
+                        triggerVibration(for: .impactOccurred)
                         isExpanded.toggle() // Toggle expansion
                     }
                 }) {

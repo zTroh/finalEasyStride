@@ -33,11 +33,14 @@ struct CreateNewTaskFieldView: View {
                     if showRoutineRequiredText {
                         MidStringView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
                     }
-                    Divider()
+                    if addVModal.taskType == .reminder || addVModal.taskType == .routine {
+                        Divider()
+                    }
                 }
             }
             
-            SelectTimeView(startDate: $addVModal.selectedTime, color: addVModal.color)
+            if addVModal.taskType == .reminder || addVModal.taskType == .routine {                SelectTimeView(startDate: $addVModal.selectedTime, color: addVModal.color)
+            }
             
             if addVModal.taskType == .reminder {
                 Divider()
@@ -45,8 +48,9 @@ struct CreateNewTaskFieldView: View {
                 Divider()
                 RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption,color: addVModal.color)
             }
-            
-            Divider()
+            if addVModal.taskType == .reminder || addVModal.taskType == .routine {
+                Divider()
+            }
             
             HStack(spacing: AppConstants.Spacing.medium) {
                 HStack {
@@ -73,9 +77,7 @@ struct CreateNewTaskFieldView: View {
             Divider()
             HStack(spacing: AppConstants.Spacing.medium) {
                 ColorPicker(selection: $addVModal.color) {
-                    HStack {
                         MidStringView(title: "Background", color: addVModal.color)
-                    }
                 }
                 SelectColorView(color: $addVModal.color)
             }
@@ -99,6 +101,7 @@ fileprivate struct CategoryShowingView: View {
                 HStack(spacing: 12) {
                     ForEach(addVModal.allSeletedCategories, id: \.self) { category in
                         SelectedCategoryView(category: category) {
+                            triggerVibration(for: .impactOccurred)
                             addVModal.allSeletedCategories.removeAll { $0.id == category.id }
                         }
                         .id(category.id) // Assign unique IDs for scrolling
