@@ -77,6 +77,7 @@ func synchronizeActivityTasks(
     }
     saveContext(modelContext: modelContext)
 }
+
 // MARK: - Synchronize Activity Tasks with Reminders
 @MainActor
 func synchronizeActivityTasksWithReminders(
@@ -85,33 +86,22 @@ func synchronizeActivityTasksWithReminders(
     modelContext: ModelContext
 ) {
     for reminder in reminders {
-        // Generate recurring dates for the current recurrence period (weekly, monthly, yearly)
+        // Generate recurring dates for the current recurrence period
         let generatedDates = generateRecurringDates(for: reminder)
         
         // If no dates are generated, fall back to the reminder's start date
-        if generatedDates.isEmpty {
-            if !activityTasks.contains(where: { $0.reminder?.id == reminder.id && $0.startTime == reminder.startDate }) {
-                print("generating new activity task")
-                let newActivityTask = ActivityTaskModel(
-                    id: UUID(),
-                    name: reminder.text,
-                    colorHex: reminder.colorHex,
-                    startTime: reminder.startDate,
-                    complationTime: nil,
-                    daysOfWeek: nil,
-                    taskType: .reminder,
-                    notes: reminder.notes,
-                    category: reminder.category
-                )
-                newActivityTask.reminder = reminder
-                modelContext.insert(newActivityTask)
-            }
-        }
+        let datesToProcess = generatedDates.isEmpty ? [reminder.startDate] : generatedDates
         
-        // Process each generated date
-        for date in generatedDates {
-            print("what is this date: \(date)")
-            if !activityTasks.contains(where: { $0.reminder?.id == reminder.id && $0.startTime == date }) {
+        // Process each date
+        for date in datesToProcess {
+            // Check if an activity task already exists for this reminder and date
+            let existingTask = activityTasks.first { activityTask in
+                activityTask.reminder?.id == reminder.id &&
+                Calendar.current.isDate(activityTask.startTime, inSameDayAs: date)
+            }
+            
+            // If no existing task is found, create a new one
+            if existingTask == nil {
                 let newActivityTask = ActivityTaskModel(
                     id: UUID(),
                     name: reminder.text,
@@ -130,5 +120,3 @@ func synchronizeActivityTasksWithReminders(
     }
     saveContext(modelContext: modelContext)
 }
-
-

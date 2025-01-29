@@ -122,12 +122,13 @@ func shouldDisplayReminder(_ reminder: ReminderDataModel) -> Bool {
     }
 }
 
-
+// MARK: - Generate Recurring Dates
 func generateRecurringDates(for reminder: ReminderDataModel) -> [Date] {
     let calendar = Calendar.current
     let today = calendar.startOfDay(for: Date()) // Ensure `today` is midnight
     var dates: [Date] = []
     
+    // Handle recurrence based on the reminder's recurrence type
     switch reminder.recurrence {
     case .weekly:
         // Validate recurrenceDays
@@ -136,42 +137,60 @@ func generateRecurringDates(for reminder: ReminderDataModel) -> [Date] {
             return []
         }
         
+        // Generate dates for the current week
         if let startOfWeek = calendar.dateInterval(of: .weekOfYear, for: today)?.start {
             for weekday in weekdays {
                 if let recurringDate = calendar.date(bySetting: .weekday, value: weekday, of: startOfWeek) {
-                    dates.append(recurringDate)
+                    // Ensure the date is not in the past
+                    if recurringDate >= today {
+                        dates.append(recurringDate)
+                    }
                 }
             }
         }
-
+        
     case .monthly:
+        // Generate dates for the current month
         let dayOfMonth = calendar.component(.day, from: reminder.startDate)
         if let recurringDate = calendar.date(bySetting: .day, value: dayOfMonth, of: today) {
-            dates.append(recurringDate)
+            // Ensure the date is not in the past
+            if recurringDate >= today {
+                dates.append(recurringDate)
+            }
         }
-
+        
     case .yearly:
+        // Generate dates for the current year
         let reminderComponents = calendar.dateComponents([.month, .day], from: reminder.startDate)
         if let recurringDate = calendar.date(from: DateComponents(
             year: calendar.component(.year, from: today),
             month: reminderComponents.month,
             day: reminderComponents.day
         )) {
-            dates.append(recurringDate)
+            // Ensure the date is not in the past
+            if recurringDate >= today {
+                dates.append(recurringDate)
+            }
         }
         
     case .none:
-        print("..... none")
-        dates.append(reminder.startDate)
+        // No recurrence, use the reminder's start date
+        if reminder.startDate >= today {
+            dates.append(reminder.startDate)
+        }
     }
+    
+    return dates
+}
 
-    // Filter out past dates
-    let filteredDates = dates.filter { $0 >= today }
-    if filteredDates.isEmpty {
-    } else {
-        print("Filtered Dates (Future or Current): \(filteredDates)")
+
+// MARK: - Save Context
+func saveContext(modelContext: ModelContext) {
+    do {
+        try modelContext.save()
+    } catch {
+        print("Failed to save context: \(error)")
     }
-    return filteredDates
 }
 
 
@@ -205,14 +224,6 @@ func generateRecurrenceDays(from reminder: ReminderDataModel) -> String {
         }
         // Return the month and day in "MM,DD" format
         return "\(month),\(day)"
-    }
-}
-func saveContext(modelContext: ModelContext) {
-    do {
-        try modelContext.save()
-        print("Synchronization complete created if needed.")
-    } catch {
-        print("Failed to save new ActivityTaskModels for : \(error.localizedDescription)")
     }
 }
 
