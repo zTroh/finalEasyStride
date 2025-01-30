@@ -20,7 +20,7 @@ struct HomeView: View {
     @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
     /// All curent day activities
 //    @Query(filter: ActivityTaskModel.currentPredicate()) private var currentActivities: [ActivityTaskModel]
-    @Query(filter: ActivityTaskModel.returnRminderAndRoutines()) private var activities: [ActivityTaskModel]
+    @Query(filter: ActivityTaskModel.returnReminderAndRoutines()) private var activities: [ActivityTaskModel]
     /// Indicates whether the settings view is currently being shown.
     @State private var showSettingsView = false
     @State private var sidePosition: CGFloat = 0
@@ -213,11 +213,11 @@ fileprivate struct EditStatusToggle: View {
 }
 
 
-/// Preview for the HomeView, showcasing the integration of dependent environments.
-#Preview {
-    HomeView()
-        .environment(SettingViewModel()) // Inject the settings environment.
-        .environment(HistoryViewModel()) // Inject the history environment.
-        .environment(AddActivityModelView()) // Inject the activity model environment.
-}
-
+///// Preview for the HomeView, showcasing the integration of dependent environments.
+//#Preview {
+//    HomeView()
+//        .environment(SettingViewModel()) // Inject the settings environment.
+//        .environment(HistoryViewModel()) // Inject the history environment.
+//        .environment(AddActivityModelView()) // Inject the activity model environment.
+//}
+//

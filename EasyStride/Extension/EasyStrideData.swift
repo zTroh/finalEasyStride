@@ -54,26 +54,25 @@ extension ActivityTaskModel {
         
         
     }
-    /// Predicate to fetch all deleted `EasyStride` items.
-    static func returnRminderAndRoutines() -> Predicate<ActivityTaskModel> {
-        let startOfDay = Calendar.current.startOfDay(for: Date.now)
-        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+    static func returnReminderAndRoutines() -> Predicate<ActivityTaskModel> {
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: .now)
+        let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+        let currentWeekdayString = "\(calendar.component(.weekday, from: .now))"
         
         return #Predicate<ActivityTaskModel> { item in
-            // Include items with a date between the start and end of the current day.
-            (item.startTime >= startOfDay && item.startTime <= endOfDay && !item.isDeleted &&
-             (item.routine != nil || item.reminder != nil))
+            (item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil) && !item.isDeleted
+
         }
     }
     /// Predicate to fetch all deleted `EasyStride` items.
     static func returnInComplatedActivityTaskModel() -> Predicate<ActivityTaskModel> {
-        let startOfDay = Calendar.current.startOfDay(for: Date.now)
-        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
-        
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: .now)
+        let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+        let currentWeekdayString = "\(calendar.component(.weekday, from: .now))"
         return #Predicate<ActivityTaskModel> { item in
-            // Include items with a date between the start and end of the current day.
-            (item.startTime >= startOfDay && item.startTime <= endOfDay && !item.isDeleted &&
-             (item.routine != nil || item.reminder != nil) && !item.isCompleteString.contains("complete"))
+            (item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil) && !item.isCompleteString.contains("complete")
         }
     }
     /// Predicate to fetch all deleted `EasyStride` items.
