@@ -1,9 +1,7 @@
-//
 //  EasyStrideData.swift
 //  EasyStride
 //
 //  Created by Dennis Lurlay on 10/18/24.
-//
 
 import SwiftUI
 
@@ -51,8 +49,6 @@ extension ActivityTaskModel {
             // Include items with a date between the start and end of the current day.
             item.startTime >= startOfDay && item.startTime <= endOfDay && !item.isDeleted
         }
-        
-        
     }
     static func returnReminderAndRoutines() -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
@@ -62,7 +58,6 @@ extension ActivityTaskModel {
         
         return #Predicate<ActivityTaskModel> { item in
             (item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil) && !item.isDeleted
-
         }
     }
     /// Predicate to fetch all deleted `EasyStride` items.
@@ -72,7 +67,7 @@ extension ActivityTaskModel {
         let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
         let currentWeekdayString = "\(calendar.component(.weekday, from: .now))"
         return #Predicate<ActivityTaskModel> { item in
-            (item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil) && !item.isCompleteString.contains("complete")
+            ((item.daysOfWeek?.contains(currentWeekdayString) == true ) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil)) && !item.isCompleteString.contains("complete")
         }
     }
     /// Predicate to fetch all deleted `EasyStride` items.
@@ -87,7 +82,6 @@ extension ActivityTaskModel {
     }
 }
 
-
 // MARK: - ReminderDataModel Predicates
 extension ReminderDataModel {
     /// Predicate to filter `ReminderDataModel` items for the current day.
@@ -101,8 +95,6 @@ extension ReminderDataModel {
             day.startDate >= startOfDay && day.startDate <= endOfDay && !day.isDeleted
         }
         
-        
-        
     }
     
     /// Predicate to filter `ReminderDataModel` items for past days.
@@ -114,7 +106,6 @@ extension ReminderDataModel {
             day.startDate < startOfDay && !day.isDeleted
         }
     }
-    
     /// Predicate to fetch all deleted `ReminderDataModel` items.
     static func deletedItemsPredicate() -> Predicate<ReminderDataModel> {
         return #Predicate<ReminderDataModel> { item in
@@ -130,9 +121,7 @@ extension ReminderDataModel {
             item.isDeleted != true
         }
     }
-    
 }
-
 // MARK: - RoutineDataModel Predicates
 extension RoutineDataModel {
     /// Predicate to filter `RoutineDataModel` items for the current day of the week and ensure `isDeleted` is false.
@@ -147,7 +136,6 @@ extension RoutineDataModel {
             routine.selectedDays.contains(currentWeekdayString) && routine.isDeleted == false
         }
     }
-    
     /// Predicate to fetch all deleted `RoutineDataModel` items.
     static func deletedItemsPredicate() -> Predicate<RoutineDataModel> {
         return #Predicate<RoutineDataModel> { routine in

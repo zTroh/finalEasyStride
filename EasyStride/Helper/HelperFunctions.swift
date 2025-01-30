@@ -1,10 +1,3 @@
-//
-//  HelperFunctions.swift
-//  EasyStride
-//
-//  Created by Dennis Lurlay on 10/11/24.
-//
-
 import SwiftUI
 import UIKit
 import SwiftData
@@ -17,7 +10,7 @@ func getTextColor(for backgroundColor: Color) -> Color {
     let red = components[0]
     let green = components[1]
     let blue = components[2]
-
+    
     // Perceived luminance formula
     let brightness = (red * 299 + green * 587 + blue * 114) / 1000
     
@@ -62,33 +55,28 @@ func getMonthAndYear(from date: Date) -> String {
     return dateFormatter.string(from: date)
 }
 /// Trigger haptic feedback when the button is tapped
- func triggerVibration(for type: VibrationType) {
-     switch type {
-     case .success:
-         seccesVibration()
-     case .impactOccurred:
-         let generator = UIImpactFeedbackGenerator(style: .medium) // Use `.light`, `.medium`, or `.heavy`
-         generator.prepare() // Prepares the generator for immediate feedback
-         generator.impactOccurred()
-     }
-
+func triggerVibration(for type: VibrationType) {
+    switch type {
+    case .success:
+        seccesVibration()
+    case .impactOccurred:
+        let generator = UIImpactFeedbackGenerator(style: .medium) // Use `.light`, `.medium`, or `.heavy`
+        generator.prepare() // Prepares the generator for immediate feedback
+        generator.impactOccurred()
+    }
 }
 /// Checks if the first date is older than the current date.
- /// - Parameters:
- ///   - firstDate: The date to be checked.
- ///   - currentDate: The current date for comparison.
-private func isDateOder(firstDate: Date, currentDate: Date) -> Bool {
+/// - Parameters:
+///   - firstDate: The date to be checked.
+///   - currentDate: The current date for comparison.
+func isDateOder(firstDate: Date, currentDate: Date) -> Bool {
     firstDate < Calendar.current.startOfDay(for: currentDate)
- }
+}
 
 func seccesVibration(){
     let generator = UISelectionFeedbackGenerator()
     generator.selectionChanged()
 }
-
-
-
-
 
 func shouldDisplayReminder(_ reminder: ReminderDataModel) -> Bool {
     let calendar = Calendar.current
@@ -117,7 +105,7 @@ func shouldDisplayReminder(_ reminder: ReminderDataModel) -> Bool {
         // Check if today matches the same month and day as the reminder's start date
         let reminderComponents = calendar.dateComponents([.day, .month], from: reminder.startDate)
         let isSameDayAndMonth = todayComponents.day == reminderComponents.day && todayComponents.month == reminderComponents.month
- 
+        
         return isSameDayAndMonth
     }
 }
@@ -193,29 +181,26 @@ func saveContext(modelContext: ModelContext) {
     }
 }
 
-
-
-
 func generateRecurrenceDays(from reminder: ReminderDataModel) -> String {
     let calendar = Calendar.current
-
+    
     switch reminder.recurrence {
     case .none:
         // No recurrence, return empty string
         return ""
-
+        
     case .weekly:
         // Get the weekday of the reminder's startDate
         let weekday = calendar.component(.weekday, from: reminder.startDate)
         // Return the weekday as a string
         return String(weekday)
-
+        
     case .monthly:
         // Get the day of the month from the reminder's startDate
         let dayOfMonth = calendar.component(.day, from: reminder.startDate)
         // Return the day as a string
         return String(dayOfMonth)
-
+        
     case .yearly:
         // For yearly recurrence, get the month and day
         let components = calendar.dateComponents([.month, .day], from: reminder.startDate)
@@ -230,4 +215,14 @@ func generateRecurrenceDays(from reminder: ReminderDataModel) -> String {
 enum VibrationType {
     case success
     case impactOccurred
+}
+
+func sortedAndFormattedSelectedDays(_ selectedDays: String) -> String {
+    let sortedDays = selectedDays
+        .split(separator: ",") // Split into array of strings
+        .compactMap { Int($0) } // Convert to integers
+        .sorted() // Sort in ascending order
+        .map { String($0) } // Convert back to strings
+    
+    return formatSelectedDays(sortedDays) // Convert to readable format
 }

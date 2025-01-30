@@ -91,5 +91,4 @@ extension DayOfWeek {
                  return nil
              }
      }
-     
 }

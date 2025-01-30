@@ -173,7 +173,7 @@ fileprivate struct AddButton: View {
 func formatSelectedDays(_ selectedDays: [String]) -> String {
     selectedDays.compactMap { dayString in
         if let dayInt = Int(dayString), let dayOfWeek = DayOfWeek(rawValue: dayInt) {
-            return dayOfWeek.day.capitalized // Get user-friendly day name
+            return dayOfWeek.day.capitalized 
         }
         return nil
     }

@@ -31,7 +31,7 @@ struct RoutineDetailsView: View {
 
             // Selected Days for the routine
             SubTextView(
-                title: formatSelectedDays(selectedDays.split(separator: ",").map { String($0) }),
+                title: sortedAndFormattedSelectedDays(selectedDays),
                 color: color
             )
 

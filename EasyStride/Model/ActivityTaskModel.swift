@@ -38,3 +38,17 @@ class ActivityTaskModel: Identifiable {
         self.isCompleteString = isCompleteString
     }
 }
+
+extension ActivityTaskModel {
+    /// Sorts the `selectedDays` string in ascending order (e.g., "3,1,2" -> "1,2,3").
+    func sortSelectedDays() {
+        let sortedDays = daysOfWeek?
+            .split(separator: ",") // Split into array of strings
+            .compactMap { Int($0) } // Convert to integers
+            .sorted() // Sort in ascending order
+            .map { String($0) } // Convert back to strings
+            .joined(separator: ",") // Join back into a string
+        
+        daysOfWeek = sortedDays
+    }
+}

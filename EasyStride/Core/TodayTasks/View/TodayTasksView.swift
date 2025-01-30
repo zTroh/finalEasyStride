@@ -472,6 +472,7 @@ struct TodayTasksView: View {
             } else if activity.taskType == .reminder {
                 activity.reminder?.text = addVModal.activityString
                 activity.reminder?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
+                activity.startTime = addVModal.selectedDate
                 activity.reminder?.startDate = addVModal.selectedDate
                 activity.reminder?.time = addVModal.selectedTime
                 activity.reminder?.category?.removeAll()
@@ -647,14 +648,3 @@ private func isDateOlder(_ firstDate: Date, than currentDate: Date) -> Bool {
 #Preview {
     TodayTasksView(passingEditActivity: nil)
 }
-
-
-
-/*
- // MARK: - Function to get Complete Reminders
- func getCompleteReminders(from reminders: [ReminderDataModel]) -> [ReminderDataModel] {
- return reminders
- .filter { $0.status == .complete }
- .sorted { $0.status.rawValue < $1.status.rawValue } // Sort by name in ascending order
- }
- */

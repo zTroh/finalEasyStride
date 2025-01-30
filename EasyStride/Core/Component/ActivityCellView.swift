@@ -49,7 +49,7 @@ struct ActivityCellView: View {
                         // Selected days for routines
                         if activity.taskType == .routine, let daysOfWeek = activity.daysOfWeek {
                             SubTextView(
-                                title: formatSelectedDays(daysOfWeek.split(separator: ",").map { String($0) }),
+                                title: sortedAndFormattedSelectedDays(daysOfWeek),
                                 color: getTextColor(for: resolvedColor)
                             )
                         }
