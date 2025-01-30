@@ -15,6 +15,7 @@ struct AppConstants {
         static let checkStatusColor = "checkStatusColor"
         static let neutralStatusColor = "neutralStatusColor"
         static let xmarkStatusColor = "xmarkStatusColor"
+        static let notePadColor = "notePadColor"
         static let backgroundColorScheme: DefaultColorScheme = .system
         static let textColorLight = Color.black
         static let textColorDark = Color.white
@@ -46,6 +47,8 @@ struct AppConstants {
             static let headerMessage =  "headerMessage"
             static let currentDate =  "currentDate"
             static let statusActivityDictionary =  "statusActivityDictionary"
+            static let liveComplatedActivitySize =  "liveComplatedActivitySize"
+            static let liveActivitySize =  "liveActivitySize"
             
         }
         
@@ -266,6 +269,7 @@ struct AppConstants {
     // MARK: - Icon Names
     struct IconNames {
         static let history: String = "calendar"
+        static let someWrong: String = "exclamationmark.triangle"
         static let home: String = "heart.text.clipboard.fill"
         static let settings: String = "gear.circle"
         static let edit: String = "square.and.pencil"
@@ -299,6 +303,7 @@ struct AppConstants {
         static let pluscircle: String = "plus.circle"
         static let chevronDown: String = "chevron.down"
         static let chevronUpn: String = "chevron.up"
+        static let textAppend: String = "text.append"
         // List of SF Symbols for categories
         static  let sfSymbols = [
             "airplane", "alarm", "apps.iphone", "bag", "australsign.bank.building", "banknote", "barcode", "barcode.viewfinder",

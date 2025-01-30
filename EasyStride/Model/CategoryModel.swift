@@ -8,26 +8,48 @@ import SwiftData
 @Model
 class CategoryModel: Identifiable {
     @Attribute(.unique) var id: UUID = UUID()
-    var date: Date
-    var item: Int
-    var image: String
-    var name: String
-    var colorHex: String
-    var isDeleted: Bool
-    @Relationship(deleteRule: .nullify) var routins: [RoutineDataModel]?
-    @Relationship(deleteRule: .nullify) var reminders: [ReminderDataModel]?
-    @Relationship(deleteRule: .nullify) var EasyStride: [EasyStride]?
-    init(id: UUID = UUID(), date: Date = Date(), item: Int = 0, image: String = "",name: String = "",colorHex: String = "", isDeleted: Bool = false, rountines: [RoutineDataModel]? = nil, reminders: [ReminderDataModel]? = nil, EasyStride: [EasyStride]? = nil) {
+    var startDate: Date = Date()
+    var icon: String = ""
+    var name: String = ""
+    var status: Status? = Status.none
+    var colorHex: String = ""
+    var isDeleted: Bool = false
+    var notes: String? = nil
+    @Relationship(deleteRule: .nullify) var routins: [RoutineDataModel]? = nil
+    @Relationship(deleteRule: .nullify) var reminders: [ReminderDataModel]? = nil
+    @Relationship(deleteRule: .nullify) var activityTask: [ActivityTaskModel]? = nil
+
+    /// Computed property for total activity count
+    var activityCount: Int {
+        let routinsCount = routins?.count ?? 0
+        let remindersCount = reminders?.count ?? 0
+        let activityTaskCount = activityTask?.count ?? 0
+        return routinsCount + remindersCount + activityTaskCount
+    }
+
+    init(
+        id: UUID = UUID(),
+        startDate: Date = Date(),
+        icon: String = "",
+        name: String = "",
+        status: Status? = Status.none,
+        colorHex: String = "",
+        isDeleted: Bool = false,
+        routins: [RoutineDataModel]? = nil,
+        reminders: [ReminderDataModel]? = nil,
+        activityTask: [ActivityTaskModel]? = nil,
+        notes: String? = nil
+    ) {
         self.id = id
-        self.date = date
-        self.item = item
-        self.image = image
+        self.startDate = startDate
+        self.icon = icon
+        self.name = name
+        self.status = status
         self.colorHex = colorHex
         self.isDeleted = isDeleted
-        self.name = name
         self.routins = routins
         self.reminders = reminders
-        self.EasyStride = EasyStride
+        self.activityTask = activityTask
+        self.notes = notes
     }
 }
-

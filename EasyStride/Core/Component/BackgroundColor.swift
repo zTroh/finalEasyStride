@@ -1,12 +1,14 @@
 import SwiftUI
 
+import SwiftUI
+
 // MARK: - BackgroundColor
-/// A reusable SwiftUI view that displays an animated gradient-like background
-/// transitioning between a predefined set of colors with a blur effect.
+/// A reusable SwiftUI view that displays a randomly selected background color
+/// with a gradient-like blur effect when the view first appears.
 struct BackgroundColor: View {
     // MARK: - Properties
-    
-    /// An array of colors used in the animation sequence.
+
+    /// An array of colors used for the background.
     private let colorPhases = [
         Color(AppConstants.Colors.checkStatusColor),
         Color.blue,
@@ -15,45 +17,41 @@ struct BackgroundColor: View {
         Color.orange,
         Color.purple,
         Color.pink,
-        Color.white
     ]
-    
-    /// Tracks the current animation phase index.
-    @State private var currentPhaseIndex: Int = 0
+
+    /// Tracks the randomly selected color index.
+    @State private var selectedColorIndex: Int?
 
     // MARK: - Body
     var body: some View {
         GeometryReader { _ in
+           
+                
             VStack {
                 RoundedRectangle(cornerRadius: 0) // Full-width rectangle
                     .fill(.clear)
                     .frame(height: 300) // Fixed height for the animated background
                     .overlay {
-                        if let phase = colorPhases[safeIndex: currentPhaseIndex] {
-                            phase // Overlay the current color
+                        if let phase = selectedColorIndex.flatMap({ colorPhases[safeIndex: $0] }) {
+                            phase // Overlay the selected color
                                 .blur(radius: 150.0) // Apply blur for gradient effect
                         }
                     }
-                    .animation(.easeInOut(duration: 10), value: currentPhaseIndex)
-                    .onAppear {
-                        startPhaseAnimation()
-                    }
             }
             .padding(.horizontal)
-            .frame(maxWidth: .infinity,maxHeight: .infinity, alignment: .center)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             .background(Color(UIColor.systemGroupedBackground).ignoresSafeArea())
-        }
-    }
-    
-    // MARK: - Helper Methods
-    
-    /// Starts the animation loop for transitioning through color phases.
-    private func startPhaseAnimation() {
-        Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { _ in
-            withAnimation {
-                currentPhaseIndex = (currentPhaseIndex + 1) % colorPhases.count
+            .onAppear {
+                selectRandomColor()
             }
         }
+    }
+
+    // MARK: - Helper Methods
+
+    /// Selects a random color index when the view appears.
+    private func selectRandomColor() {
+        selectedColorIndex = Int.random(in: 0..<colorPhases.count)
     }
 }
 
@@ -69,7 +67,7 @@ extension Array {
 }
 
 // MARK: - Preview
-/// Preview for the `BackgroundColor` view to visualize the animation.
+/// Preview for the `BackgroundColor` view to visualize the behavior.
 #Preview {
     BackgroundColor()
 }

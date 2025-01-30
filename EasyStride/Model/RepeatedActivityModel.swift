@@ -14,27 +14,30 @@ import SwiftData
 @Model
 class RoutineDataModel: Identifiable {
     @Attribute(.unique) var id: UUID = UUID()
-    var date: Date
-    var time: Date?
-    var status: CompletionStatus
-    var text: String
-    var selectedDays: String
-    var colorHex: String
-    var isEmoji: Bool
-    var isDeleted: Bool
-    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.routins)  var category: CategoryModel?
+    var startDate: Date = Date()
+    var time: Date? = nil
+    var status: CompletionStatus = CompletionStatus.pending
+    var statusString: String = ""
+    var text: String = ""
+    var selectedDays: String = ""
+    var icon: String = ""
+    var colorHex: String = ""
+    var isDeleted: Bool = false
+    var notes: String? = nil
+    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.routins)  var category: [CategoryModel]?
  
-    init(id: UUID, date: Date, time: Date? = nil, status: CompletionStatus = .pending, title: String = "", selectedDays: String = "1", colorHex: String = "",isEmoji: Bool = false, isDeleted: Bool = false, category: CategoryModel? = nil) {
+    init(id: UUID, startDate: Date, time: Date? = nil, status: CompletionStatus = .pending,statusString: String , title: String = "", selectedDays: String = "1",icon: String = "", colorHex: String = "", isDeleted: Bool = false, category: [CategoryModel]? = nil, notes: String? = nil) {
         self.id = id
-        self.date = date
+        self.startDate = startDate
         self.time = time
         self.status = status
         self.text = title
         self.selectedDays = selectedDays
+        self.icon = icon 
         self.colorHex = colorHex
-        self.isEmoji = isEmoji
         self.isDeleted = isDeleted
         self.category = category
+        self.notes = notes
     }
 
 }
@@ -51,6 +54,19 @@ enum DayOfWeek: Int, CaseIterable, Codable, Identifiable {
     // Helper method to get the integer representation of each day
     var day: String {
         switch self  {
+        case .sunday: return "sunday"
+        case .monday: return "mondays"
+        case .tuesday: return "tuesday"
+        case .wednesday: return "wednesday"
+        case .thursday: return "thurday"
+        case .friday: return "friday"
+        case .saturday: return "saterday"
+        }
+    }
+    
+    // Helper method to get the integer representation of each day
+    var shortDayNames: String {
+        switch self  {
         case .sunday: return "sun"
         case .monday: return "mon"
         case .tuesday: return "tue"
@@ -60,7 +76,6 @@ enum DayOfWeek: Int, CaseIterable, Codable, Identifiable {
         case .saturday: return "sat"
         }
     }
-    
     var id: Int { rawValue }
 
 }
@@ -76,5 +91,4 @@ extension DayOfWeek {
                  return nil
              }
      }
-     
 }

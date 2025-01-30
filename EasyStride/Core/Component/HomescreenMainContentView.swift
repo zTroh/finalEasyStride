@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 import UIKit
 import Lottie
 
@@ -14,19 +15,17 @@ import Lottie
 /// It manages the display of reminders and repeated tasks, along with animations and gestures.
 struct HomescreenMainContentView: View {
     // MARK: - Properties
-    
-    /// Query for fetching the current day's EasyStride data.
-    let currentDay: [EasyStride]
-    let reminders: [ReminderDataModel]
-    let routines: [RoutineDataModel]
+    var activities: [ActivityTaskModel]
+    /// All curent day activities
+    //    let currentActivities: [ActivityTaskModel]
     /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel
-    @Environment(MainViewModel.self)  var mainVModel: MainViewModel
+    @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
     /// Access to the SwiftData context.
     @Environment(\.modelContext) private var modelContext
     
     /// Home view model for managing application state.
-    var homeVModel: HomeViewModel
+    @Bindable var homeVModel: HomeViewModel
     
     /// Binding to control the display of the inspector sheet.
     @Binding var showingInspector: Bool
@@ -36,80 +35,66 @@ struct HomescreenMainContentView: View {
     @State private var playConfitte:LottiePlaybackMode = .paused
     
     var isCurrrentActivitySizeZeo: Bool {
-        return (reminders.count + routines.count) == 0 ? true : false
+        return activities.count > 0 ? true : false
     }
     // MARK: - Body
     var body: some View {
         ZStack {
-            VStack {
-                if !isCurrrentActivitySizeZeo {
+            VStack(spacing: AppConstants.Spacing.small) {
+                if isCurrrentActivitySizeZeo {
                     // Display reminders and repeated tasks.
-                        let currentDay = currentDay.first
-                        
-                        DisplayBothRepeatAndReminderActivityView(
-                            homeVModel: homeVModel,
-                            riminders: reminders, routines: routines,
-                            currentDay: currentDay, mainVModel: mainVModel,
-                            showingInspector: $showingInspector
-                        )
+                    DisplayBothRepeatAndReminderActivityView(
+                        activity: activities, currentDay: mainVModel.dayStatus,selectedActivity: $homeVModel.selectedActivity,
+                        showingInspector: $showingInspector
+                    )
                 } else {
                     Spacer()
                 }
-                
                 // Show the answer status or icon row.
-                if let firstDay = currentDay.first, let status = firstDay.status, status != .none {
-//                    ZStack {
-                        AnswerStatus(
-                            image: homeVModel.convert(dayStatus: status),
-                            color: settingVModel.returnStatusColor(dayStatus: status), isCurrrentActivitySizeZeo: isCurrrentActivitySizeZeo
-                        )
+                if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
+                    //                    ZStack {
+                    AnswerStatus(
+                        image: homeVModel.convert(dayStatus: status),
+                        color: settingVModel.returnStatusColor(dayStatus: status), isCurrrentActivitySizeZeo: isCurrrentActivitySizeZeo
+                    )
                     Spacer()
                 } else {
                     iconRowView
                 }
             }
-            .animation(.easeInOut, value: currentDay)
-            LottieView(animation: .named(AppConstants.LottieAnimation.confetti))
-                    .configure { lottieView in
-                        lottieView.contentMode = .scaleAspectFill // Use a compatible content mode
-                    }
-                    .playbackMode(playConfitte)
-                    .animationDidFinish { _ in
-                        DispatchQueue.main.async {
-                            playConfitte = .paused
-                        }
-                          }
-                    .allowsHitTesting(false) // Prevents user interaction
+            .animation(.easeInOut, value: mainVModel.dayStatus)
+            CreateLottieView(playConfitte: $playConfitte)
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             // Safely unwrap the current day's status
-            guard let status = currentDay.first?.status else { return }
+            guard let status = mainVModel.dayStatus?.status else { return }
             
-           
+            
             DispatchQueue.main.async {
                 // Play confetti animation for specific statuses
-                if (status == .checked || status == .neutral) && (routines.isEmpty && reminders.isEmpty){
+                if (status == .checked || status == .neutral) && (activities.isEmpty){
                     triggerVibration(for: .success)
                     playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                 }
-               }
+            }
         }
         .onAppear {
-            guard let status = currentDay.first?.status else { return }
+            guard let status = mainVModel.dayStatus?.status else { return }
             DispatchQueue.main.async {
                 // Check if the side position needs adjustment
-                if (status == .checked || status == .neutral) && (routines.isEmpty && reminders.isEmpty){
+                if (status == .checked || status == .neutral) && (activities.isEmpty){
+                    triggerVibration(for: .success)
                     playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                 }
-                    animationStates = Array(repeating: (3.0, -300, false), count: 3)
-               }
+                animationStates = Array(repeating: (3.0, -300, false), count: 3)
+            }
         }
         .onDisappear{
             DispatchQueue.main.async {
                 playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
-               }
+            }
         }
-
+        
     }
     
     
@@ -140,24 +125,23 @@ struct HomescreenMainContentView: View {
                     withAnimation {
                         // Trigger vibration feedback
                         triggerVibration(for: .impactOccurred)
-
+                        
                         // Save the EasyStride with the current status
                         saveEasyStride(dayStatus: status)
-
-                       
+                        
                         DispatchQueue.main.async {
                             // Determine behavior based on `sidePosition`, `status`, and activities
-                            if (reminders.isEmpty && routines.isEmpty && status != .xmark) || (status == .checked) {
+                            if (activities.isEmpty && status != .xmark) || (status == .checked) {
                                 // Either no reminders/routines or checked/neutral status
                                 if playConfitte != .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce)) {
                                     playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                                 }
                             }
-                           }
+                        }
                     }
-
-
-
+                    
+                    
+                    
                 } label: {
                     ScalableImageView(
                         imageName: homeVModel.convert(dayStatus: status),
@@ -180,14 +164,14 @@ struct HomescreenMainContentView: View {
     
     /// Saves an `EasyStride` item with the given status.
     private func saveEasyStride(dayStatus: Status) {
-        guard let currentDay = currentDay.first else {
+        guard let _ = mainVModel.dayStatus else {
             createNewEasyStride(with: dayStatus)
-            saveContext()
+            saveContext(modelContext: modelContext)
             return
         }
         autoComplateAllCurrentActivities(dayStatus: dayStatus)
         autoXmarkAllCurrentActivities(dayStatus: dayStatus)
-        updateExistingEasyStride(currentDay, with: dayStatus)
+        updateExistingEasyStride(with: dayStatus)
     }
     
     /// Creates a new `EasyStride` entry with the given status.
@@ -199,113 +183,56 @@ struct HomescreenMainContentView: View {
             status: dayStatus,
             dateMarked: currentDate
         )
-        
         switch dayStatus {
         case .checked:
-            routines.filter { $0.status != .complete }.forEach { routine in
-                routine.status = .complete
-                
-                if !newItem.activities.contains(where: { $0.id == routine.id }) {
-                    newItem.activities.append(ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine))
-                }
+            activities.filter { $0.isComplete != .complete }.forEach { activity in
+                activity.isComplete = .complete
+                activity.isCompleteString = CompletionStatus.complete.rawValue
             }
-            
-            reminders.filter { $0.status != .complete }.forEach { reminder in
-                reminder.status = .complete
-                if !newItem.activities.contains(where: { $0.id == reminder.id }) {
-                    newItem.activities.append(ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder))
-                }
-                
-            }
-            mainVModel.incrementLiveComplatedActivitySize(by: routines.count + reminders.count)
+            mainVModel.incrementLiveComplatedActivitySize(by: activities.count)
         case .xmark:
-            routines.forEach { routine in
-                routine.status = .xmardown
-                newItem.activities.removeAll(where: { $0.id == routine.id })
-            }
-            
-            reminders.filter { $0.status != .xmardown }.forEach { reminder in
-                reminder.status = .xmardown
-                newItem.activities.removeAll(where: { $0.id == reminder.id })
+            activities.forEach { activity in
+                activity.isComplete = .xmardown
+                activity.isCompleteString = CompletionStatus.xmardown.rawValue
             }
             mainVModel.liveComplatedActivitySize = 0
         default:
             print("Unhandled status: \(dayStatus)")
         }
-        
+        mainVModel.dayStatus = newItem
         modelContext.insert(newItem)
     }
     
     /// Updates an existing `EasyStride` entry with the given status.
-    private func updateExistingEasyStride(_ existingDay: EasyStride, with dayStatus: Status) {
-        existingDay.status = dayStatus
-        saveContext()
+    private func updateExistingEasyStride(with dayStatus: Status) {
+        mainVModel.dayStatus?.status = dayStatus
+        saveContext(modelContext: modelContext)
     }
     /// Automatically completes all current activities for the given day status.
     private func autoComplateAllCurrentActivities(dayStatus: Status) {
-        guard let currentDay = currentDay.first, dayStatus == .checked else { return }
-        
-        // Update routines
-        routines.filter { $0.status != .complete }.forEach { routine in
-            routine.status = .complete
-            
-            // Add the routine activity to `currentDay.activities` if not already added
-            if !currentDay.activities.contains(where: { $0.id == routine.id }) {
-                currentDay.activities.append(ActivityEmoji(id: routine.id, name: routine.text, isSelected: false, colorHex: routine.colorHex, startTime: routine.date, complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine))
+        if dayStatus == .checked {
+            activities.filter { $0.isComplete != .complete }.forEach { activity in
+                activity.isComplete = .complete
+                activity.isCompleteString = CompletionStatus.complete.rawValue
             }
+            mainVModel.incrementLiveComplatedActivitySize(by: activities.count)
+            // Save the updated context
+            saveContext(modelContext: modelContext)
         }
-        
-        // Update reminders
-        reminders.filter { $0.status != .complete }.forEach { reminder in
-            reminder.status = .complete
-            // Add the routine activity to `currentDay.activities` if not already added
-            if !currentDay.activities.contains(where: { $0.id == reminder.id }) {
-                currentDay.activities.append(ActivityEmoji(id: reminder.id, name: reminder.text, isSelected: false, colorHex: reminder.colorHex, startTime: reminder.date, complationTime: Date(), taskType: .reminder))
-            }
-        }
-        mainVModel.incrementLiveComplatedActivitySize(by: routines.count + reminders.count)
-        // Save the updated context
-        saveContext()
     }
     
     /// Automatically Xmark all current activities for the given day status.
     private func autoXmarkAllCurrentActivities(dayStatus: Status) {
-        guard let currentDay = currentDay.first, dayStatus == .xmark else { return }
-        
-        // Update routines
-        routines.forEach { routine in
-            routine.status = .xmardown
-            currentDay.activities.removeAll(where: { $0.id == routine.id })
+        if dayStatus == .xmark {
+            activities.forEach { activity in
+                activity.isComplete = .xmardown
+                activity.isCompleteString = CompletionStatus.xmardown.rawValue
+            }
+            mainVModel.liveComplatedActivitySize = 0
+            // Save the updated context
+            saveContext(modelContext: modelContext)
         }
-        
-        // Update reminders
-        reminders.filter { $0.status != .xmardown }.forEach { reminder in
-            reminder.status = .xmardown
-            currentDay.activities.removeAll(where: { $0.id == reminder.id })
-        }
-        mainVModel.liveComplatedActivitySize = 0
-        // Save the updated context
-        saveContext()
     }
-    /// Automatically deselects all current activities for the given day status.
-    private func autoDeselecteAllCurrentActivities() {
-        guard let currentDay = currentDay.first else { return }
-        
-        // Update routines
-        routines.forEach { routine in
-            routine.status = .pending
-             currentDay.activities.removeAll(where: { $0.id == routine.id })
-        }
-        // Update reminders
-        reminders.forEach { reminder in
-            reminder.status = .pending
-            currentDay.activities.removeAll(where: { $0.id == reminder.id })
-        }
-        mainVModel.liveComplatedActivitySize = 0
-        // Save the updated context
-        saveContext()
-    }
-    
     
     /// Starts the animation sequence for the icon row.
     private func startAnimationSequence() {
@@ -323,17 +250,7 @@ struct HomescreenMainContentView: View {
             }
         }
     }
-    
-    /// Saves changes to the SwiftData context.
-    private func saveContext() {
-        do {
-            try modelContext.save()
-            print("Context saved successfully!")
-        } catch {
-            print("Failed to save context: \(error.localizedDescription)")
-        }
-    }
-    
+
 }
 
 /// A scalable image view for displaying the current status.
@@ -353,9 +270,9 @@ fileprivate struct AnswerStatus: View {
             // iPhone layout: Smaller base and maximum sizes.
             ScalableImageView(
                 imageName: image,
-                baseSize: isCurrrentActivitySizeZeo ? 200 : 150,
+                baseSize: isCurrrentActivitySizeZeo ? 80 : 130,
                 sizeMultiplier: 2.0,
-                maxSize: isCurrrentActivitySizeZeo ? 250 : 200
+                maxSize: isCurrrentActivitySizeZeo ? 130 : 250
             ).foregroundStyle(
                 color.shadow(.inner(color: .white.opacity(0.3), radius: 3, x: 1, y: 1))
                     .shadow(.drop(radius: 5, x: 5, y: 5))
@@ -374,6 +291,8 @@ fileprivate struct AnswerStatus: View {
         }
     }
 }
+
+
 //#Preview {
 //    HomescreenMainContentView(currentDay: [EasyStride], reminders: <#[ReminderDataModel]#>, routines: <#[RoutineDataModel]#>, homeVModel: <#HomeViewModel#>, showingInspector: <#Binding<Bool>#>, sidePosition: <#Binding<CGFloat>#>)
 //}

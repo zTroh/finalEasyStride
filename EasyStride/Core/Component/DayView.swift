@@ -12,9 +12,10 @@ struct MonthlyDayView: View {
     // MARK: - Body
     var body: some View {
         Button {
+            /*
             selected.toggle()
             if (day.activities.isEmpty){
-                if (activities.first(where:{ $0.date.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
+                if (activities.first(where:{ $0.startDate.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
                     selectedDay = day
                 }else {
                     selectedDay = nil
@@ -26,13 +27,13 @@ struct MonthlyDayView: View {
                     selectedDay = day
                 }
             }
-
+            */
         } label: {
             dayContent
         }
     }
     var getRimColor:Color {
-        if (activities.first(where:{ $0.date.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
+        if (activities.first(where:{ $0.startDate.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
             return Color.green
         } else {
             return Color.clear
@@ -92,10 +93,12 @@ struct WeekDayView: View {
     var body: some View {
 
             Button {
+                /*
                 if day.activities.isEmpty {
                     selected.toggle()
                 }
                 onDayTapped()
+                */
             } label: {
                 VStack() {
                     dayOfWeekShort
@@ -108,7 +111,7 @@ struct WeekDayView: View {
     
     
     var getRimColor:Color {
-        if (activities.first(where:{ $0.date.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
+        if (activities.first(where:{ $0.startDate.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
             return Color.purple
         } else {
             return Color.clear

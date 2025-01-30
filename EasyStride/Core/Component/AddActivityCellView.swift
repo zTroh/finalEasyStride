@@ -8,7 +8,7 @@ import SwiftUI
 // MARK: - ActivityCellView
 /// A view that represents a single activity cell with swipeable actions and dynamic content display.
 struct AddActivityCellView: View {
-    let activity: ActivityEmoji // The activity associated with this cell
+    let activity: ActivityTaskModel // The activity associated with this cell
     let activeDelete: Bool
     let smallImage: Bool
     let clear: Bool

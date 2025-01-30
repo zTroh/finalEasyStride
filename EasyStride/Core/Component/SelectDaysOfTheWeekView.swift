@@ -20,10 +20,11 @@ struct SelectDaysOfTheWeekView: View {
             // Iterate through all cases of `DayOfWeek` to create a button for each day
             ForEach(DayOfWeek.allCases, id: \.self) { day in
                 Button(action: {
+                    triggerVibration(for: .impactOccurred)
                     toggleDaySelection(day)
                 }) {
                     SmallStringButtonView(
-                        title: day.day.capitalized, // Display the name of the day
+                        title: day.shortDayNames.capitalized, // Display the name of the day
                         color: selectedDays.contains(day) ? getTextColor(for:  color) : Color.white // Highlight if selected
                     )
                     .padding(.vertical)

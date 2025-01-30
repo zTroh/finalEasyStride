@@ -1,9 +1,7 @@
-//
 //  EasyStrideData.swift
 //  EasyStride
 //
 //  Created by Dennis Lurlay on 10/18/24.
-//
 
 import SwiftUI
 
@@ -14,28 +12,72 @@ extension EasyStride {
         // Get the start and end of the current day.
         let startOfDay = Calendar.current.startOfDay(for: Date.now)
         let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
-
+        
         return #Predicate<EasyStride> { day in
             // Include items with a date between the start and end of the current day.
             day.date >= startOfDay && day.date <= endOfDay
         }
     }
-
+    
     /// Predicate to filter `EasyStride` items for past days.
     static func pastPredicate() -> Predicate<EasyStride> {
         let startOfDay = Calendar.current.startOfDay(for: Date.now)
-
+        
         return #Predicate<EasyStride> { day in
             // Include items with a date earlier than the start of the current day.
             day.date < startOfDay
         }
     }
-
+    
     /// Predicate to fetch all deleted `EasyStride` items.
     static func deletedItemsPredicate() -> Predicate<EasyStride> {
         return #Predicate<EasyStride> { item in
             // Include items marked as deleted.
             item.isDeleted == true
+        }
+    }
+}
+
+extension ActivityTaskModel {
+    /// Predicate to filter `EasyStride` items for the current day.
+    static func currentPredicate() -> Predicate<ActivityTaskModel> {
+        // Get the start and end of the current day.
+        let startOfDay = Calendar.current.startOfDay(for: Date.now)
+        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+        
+        return #Predicate<ActivityTaskModel> { item in
+            // Include items with a date between the start and end of the current day.
+            item.startTime >= startOfDay && item.startTime <= endOfDay && !item.isDeleted
+        }
+    }
+    static func returnReminderAndRoutines() -> Predicate<ActivityTaskModel> {
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: .now)
+        let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+        let currentWeekdayString = "\(calendar.component(.weekday, from: .now))"
+        
+        return #Predicate<ActivityTaskModel> { item in
+            (item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil) && !item.isDeleted
+        }
+    }
+    /// Predicate to fetch all deleted `EasyStride` items.
+    static func returnInComplatedActivityTaskModel() -> Predicate<ActivityTaskModel> {
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: .now)
+        let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+        let currentWeekdayString = "\(calendar.component(.weekday, from: .now))"
+        return #Predicate<ActivityTaskModel> { item in
+            ((item.daysOfWeek?.contains(currentWeekdayString) == true ) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil)) && !item.isCompleteString.contains("complete")
+        }
+    }
+    /// Predicate to fetch all deleted `EasyStride` items.
+    static func complatedActivity() -> Predicate<ActivityTaskModel> {
+        let startOfDay = Calendar.current.startOfDay(for: Date.now)
+        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+        
+        return #Predicate<ActivityTaskModel> { item in
+            // Include items with a date between the start and end of the current day.
+            (item.startTime >= startOfDay && item.startTime <= endOfDay && !item.isDeleted && item.isCompleteString.contains("complete"))
         }
     }
 }
@@ -47,23 +89,23 @@ extension ReminderDataModel {
         // Get the start and end of the current day.
         let startOfDay = Calendar.current.startOfDay(for: Date())
         let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
-
+        
         return #Predicate<ReminderDataModel> { day in
             // Include items with a date between the start and end of the current day and not marked as deleted.
-            day.date >= startOfDay && day.date <= endOfDay && !day.isDeleted
+            day.startDate >= startOfDay && day.startDate <= endOfDay && !day.isDeleted
         }
+        
     }
-
+    
     /// Predicate to filter `ReminderDataModel` items for past days.
     static func pastPredicate() -> Predicate<ReminderDataModel> {
         let startOfDay = Calendar.current.startOfDay(for: Date())
-
+        
         return #Predicate<ReminderDataModel> { day in
             // Include items with a date earlier than the start of the current day and not marked as deleted.
-            day.date < startOfDay && !day.isDeleted
+            day.startDate < startOfDay && !day.isDeleted
         }
     }
-
     /// Predicate to fetch all deleted `ReminderDataModel` items.
     static func deletedItemsPredicate() -> Predicate<ReminderDataModel> {
         return #Predicate<ReminderDataModel> { item in
@@ -79,9 +121,7 @@ extension ReminderDataModel {
             item.isDeleted != true
         }
     }
-    
 }
-
 // MARK: - RoutineDataModel Predicates
 extension RoutineDataModel {
     /// Predicate to filter `RoutineDataModel` items for the current day of the week and ensure `isDeleted` is false.
@@ -90,13 +130,12 @@ extension RoutineDataModel {
         let calendar = Calendar.current
         let currentWeekday = calendar.component(.weekday, from: Date())
         let currentWeekdayString = "\(currentWeekday)" // Convert to string for comparison
-
+        
         return #Predicate<RoutineDataModel> { routine in
             // Include routines where the current weekday is in `selectedDays` and the routine is not deleted.
             routine.selectedDays.contains(currentWeekdayString) && routine.isDeleted == false
         }
     }
-
     /// Predicate to fetch all deleted `RoutineDataModel` items.
     static func deletedItemsPredicate() -> Predicate<RoutineDataModel> {
         return #Predicate<RoutineDataModel> { routine in

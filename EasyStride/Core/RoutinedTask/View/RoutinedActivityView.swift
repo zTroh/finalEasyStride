@@ -20,7 +20,8 @@ struct RoutinedActivityView: View {
     @State private var alertOptions: [AlertTime] = AlertTime.allCases
     @State private var selectedAlert: AlertTime = .none
     @State private var addRoutine = false
-
+    /// All curent day activities
+    @Query(filter: ActivityTaskModel.currentPredicate()) private var currentActivities: [ActivityTaskModel]
     var body: some View {
         ZStack {
             if routines.isEmpty {
@@ -34,7 +35,7 @@ struct RoutinedActivityView: View {
             } else {
                 List {
                     ForEach(routines) { routine in
-                        RoutineCellView(routine: routine, currentDay: currentDay.first, opacity: 9, modelContext: modelContext)
+                        RoutineCellView(routine: routine, currentDay: currentDay.first, opacity: 9, modelContext: modelContext, currentActivities: currentActivities)
                             .swipeActions {
                                 
                                 Button {
@@ -129,7 +130,7 @@ struct RoutinedActivityView: View {
     }
     func addOrUpdateReActivity() {
                 mainVModel.incrementLiveActivitySize()
-        let newActivity = RoutineDataModel(id: UUID(), date: Date(), time: vModel.selectedTime, status: .pending, title: vModel.activityString, selectedDays: vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: vModel.color.toHex() ?? "#FFFFFF",isEmoji: false, isDeleted: false)
+        let newActivity = RoutineDataModel(id: UUID(), startDate: Date(), time: vModel.selectedTime, status: .pending, statusString: "", title: vModel.activityString, selectedDays: vModel.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: vModel.color.toHex() ?? "#FFFFFF", isDeleted: false)
                 modelContext.insert(newActivity)
             
         vModel.activityString = ""
@@ -172,7 +173,7 @@ fileprivate struct AddButton: View {
 func formatSelectedDays(_ selectedDays: [String]) -> String {
     selectedDays.compactMap { dayString in
         if let dayInt = Int(dayString), let dayOfWeek = DayOfWeek(rawValue: dayInt) {
-            return dayOfWeek.day.capitalized // Get user-friendly day name
+            return dayOfWeek.day.capitalized 
         }
         return nil
     }

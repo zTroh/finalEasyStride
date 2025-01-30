@@ -20,10 +20,11 @@ struct SelectColorView: View {
 
     // MARK: - Body
     var body: some View {
-        HStack {
+        HStack(spacing: AppConstants.Spacing.small)  {
             ForEach(colors, id: \.self) { colorItem in
                 // Button for each color
                 Button {
+                    triggerVibration(for: .impactOccurred)
                     color = colorItem // Update the selected color
                 } label: {
                     Circle() // Represents the color

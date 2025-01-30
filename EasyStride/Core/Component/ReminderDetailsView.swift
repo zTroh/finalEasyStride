@@ -10,6 +10,7 @@ import SwiftUI
 /// A reusable view for displaying the details of a reminder.
 struct ReminderDetailsView: View {
     let title: String
+    let note: String?
     let status: CompletionStatus
     let date: Date
     let time: Date?
@@ -19,10 +20,15 @@ struct ReminderDetailsView: View {
     var bigSize: Bool = false
     var body: some View {
         VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 0){
             // Reminder Title with completion status
             MainTextView(title: title,bigSize: bigSize, color: color)
                 .lineLimit(lineLimit ? 2 : nil)
                 .strikethrough( status == .complete)
+                if let notes = note, !notes.isEmpty {
+                    SmallImageView(iconName: AppConstants.IconNames.textAppend, color: color)
+                }
+        }
                 .padding(.bottom, AppConstants.Spacing.small)
 
             // Reminder Date and Time
@@ -37,6 +43,6 @@ struct ReminderDetailsView: View {
 }
 
 #Preview {
-    ReminderDetailsView(title: "go to the gym", status: .complete, date: Date(), time: Date())
-    ReminderDetailsView(title: "go to the gym", status: .pending, date: Date(), time: Date())
+    ReminderDetailsView(title: "go to the gym", note: "", status: .complete, date: Date(), time: Date())
+    ReminderDetailsView(title: "go to the gym", note: "", status: .pending, date: Date(), time: Date())
 }

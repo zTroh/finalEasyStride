@@ -1,0 +1,122 @@
+//
+//  SynchronizeDataOnAppLaunch.swift
+//  EasyStride
+//
+//  Created by Zlanny on 1/21/25.
+//
+
+import SwiftUI
+import SwiftData
+
+// MARK: - Fetch Routines for Today
+@MainActor
+func fetchRoutinesForToday(using modelContext: ModelContext) async -> [RoutineDataModel] {
+    do {
+        return try modelContext.fetch(FetchDescriptor<RoutineDataModel>(predicate: RoutineDataModel.currentDayPredicate()))
+    } catch {
+        return []
+    }
+}
+
+// MARK: - Fetch Activity Tasks for Today
+@MainActor
+func fetchActivityTasksForToday(using modelContext: ModelContext) async -> [ActivityTaskModel] {
+    
+    do {
+        return try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.currentPredicate()))
+    } catch {
+        return []
+    }
+}
+// MARK: - Fetch Activity Tasks for Today
+@MainActor
+func fetchEasyStrideModelForToday(using modelContext: ModelContext) async -> [EasyStride] {
+    do {
+        return try modelContext.fetch(FetchDescriptor<EasyStride>(predicate: EasyStride.currentPredicate()))
+        
+    } catch {
+        return []
+    }
+}
+
+
+@MainActor
+func fetchRemindersForToday(using modelContext: ModelContext) async -> [ReminderDataModel] {
+    do {
+        return try modelContext.fetch(FetchDescriptor<ReminderDataModel>(predicate: ReminderDataModel.currentPredicate()))
+    } catch {
+        return []
+    }
+}
+
+// MARK: - Synchronize Activity Tasks with Routines
+@MainActor
+func synchronizeActivityTasks(
+    routines: [RoutineDataModel],
+    activityTasks: [ActivityTaskModel],
+    modelContext: ModelContext
+) {
+    for routine in routines {
+        // Check if an ActivityTaskModel with the same routine ID already exists
+        if !activityTasks.contains(where: { $0.routine?.id == routine.id }) {
+            // Create a new ActivityTaskModel if no match is found
+            let newActivityTask = ActivityTaskModel(
+                id: UUID(),
+                name: routine.text,
+                colorHex: routine.colorHex,
+                startTime: Date(), // Current date
+                complationTime: nil,
+                daysOfWeek: routine.selectedDays,
+                taskType: .routine,
+                notes: routine.notes,
+                category: routine.category
+            )
+            newActivityTask.routine = routine
+            modelContext.insert(newActivityTask)
+        }
+    }
+    saveContext(modelContext: modelContext)
+}
+
+// MARK: - Synchronize Activity Tasks with Reminders
+@MainActor
+func synchronizeActivityTasksWithReminders(
+    reminders: [ReminderDataModel],
+    activityTasks: [ActivityTaskModel],
+    modelContext: ModelContext
+) {
+    for reminder in reminders {
+        // Generate recurring dates for the current recurrence period
+        let generatedDates = generateRecurringDates(for: reminder)
+        
+        // If no dates are generated, fall back to the reminder's start date
+        let datesToProcess = generatedDates.isEmpty ? [reminder.startDate] : generatedDates
+        
+        // Process each date
+        for date in datesToProcess {
+            // Check if an activity task already exists for this reminder and date
+            let existingTask = activityTasks.first { activityTask in
+                activityTask.reminder?.id == reminder.id &&
+                Calendar.current.isDate(activityTask.startTime, inSameDayAs: date)
+            }
+            
+            // If no existing task is found, create a new one
+            if existingTask == nil {
+                let newActivityTask = ActivityTaskModel(
+                    id: UUID(),
+                    name: reminder.text,
+                    colorHex: reminder.colorHex,
+                    startTime: date,
+                    complationTime: nil,
+                    daysOfWeek: nil,
+                    taskType: .reminder,
+                    notes: reminder.notes,
+                    category: reminder.category
+                )
+                newActivityTask.reminder = reminder
+                modelContext.insert(newActivityTask)
+            }
+        }
+    }
+    saveContext(modelContext: modelContext)
+}

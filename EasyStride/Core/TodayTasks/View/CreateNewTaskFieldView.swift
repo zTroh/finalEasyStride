@@ -6,11 +6,14 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct CreateNewTaskFieldView: View {
     @Bindable var addVModal:AddActivityModelView
     var showRequiredText: Bool
     var showRoutineRequiredText: Bool
+    var modelContext: ModelContext
+    @Environment(\.presentationMode) var presentationMode
     var body: some View {
         VStack(spacing: AppConstants.Spacing.small) {
             VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
@@ -30,20 +33,24 @@ struct CreateNewTaskFieldView: View {
                     if showRoutineRequiredText {
                         MidStringView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
                     }
-                    Divider()
+                    if addVModal.taskType == .reminder || addVModal.taskType == .routine {
+                        Divider()
+                    }
                 }
             }
             
-            SelectTimeView(startDate: $addVModal.selectedTime, color: addVModal.color)
+            if addVModal.taskType == .reminder || addVModal.taskType == .routine {                SelectTimeView(startDate: $addVModal.selectedTime, color: addVModal.color)
+            }
             
             if addVModal.taskType == .reminder {
                 Divider()
                 SelectDateView(selectedDate: $addVModal.selectedDate, color: addVModal.color)
                 Divider()
-                RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption, repeatOptions: addVModal.repeatOptions,color: addVModal.color)
+                RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption,color: addVModal.color)
             }
-            
-            Divider()
+            if addVModal.taskType == .reminder || addVModal.taskType == .routine {
+                Divider()
+            }
             
             HStack(spacing: AppConstants.Spacing.medium) {
                 HStack {
@@ -54,16 +61,15 @@ struct CreateNewTaskFieldView: View {
             Divider()
             HStack(spacing: AppConstants.Spacing.medium) {
                 
-                NavigationLink(destination: SelectCategoryView(selectedSymbols: $addVModal.selectedSymbols)) {
+                NavigationLink(destination: SelectCategoryView(addVModal: addVModal)) {
                     HStack  {
                         //                                SettingSectionIconView(iconName: AppConstants.IconNames.tray, color: addVModal.color)
                         MidStringView(title: "Category", color: addVModal.color)
                     }
                     CategoryShowingView(addVModal: addVModal)
-                    
                 }
                 NavigationLink {
-                    SFCategorySelectionView(name: $addVModal.categoryName, image: $addVModal.categoryImage, categoryColor: $addVModal.categoryColor)
+                    SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                 } label: {
                     SettingSectionIconView(iconName: AppConstants.IconNames.pluscircle, color: addVModal.color)
                 }
@@ -71,15 +77,18 @@ struct CreateNewTaskFieldView: View {
             Divider()
             HStack(spacing: AppConstants.Spacing.medium) {
                 ColorPicker(selection: $addVModal.color) {
-                    HStack {
                         MidStringView(title: "Background", color: addVModal.color)
-                    }
                 }
                 SelectColorView(color: $addVModal.color)
             }
             Divider()
             AddTaskNoteView(color: addVModal.color, notes: $addVModal.notes)
                 .safeAreaPadding(.bottom)
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                SubNavigationCloseButtonView(presentationMode: presentationMode)
+            }
         }
     }
 }
@@ -88,13 +97,14 @@ fileprivate struct CategoryShowingView: View {
     var addVModal: AddActivityModelView
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            if !addVModal.selectedSymbols.isEmpty {
+            if !addVModal.allSeletedCategories.isEmpty {
                 HStack(spacing: 12) {
-                    ForEach(addVModal.selectedSymbols.sorted(), id: \.self) { symbol in
-                        SelectedCategoryView(symbol: symbol, categoryName: symbol) {
-                            addVModal.selectedSymbols.remove(symbol)
+                    ForEach(addVModal.allSeletedCategories, id: \.self) { category in
+                        SelectedCategoryView(category: category) {
+                            triggerVibration(for: .impactOccurred)
+                            addVModal.allSeletedCategories.removeAll { $0.id == category.id }
                         }
-                        .id(symbol) // Assign unique IDs for scrolling
+                        .id(category.id) // Assign unique IDs for scrolling
                     }
                 }
                 
@@ -109,6 +119,6 @@ fileprivate struct CategoryShowingView: View {
     }
 }
 
-#Preview {
-    CreateNewTaskFieldView(addVModal: AddActivityModelView(), showRequiredText: true, showRoutineRequiredText: false )
-}
+//#Preview {
+//    CreateNewTaskFieldView(addVModal: AddActivityModelView(), showRequiredText: true, showRoutineRequiredText: false, modelContext: ModelContext )
+//}

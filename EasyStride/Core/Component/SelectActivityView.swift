@@ -35,7 +35,7 @@ struct SelectActivityView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: 50)
             .focused($isTextFieldFocused)
-            .textFieldStyle(OutlinedTextFieldStyle())               // Rounded border for text field
+            .textFieldStyle(OutlinedTextFieldStyle())
             .onChange(of: title) { oldValue, newValue in
                 vModel.enforceTextFieldLimits()           // Enforces text field input limits
             }

@@ -15,26 +15,26 @@ class AddActivityModelView {
     var selectedDays: Set<DayOfWeek> = [] // Holds
     var endDate: Date? = nil
     var color: Color = Color.green
-    var selectedRepeatOption: String = "Never" 
+    var selectedRepeatOption:RecurrenceType = .none
     var isEditing: Bool = false
     var categoryName: String = ""
+    var categoryNote: String = ""
     var categoryColor: Color = Color.green
     var categoryImage: String = AppConstants.IconNames.sfSymbols.randomElement() ?? ""
+    var allSeletedCategories: [CategoryModel] = []
     var selectedSymbols: Set<String> = []
     var editRoutineID: UUID?
     var editReminderID: UUID?
     var editActivityID: UUID?
-    var redoActivity: ActivityEmoji?
+    var redoActivity: ActivityTaskModel?
     var redoActivityIndex: Int?
     var redoRoutine: RoutineDataModel?
     var redoReminder: ReminderDataModel?
     
-    var redoEditActivity: ActivityEmoji?
+    var redoEditActivity: ActivityTaskModel?
     var redoEditActivityIndex: Int?
     var redoEditRoutine: RoutineDataModel?
     var redoEditReminder: ReminderDataModel?
-    // Available repeat options
-    var repeatOptions = ["Never", "Daily", "Weekly", "Monthly", "Yearly"]
     
    
     var alertMessage = ""
