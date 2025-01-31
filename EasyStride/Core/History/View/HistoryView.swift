@@ -29,33 +29,29 @@ struct HistoryView: View {
                     VStack {
                         HStack {
                             HeaderTitleView(title: historyVModel.headerTitle(navPage: navPage), bold: true)
-                            
                             Spacer()
-                            
-                            
                             if historyVModel.currentMonthOffset != 0 {
-                                
                                 Button {
                                     withAnimation {
                                         historyVModel.currentMonthOffset = 0
                                         historyVModel.currentWeekOffset = 0
                                     }
-                                    
                                 } label: {
-                                    HStack {
-                                        Text("Curent")
-                                            .foregroundStyle(.black)
-                                        Image(systemName: "arrow.right.and.line.vertical.and.arrow.left")
-                                        
-                                            .padding( 5)
-                                            .background(Capsule().fill(Color.black))
+                                    HStack(spacing: AppConstants.Spacing.small) {
+                                        HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: .black)
+                                            .clipShape(Circle())
+                                        MidStringView(title: "Back")
                                     }
-                                    .padding(5)
-                                    .background(Capsule())
-                                }.background(.green)
-                                    .transition(.move(edge: .trailing).combined(with: .opacity))
-                                    .clipShape(Capsule())
+                                    .padding(.trailing)
+                                }
+                                .padding(5)
+                                .background(.green)
+                                .clipShape(Capsule())
+                                .transition(.move(edge: .trailing).combined(with: .opacity))
+                                .animation(.easeInOut, value: historyVModel.currentMonthOffset)
                             }
+  
+                            
                             
                         }
                         .padding(.horizontal)
