@@ -12,22 +12,13 @@ struct MonthlyDayView: View {
     // MARK: - Body
     var body: some View {
         Button {
-            /*
-            selected.toggle()
-            if (day.activities.isEmpty){
-                if (activities.first(where:{ $0.startDate.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
-                    selectedDay = day
-                }else {
-                    selectedDay = nil
-                }
-            } else {
-                if selected {
+            withAnimation {
+                if selectedDay == day {
                     selectedDay = nil
                 } else {
                     selectedDay = day
                 }
             }
-            */
         } label: {
             dayContent
         }

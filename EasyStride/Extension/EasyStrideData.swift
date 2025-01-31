@@ -36,6 +36,21 @@ extension EasyStride {
             item.isDeleted == true
         }
     }
+    /// Predicate to fetch all deleted `EasyStride` items.
+    static func filterList(monthOffset: Int) -> Predicate<EasyStride> {
+        let currentMonthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
+        let date =  Calendar.current.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
+        let calendar = Calendar.current
+        
+        let startOfMonth = calendar.dateInterval(of: .month, for: date)?.start ?? date
+        let endOfMonth = calendar.dateInterval(of: .month, for: date)?.end ?? date
+
+        return #Predicate<EasyStride> { item in
+            item.date >= startOfMonth && item.date < endOfMonth
+            // Include items with a date between the start and end of the current day.
+
+        }
+    }
 }
 
 extension ActivityTaskModel {
@@ -50,6 +65,39 @@ extension ActivityTaskModel {
             item.startTime >= startOfDay && item.startTime <= endOfDay && !item.isDeleted
         }
     }
+    static func returnRoutines(date: Date) -> Predicate<ActivityTaskModel> {
+        let calendar = Calendar.current
+        
+        let startOfMonth = calendar.dateInterval(of: .month, for: date)?.start ?? date
+        let endOfMonth = calendar.dateInterval(of: .month, for: date)?.end ?? date
+        return #Predicate<ActivityTaskModel> { routine in
+            routine.startTime >= startOfMonth && routine.startTime < endOfMonth && !routine.isDeleted && routine.routine != nil
+        }
+        
+    }
+    static func returnActivityWithNoTask(date: Date) -> Predicate<ActivityTaskModel> {
+        let calendar = Calendar.current
+        
+        let startOfMonth = calendar.dateInterval(of: .month, for: date)?.start ?? date
+        let endOfMonth = calendar.dateInterval(of: .month, for: date)?.end ?? date
+        return #Predicate<ActivityTaskModel> { routine in
+            routine.startTime >= startOfMonth && routine.startTime < endOfMonth && !routine.isDeleted && routine.routine == nil && routine.reminder == nil
+        }
+        
+    }
+    
+    static func returnReminders(date: Date) -> Predicate<ActivityTaskModel> {
+        let calendar = Calendar.current
+        
+        let startOfMonth = calendar.dateInterval(of: .month, for: date)?.start ?? date
+        let endOfMonth = calendar.dateInterval(of: .month, for: date)?.end ?? date
+        return #Predicate<ActivityTaskModel> { reminder in
+            reminder.startTime >= startOfMonth && reminder.startTime < endOfMonth && !reminder.isDeleted && reminder.reminder != nil
+        }
+        
+    }
+    
+    
     static func returnReminderAndRoutines() -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: .now)
@@ -57,7 +105,7 @@ extension ActivityTaskModel {
         let currentWeekdayString = "\(calendar.component(.weekday, from: .now))"
         
         return #Predicate<ActivityTaskModel> { item in
-            (item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil) && !item.isDeleted
+           (item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil) && !item.isDeleted
         }
     }
     /// Predicate to fetch all deleted `EasyStride` items.
@@ -80,6 +128,23 @@ extension ActivityTaskModel {
             (item.startTime >= startOfDay && item.startTime <= endOfDay && !item.isDeleted && item.isCompleteString.contains("complete"))
         }
     }
+    
+    /// Predicate to fetch all deleted `EasyStride` items.
+    static func filterList(monthOffset: Int) -> Predicate<ActivityTaskModel> {
+        let currentMonthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
+        let date =  Calendar.current.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
+        let calendar = Calendar.current
+        
+        let startOfMonth = calendar.dateInterval(of: .month, for: date)?.start ?? date
+        let endOfMonth = calendar.dateInterval(of: .month, for: date)?.end ?? date
+
+        return #Predicate<ActivityTaskModel> { activity in
+            activity.startTime >= startOfMonth && activity.startTime < endOfMonth && activity.isCompleteString.contains("complete") && !activity.isDeleted
+            // Include items with a date between the start and end of the current day.
+
+        }
+    }
+
 }
 
 // MARK: - ReminderDataModel Predicates
