@@ -104,11 +104,14 @@ struct CategorysIconView: View {
                                 }
                             }
                         }) {
+                            ZStack {
                                 VStack(spacing: AppConstants.Spacing.small) {
-                                    HeaderIconView(iconName:isEditing ?  AppConstants.IconNames.trashCan : categorie.icon, color: isEditing ? Color.red : getTextColor(for: Color(hex: categorie.colorHex) ?? .gray))
-                                    MidStringView(title: categorie.name, color: isEditing ? Color.red : getTextColor(for: Color(hex: categorie.colorHex) ?? .gray))
+                                    HeaderIconView(iconName:isEditing ?  AppConstants.IconNames.trashCan : categorie.icon, color: getTextColor(for: Color(hex: categorie.colorHex) ?? .gray))
+                                    MidStringView(title: categorie.name, color: getTextColor(for: Color(hex: categorie.colorHex) ?? .gray))
                                         .lineLimit(1)
                                 }
+     
+                            }
                         }
                         .frame(maxWidth: .infinity)
                         .padding()
