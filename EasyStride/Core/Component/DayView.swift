@@ -84,12 +84,8 @@ struct WeekDayView: View {
     var body: some View {
 
             Button {
-                /*
-                if day.activities.isEmpty {
-                    selected.toggle()
-                }
+                print("bbbbbb")
                 onDayTapped()
-                */
             } label: {
                 VStack() {
                     dayOfWeekShort

@@ -23,7 +23,7 @@ struct HistoryView: View {
             VStack {
                 CalendarNavePageView(navPage: $navPage)
                 if navPage == .week {
-                    InfiniteWeeklyView(selectedDay: $historyVModel.selectedDay, weekStart: $historyVModel.weekStart, currentWeekOffset: $historyVModel.currentWeekOffset)
+                    InfiniteWeeklyView(weekStart: $historyVModel.weekStart)
                         .transition(.scale(scale: 0.1, anchor: .center).combined(with: .opacity))
                 } else {
                     VStack {
@@ -116,31 +116,33 @@ struct HistoryView: View {
 
 struct InfiniteWeeklyView: View {
     @Environment(\.modelContext) private var modelContext // Access to SwiftData context
-    @Binding var selectedDay: EasyStride?
+    @State private var selectedDay: EasyStride?
     @Binding var weekStart: WeekStart
-    @Binding var currentWeekOffset: Int
     @Query var days: [EasyStride]
-    @Query var reminder: [ReminderDataModel]
+    @Query private var  currentActivities: [ActivityTaskModel]
+    @Query private var  reminder: [ActivityTaskModel]
+    @Query private var  routines: [ActivityTaskModel]
+    @Query private var  activitiesWithNoTask: [ActivityTaskModel]
+    
     @State private var displayRemider = false
     @State private var displayRepeated = false
     @State private var currentDaySetIndex: Int = 0
     @State private var timer: Timer? = nil
     @State private var isPaused: Bool = false // Track if the auto-scrolling is paused
-    @Query private var currentActivities: [ActivityTaskModel]
     private let gridItem = Array(repeating: GridItem(.flexible()), count: 4) // Define grid layout
     
     private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1) // For non-emoji activities
     @State private var dismissCreateReminder: Bool = false // Track if the auto-scrolling is paused
     @State private var randomColor = Color.clear
-    var filterMatchingReminders: [ReminderDataModel] {
-        guard let selectedDay = selectedDay else {return []}
-        let calendar = Calendar.current
-        
-        return reminder.filter { reminder in
-            // Match dates
-            calendar.isDate(reminder.startDate, inSameDayAs: selectedDay.date)
-        }
+
+    
+    init( weekStart: Binding<WeekStart>){
+        self._weekStart = weekStart
+        self._reminder = Query(filter: ActivityTaskModel.returnReminders(date: selectedDay?.date ?? Date()))
+        self._activitiesWithNoTask = Query(filter: ActivityTaskModel.returnActivityWithNoTask(date: selectedDay?.date ?? Date()))
+        self._routines = Query(filter: ActivityTaskModel.returnRoutines(date: selectedDay?.date ?? Date()))
     }
+    
     var body: some View {
         GeometryReader { geometry in
             
@@ -160,14 +162,30 @@ struct InfiniteWeeklyView: View {
                 // Conditionally show the ScrollView only when there is a selected day with activities
                 if let selectedDay = selectedDay {
                     ScrollView(.vertical, showsIndicators: false) {
-                        if filterMatchingReminders.count > 0 {
-                            ScalableTextView(bold: true, text: "\(selectedDay.date.formatMonthDay()) Reminders", baseFontSize: 20, sizeMultiplier: 1.5, maxFontSize: 25)
-                                .foregroundStyle(Color.purple)
+                        if activitiesWithNoTask.isEmpty == false {
+                            VStack(spacing: AppConstants.Spacing.small) {
+                                VStack(spacing: 15) {
+                                    HeaderTitleView(title: "Activites for \(selectedDay.date.monthDayString())", bold: false)
+                                    MonthlyActivityTextList(currentActivities: activitiesWithNoTask, modelContext: modelContext)
+                                        .padding(.horizontal)
+                                }
+                            }
+                            if routines.isEmpty == false {
+                                VStack(spacing: 15) {
+                                    HeaderTitleView(title: "Routines for \(selectedDay.date.monthDayString())", bold: false)
+                                
+                                    MonthlyActivityOnly(currentActivities: routines)
+                                        .padding(.horizontal)
+                                }
+                            }
+                            if reminder.isEmpty == false {
+                            VStack(spacing: 15) {
+                                HeaderTitleView(title: "Reminders for \(selectedDay.date.monthDayString())", bold: false)
                             
+                                MonthlyActivityOnly(currentActivities: reminder)
+                                    .padding(.horizontal)
+                            }
                         }
-                        VStack(spacing: 20) {
-                            ScalableTextView(bold: true, text: "\(selectedDay.date.formatMonthDay()) \(filterMatchingReminders.count > 0 ? "Activities" : "")", baseFontSize: 20, sizeMultiplier: 1.5, maxFontSize: 25)
-                            WeeklyListItem(days: days, secleted: selectedDay)
                         }
                     }
                     .frame(maxHeight: .infinity)
@@ -187,15 +205,6 @@ struct InfiniteWeeklyView: View {
             }
             
         }
-        //        .sheet(isPresented: $displayRemider) {
-        ////            CreateReminderView(dismiss: $dismissCreateReminder)
-        //        }
-        //        .overlay(
-        //            CreateAllActivitiesView(displayRemider: $displayRemider)
-        //                .padding(),
-        //            alignment: .bottomTrailing
-        //
-        //        )
     }
     
     func complate(_ reminder: ReminderDataModel) {
@@ -465,16 +474,13 @@ struct WeekView: View {
             ForEach(days, id: \.self) { dayModel in
                 WeekDayView(day: dayModel) {
                     withAnimation {
-                        if selectedDay != dayModel {
-                            selectedDay = dayModel
-                        } else {
+                        onDayTapped()
+                        print("working")
+                        if selectedDay != nil {
                             selectedDay = nil
-                            onDayTapped()
+                        } else {
+                            selectedDay = dayModel
                         }
-                        
-//                        if !dayModel.activities.isEmpty {
-//                            onDayTapped()
-//                        }
                     }
                 }
             }
