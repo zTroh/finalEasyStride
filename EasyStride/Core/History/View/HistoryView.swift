@@ -25,6 +25,7 @@ struct HistoryView: View {
                 if navPage == .week {
                     InfiniteWeeklyView(weekStart: $historyVModel.weekStart, selectedDay: $historyVModel.selectedDay)
                         .transition(.scale(scale: 0.1, anchor: .center).combined(with: .opacity))
+//                    InfiniteWeeklyView(selectedDay: $historyVModel.selectedDay, weekStart: $historyVModel.weekStart, currentWeekOffset: $historyVModel.currentWeekOffset, days: easyStrides)
                 } else {
                     VStack {
                         HStack {
@@ -154,7 +155,7 @@ struct InfiniteWeeklyView: View {
                 // Dynamic TabView, centered initially, moves to top when ScrollView appears
                 TabView(selection: $currentDaySetIndex) {
                     ForEach(0..<daySets().count, id: \.self) { index in
-                        WeekView(selectedDay: $selectedDay, days: daySets()[index], onDayTapped: runAutoScrolling)
+                        WeekView(selectedDay: $selectedDay, days: daySets()[index], onDayTapped: pauseAutoScroll)
                             .tag(index)
                     }
                 }
@@ -163,41 +164,10 @@ struct InfiniteWeeklyView: View {
                 .offset(y: selectedDay == nil  ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0) // Center it first, move it to top
                 .animation(.easeInOut, value: selectedDay) // Smooth animation to move the TabView
                 if selectedDay != nil {
-                    WeeklyViewActivitySheet(selectedDay: $selectedDay)
+                    WeeklyViewActivitySheet(selectedDay: $selectedDay){
+                        runAutoScrolling()
+                    }
                 }
-                // Conditionally show the ScrollView only when there is a selected day with activities
-//                if let selectedDay = selectedDay {
-//                    ScrollView(.vertical, showsIndicators: false) {
-//                        if activitiesWithNoTask.isEmpty == false {
-//                            VStack(spacing: AppConstants.Spacing.small) {
-//                                VStack(spacing: 15) {
-//                                    HeaderTitleView(title: "Activites for \(selectedDay.date.monthDayString())", bold: false)
-//                                    MonthlyActivityTextList(currentActivities: activitiesWithNoTask, modelContext: modelContext)
-//                                        .padding(.horizontal)
-//                                }
-//                            }
-//                            if routines.isEmpty == false {
-//                                VStack(spacing: 15) {
-//                                    HeaderTitleView(title: "Routines for \(selectedDay.date.monthDayString())", bold: false)
-//                                
-//                                    MonthlyActivityOnly(currentActivities: routines)
-//                                        .padding(.horizontal)
-//                                }
-//                            }
-//                            if reminder.isEmpty == false {
-//                            VStack(spacing: 15) {
-//                                HeaderTitleView(title: "Reminders for \(selectedDay.date.monthDayString())", bold: false)
-//                            
-//                                MonthlyActivityOnly(currentActivities: reminder)
-//                                    .padding(.horizontal)
-//                            }
-//                        }
-//                        }
-//                    }
-//                    .frame(maxHeight: .infinity)
-//                    .transition(.scale)
-//                }
-                
             }
             .frame(maxHeight: .infinity, alignment: .top) // Push everything to the top
             .onAppear {
@@ -439,7 +409,9 @@ struct InfiniteMonthlyView: View {
 //        VStack() {
 //            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7)) {
 //                ForEach(daysInWeek, id:\.self) { dayModel in
-//                    WeekDayView(day: dayModel)
+//                    WeekDayView(day: dayModel){
+//                        
+//                    }
 //                }
 //            }
 //        }
@@ -481,13 +453,8 @@ struct WeekView: View {
             ForEach(days, id: \.self) { dayModel in
                 WeekDayView(day: dayModel) {
                     withAnimation {
+                        selectedDay = dayModel
                         onDayTapped()
-                        print("working")
-                        if selectedDay != nil {
-                            selectedDay = nil
-                        } else {
-                            selectedDay = dayModel
-                        }
                     }
                 }
             }
@@ -846,11 +813,13 @@ fileprivate struct WeeklyViewActivitySheet:  View  {
     var tasksCount: Int {
         reminder.count + routines.count + activitiesWithNoTask.count
     }
-    init( selectedDay:Binding <EasyStride?>) {
+    var onDayTapped: () -> Void
+    init( selectedDay:Binding <EasyStride?>, onDayTapped: @escaping () -> Void) {
         self._reminder = Query(filter: ActivityTaskModel.returnReminders(date: selectedDay.wrappedValue?.date ?? Date()))
         self._activitiesWithNoTask = Query(filter: ActivityTaskModel.returnActivityWithNoTask(date: selectedDay.wrappedValue?.date ?? Date()))
         self._routines = Query(filter: ActivityTaskModel.returnRoutines(date: selectedDay.wrappedValue?.date ?? Date()))
         self._selectedDay = selectedDay
+        self.onDayTapped = onDayTapped
     }
     
     var body: some View {
@@ -859,6 +828,7 @@ fileprivate struct WeeklyViewActivitySheet:  View  {
                 Spacer()
                 Button{
                     selectedDay = nil
+                    onDayTapped()
                 } label: {
                     ContentUnavailableView(" No activities \(selectedDay?.date.monthDayString() ?? "")", systemImage: "tray.and.arrow.down.fill", description: Text("Tap hide sheet"))
                 }
