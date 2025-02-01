@@ -660,30 +660,6 @@ fileprivate struct HomeIcon: View {
 }
 
 
-fileprivate struct WeeklyListItem: View {
-    @State var vModel = AddActivityModelView()
-    var days: [EasyStride]
-    var secleted: EasyStride?
-    
-    private let gridItem:[GridItem] = Array(repeating: GridItem(.flexible()), count: 3)
-    
-    var body: some View {
-        LazyVGrid(columns: gridItem) {
-            // Only show activities for the selected day
-//                        ForEach(selectedDayActivities?.activitiesEmoji ?? []) { activity in
-//                            AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
-//                        }
-        }
-    }
-    
-    // Function to filter the activities based on the selected day
-    private var selectedDayActivities: EasyStride? {
-        guard let selected = secleted else { return nil }
-        return days.first(where: { Calendar.current.isDate($0.date, inSameDayAs: selected.date) })
-    }
-}
-
-
 #Preview {
     HistoryView()
 }
@@ -742,7 +718,7 @@ fileprivate struct MonthViewActivitySheet:  View  {
                 Button{
                     selectedDay = nil
                 } label: {
-                    ContentUnavailableView(" No activities", systemImage: "tray.and.arrow.down.fill", description: Text("Tap to show all activities"))
+                    ContentUnavailableView(" No activities \(selectedDay?.date.monthDayString() ?? "")", systemImage: "tray.and.arrow.down.fill", description: Text("\(!allActivities.isEmpty ? "Tap here to view all activities" : "" )"))
                 }
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
@@ -809,7 +785,7 @@ fileprivate struct MonthViewActivitySheet:  View  {
                                     }
                                 }
                             }
-                            .transition(.opacity)
+                            .transition(.move(edge: .leading))
                             
                         } else {
                             VStack(alignment: .leading){
@@ -836,7 +812,7 @@ fileprivate struct MonthViewActivitySheet:  View  {
                                 .padding(.bottom)
                             }
                         }
-                            .transition(.opacity)
+                            .transition(.move(edge: .trailing))
                         }
                         
                     }
@@ -884,7 +860,7 @@ fileprivate struct WeeklyViewActivitySheet:  View  {
                 Button{
                     selectedDay = nil
                 } label: {
-                    ContentUnavailableView(" No activities", systemImage: "tray.and.arrow.down.fill", description: Text("Tap to show all activities"))
+                    ContentUnavailableView(" No activities \(selectedDay?.date.monthDayString() ?? "")", systemImage: "tray.and.arrow.down.fill", description: Text("Tap hide sheet"))
                 }
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
