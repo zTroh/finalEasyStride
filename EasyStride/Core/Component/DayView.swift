@@ -1,34 +1,29 @@
 import SwiftUI
 import SwiftData
-
 // MARK: - DayView
-/// A view representing a day in the calendar, which can be displayed in different contexts such as the full month view or individual day view.
 struct MonthlyDayView: View {
     var day: EasyStride // The day model representing the day's data
     @Binding var selectedDay: EasyStride?
-    
-    @State private var selected: Bool  = true
+    @State private var selected: Bool = true
     @Query var activities: [ReminderDataModel]
+
     // MARK: - Body
     var body: some View {
         Button {
             withAnimation {
-                if selectedDay == day {
-                    selectedDay = nil
-                } else {
-                    selectedDay = day
-                }
+                selectedDay = selectedDay == day ? nil : day
             }
         } label: {
             dayContent
         }
     }
-    var getRimColor:Color {
-        if (activities.first(where:{ $0.startDate.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
-            return Color.green
-        } else {
-            return Color.clear
+
+    var getRimColor: Color {
+        if day.dayOfMonth != nil, // Ensure it's a valid day
+           activities.contains(where: { $0.startDate.formatMonthDayYear() == day.date.formatMonthDayYear() }) {
+            return .green
         }
+        return .clear
     }
 }
 
@@ -38,40 +33,58 @@ extension MonthlyDayView {
     @ViewBuilder
     private var dayContent: some View {
         VStack(spacing: 20) {
-        // Display the day number in a larger font for individual day view
-        if selected && (day.status != nil && day.status != Status.none){
-            background()
-                .foregroundStyle(day.status?.color ?? Color.clear)
-                .frame(height: 20)
-        } else {
-                ScalableTextView(bold: true, text: dayOfMonthText, baseFontSize: 20, sizeMultiplier: 1.0, maxFontSize: 25)
+            if let _ = day.dayOfMonth { // Ensure the day is valid
+                if selected && (day.status != nil && day.status != Status.none) {
+                    background()
+                        .foregroundStyle(day.status?.color ?? Color.clear)
+                        .frame(height: 20)
+                } else {
+                    ScalableTextView(
+                        bold: true,
+                        text: dayOfMonthText,
+                        baseFontSize: 20,
+                        sizeMultiplier: 1.0,
+                        maxFontSize: 25
+                    )
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, minHeight: 5)
-                    .foregroundStyle(day.isToday ? Color(AppConstants.Colors.appMain) : isDateOlderThanToday(day.date) ? .gray : day.isWeekend ? .red : .white )
-                
+                    .foregroundStyle(day.isToday ? Color(AppConstants.Colors.appMain) :
+                                     isDateOlderThanToday(day.date) ? .gray :
+                                     day.isWeekend ? .red : .white)
+                }
+
+                // Small reminder indicator **only for valid days**
+                Circle()
+                    .fill(getRimColor)
+                    .frame(width: 10, height: 10)
             }
-            Circle()
-                .fill(getRimColor)
-                .frame(width: 10, height: 10)
         }
     }
+
     /// Function to check if a date is older than the current date
-        private func isDateOlderThanToday(_ date: Date) -> Bool {
-            let calendar = Calendar.current
-            let today = calendar.startOfDay(for: Date()) // Current date without time components
-            let inputDate = calendar.startOfDay(for: date) // Input date without time components
-            return inputDate < today
+    private func isDateOlderThanToday(_ date: Date) -> Bool {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let inputDate = calendar.startOfDay(for: date)
+        return inputDate < today
     }
-    
+
     /// Returns the day number as a string, or a space if the day number is nil.
     private var dayOfMonthText: String {
         day.dayOfMonth.map { "\($0)" } ?? " " // Return a single space to handle nil gracefully
     }
-    
+
     private func background() -> some View {
-        return ScalableImageView(imageName: day.status?.getStatusIconName ?? [AppConstants.IconNames.check, AppConstants.IconNames.xmark, AppConstants.IconNames.neutral].randomElement()!, baseSize: 40, sizeMultiplier: 1.0, maxSize: 40)
+        return ScalableImageView(
+            imageName: day.status?.getStatusIconName ??
+                [AppConstants.IconNames.check, AppConstants.IconNames.xmark, AppConstants.IconNames.neutral].randomElement()!,
+            baseSize: 40,
+            sizeMultiplier: 1.0,
+            maxSize: 40
+        )
     }
 }
+
 
 // MARK: - DayView
 /// A view representing a day in the calendar, which can be displayed in different contexts such as the full month view or individual day view.
