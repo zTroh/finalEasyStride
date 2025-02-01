@@ -162,39 +162,42 @@ struct InfiniteWeeklyView: View {
                 .frame(height: geometry.size.height * 0.26) // Dynamic height for the TabView (20% of the screen)
                 .offset(y: selectedDay == nil  ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0) // Center it first, move it to top
                 .animation(.easeInOut, value: selectedDay) // Smooth animation to move the TabView
-                
-                // Conditionally show the ScrollView only when there is a selected day with activities
-                if let selectedDay = selectedDay {
-                    ScrollView(.vertical, showsIndicators: false) {
-                        if activitiesWithNoTask.isEmpty == false {
-                            VStack(spacing: AppConstants.Spacing.small) {
-                                VStack(spacing: 15) {
-                                    HeaderTitleView(title: "Activites for \(selectedDay.date.monthDayString())", bold: false)
-                                    MonthlyActivityTextList(currentActivities: activitiesWithNoTask, modelContext: modelContext)
-                                        .padding(.horizontal)
-                                }
-                            }
-                            if routines.isEmpty == false {
-                                VStack(spacing: 15) {
-                                    HeaderTitleView(title: "Routines for \(selectedDay.date.monthDayString())", bold: false)
-                                
-                                    MonthlyActivityOnly(currentActivities: routines)
-                                        .padding(.horizontal)
-                                }
-                            }
-                            if reminder.isEmpty == false {
-                            VStack(spacing: 15) {
-                                HeaderTitleView(title: "Reminders for \(selectedDay.date.monthDayString())", bold: false)
-                            
-                                MonthlyActivityOnly(currentActivities: reminder)
-                                    .padding(.horizontal)
-                            }
-                        }
-                        }
-                    }
-                    .frame(maxHeight: .infinity)
-                    .transition(.scale)
+                if selectedDay != nil {
+                    WeeklyViewActivitySheet(selectedDay: $selectedDay)
                 }
+                // Conditionally show the ScrollView only when there is a selected day with activities
+//                if let selectedDay = selectedDay {
+//                    ScrollView(.vertical, showsIndicators: false) {
+//                        if activitiesWithNoTask.isEmpty == false {
+//                            VStack(spacing: AppConstants.Spacing.small) {
+//                                VStack(spacing: 15) {
+//                                    HeaderTitleView(title: "Activites for \(selectedDay.date.monthDayString())", bold: false)
+//                                    MonthlyActivityTextList(currentActivities: activitiesWithNoTask, modelContext: modelContext)
+//                                        .padding(.horizontal)
+//                                }
+//                            }
+//                            if routines.isEmpty == false {
+//                                VStack(spacing: 15) {
+//                                    HeaderTitleView(title: "Routines for \(selectedDay.date.monthDayString())", bold: false)
+//                                
+//                                    MonthlyActivityOnly(currentActivities: routines)
+//                                        .padding(.horizontal)
+//                                }
+//                            }
+//                            if reminder.isEmpty == false {
+//                            VStack(spacing: 15) {
+//                                HeaderTitleView(title: "Reminders for \(selectedDay.date.monthDayString())", bold: false)
+//                            
+//                                MonthlyActivityOnly(currentActivities: reminder)
+//                                    .padding(.horizontal)
+//                            }
+//                        }
+//                        }
+//                    }
+//                    .frame(maxHeight: .infinity)
+//                    .transition(.scale)
+//                }
+                
             }
             .frame(maxHeight: .infinity, alignment: .top) // Push everything to the top
             .onAppear {
@@ -806,7 +809,7 @@ fileprivate struct MonthViewActivitySheet:  View  {
                                     }
                                 }
                             }
-                            .transition(.scale(scale: 0.9))
+                            .transition(.opacity)
                             
                         } else {
                             VStack(alignment: .leading){
@@ -833,7 +836,123 @@ fileprivate struct MonthViewActivitySheet:  View  {
                                 .padding(.bottom)
                             }
                         }
-                            .transition(.scale(scale: 0.9))
+                            .transition(.opacity)
+                        }
+                        
+                    }
+                }
+                
+            }
+            
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.ultraThinMaterial)
+        .cornerRadius(25, corners: [.topLeft, .topRight])
+    }
+    /// Groups activities by day of the month
+    func groupActivitiesByDay(_ activities: [ActivityTaskModel]) -> [(key: Date, value: [ActivityTaskModel])] {
+        let calendar = Calendar.current
+        let grouped = Dictionary(grouping: activities) { activity in
+            calendar.startOfDay(for: activity.startTime) // Normalize to remove time component
+        }
+        return grouped.sorted { $0.key < $1.key } // Sort by date (ascending)
+    }
+    
+}
+
+fileprivate struct WeeklyViewActivitySheet:  View  {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var  reminder: [ActivityTaskModel]
+    @Query private var  routines: [ActivityTaskModel]
+    @Query private var  activitiesWithNoTask: [ActivityTaskModel]
+    @Binding var selectedDay: EasyStride?
+
+    var tasksCount: Int {
+        reminder.count + routines.count + activitiesWithNoTask.count
+    }
+    init( selectedDay:Binding <EasyStride?>) {
+        self._reminder = Query(filter: ActivityTaskModel.returnReminders(date: selectedDay.wrappedValue?.date ?? Date()))
+        self._activitiesWithNoTask = Query(filter: ActivityTaskModel.returnActivityWithNoTask(date: selectedDay.wrappedValue?.date ?? Date()))
+        self._routines = Query(filter: ActivityTaskModel.returnRoutines(date: selectedDay.wrappedValue?.date ?? Date()))
+        self._selectedDay = selectedDay
+    }
+    
+    var body: some View {
+        ZStack {
+            if ( tasksCount == 0){
+                Spacer()
+                Button{
+                    selectedDay = nil
+                } label: {
+                    ContentUnavailableView(" No activities", systemImage: "tray.and.arrow.down.fill", description: Text("Tap to show all activities"))
+                }
+            } else {
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: 25) {
+                        if selectedDay != nil {
+                            VStack(spacing: AppConstants.Spacing.small) {
+                                if activitiesWithNoTask.isEmpty == false {
+                                    VStack(spacing: 15) {
+                                        SubHeaderTitleView(title:"Activites for \(selectedDay!.date.monthDayString())")
+                                            .padding()
+                                            .frame(maxWidth: .infinity)
+                                            .background(.thinMaterial)
+                                            .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
+                                            .overlay(
+                                                // Inner shadow effect
+                                                RoundedRectangle(cornerRadius: 0)
+                                                    .stroke(Color.clear, lineWidth: 4)
+                                                    .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
+                                                    .clipShape(RoundedRectangle(cornerRadius: 0))
+                                                    .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
+                                            )
+                                        MonthlyActivityTextList(currentActivities: activitiesWithNoTask, modelContext: modelContext)
+                                            .padding(.horizontal)
+                                    }
+                                }
+                              if routines.isEmpty == false {
+                                  VStack(spacing: 15) {
+                                      SubHeaderTitleView(title:"Routines for \(selectedDay!.date.monthDayString())")
+                                          .padding()
+                                          .frame(maxWidth: .infinity)
+                                          .background(.thinMaterial)
+                                          .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
+                                          .overlay(
+                                              // Inner shadow effect
+                                              RoundedRectangle(cornerRadius: 0)
+                                                  .stroke(Color.clear, lineWidth: 4)
+                                                  .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
+                                                  .clipShape(RoundedRectangle(cornerRadius: 0))
+                                                  .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
+                                          )
+                                      MonthlyActivityOnly(currentActivities: routines)
+                                          .padding(.horizontal)
+                                  }
+                                }
+                                if reminder.isEmpty == false {
+                                    
+                                    
+                                    VStack(spacing: 15) {
+                                        SubHeaderTitleView(title:"Reminders for \(selectedDay!.date.monthDayString())")
+                                            .padding()
+                                            .frame(maxWidth: .infinity)
+                                            .background(.thinMaterial)
+                                            .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
+                                            .overlay(
+                                                // Inner shadow effect
+                                                RoundedRectangle(cornerRadius: 0)
+                                                    .stroke(Color.clear, lineWidth: 4)
+                                                    .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
+                                                    .clipShape(RoundedRectangle(cornerRadius: 0))
+                                                    .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
+                                            )
+                                        MonthlyActivityOnly(currentActivities: reminder)
+                                            .padding(.horizontal)
+                                    }
+                                }
+                            }
+                            .transition(.move(edge: .leading))
+                            
                         }
                         
                     }
