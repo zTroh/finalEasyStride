@@ -187,13 +187,13 @@ struct HomescreenMainContentView: View {
         case .checked:
             activities.filter { $0.isComplete != .complete }.forEach { activity in
                 activity.isComplete = .complete
-                activity.isCompleteString = CompletionStatus.complete.rawValue
+                activity.isCompleteString = true
             }
             mainVModel.incrementLiveComplatedActivitySize(by: activities.count)
         case .xmark:
             activities.forEach { activity in
                 activity.isComplete = .xmardown
-                activity.isCompleteString = CompletionStatus.xmardown.rawValue
+                activity.isCompleteString = false
             }
             mainVModel.liveComplatedActivitySize = 0
         default:
@@ -213,7 +213,7 @@ struct HomescreenMainContentView: View {
         if dayStatus == .checked {
             activities.filter { $0.isComplete != .complete }.forEach { activity in
                 activity.isComplete = .complete
-                activity.isCompleteString = CompletionStatus.complete.rawValue
+                activity.isCompleteString = true
             }
             mainVModel.incrementLiveComplatedActivitySize(by: activities.count)
             // Save the updated context
@@ -226,7 +226,7 @@ struct HomescreenMainContentView: View {
         if dayStatus == .xmark {
             activities.forEach { activity in
                 activity.isComplete = .xmardown
-                activity.isCompleteString = CompletionStatus.xmardown.rawValue
+                activity.isCompleteString = false 
             }
             mainVModel.liveComplatedActivitySize = 0
             // Save the updated context

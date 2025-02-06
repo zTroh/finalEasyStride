@@ -18,13 +18,14 @@ class ActivityTaskModel: Identifiable {
     var taskType: TaskType? = nil
     var notes: String? = ""
     var isComplete: CompletionStatus = CompletionStatus.pending
-    var isCompleteString: String = "pending"
+    var isCompleteString: Bool = false
+    var regular: Bool = false
     var routine: RoutineDataModel? = nil
     var reminder: ReminderDataModel? = nil
     var isDeleted: Bool = false
     @Relationship(deleteRule: .nullify, inverse: \CategoryModel.activityTask)  var category: [CategoryModel]?
     
-    init(id: UUID, name: String, colorHex: String, startTime: Date = Date(), complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "",isComplete: CompletionStatus = .pending,isCompleteString: String = "pending",category: [CategoryModel]?) {
+    init(id: UUID, name: String, colorHex: String, startTime: Date = Date(), complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "",isComplete: CompletionStatus = .pending,isCompleteString: Bool = false, regular: Bool = false,category: [CategoryModel]?) {
         self.id = id
         self.text = name
         self.colorHex = colorHex
@@ -36,6 +37,7 @@ class ActivityTaskModel: Identifiable {
         self.isComplete = isComplete
         self.category = category
         self.isCompleteString = isCompleteString
+        self.regular = regular
     }
 }
 

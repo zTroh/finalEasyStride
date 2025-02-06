@@ -105,7 +105,7 @@ struct ActivityCellView: View {
     }
     private func updateOrCreateCurrentDay() {
         activity.isComplete = .pending
-        activity.isCompleteString = CompletionStatus.pending.rawValue
+        activity.isCompleteString = false 
         if mainVModel.dayStatus == nil {
             createNewCurrentDay()
         } else {

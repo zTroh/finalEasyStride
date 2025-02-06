@@ -5,22 +5,33 @@ struct MonthlyDayView: View {
     var day: EasyStride // The day model representing the day's data
     @Binding var selectedDay: EasyStride?
     @State private var selected: Bool = true
-    @Query var activities: [ReminderDataModel]
+    @Query var activities: [ActivityTaskModel]
+    @Query var routines: [ActivityTaskModel]
 
+    init(day: EasyStride, selectedDay: Binding<EasyStride?> ) {
+        self.day = day
+        self._selectedDay = selectedDay
+        self._routines =  Query(filter: ActivityTaskModel.returnRoutines(date: day.date))
+        self._activities = Query(filter: ActivityTaskModel.returnReminders(date: day.date))
+    }
     // MARK: - Body
     var body: some View {
         Button {
-            withAnimation {
                 selectedDay = selectedDay == day ? nil : day
-            }
+            
         } label: {
             dayContent
         }
     }
 
     var getRimColor: Color {
-        if day.dayOfMonth != nil, // Ensure it's a valid day
-           activities.contains(where: { $0.startDate.formatMonthDayYear() == day.date.formatMonthDayYear() }) {
+        if day.dayOfMonth != nil, !activities.isEmpty {
+            return .purple
+        }
+        return .clear
+    }
+    var getRouColor: Color {
+        if day.dayOfMonth != nil, !routines.isEmpty {
             return .green
         }
         return .clear
@@ -50,13 +61,13 @@ extension MonthlyDayView {
                     .frame(maxWidth: .infinity, minHeight: 5)
                     .foregroundStyle(day.isToday ? Color(AppConstants.Colors.appMain) :
                                      isDateOlderThanToday(day.date) ? .gray :
-                                     day.isWeekend ? .red : .white)
+                                        day.isWeekend ? .red : .black)
                 }
 
                 // Small reminder indicator **only for valid days**
-                Circle()
-                    .fill(getRimColor)
-                    .frame(width: 10, height: 10)
+                Capsule()
+                    .fill(LinearGradient(colors: [getRimColor, getRouColor], startPoint: .leading, endPoint: .trailing))
+                    .frame(maxWidth: .infinity, maxHeight: 5)
             }
         }
     }
@@ -97,7 +108,6 @@ struct WeekDayView: View {
     var body: some View {
 
             Button {
-                print("bbbbbb")
                 onDayTapped()
             } label: {
                 VStack() {
@@ -107,8 +117,6 @@ struct WeekDayView: View {
                 .frame(maxWidth: .infinity)
             }
         }
-    
-    
     
     var getRimColor:Color {
         if (activities.first(where:{ $0.startDate.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
@@ -132,7 +140,7 @@ extension WeekDayView {
                     .frame(height: 120)
             } else {
                 ScalableTextView(bold: true, text: "\(day.dayOfMonth ?? 0)", baseFontSize: 25, sizeMultiplier: 1.0, maxFontSize: 28)
-                    .foregroundStyle(day.isToday ? .blue : day.isWeekend ? .red : .white)
+                    .foregroundStyle(day.isToday ? .blue : day.isWeekend ? .red : .black)
                     .frame(maxWidth: .infinity,minHeight: 120)
             }
             Circle()
@@ -143,7 +151,7 @@ extension WeekDayView {
     /// The content view for the day, showing the day number with appropriate styling.
     private var dayOfWeekShort: some View {
         ScalableTextView(bold: true,text: day.dayOfWeekShort, baseFontSize: 20, sizeMultiplier: 1.0, maxFontSize: 21)
-            .foregroundStyle(day.isWeekend ? .red : .white)
+            .foregroundStyle(day.isWeekend ? .red : .black)
     }
     
     /// Returns the background color based on the day's status, or clear if no status is set.

@@ -69,10 +69,6 @@ import SwiftData
     var currentMonthOffset: Int = 0
     let calendar = Calendar.current
 
-    // Caching system
-    private var remindersCache: [String: [ReminderDataModel]] = [:] // Cache for reminders
-    private var activitiesCache: [String: [ActivityTaskModel]] = [:] // Cache for activities
-
     func headerTitle(navPage: CalendarNagivationPage) -> String {
         let dateFormatter = DateFormatter()
         dateFormatter.dateStyle = .medium
@@ -90,80 +86,7 @@ import SwiftData
     func headerTitleDate() -> Date {
         return getStartOfWeek(weekOffset: currentWeekOffset)
     }
-
-    // Fetch reminders, checking the cache first
-    func getReminders(for date: Date, modelContext: ModelContext) -> [ReminderDataModel] {
-        let key = cacheKey(for: date)
-        if let cachedReminders = remindersCache[key] {
-            return cachedReminders
-        } else {
-            let fetchedReminders = fetchReminders(for: date, modelContext: modelContext)
-            remindersCache[key] = fetchedReminders // Cache the result
-            return fetchedReminders
-        }
-    }
-
-    // Fetch activities, checking the cache first
-    func getActivities(for date: Date, modelContext: ModelContext) -> [ActivityTaskModel] {
-        let key = cacheKey(for: date)
-        if let cachedActivities = activitiesCache[key] {
-            return cachedActivities
-        } else {
-            let fetchedActivities = fetchActivities(for: date, modelContext: modelContext)
-            activitiesCache[key] = fetchedActivities // Cache the result
-            return fetchedActivities
-        }
-    }
-
-    // Helper function to generate a unique cache key for a given date
-    private func cacheKey(for date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM" // Caches by month and year
-        return formatter.string(from: date)
-    }
-
-    // Fetch reminders from SwiftData
-    private func fetchReminders(for date: Date, modelContext: ModelContext) -> [ReminderDataModel] {
-        let startOfMonth = calendar.startOfMonth(for: date)
-        let endOfMonth = calendar.endOfMonth(for: date)
-        
-        let predicate = #Predicate<ReminderDataModel> { reminder in
-            reminder.startDate >= startOfMonth && reminder.startDate <= endOfMonth
-        }
-
-        do {
-            let reminders = try modelContext.fetch(FetchDescriptor<ReminderDataModel>(predicate: predicate))
-            return reminders
-        } catch {
-            print("Error fetching reminders: \(error.localizedDescription)")
-            return []
-        }
-    }
-
-    // Fetch activities from SwiftData
-    private func fetchActivities(for date: Date, modelContext: ModelContext) -> [ActivityTaskModel] {
-        let startOfMonth = calendar.startOfMonth(for: date)
-        let endOfMonth = calendar.endOfMonth(for: date)
-        
-        let predicate = #Predicate<ActivityTaskModel> { activity in
-            activity.startTime >= startOfMonth && activity.startTime <= endOfMonth
-        }
-
-        do {
-            let activities = try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: predicate))
-            return activities
-        } catch {
-            print("Error fetching activities: \(error.localizedDescription)")
-            return []
-        }
-    }
-
-    // Clear cache when the user navigates far into the future or past
-    func clearCache() {
-        remindersCache.removeAll()
-        activitiesCache.removeAll()
-    }
-
+    
     // Helper function to get the start of the week for weekly view
     func getStartOfWeek(weekOffset: Int) -> Date {
         var startOfCurrentWeek: Date?

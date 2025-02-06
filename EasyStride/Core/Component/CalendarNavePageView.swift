@@ -53,7 +53,7 @@ struct CalendarNavePageView: View {
         VStack {
             HeaderTitleView(
                 title: title,
-                color: page == navPage ? Color(AppConstants.Colors.appMain) : Color.white, // Highlight if selected.
+                color: page == navPage ? Color(AppConstants.Colors.appMain) : Color.black, // Highlight if selected.
                 bold: true // Bold text for better emphasis.
             )
         }

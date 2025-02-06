@@ -40,7 +40,7 @@ struct HomeView: View {
     var body: some View {
         ZStack {
             // Background gradient or animation
-            BackgroundColor()
+//            BackgroundColor()
             // Main content stack
             VStack(spacing: AppConstants.Spacing.small) {
                 mainContent
@@ -93,7 +93,7 @@ struct HomeView: View {
                 // Handle actions when the app enters the background
             }
             // Enforce dark mode for the view
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(.light)
         }
     }
 }
@@ -168,7 +168,7 @@ fileprivate struct HeaderMessage: View {
     let message: String
     
     var body: some View {
-        HeaderMessageView(message: message, color: Color.white) // Styled message view.
+        HeaderMessageView(message: message, color: Color.black) // Styled message view.
             .padding(.horizontal) // Add horizontal padding.
     }
 }
@@ -187,7 +187,7 @@ fileprivate struct EditStatusToggle: View {
                 changeStatus()
             }
         }label: {
-            HeaderIconView(iconName: AppConstants.IconNames.edit, color: Color.white)
+            HeaderIconView(iconName: AppConstants.IconNames.edit, color: Color.black)
         }
     }
     
@@ -207,7 +207,7 @@ fileprivate struct EditStatusToggle: View {
     private func autoDeselecteAllCurrentActivities() {
         activities?.forEach { activity in
             activity.isComplete = .pending
-            activity.isCompleteString = CompletionStatus.pending.rawValue
+            activity.isCompleteString = false
         }
     }
 }

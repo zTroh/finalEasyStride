@@ -12,7 +12,6 @@ import SwiftData
 struct DeletedTasksView: View {
     // Fetch deleted items for each model
     @Query(filter: RoutineDataModel.deletedItemsPredicate()) var deletedRoutines: [RoutineDataModel]
-    @Query(filter: EasyStride.deletedItemsPredicate()) var deletedEasyStride: [EasyStride]
     @Query(filter: ReminderDataModel.deletedItemsPredicate()) var deletedReminders: [ReminderDataModel]
        
     var body: some View {

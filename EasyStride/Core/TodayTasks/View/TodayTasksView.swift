@@ -103,6 +103,7 @@ struct TodayTasksView: View {
                 }
             }
         }
+        .preferredColorScheme(.dark)
     }
     // MARK: - Redo Action
     
@@ -380,7 +381,7 @@ struct TodayTasksView: View {
     // MARK: - Add or Update Today Activity
     func addTodayActivity() {
         guard !addVModal.activityString.isEmpty else { return }
-        let newActivity = ActivityTaskModel(id:  UUID(), name: addVModal.activityString, colorHex: addVModal.color.toHex() ?? "#FFFFFF", startTime:Date(), complationTime: Date(), taskType: .today,notes: addVModal.notes,isComplete: .complete,isCompleteString: CompletionStatus.complete.rawValue, category: addVModal.allSeletedCategories)
+        let newActivity = ActivityTaskModel(id:  UUID(), name: addVModal.activityString, colorHex: addVModal.color.toHex() ?? "#FFFFFF", startTime:Date(), complationTime: Date(), taskType: .today,notes: addVModal.notes,isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         if mainVModel.dayStatus == nil {
             createNewCurrentDay(with: .complete)
         } else {

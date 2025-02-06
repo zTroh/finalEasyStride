@@ -44,7 +44,7 @@ struct DisplayReminderCellView: View {
         withAnimation {
             triggerVibration(for: .impactOccurred)
             activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
-            activity.isCompleteString = activity.isComplete.rawValue
+            activity.isCompleteString = activity.isComplete == .complete ? true : false 
             updateOrCreateCurrentDay()
             saveContext(modelContext: modelContext)
         }

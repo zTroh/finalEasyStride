@@ -15,7 +15,7 @@ struct HeaderMessageView: View {
             .multilineTextAlignment(.center)
             .foregroundStyle(
                     LinearGradient(
-                        gradient: Gradient(colors: [Color.white]), // Default gradient.
+                        gradient: Gradient(colors: [color ?? Color.black]), // Default gradient.
                         startPoint: .leading,
                         endPoint: .trailing
                     )

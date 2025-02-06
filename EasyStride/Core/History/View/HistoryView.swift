@@ -14,7 +14,7 @@ struct HistoryView: View {
     @State private var showTaskViewSheet = false
     var body: some View {
         ZStack {
-            BackgroundColor()
+            //            BackgroundColor()
             VStack {
                 CalendarNavePageView(navPage: $navPage)
                 if navPage == .week {
@@ -63,7 +63,7 @@ struct HistoryView: View {
                             ForEach(0..<7, id: \.self) { index in
                                 ScalableTextView(bold: false, text: dayName(index: index), baseFontSize: 16, sizeMultiplier: 1.0, maxFontSize: 20)
                                     .frame(maxWidth: .infinity, maxHeight: 20)
-                                    .foregroundColor(isWeekendDay(index: index) ? .red : .white)
+                                    .foregroundColor(isWeekendDay(index: index) ? .red : .black)
                             }
                         }
                         .padding([.horizontal, .bottom])
@@ -444,7 +444,6 @@ struct RoundedCorner: Shape {
     }
 }
 
-
 fileprivate struct MonthViewActivitySheet:  View  {
     @Environment(\.modelContext) private var modelContext
     let monthOffset: Int
@@ -457,20 +456,24 @@ fileprivate struct MonthViewActivitySheet:  View  {
         groupActivitiesByDay(allActivities)
     }
     var tasksCount: Int {
-        reminder.count + routines.count + activitiesWithNoTask.count
+        var count: Int = 0
+        
+        count = reminder.count + routines.count + activitiesWithNoTask.count
+        print("coutn \(count)")
+        return count
     }
     init(monthOffset: Int, selectedDay:Binding <EasyStride?>) {
         self._allActivities = Query(filter: ActivityTaskModel.allComplatedActivitiesList(monthOffset: monthOffset))
         self.monthOffset = monthOffset
         self._reminder = Query(filter: ActivityTaskModel.returnReminders(date: selectedDay.wrappedValue?.date ?? Date()))
-        self._activitiesWithNoTask = Query(filter: ActivityTaskModel.returnActivityWithNoTask(date: selectedDay.wrappedValue?.date ?? Date()))
+        self._activitiesWithNoTask = Query(filter: ActivityTaskModel.regular(date: selectedDay.wrappedValue?.date ?? Date()))
         self._routines = Query(filter: ActivityTaskModel.returnRoutines(date: selectedDay.wrappedValue?.date ?? Date()))
         self._selectedDay = selectedDay
     }
     
     var body: some View {
         ZStack {
-            if (allActivities.isEmpty || tasksCount == 0){
+            if ((tasksCount < 1 || allActivities.isEmpty) && selectedDay == nil) {
                 Spacer()
                 Button{
                     selectedDay = nil
@@ -481,95 +484,104 @@ fileprivate struct MonthViewActivitySheet:  View  {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(spacing: 25) {
                         if selectedDay != nil {
-                            VStack(spacing: AppConstants.Spacing.small) {
-                                if activitiesWithNoTask.isEmpty == false {
-                                    VStack(spacing: 15) {
-                                        SubHeaderTitleView(title:"Activites for \(selectedDay!.date.monthDayString())")
-                                            .padding()
-                                            .frame(maxWidth: .infinity)
-                                            .background(.thinMaterial)
-                                            .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
-                                            .overlay(
-                                                // Inner shadow effect
-                                                RoundedRectangle(cornerRadius: 0)
-                                                    .stroke(Color.clear, lineWidth: 4)
-                                                    .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
-                                                    .clipShape(RoundedRectangle(cornerRadius: 0))
-                                                    .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
-                                            )
-                                        MonthlyActivityTextList(currentActivities: activitiesWithNoTask, modelContext: modelContext)
-                                            .padding(.horizontal)
-                                    }
-                                }
-                                if routines.isEmpty == false {
-                                    VStack(spacing: 15) {
-                                        SubHeaderTitleView(title:"Routines for \(selectedDay!.date.monthDayString())")
-                                            .padding()
-                                            .frame(maxWidth: .infinity)
-                                            .background(.thinMaterial)
-                                            .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
-                                            .overlay(
-                                                // Inner shadow effect
-                                                RoundedRectangle(cornerRadius: 0)
-                                                    .stroke(Color.clear, lineWidth: 4)
-                                                    .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
-                                                    .clipShape(RoundedRectangle(cornerRadius: 0))
-                                                    .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
-                                            )
-                                        MonthlyActivityOnly(currentActivities: routines)
-                                            .padding(.horizontal)
-                                    }
-                                }
-                                if reminder.isEmpty == false {
-                                    
-                                    
-                                    VStack(spacing: 15) {
-                                        SubHeaderTitleView(title:"Reminders for \(selectedDay!.date.monthDayString())")
-                                            .padding()
-                                            .frame(maxWidth: .infinity)
-                                            .background(.thinMaterial)
-                                            .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
-                                            .overlay(
-                                                // Inner shadow effect
-                                                RoundedRectangle(cornerRadius: 0)
-                                                    .stroke(Color.clear, lineWidth: 4)
-                                                    .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
-                                                    .clipShape(RoundedRectangle(cornerRadius: 0))
-                                                    .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
-                                            )
-                                        MonthlyActivityOnly(currentActivities: reminder)
-                                            .padding(.horizontal)
-                                    }
-                                }
-                            }
-                            .transition(.move(edge: .leading))
-                            
-                        } else {
-                            VStack(alignment: .leading){
-                                ForEach(groupedActivities, id: \.key) { date, activities in
-                                    VStack(alignment: .leading, spacing: 10) {
-                                        SubHeaderTitleView(title:date.monthDayString())
-                                            .padding()
-                                            .frame(maxWidth: .infinity)
-                                            .background(.thinMaterial)
-                                            .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
-                                            .overlay(
-                                                // Inner shadow effect
-                                                RoundedRectangle(cornerRadius: 0)
-                                                    .stroke(Color.clear, lineWidth: 4)
-                                                    .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
-                                                    .clipShape(RoundedRectangle(cornerRadius: 0))
-                                                    .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
-                                            )
+                            if tasksCount > 0 {
+                                VStack(spacing: AppConstants.Spacing.small) {
+                                    if activitiesWithNoTask.isEmpty == false {
                                         VStack(spacing: 15) {
-                                            MonthlyActivityTextList(currentActivities: activities, modelContext: modelContext)
+                                            SubHeaderTitleView(title:"Activites for \(selectedDay!.date.monthDayString())")
+                                                .padding()
+                                                .frame(maxWidth: .infinity)
+                                                .background(.green)
+                                                .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
+                                                .overlay(
+                                                    // Inner shadow effect
+                                                    RoundedRectangle(cornerRadius: 0)
+                                                        .stroke(Color.clear, lineWidth: 4)
+                                                        .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
+                                                        .clipShape(RoundedRectangle(cornerRadius: 0))
+                                                        .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
+                                                )
+                                            MonthlyActivityTextList(currentActivities: activitiesWithNoTask, modelContext: modelContext)
                                                 .padding(.horizontal)
                                         }
                                     }
-                                    .padding(.bottom)
+                                    if routines.isEmpty == false {
+                                        VStack(spacing: 15) {
+                                            SubHeaderTitleView(title:"Routines for \(selectedDay!.date.monthDayString())")
+                                                .padding()
+                                                .frame(maxWidth: .infinity)
+                                                .background(.green)
+                                                .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
+                                                .overlay(
+                                                    // Inner shadow effect
+                                                    RoundedRectangle(cornerRadius: 0)
+                                                        .stroke(Color.clear, lineWidth: 4)
+                                                        .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
+                                                        .clipShape(RoundedRectangle(cornerRadius: 0))
+                                                        .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
+                                                )
+                                            MonthlyActivityOnly(currentActivities: routines)
+                                                .padding(.horizontal)
+                                        }
+                                    }
+                                    if reminder.isEmpty == false {
+                                        VStack(spacing: 15) {
+                                            SubHeaderTitleView(title:"Reminders for \(selectedDay!.date.monthDayString())")
+                                                .padding()
+                                                .frame(maxWidth: .infinity)
+                                                .background(.green)
+                                                .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
+                                                .overlay(
+                                                    // Inner shadow effect
+                                                    RoundedRectangle(cornerRadius: 0)
+                                                        .stroke(Color.clear, lineWidth: 4)
+                                                        .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
+                                                        .clipShape(RoundedRectangle(cornerRadius: 0))
+                                                        .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
+                                                )
+                                            MonthlyActivityOnly(currentActivities: reminder)
+                                                .padding(.horizontal)
+                                        }
+                                    }
+                                }
+                                .transition(.move(edge: .leading))
+                            }
+                            
+                        } else {
+                            if !groupedActivities.isEmpty {
+                                VStack(alignment: .leading){
+                                    ForEach(groupedActivities, id: \.key) { date, activities in
+                                        VStack(alignment: .leading, spacing: 10) {
+                                            SubHeaderTitleView(title:date.monthDayString())
+                                                .padding()
+                                                .frame(maxWidth: .infinity)
+                                                .background(.green)
+                                                .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
+                                                .overlay(
+                                                    // Inner shadow effect
+                                                    RoundedRectangle(cornerRadius: 0)
+                                                        .stroke(Color.clear, lineWidth: 4)
+                                                        .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
+                                                        .clipShape(RoundedRectangle(cornerRadius: 0))
+                                                        .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
+                                                )
+                                            VStack(spacing: 15) {
+                                                MonthlyActivityTextList(currentActivities: activities, modelContext: modelContext)
+                                                    .padding(.horizontal)
+                                            }
+                                        }
+                                        .padding(.bottom)
+                                    }
+                                }
+                                .transition(.move(edge: .trailing))
+                            } else {
+                                Spacer()
+                                Button{
+                                    selectedDay = nil
+                                } label: {
+                                    ContentUnavailableView(" No activities \(selectedDay?.date.monthDayString() ?? "")", systemImage: "tray.and.arrow.down.fill", description: Text("\(!allActivities.isEmpty ? "Tap here to view all activities" : "" )"))
                                 }
                             }
-                            .transition(.move(edge: .trailing))
                         }
                         
                     }
@@ -579,7 +591,7 @@ fileprivate struct MonthViewActivitySheet:  View  {
             
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.ultraThinMaterial)
+        .background(.black)
         .cornerRadius(25, corners: [.topLeft, .topRight])
     }
     /// Groups activities by day of the month
@@ -606,7 +618,7 @@ fileprivate struct WeeklyViewActivitySheet:  View  {
     var onDayTapped: () -> Void
     init( selectedDay:Binding <EasyStride?>, onDayTapped: @escaping () -> Void) {
         self._reminder = Query(filter: ActivityTaskModel.returnReminders(date: selectedDay.wrappedValue?.date ?? Date()))
-        self._activitiesWithNoTask = Query(filter: ActivityTaskModel.returnActivityWithNoTask(date: selectedDay.wrappedValue?.date ?? Date()))
+        self._activitiesWithNoTask = Query(filter: ActivityTaskModel.regular(date: selectedDay.wrappedValue?.date ?? Date()))
         self._routines = Query(filter: ActivityTaskModel.returnRoutines(date: selectedDay.wrappedValue?.date ?? Date()))
         self._selectedDay = selectedDay
         self.onDayTapped = onDayTapped
@@ -632,16 +644,14 @@ fileprivate struct WeeklyViewActivitySheet:  View  {
                                         SubHeaderTitleView(title:"Activites for \(selectedDay!.date.monthDayString())")
                                             .padding()
                                             .frame(maxWidth: .infinity)
-                                            .background(.thinMaterial)
+                                            .background(.green)
                                             .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
                                             .overlay(
-                                                // Inner shadow effect
                                                 RoundedRectangle(cornerRadius: 0)
                                                     .stroke(Color.clear, lineWidth: 4)
-                                                    .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
+                                                    .shadow(color: .red.opacity(0.8), radius: 10, x: -5, y: -5)
                                                     .clipShape(RoundedRectangle(cornerRadius: 0))
-                                                    .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
-                                            )
+                                                    .blendMode(.overlay))
                                         MonthlyActivityTextList(currentActivities: activitiesWithNoTask, modelContext: modelContext)
                                             .padding(.horizontal)
                                     }
@@ -651,7 +661,7 @@ fileprivate struct WeeklyViewActivitySheet:  View  {
                                         SubHeaderTitleView(title:"Routines for \(selectedDay!.date.monthDayString())")
                                             .padding()
                                             .frame(maxWidth: .infinity)
-                                            .background(.thinMaterial)
+                                            .background(.green)
                                             .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
                                             .overlay(
                                                 // Inner shadow effect
@@ -672,7 +682,7 @@ fileprivate struct WeeklyViewActivitySheet:  View  {
                                         SubHeaderTitleView(title:"Reminders for \(selectedDay!.date.monthDayString())")
                                             .padding()
                                             .frame(maxWidth: .infinity)
-                                            .background(.thinMaterial)
+                                            .background(.green)
                                             .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
                                             .overlay(
                                                 // Inner shadow effect
@@ -698,7 +708,7 @@ fileprivate struct WeeklyViewActivitySheet:  View  {
             
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.ultraThinMaterial)
+        .background(.black)
         .cornerRadius(25, corners: [.topLeft, .topRight])
     }
     /// Groups activities by day of the month

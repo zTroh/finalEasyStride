@@ -237,7 +237,7 @@ extension HomescreenInspectorSheetView {
             homeVModel.selectedActivity?.isComplete = (actitivy.isComplete == .complete) ? .pending : .complete
             playConfitte = .playing(.fromProgress(0, toProgress: homeVModel.selectedActivity?.isComplete == .complete ? 1 : 0, loopMode: homeVModel.selectedActivity?.isComplete == .complete ? .playOnce : .autoReverse))
             
-            homeVModel.selectedActivity?.isCompleteString = homeVModel.selectedActivity?.isComplete.rawValue ?? CompletionStatus.pending.rawValue
+            homeVModel.selectedActivity?.isCompleteString = homeVModel.selectedActivity?.isComplete == .complete ? true : false
             
             
             if homeVModel.selectedActivity?.isComplete == .complete {

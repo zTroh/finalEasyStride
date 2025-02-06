@@ -85,6 +85,7 @@ struct CreateNewTaskFieldView: View {
             AddTaskNoteView(color: addVModal.color, notes: $addVModal.notes)
                 .safeAreaPadding(.bottom)
         }
+        .preferredColorScheme(.dark)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 SubNavigationCloseButtonView(presentationMode: presentationMode)
