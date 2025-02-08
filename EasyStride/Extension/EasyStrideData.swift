@@ -131,8 +131,8 @@ extension ActivityTaskModel {
         let endOfMonth =  Calendar.current.dateInterval(of: .month, for: date)?.end ?? date
         
         return #Predicate<ActivityTaskModel> { activity in
-            activity.startTime >= date && activity
-                .startTime <= endOfMonth && (activity.isCompleteString == true || activity.isCompleteString == false) && !activity.isDeleted
+            (activity.startTime >= date && activity
+                .startTime <= endOfMonth || (activity.routine != nil) == true) && !activity.isDeleted
         }
     }
 

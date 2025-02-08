@@ -66,6 +66,16 @@ extension Date {
         dateFormatter.dateFormat = "MMM d"
         return dateFormatter.string(from: self)
     }
+    // MARK: - Formatting Date to Month and Day
+    /// Formats the date to display the month and day.
+    ///
+    /// - Returns: A `String` representing the month and day (e.g., "Jan 1").
+    func formatDay() -> String {
+        let dateFormatter = DateFormatter()
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        dateFormatter.dateFormat = "d"
+        return dateFormatter.string(from: self)
+    }
     // Function to return the month and day as a string
         func monthDayString() -> String {
             let dateFormatter = DateFormatter()
