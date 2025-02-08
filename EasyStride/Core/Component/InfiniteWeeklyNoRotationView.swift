@@ -85,7 +85,7 @@ fileprivate struct WeekNoRotationView: View {
         VStack() {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7)) {
                 ForEach(daysInWeek, id:\.self) { dayModel in
-                    WeekDayView(day: dayModel){
+                    WeekDayView(day: dayModel, selectedDay: $selectedDay){
 
                     }
                 }
