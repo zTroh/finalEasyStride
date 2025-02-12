@@ -159,7 +159,7 @@ struct InfiniteWeeklyView: View {
     private func getCurrentWeekDays() -> [EasyStride] {
         let startOfWeek = getStartOfWeek()
         let weekDays = (0..<7).compactMap { offset -> EasyStride? in
-            let date = Calendar.current.date(byAdding: .day, value: offset, to: startOfWeek)!
+        let date = Calendar.current.date(byAdding: .day, value: offset, to: startOfWeek)!
             return days.first { $0.date.formatMonthDayYear() == date.formatMonthDayYear() } ??
             EasyStride(date: date, dayOfMonth: Calendar.current.component(.day, from: date), status: Status.none, dateMarked: date)
         }
@@ -217,14 +217,13 @@ struct WeekView: View {
                 }
             }
         }
+        .padding(.horizontal)
     }
     
     /// Handles selection logic with optimized animations
     private func selectDay(_ day: EasyStride) {
         guard selectedDay != day else { return } // Prevents unnecessary updates
-        withTransaction(Transaction(animation: .easeInOut)) {
-            selectedDay = day
-        }
+        selectedDay = day
         onDayTapped()
     }
 }
@@ -375,20 +374,6 @@ fileprivate struct MonthlyActivityOnly: View {
         .frame(maxWidth: .infinity)
     }
 }
-
-//fileprivate struct BackToCurrentMonthButton:View {
-//    @Bindable var hVModel: HistoryViewModel
-//    var body: some View {
-//        Button{
-//            withAnimation {
-//                hVModel.currentMonthOffset = 0
-//                hVModel.currentWeekOffset = 0
-//            }
-//        }label: {
-//            HeaderIconView(iconName: AppConstants.IconNames.currentMonth)
-//        }
-//    }
-//}
 
 fileprivate struct HomeIcon: View {
     @Environment(\.dismiss) var dismiss
@@ -550,7 +535,6 @@ fileprivate struct MonthViewActivitySheet: View {
             }
             
             DispatchQueue.main.async { self.isLoading = true }
-            
             // Use a FetchDescriptor with your predicate for the month
             let descriptor = FetchDescriptor<ActivityTaskModel>(
                 predicate: ActivityTaskModel.allComplatedActivitiesList(monthOffset: monthOffset)
@@ -660,15 +644,15 @@ fileprivate struct ActivitySectionView: View {
                 
                 // 📍 Vertical timeline UI (circle + line)
                 VStack(spacing: 0) {
-                    SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle")
+                    SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle", color: Color(AppConstants.Colors.appMain))
                     RoundedRectangle(cornerRadius: 20)
-                        .fill(Color.white)
+                        .fill(Color(AppConstants.Colors.appMain))
                         .frame(width: 2) // Adjusted height for better spacing
                 }
                 
                 // 📍 Activity List Content
                 VStack(alignment: .leading, spacing: 15) {
-                    SubHeaderTitleView(title: date != nil ? title : "")
+                    SubHeaderTitleView(title: date != nil ? title : "",color: Color(AppConstants.Colors.appMain))
                     
                     // 🔹 Uses `LazyVStack` for better performance with large lists
                     if type == .today {
@@ -727,7 +711,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
     var callback: () -> Void
     
     var body: some View {
-        Group {
+        ZStack {
             switch viewState {
             case .loading:
                 ProgressView("Loading activities...")
@@ -742,11 +726,12 @@ fileprivate struct WeeklyViewActivitySheet: View {
                                           systemImage: "tray.and.arrow.down.fill",
                                           description: Text("Tap to hide sheet"))
                 }
+                .foregroundStyle(Color(AppConstants.Colors.appMain))
             case .loaded:
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(spacing: 0) {
                         if !regularActivities.isEmpty {
-                            ActivitySectionView(title: "Regular", activities: regularActivities, type: .today, date: selectedDay?.date)
+                            ActivitySectionView(title: "Completed activities", activities: regularActivities, type: .today, date: selectedDay?.date)
                         }
                         if !routines.isEmpty {
                             ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date)
@@ -755,13 +740,24 @@ fileprivate struct WeeklyViewActivitySheet: View {
                             ActivitySectionView(title: "Reminders", activities: reminders, type: .reminder, date: selectedDay?.date)
                         }
                     }
+                    .foregroundStyle(.red)
                     .padding()
                 }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black)
-        .cornerRadius(25, corners: [.topLeft, .topRight])
+        .background(Color.white)
+        .cornerRadius(22, corners: [.topLeft, .topRight])
+        .shadow(radius: 5)
+        .overlay(alignment: .topTrailing, content: {
+            Button{
+                selectedDay = nil
+                callback()
+            }label: {
+                SubHeaderIconView(iconName: "arrow.turn.left.down", color: .black)
+            }
+            .padding()
+        })
         .onAppear(perform: fetchData)
         .onChange(of: selectedDay, fetchData)
     }
@@ -774,7 +770,6 @@ fileprivate struct WeeklyViewActivitySheet: View {
         }
         
         viewState = .loading
-        
         Task(priority: .userInitiated) {
             let calendar = Calendar.current
             let weekdayString = "\(calendar.component(.weekday, from: selectedDate))"
@@ -791,9 +786,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
             }
             let newRegular = allActivities.filter { activity in
                 !activity.isDeleted &&
-                activity.taskType == nil &&
                 activity.regular == true &&
-                activity.isCompleteString == true &&
                 calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
             }
             

@@ -126,7 +126,7 @@ import SwiftData
       func isWeekendDay(index: Int) -> Bool {
           return weekStart == .sunday ? (index == 0 || index == 6) : (index == 5 || index == 6)
       }
-}
+}  
 
 
 enum WeekStart: String, CaseIterable {

@@ -91,6 +91,7 @@ extension ActivityTaskModel {
             (item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil)  && !item.isDeleted && item.regular == false
         }
     }
+    
     /// Predicate to fetch all deleted `EasyStride` items.
     static func returnInComplatedActivityTaskModel() -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
