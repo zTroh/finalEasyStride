@@ -237,7 +237,7 @@ struct MonthView: View {
     
     // Live query that returns the saved day models (if any) for the given month.
     @Query private var days: [EasyStride]
-    
+    @State private var showSheet = true
     // MARK: - Initializer
     init(monthOffset: Int, weekStart: Binding<WeekStart>) {
         self.monthOffset = monthOffset
@@ -320,8 +320,14 @@ struct MonthView: View {
             .padding(.horizontal)
             
             // Display a sheet with activities for the selected day.
-            MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
+            //            MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
+            Spacer()
         }
+        .customBottomSheet(isPresented: $showSheet, content: {
+                        MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
+        })
+        .zIndex(999)
+    
     }
     
     // MARK: - Helper Functions
@@ -404,38 +410,30 @@ struct RoundedCorner: Shape {
         return Path(path.cgPath)
     }
 }
-
 // MARK: - MonthViewActivitySheet
-/// Displays a monthly view of activities by grouping and filtering a single live query.
-/// Uses in‐memory filtering and caching to reduce database calls.
 fileprivate struct MonthViewActivitySheet: View {
     // MARK: Environment & Dependencies
     @Environment(\.modelContext) private var modelContext
+    
     // MARK: Input Parameters
     let monthOffset: Int
     @Binding var selectedDay: EasyStride?
     
     // MARK: Live Query
-    /// Single live query that fetches all completed activities for the given month.
-    @Query private var allActivities: [ActivityTaskModel]
+    @Query private var allActivities: [ActivityTaskModel] // ✅ Keep this for live updates
     
-    // MARK: Local State & Cache
-    @State private var cachedActivities: [ActivityTaskModel] = []
+    // MARK: Local State
+    @State private var displayedActivities: [ActivityTaskModel] = [] // ✅ Holds fetched activities
     @State private var reminders: [ActivityTaskModel] = []
     @State private var routines: [ActivityTaskModel] = []
     @State private var activitiesWithNoTask: [ActivityTaskModel] = []
     @State private var isLoading: Bool = true
     
-    /// A static cache keyed by month (formatted as "yyyy-MM")
-    private static var activityCache: [String: [ActivityTaskModel]] = [:]
-    
     // MARK: Computed Properties
-    /// Groups only completed activities (isCompleteString == true) by day.
     private var groupedActivities: [(key: Date, value: [ActivityTaskModel])] {
-        groupActivitiesByDay(cachedActivities)
+        groupActivitiesByDay(displayedActivities) // ✅ Use displayedActivities instead of allActivities
     }
     
-    /// Total number of activities (reminders + routines + regular) for the selected day.
     private var tasksCount: Int {
         reminders.count + routines.count + activitiesWithNoTask.count
     }
@@ -448,13 +446,12 @@ fileprivate struct MonthViewActivitySheet: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 if selectedDay == nil {
-                    // When no day is selected, show grouped completed activities for the month.
                     if groupedActivities.isEmpty {
-                        EmptyStateView(selectedDay: $selectedDay){}
+                        EmptyStateView(selectedDay: $selectedDay) {}
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
                             VStack(alignment: .leading, spacing: 0) {
-                                SubHeaderTitleView(title: "Conplated Activities")
+                                SubHeaderTitleView(title: "Completed Activities", color: .black)
                                     .frame(maxWidth: .infinity, alignment: .center)
                                 ForEach(groupedActivities, id: \.key) { date, activities in
                                     ActivitySectionView(
@@ -469,9 +466,9 @@ fileprivate struct MonthViewActivitySheet: View {
                         }
                     }
                 } else {
-                    // When a day is selected, show its filtered activities.
                     if tasksCount == 0 {
-                        EmptyStateView(selectedDay: $selectedDay){}
+                        EmptyStateView(selectedDay: $selectedDay) {}
+                        Spacer()
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
                             VStack(spacing: 0) {
@@ -500,75 +497,46 @@ fileprivate struct MonthViewActivitySheet: View {
                 }
             }
         }
-        .padding(.horizontal)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.black)
-        .cornerRadius(25, corners: [.topLeft, .topRight])
         // MARK: - Data Fetching & Refresh
-        .onAppear {
-            fetchAllActivities()
-        }
-        .onChange(of: selectedDay) {
-            filterActivities()
-        }
-        .onChange(of: allActivities) {
-            handleModelChange() // Detects new activity additions automatically
-        }
+        .onAppear { fetchAllActivities() }
+        .onChange(of: selectedDay) { _, _ in filterActivities() }
+        .onChange(of: allActivities) { _, _ in handleModelChange() } // ✅ Updates when SwiftData changes
     }
     
-    // MARK: - Data Fetching Functions
-    
-    /// Fetches all activities from the database for the given month.
+    // MARK: - Fetch Data Function
+    @MainActor
     private func fetchAllActivities() {
         Task {
-            let monthDate = getStartOfMonth(monthOffset: monthOffset)
-            let key = cacheKey(for: monthDate)
-            
-            // Use cache if available
-            if let cachedData = Self.activityCache[key] {
-                DispatchQueue.main.async {
-                    self.cachedActivities = cachedData
-                    self.isLoading = false
-                    filterActivities()
-                }
-                return
-            }
-            
             DispatchQueue.main.async { self.isLoading = true }
-            // Use a FetchDescriptor with your predicate for the month
+            
             let descriptor = FetchDescriptor<ActivityTaskModel>(
                 predicate: ActivityTaskModel.allComplatedActivitiesList(monthOffset: monthOffset)
             )
-            
+
             do {
-                let fetched = try modelContext.fetch(descriptor)
-                DispatchQueue.main.async {
-                    self.cachedActivities = fetched
-                    Self.activityCache[key] = fetched // Update cache
+                let fetchedActivities = try modelContext.fetch(descriptor)
+                await MainActor.run {
+                    self.displayedActivities = fetchedActivities // ✅ Assign fetched activities
                     self.isLoading = false
                     filterActivities()
                 }
             } catch {
                 print("Error fetching activities: \(error)")
-                DispatchQueue.main.async {
-                    self.isLoading = false
-                }
+                await MainActor.run { self.isLoading = false }
             }
         }
     }
     
-    /// Refreshes the activities (for example, when model data changes).
+    // MARK: - Handle Changes in SwiftData
     private func handleModelChange() {
         DispatchQueue.main.async {
             self.isLoading = true
-            Self.activityCache.removeAll() // Clear cache
-            fetchAllActivities()
+            fetchAllActivities() // ✅ **Reload when any activity changes**
         }
     }
-    
-    // MARK: - In-Memory Filtering
-    
-    /// Filters the cached activities based on the selected day.
+
+    // MARK: - Filtering Activities
     private func filterActivities() {
         guard let selectedDate = selectedDay?.date else {
             self.reminders = []
@@ -576,56 +544,37 @@ fileprivate struct MonthViewActivitySheet: View {
             self.activitiesWithNoTask = []
             return
         }
+
         let calendar = Calendar.current
         let weekdayString = "\(calendar.component(.weekday, from: selectedDate))"
-        
-        self.reminders = cachedActivities.filter { activity in
-            !activity.isDeleted &&
-            activity.taskType == .reminder &&
-            calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
-        }
-        
-        self.routines = cachedActivities.filter { activity in
-            !activity.isDeleted &&
-            activity.taskType == .routine &&
-            (activity.daysOfWeek?.contains(weekdayString) == true)
-        }
-        
-        self.activitiesWithNoTask = cachedActivities.filter { activity in
-            activity.regular == true &&
-            calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
+
+        DispatchQueue.main.async {
+            self.reminders = displayedActivities.filter { activity in
+                !activity.isDeleted && activity.taskType == .reminder &&
+                calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
+            }
+            
+            self.routines = displayedActivities.filter { activity in
+                !activity.isDeleted && activity.taskType == .routine &&
+                (activity.daysOfWeek?.contains(weekdayString) == true)
+            }
+            
+            self.activitiesWithNoTask = displayedActivities.filter { activity in
+                !activity.isDeleted && activity.regular == true &&
+                calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
+            }
         }
     }
     
     // MARK: - Grouping Function
-    
-    /// Groups completed activities (isCompleteString == true) by day.
     private func groupActivitiesByDay(_ activities: [ActivityTaskModel]) -> [(key: Date, value: [ActivityTaskModel])] {
         let calendar = Calendar.current
         let grouped = Dictionary(
-            grouping: activities.filter { $0.isCompleteString == true }
+            grouping: activities.filter { !$0.isDeleted && $0.isCompleteString == true }
         ) { calendar.startOfDay(for: $0.startTime) }
         return grouped.sorted { $0.key > $1.key }
     }
-    
-    // MARK: - Utility Functions
-    
-    /// Returns the start of the month for a given offset.
-    private func getStartOfMonth(monthOffset: Int) -> Date {
-        let calendar = Calendar.current
-        let currentMonthStart = calendar.dateInterval(of: .month, for: Date())?.start ?? Date()
-        return calendar.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
-    }
-    
-    /// Returns a cache key string based on a date (formatted as "yyyy-MM").
-    private func cacheKey(for date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM"
-        return formatter.string(from: date)
-    }
 }
-
-
 
 // 📌 **Reusable Section for Activity Types**
 fileprivate struct ActivitySectionView: View {
@@ -676,7 +625,6 @@ fileprivate struct EmptyStateView: View {
     @Binding var selectedDay: EasyStride?
     var callback: () -> Void
     var body: some View {
-        Spacer()
         Button {
             selectedDay = nil
             callback()
@@ -690,16 +638,18 @@ fileprivate struct EmptyStateView: View {
         }
     }
 }
+import SwiftUI
+import Combine
 
 // MARK: - View State Enum
-/// Represents the loading state of the view.
 enum ActivityViewState {
     case loading, loaded, empty
 }
+
 fileprivate struct WeeklyViewActivitySheet: View {
     @Environment(\.modelContext) private var modelContext
+    @Query private var allActivities: [ActivityTaskModel] // ✅ Directly uses @Query for real-time updates
     
-    @Query private var allActivities: [ActivityTaskModel]
     @Binding var selectedDay: EasyStride?
     
     @State private var reminders: [ActivityTaskModel] = []
@@ -707,7 +657,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
     @State private var regularActivities: [ActivityTaskModel] = []
     
     @State private var viewState: ActivityViewState = .loading
-    
+
     var callback: () -> Void
     
     var body: some View {
@@ -729,7 +679,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
                 .foregroundStyle(Color(AppConstants.Colors.appMain))
             case .loaded:
                 ScrollView(.vertical, showsIndicators: false) {
-                    VStack(spacing: 0) {
+                    VStack(spacing: 10) {
                         if !regularActivities.isEmpty {
                             ActivitySectionView(title: "Completed activities", activities: regularActivities, type: .today, date: selectedDay?.date)
                         }
@@ -740,7 +690,6 @@ fileprivate struct WeeklyViewActivitySheet: View {
                             ActivitySectionView(title: "Reminders", activities: reminders, type: .reminder, date: selectedDay?.date)
                         }
                     }
-                    .foregroundStyle(.red)
                     .padding()
                 }
             }
@@ -750,59 +699,67 @@ fileprivate struct WeeklyViewActivitySheet: View {
         .cornerRadius(22, corners: [.topLeft, .topRight])
         .shadow(radius: 5)
         .overlay(alignment: .topTrailing, content: {
-            Button{
+            Button {
                 selectedDay = nil
                 callback()
-            }label: {
+            } label: {
                 SubHeaderIconView(iconName: "arrow.turn.left.down", color: .black)
             }
             .padding()
         })
         .onAppear(perform: fetchData)
-        .onChange(of: selectedDay, fetchData)
+        .onChange(of: selectedDay) { _, _ in fetchData() }  // ✅ Reload when selectedDay changes
+        .onChange(of: allActivities) { _, _ in fetchData() } // ✅ Reload when new items are added instantly
     }
-    
+
+    // MARK: - Fetch Data with Live Updates
     @MainActor
     private func fetchData() {
         guard let selectedDate = selectedDay?.date else {
             clearActivities()
             return
         }
-        
+
         viewState = .loading
         Task(priority: .userInitiated) {
             let calendar = Calendar.current
             let weekdayString = "\(calendar.component(.weekday, from: selectedDate))"
             
+            // ✅ **Directly filter @Query to ensure real-time updates**
             let newReminders = allActivities.filter { activity in
+                calendar.isDate(activity.startTime, inSameDayAs: selectedDate) &&
                 !activity.isDeleted &&
-                activity.taskType == .reminder &&
-                calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
+                activity.taskType == .reminder
             }
+
             let newRoutines = allActivities.filter { activity in
                 !activity.isDeleted &&
                 activity.taskType == .routine &&
                 (activity.daysOfWeek?.contains(weekdayString) ?? false)
             }
+
             let newRegular = allActivities.filter { activity in
                 !activity.isDeleted &&
                 activity.regular == true &&
                 calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
             }
-            
+
             await MainActor.run {
-                self.reminders = newReminders
-                self.routines = newRoutines
-                self.regularActivities = newRegular
-                self.viewState = (newReminders.isEmpty && newRoutines.isEmpty && newRegular.isEmpty) ? .empty : .loaded
+                // ✅ **Update UI instantly**
+                reminders = newReminders
+                routines = newRoutines
+                regularActivities = newRegular
+                
+                viewState = (reminders.isEmpty && routines.isEmpty && regularActivities.isEmpty) ? .empty : .loaded
             }
         }
     }
-    
+
+    // MARK: - Clears Activities and Resets View State
     private func clearActivities() {
-        reminders = []
-        routines = []
-        regularActivities = []
+        reminders.removeAll()
+        routines.removeAll()
+        regularActivities.removeAll()
         viewState = .empty
     }
 }

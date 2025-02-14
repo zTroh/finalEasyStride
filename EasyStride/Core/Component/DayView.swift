@@ -1,55 +1,6 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - DayCacheManager
-/// A singleton cache manager for optimizing activity and routine data fetching.
-//final class DayCacheManager {
-//    static let shared = DayCacheManager()
-//    
-//    private let activityCache = NSCache<NSString, NSArray>()
-//    private let routineCache = NSCache<NSString, NSArray>()
-//    
-//    private init() {} // Prevent external instantiation
-//    
-//    /// Fetches and caches activities for a given date.
-//    func fetchAndCacheActivities(for date: Date, context: ModelContext) -> [ActivityTaskModel] {
-//        let key = cacheKey(for: date)
-//        
-//        if let cachedActivities = activityCache.object(forKey: key) as? [ActivityTaskModel] {
-//            return cachedActivities
-//        }
-//        
-//        let fetchDescriptor = FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.returnReminders(date: date))
-//        let activities = (try? context.fetch(fetchDescriptor)) ?? []
-//        
-//        activityCache.setObject(activities as NSArray, forKey: key)
-//        return activities
-//    }
-//    
-//    /// Fetches and caches routines for a given date.
-//    func fetchAndCacheRoutines(for date: Date, context: ModelContext) -> [ActivityTaskModel] {
-//        let key = cacheKey(for: date)
-//        
-//        if let cachedRoutines = routineCache.object(forKey: key) as? [ActivityTaskModel] {
-//            return cachedRoutines
-//        }
-//        
-//        let fetchDescriptor = FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.returnRoutines(date: date))
-//        let routines = (try? context.fetch(fetchDescriptor)) ?? []
-//        
-//        routineCache.setObject(routines as NSArray, forKey: key)
-//        return routines
-//    }
-//    
-//    /// Generates a unique cache key from a date.
-//    private func cacheKey(for date: Date) -> NSString {
-//        let formatter = DateFormatter()
-//        formatter.dateFormat = "yyyy-MM-dd"
-//        return NSString(string: formatter.string(from: date))
-//    }
-//}
-
-
 // MARK: - MonthlyDayView
 struct MonthlyDayView: View {
     var day: EasyStride

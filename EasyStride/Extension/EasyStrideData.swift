@@ -88,7 +88,7 @@ extension ActivityTaskModel {
         let currentWeekdayString = "\(calendar.component(.weekday, from: .now))"
         
         return #Predicate<ActivityTaskModel> { item in
-            (item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil)  && !item.isDeleted && item.regular == false
+            ((item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil))  && item.isDeleted == false && item.regular == false
         }
     }
     
@@ -99,7 +99,7 @@ extension ActivityTaskModel {
         let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
         let currentWeekdayString = "\(calendar.component(.weekday, from: .now))"
         return #Predicate<ActivityTaskModel> { item in
-            ((item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil)) && item.isCompleteString == false && item.regular == false
+            ((item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil)) && item.isDeleted == false && item.isCompleteString == false
         }
     }
     /// Predicate to fetch all deleted `EasyStride` items.
@@ -109,7 +109,7 @@ extension ActivityTaskModel {
         
         return #Predicate<ActivityTaskModel> { item in
             // Include items with a date between the start and end of the current day.
-            (item.startTime >= startOfDay && item.startTime <= endOfDay && !item.isDeleted && item.isCompleteString == true)
+            (item.startTime >= startOfDay && item.startTime <= endOfDay && item.isDeleted == false && item.isCompleteString == true)
         }
     }
     

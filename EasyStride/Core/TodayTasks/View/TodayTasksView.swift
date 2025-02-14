@@ -111,11 +111,11 @@ struct TodayTasksView: View {
     private func redoLastAction() {
         withAnimation(.spring()) {
             if let activity = addVModal.redoActivity {
-                activity.isDeleted = false
+                modelContext.insert(activity)
                 if activity.taskType == .routine {
-                    activity.routine?.isDeleted = false
+                    modelContext.insert(activity.routine!)
                 } else if activity.taskType == .reminder {
-                    activity.reminder?.isDeleted = false
+                    modelContext.insert(activity.reminder!)
                 }
                 
                 if mainVModel.dayStatus == nil {
@@ -392,27 +392,26 @@ struct TodayTasksView: View {
     }
     // MARK: - Delete Activity
     func deleteActivity(_ activity: ActivityTaskModel) {
-        activity.isDeleted = true
         addVModal.redoActivity = activity
-        
         if activity.taskType == .reminder {
-            activity.reminder?.isDeleted = true
+            if let reminder = activity.reminder {
+                modelContext.delete(reminder)
+            }
         } else if activity.taskType == .routine {
-            activity.routine?.isDeleted = true
+            if let routine = activity.routine {
+                modelContext.delete(routine)
+            }
         }
-
+        modelContext.delete(activity)
         if mainVModel.dayStatus == nil {
             createNewCurrentDayDelete(with: activity.isComplete)
         } else {
             mainVModel.dayStatus?.status = updateCurrentDayIfNeededForDeletion(with: activity.isComplete)
         }
-
-        // **🔹 Show Redo Button when deleting**
+//        // **🔹 Show Redo Button when deleting**
         viewState = .showRedoButton
-        
         // Start auto-dismiss timer
         showRedoButtonWithTimer()
-        
         saveContext(modelContext: modelContext)
     }
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.

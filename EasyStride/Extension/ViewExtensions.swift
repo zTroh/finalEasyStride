@@ -62,5 +62,13 @@ extension View {
              )
          )
      }
-    
+
+    func customBottomSheet<Content: View>(
+        isPresented: Binding<Bool>,
+        content: @escaping () -> Content
+    ) -> some View {
+        self.overlay(
+            CustomBottomSheet(isPresented: isPresented, content: content)
+        )
+    }
 }
