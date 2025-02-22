@@ -371,13 +371,11 @@ extension HomescreenInspectorSheetView {
             // Handle the deletion of a selected reminder
             guard let activity = homeVModel.selectedActivity else { return }
             homeVModel.selectedActivity?.isDeleted = true
-            if activity.reminder != nil {
-                let originalReminder = activity.reminder
-                originalReminder?.isDeleted = true
+            if let originalRoutine = activity.reminder {
+                modelContext.delete(originalRoutine)
             }
-            if activity.routine != nil {
-                let originalRoutine = activity.routine
-                originalRoutine?.isDeleted = true
+            if let originalRoutine =  activity.routine  {
+                modelContext.delete(originalRoutine)
             }
             // Check if there is a current day entry
             if mainVModel.dayStatus  != nil {
