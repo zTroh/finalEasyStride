@@ -8,8 +8,8 @@ struct CustomBottomSheet<Content: View>: View {
     @State private var currentHeight: CGFloat
     @GestureState private var dragOffset: CGFloat = 0
 
-    let minHeightRatio: CGFloat = 0.5 // ✅ 50% of screen height (mid position)
-    let maxHeightRatio: CGFloat = 0.8 // ✅ 80% of screen height (top position)
+    let minHeightRatio: CGFloat = 0.4 // ✅ 58% of screen height (mid position)
+    let maxHeightRatio: CGFloat = 0.84 // ✅ 86% of screen height (top position)
 
     init(isPresented: Binding<Bool>, content: @escaping () -> Content) {
         self._isPresented = isPresented
@@ -18,7 +18,7 @@ struct CustomBottomSheet<Content: View>: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
+        ZStack(alignment: .top) {
             if isPresented {
                 // ✅ Bottom Sheet
                 VStack {
@@ -27,11 +27,16 @@ struct CustomBottomSheet<Content: View>: View {
                         .fill(Color.gray.opacity(0.6))
                         .frame(width: 50, height: 5)
                         .padding(.top, 10)
+                        .padding(.bottom)
 
                     // **Sheet Content**
                     content
                         .frame(maxHeight: .infinity)
                         .padding(.horizontal)
+                    RoundedRectangle(cornerRadius: 22)
+                        .fill(.clear)
+                        .frame(height: 130)
+                    
                 }
                 .frame(width: UIScreen.main.bounds.width, height: currentHeight)
                 .background(

@@ -17,7 +17,7 @@ struct ActivityCellView: View {
     var modelContext: ModelContext
     /// Tracks the size of the checkbox view for animations.
     @State private var checkBoxSize: CGSize = .zero
-    
+    var showCheckbox: Bool 
     // MARK: - Body
     var body: some View {
         VStack(alignment: .leading){
@@ -63,7 +63,7 @@ struct ActivityCellView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     
                     // Completion Checkbox for non-today tasks
-                    if activity.taskType != .today {
+                    if activity.taskType != .today && showCheckbox {
                         CheckBoxIconView(iconName: .complete)
                             .checkBoxWithLottie(status: .complete, checkBoxSize: $checkBoxSize)
                             .onTapGesture {
@@ -105,7 +105,8 @@ struct ActivityCellView: View {
     }
     private func updateOrCreateCurrentDay() {
         activity.isComplete = .pending
-        activity.isCompleteString = false 
+        activity.isCompleteString = false
+        activity.complationTime = nil
         if mainVModel.dayStatus == nil {
             createNewCurrentDay()
         } else {

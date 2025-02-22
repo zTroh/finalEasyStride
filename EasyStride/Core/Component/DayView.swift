@@ -8,17 +8,15 @@ struct MonthlyDayView: View {
 
     @Environment(\.modelContext) private var modelContext
 
-    // **Use `@Query` to automatically update when new reminders/routines are added**
     @Query private var activities: [ActivityTaskModel]
     @Query private var routines: [ActivityTaskModel]
-    @State private var selected: Bool  = true
+    
+    @State private var selected: Bool = true
     private let calendar = Calendar.current
 
     init(day: EasyStride, selectedDay: Binding<EasyStride?>) {
         self.day = day
         self._selectedDay = selectedDay
-
-        // **Listen for changes in reminders & routines**
         self._activities = Query(filter: ActivityTaskModel.returnReminders(date: day.date))
         self._routines = Query(filter: ActivityTaskModel.returnRoutines(date: day.date))
     }
@@ -26,11 +24,12 @@ struct MonthlyDayView: View {
     var body: some View {
         Button {
             withAnimation {
-                selected = !selected
+                triggerVibration(for: .impactOccurred)
+                selected.toggle()
                 selectedDay = (selectedDay?.id == day.id) ? nil : day
             }
         } label: {
-                dayContent
+            dayContent
         }
     }
 }
@@ -38,86 +37,58 @@ struct MonthlyDayView: View {
 // MARK: - Computed Properties & Subviews
 extension MonthlyDayView {
     private var dayContent: some View {
-        VStack() { // ✅ Keeps spacing uniform
-            if let dayNum = day.dayOfMonth { // ✅ Only show content for real days
-                if selected && (day.status != nil && day.status != Status.none) {
-                    background
-                        .foregroundStyle(day.status?.color ?? .clear)
-                        .frame(height: 30)
-                } else {
-                    ZStack {
-                        if selectedDay == day {
-                            RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                                .foregroundColor(Color(AppConstants.Colors.appMain).opacity(0.2))
-                        }
+        VStack {
+            if let dayNum = day.dayOfMonth {
+                ZStack {
+                    if selected && hasStatus {
+                        background
+                            .foregroundStyle(day.status?.color ?? .clear)
+                    } else {
+                        Circle()
+                            .fill(Color(AppConstants.Colors.appMain).opacity(isSelected ? 1 : 0))
                         ScalableTextView(
-                            bold: textBold,
+                            bold: isToday,
                             text: "\(dayNum)",
                             baseFontSize: 20,
                             sizeMultiplier: 1.0,
                             maxFontSize: 25
                         )
                         .lineLimit(1)
-                        .frame(maxWidth: .infinity, minHeight: 30) // ✅ Ensures consistent height
                         .foregroundStyle(textColor)
                     }
                 }
-
-                // ✅ Capsules now always take up the same space
                 Circle()
-                    .fill(getCapsuleColor())
-                    .frame(height: 10) // ✅ Keeps capsule size fixed
-                    .padding(.horizontal, 6) // ✅ Ensures spacing consistency
-            } else {
-                // ✅ Empty day (placeholder) does NOT show anything, prevents misalignment
-                Spacer().frame(height: 40) // ✅ Keeps blank cells aligned
+                    .fill(getCapsuleColor)
+                    .frame(height: 10)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: 60)
     }
 
-    // MARK: - Capsule Color Helper
-    private func getCapsuleColor() -> LinearGradient {
-        if hasBothEvents {
-            return LinearGradient(
-                colors: [AppConstants.Colors.routine, AppConstants.Colors.reminder],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-        } else if hasReminders {
-            return LinearGradient(
-                colors: [AppConstants.Colors.reminder, AppConstants.Colors.reminder],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-        } else if hasRoutines {
-            return LinearGradient(
-                colors: [AppConstants.Colors.routine, AppConstants.Colors.routine],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-        } else {
-            return LinearGradient(
-                colors: [.clear, .clear], // ✅ Transparent to maintain space
-                startPoint: .leading,
-                endPoint: .trailing
-            )
+    private var getCapsuleColor: LinearGradient {
+        switch (hasRecurringReminders, hasRoutines) {
+        case (true, true):
+            return LinearGradient(colors: [AppConstants.Colors.routine, AppConstants.Colors.reminder], startPoint: .leading, endPoint: .trailing)
+        case (true, false):
+            return LinearGradient(colors: [AppConstants.Colors.reminder, AppConstants.Colors.reminder], startPoint: .leading, endPoint: .trailing)
+        case (false, true):
+            return LinearGradient(colors: [AppConstants.Colors.routine, AppConstants.Colors.routine], startPoint: .leading, endPoint: .trailing)
+        default:
+            return LinearGradient(colors: [.clear, .clear], startPoint: .leading, endPoint: .trailing)
         }
     }
-
-
-
 
     private var isSelected: Bool {
         selectedDay?.id == day.id
     }
 
     private var hasStatus: Bool {
-        day.status != nil && day.status != Status.none
+        selected && (day.status != nil && day.status != Status.none)
     }
 
     private var textColor: Color {
-        if day.isToday {
-            return Color(AppConstants.Colors.appMain)
+        if isToday {
+            return .red
         } else if isDateOlderThanToday && day.isWeekend {
             return .red
         } else if isDateOlderThanToday {
@@ -127,33 +98,30 @@ extension MonthlyDayView {
         }
         return .black
     }
-    private var textBold: Bool {
-        if day.isToday {
-            return true
+
+    private var isToday: Bool {
+        day.isToday
+    }
+
+//    private var hasRecurringReminders: Bool {
+//        activities.contains { reminder in
+//            guard let reminder = reminder.reminder else { return false }
+//            return generateRecurringDates(for: reminder).contains { calendar.isDate($0, inSameDayAs: day.date) }
+//        }
+//    }
+    private var hasRecurringReminders: Bool {
+        activities.contains { reminder in
+                guard let reminder = reminder.reminder else { return false }
+            return shouldDisplayReminder(reminder, for: day.date)
+            }
         }
-        return false
-    }
-
-    /// ✅ Determines if **both reminders & routines exist**
-    private var hasBothEvents: Bool {
-        !activities.isEmpty && !routines.isEmpty
-    }
-
-    /// ✅ Determines if **only reminders exist**
-    private var hasReminders: Bool {
-        !activities.isEmpty && routines.isEmpty
-    }
-
-    /// ✅ Determines if **only routines exist**
     private var hasRoutines: Bool {
-        activities.isEmpty && !routines.isEmpty
+        !routines.isEmpty
     }
 
-    /// ✅ Fix: Ensure a valid icon is always returned
     private var background: some View {
-        return ScalableImageView(imageName: day.status?.getStatusIconName ?? "", baseSize: 40, sizeMultiplier: 1.0, maxSize: 40)
+        ScalableImageView(imageName: day.status?.getStatusIconName ?? "", baseSize: 40, sizeMultiplier: 1.0, maxSize: 40)
     }
-
 
     private var isDateOlderThanToday: Bool {
         let today = calendar.startOfDay(for: Date())
@@ -161,6 +129,8 @@ extension MonthlyDayView {
         return inputDate < today
     }
 }
+
+
 
 // MARK: - WeekDayView
 struct WeekDayView: View {
@@ -187,7 +157,7 @@ struct WeekDayView: View {
             ZStack {
                 if selectedDay == day {
                     RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                        .foregroundColor(Color(AppConstants.Colors.appMain).opacity(0.2))
+                        .foregroundColor(Color(AppConstants.Colors.appMain))
                 }
                 VStack {
                     dayOfWeekShort
@@ -228,7 +198,7 @@ extension WeekDayView {
                         sizeMultiplier: 1.0,
                         maxFontSize: 28
                     )
-                    .foregroundStyle(day.isToday ? Color(AppConstants.Colors.appMain) : isDateOlderThanToday(day.date) ? .gray : day.isWeekend ? .red : .black )
+                    .foregroundStyle(day.isToday ? .red : isDateOlderThanToday(day.date) ? .gray : day.isWeekend ? .red : .black )
                     .frame(maxWidth: .infinity, minHeight: 120)
                 
             }
@@ -271,4 +241,5 @@ extension WeekDayView {
     private var hasRoutines: Bool {
         activities.isEmpty && !routines.isEmpty
     }
+    
 }

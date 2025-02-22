@@ -24,7 +24,10 @@ struct TodayRoutineCellView: View {
             CheckBoxIconView(iconName: activity.isComplete)
                 .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
                 .onTapGesture {
-                    toggleCompletion()
+                    if isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") {
+                        toggleCompletion()
+                    }
+                    
                 }
         }
             if let category = activity.category, category.count > 0  {
@@ -56,7 +59,12 @@ struct TodayRoutineCellView: View {
         withAnimation {
             triggerVibration(for: .impactOccurred)
             activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
-            activity.isCompleteString = activity.isComplete == .complete ? true : false 
+            activity.isCompleteString = activity.isComplete == .complete ? true : false
+            if activity.isCompleteString == true {
+                activity.complationTime = Date()
+            } else {
+                activity.complationTime = nil
+            }
             updateOrCreateCurrentDay()
             saveContext(modelContext: modelContext)
         }

@@ -14,9 +14,9 @@ struct HistoryView: View {
     
     var body: some View {
         ZStack {
-            VStack {
+            VStack(spacing: AppConstants.Spacing.medium) {
                 CalendarNavePageView(navPage: $navPage)
-                
+                    
                 if navPage == .week {
                     InfiniteWeeklyView(
                         weekStart: $historyVModel.weekStart,
@@ -24,7 +24,7 @@ struct HistoryView: View {
                     )
                     .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 } else {
-                    VStack {
+                    VStack(spacing: AppConstants.Spacing.small) {
                         headerView()
                         dayHeaderView()
                         InfiniteMonthlyView(
@@ -59,10 +59,12 @@ struct HistoryView: View {
                     HStack(spacing: AppConstants.Spacing.small) {
                         if historyVModel.currentMonthOffset < 0 {
                             MidStringView(title: "Back")
+                                .padding(.leading)
                             HeaderIconView(iconName: "arrow.uturn.right.circle.fill", color: .black)
                         } else {
                             HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: .black)
                             MidStringView(title: "Back")
+                                .padding(.trailing)
                         }
                     }
                     .padding(.horizontal, 4)
@@ -92,11 +94,12 @@ struct HistoryView: View {
                 .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : .black)
             }
         }
-        .padding([.horizontal, .bottom])
+        .padding([.horizontal])
     }
     
     private func resetOffsets() {
         withAnimation {
+            triggerVibration(for: .impactOccurred)
             historyVModel.resetOffsets()
         }
     }
@@ -223,6 +226,7 @@ struct WeekView: View {
     /// Handles selection logic with optimized animations
     private func selectDay(_ day: EasyStride) {
         guard selectedDay != day else { return } // Prevents unnecessary updates
+        triggerVibration(for: .impactOccurred)
         selectedDay = day
         onDayTapped()
     }
@@ -310,7 +314,7 @@ struct MonthView: View {
     
     // MARK: - Body
     var body: some View {
-        VStack {
+        VStack() {
             // Display the month grid with 7 columns (one for each day of the week).
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
                 ForEach(daysInMonth, id: \.self) { dayModel in
@@ -318,9 +322,7 @@ struct MonthView: View {
                 }
             }
             .padding(.horizontal)
-            
-            // Display a sheet with activities for the selected day.
-            //            MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
+            .frame(maxWidth: .infinity, alignment: .top)
             Spacer()
         }
         .customBottomSheet(isPresented: $showSheet, content: {
@@ -359,7 +361,7 @@ fileprivate struct MonthlyActivityTextList: View {
     var body: some View {
         LazyVGrid(columns: textGridItem) {
             ForEach(currentActivities) { activity in
-                ActivityCellView(activity: activity, modelContext: modelContext)
+                ActivityCellView(activity: activity, modelContext: modelContext, showCheckbox: false)
             }
         }
         .frame(maxWidth: .infinity)
@@ -438,21 +440,21 @@ fileprivate struct MonthViewActivitySheet: View {
         reminders.count + routines.count + activitiesWithNoTask.count
     }
     
+    
     // MARK: - Body
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             if isLoading {
                 ProgressView("Loading activities...")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 if selectedDay == nil {
                     if groupedActivities.isEmpty {
-                        EmptyStateView(selectedDay: $selectedDay) {}
+                            EmptyStateView(selectedDay: $selectedDay) {}
+                        
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
-                            VStack(alignment: .leading, spacing: 0) {
-                                SubHeaderTitleView(title: "Completed Activities", color: .black)
-                                    .frame(maxWidth: .infinity, alignment: .center)
+                            LazyVStack(alignment: .leading, spacing: 0) {
                                 ForEach(groupedActivities, id: \.key) { date, activities in
                                     ActivitySectionView(
                                         title: date.formatDay(),
@@ -471,7 +473,7 @@ fileprivate struct MonthViewActivitySheet: View {
                         Spacer()
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
-                            VStack(spacing: 0) {
+                            LazyVStack(spacing: 0) {
                                 ActivitySectionView(
                                     title: "Reminders",
                                     activities: reminders,
@@ -569,8 +571,14 @@ fileprivate struct MonthViewActivitySheet: View {
     // MARK: - Grouping Function
     private func groupActivitiesByDay(_ activities: [ActivityTaskModel]) -> [(key: Date, value: [ActivityTaskModel])] {
         let calendar = Calendar.current
+        
+        let currentMonthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
+        let date =  Calendar.current.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
+        let endOfMonth =  Calendar.current.dateInterval(of: .month, for: date)?.end ?? date
+        
         let grouped = Dictionary(
-            grouping: activities.filter { !$0.isDeleted && $0.isCompleteString == true }
+            grouping: activities.filter {item in  !item.isDeleted && item.isCompleteString == true &&  (item.complationTime ?? Date() >= date  && item
+                .complationTime ?? Date() <= endOfMonth) }
         ) { calendar.startOfDay(for: $0.startTime) }
         return grouped.sorted { $0.key > $1.key }
     }
@@ -592,7 +600,7 @@ fileprivate struct ActivitySectionView: View {
             HStack(alignment: .top, spacing: 15) {
                 
                 // 📍 Vertical timeline UI (circle + line)
-                VStack(spacing: 0) {
+                VStack( spacing: 0) {
                     SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle", color: Color(AppConstants.Colors.appMain))
                     RoundedRectangle(cornerRadius: 20)
                         .fill(Color(AppConstants.Colors.appMain))
@@ -626,6 +634,7 @@ fileprivate struct EmptyStateView: View {
     var callback: () -> Void
     var body: some View {
         Button {
+            triggerVibration(for: .impactOccurred)
             selectedDay = nil
             callback()
         } label: {
@@ -638,8 +647,6 @@ fileprivate struct EmptyStateView: View {
         }
     }
 }
-import SwiftUI
-import Combine
 
 // MARK: - View State Enum
 enum ActivityViewState {
@@ -669,6 +676,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
             case .empty:
                 Spacer()
                 Button {
+                    triggerVibration(for: .impactOccurred)
                     selectedDay = nil
                     callback()
                 } label: {
@@ -679,15 +687,16 @@ fileprivate struct WeeklyViewActivitySheet: View {
                 .foregroundStyle(Color(AppConstants.Colors.appMain))
             case .loaded:
                 ScrollView(.vertical, showsIndicators: false) {
-                    VStack(spacing: 10) {
-                        if !regularActivities.isEmpty {
-                            ActivitySectionView(title: "Completed activities", activities: regularActivities, type: .today, date: selectedDay?.date)
+                    LazyVStack(spacing: 10) {
+                        if !reminders.isEmpty {
+                            ActivitySectionView(title: "Reminders", activities: reminders, type: .reminder, date: selectedDay?.date)
                         }
                         if !routines.isEmpty {
                             ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date)
                         }
-                        if !reminders.isEmpty {
-                            ActivitySectionView(title: "Reminders", activities: reminders, type: .reminder, date: selectedDay?.date)
+                        
+                        if !regularActivities.isEmpty {
+                            ActivitySectionView(title: "Completed activities", activities: regularActivities, type: .today, date: selectedDay?.date)
                         }
                     }
                     .padding()
@@ -700,6 +709,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
         .shadow(radius: 5)
         .overlay(alignment: .topTrailing, content: {
             Button {
+                triggerVibration(for: .impactOccurred)
                 selectedDay = nil
                 callback()
             } label: {

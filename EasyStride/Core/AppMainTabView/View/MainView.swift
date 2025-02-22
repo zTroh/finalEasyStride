@@ -20,8 +20,8 @@ struct MainView: View {
            appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.white]
            
            // 🎨 Change Selected Item Color
-        appearance.stackedLayoutAppearance.selected.iconColor = UIColor.green
-           appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: UIColor.green]
+        appearance.stackedLayoutAppearance.selected.iconColor = UIColor(Color(AppConstants.Colors.appMain))
+           appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: UIColor(Color(AppConstants.Colors.appMain))]
            
            // Apply appearance
            UITabBar.appearance().standardAppearance = appearance
