@@ -47,8 +47,8 @@ struct AppConstants {
             static let headerMessage =  "headerMessage"
             static let currentDate =  "currentDate"
             static let statusActivityDictionary =  "statusActivityDictionary"
-            static let liveComplatedActivitySize =  "liveComplatedActivitySize"
-            static let liveActivitySize =  "liveActivitySize"
+            static let complatedActivity =  "complatedActivity"
+            static let numberOfActivity =  "numberOfActivity"
             
         }
         

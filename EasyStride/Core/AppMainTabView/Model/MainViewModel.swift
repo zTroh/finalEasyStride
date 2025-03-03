@@ -12,8 +12,8 @@ import Lottie
 
 @Observable
 class MainViewModel {
-    var liveActivitySize: Int = 0
-    var liveComplatedActivitySize: Int = 0
+    var numberOfActivity: Int = 0
+    var complatedActivity: Int = 0
     var playConfitte:LottiePlaybackMode = .paused
     /// Stores the header message displayed in the home view.
     var headerMessage: String = ""
@@ -43,10 +43,10 @@ class MainViewModel {
             partiallyAccomplishedMessages = userDefaults.string(forKey: AppConstants.UserDefault.AppStorage.partiallyAccomplishedMessages) ?? AppConstants.AppMessage.partiallyAccomplishedMessages.randomElement()!
             headerMessage = userDefaults.string(forKey: AppConstants.UserDefault.AppStorage.headerMessage) ?? AppConstants.AppMessage.headerMessage.randomElement()!
             
-            liveActivitySize = userDefaults.integer(forKey: AppConstants.UserDefault.AppStorage.liveActivitySize)
-            liveComplatedActivitySize = userDefaults.integer(forKey: AppConstants.UserDefault.AppStorage.liveComplatedActivitySize)
-            saveLiveComplatedActivitySize()
-            saveLiveActivitySize()
+            numberOfActivity = userDefaults.integer(forKey: AppConstants.UserDefault.AppStorage.numberOfActivity)
+            complatedActivity = userDefaults.integer(forKey: AppConstants.UserDefault.AppStorage.complatedActivity)
+            saveComplatedActivity()
+            saveNumberOfActivity()
             
         } else {
             // If no messages exist for today, generate random default messages.
@@ -65,34 +65,30 @@ class MainViewModel {
     }
     
     
-    func saveLiveActivitySize() {
+    func saveNumberOfActivity() {
         let userDefaults = UserDefaults.standard
-        userDefaults.set(liveActivitySize, forKey: AppConstants.UserDefault.AppStorage.liveActivitySize)
+        userDefaults.set(numberOfActivity, forKey: AppConstants.UserDefault.AppStorage.numberOfActivity)
     }
-    func saveLiveComplatedActivitySize() {
+    func saveComplatedActivity() {
         let userDefaults = UserDefaults.standard
-        userDefaults.set(liveComplatedActivitySize, forKey: AppConstants.UserDefault.AppStorage.liveComplatedActivitySize)
+        userDefaults.set(complatedActivity, forKey: AppConstants.UserDefault.AppStorage.complatedActivity)
     }
     
-    func incrementLiveActivitySize() {
-        liveActivitySize += 1
+    func incrementNumberOfActivity() {
+        numberOfActivity += 1
     }
-    func incrementLiveComplatedActivitySize() {
-        liveComplatedActivitySize += 1
+    func incrementComplatedActivity() {
+        complatedActivity += 1
     }
-    func incrementLiveComplatedActivitySize(by value: Int) {
-        liveComplatedActivitySize = value
+    func decrementNumberOfActivity() {
+        numberOfActivity -= 1
     }
-    
-    func decrementLiveActivitySize() {
-        liveActivitySize -= 1
-    }
-    func decrementLiveComplatedActivitySize() {
-        liveComplatedActivitySize -= 1
+    func decrementComplatedActivity() {
+        complatedActivity -= 1
     }
     
     func isActivitiesCompleted() -> Bool {
-        liveActivitySize == liveComplatedActivitySize
+        numberOfActivity == complatedActivity
     }
     // MARK: - Generate Header Message
     /// Returns an appropriate header message based on the status provided.

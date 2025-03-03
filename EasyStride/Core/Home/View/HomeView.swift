@@ -182,7 +182,7 @@ fileprivate struct EditStatusToggle: View {
         Button {
             withAnimation {
                 triggerVibration(for: .impactOccurred)
-                mainVModel.liveComplatedActivitySize = 0
+                mainVModel.complatedActivity = 0
                 resetAnimationStates()
                 changeStatus()
             }

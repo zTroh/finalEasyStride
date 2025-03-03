@@ -125,51 +125,51 @@ func generateRecurringDates(for reminder: ReminderDataModel) -> [Date] {
     let today = calendar.startOfDay(for: Date()) // Normalize the current date
     var dates: [Date] = []
     
-    switch reminder.recurrence {
-    case .weekly:
-        let weekdays = reminder.recurrenceDays.split(separator: ",").compactMap { Int($0) }
-        guard !weekdays.isEmpty else { return [] }
-        
-        var currentDate = today
-        for _ in 0..<12 {
-            if let startOfWeek = calendar.dateInterval(of: .weekOfYear, for: currentDate)?.start {
-                for weekday in weekdays {
-                    if let recurringDate = calendar.date(bySetting: .weekday, value: weekday, of: startOfWeek), recurringDate >= today {
-                        dates.append(recurringDate)
-                    }
-                }
-            }
-            currentDate = calendar.date(byAdding: .weekOfYear, value: 1, to: currentDate)!
-        }
-
-    case .monthly:
-        let dayOfMonth = calendar.component(.day, from: reminder.startDate)
-        var currentDate = today
-
-        for _ in 0..<12 {
-            if let recurringDate = calendar.date(bySetting: .day, value: dayOfMonth, of: currentDate), recurringDate >= today {
-                dates.append(recurringDate)
-            }
-            currentDate = calendar.date(byAdding: .month, value: 1, to: currentDate)!
-        }
-
-    case .yearly:
-        let reminderComponents = calendar.dateComponents([.month, .day], from: reminder.startDate)
-        for i in 0..<5 {
-            if let recurringDate = calendar.date(from: DateComponents(
-                year: calendar.component(.year, from: today) + i,
-                month: reminderComponents.month,
-                day: reminderComponents.day
-            )), recurringDate >= today {
-                dates.append(recurringDate)
-            }
-        }
-
-    case .none:
-        if reminder.startDate >= today {
-            dates.append(reminder.startDate)
-        }
-    }
+//    switch reminder.recurrence {
+//    case .weekly:
+//        let weekdays = reminder.recurrenceDays.split(separator: ",").compactMap { Int($0) }
+//        guard !weekdays.isEmpty else { return [] }
+//        
+//        var currentDate = today
+//        for _ in 0..<12 {
+//            if let startOfWeek = calendar.dateInterval(of: .weekOfYear, for: currentDate)?.start {
+//                for weekday in weekdays {
+//                    if let recurringDate = calendar.date(bySetting: .weekday, value: weekday, of: startOfWeek), recurringDate >= today {
+//                        dates.append(recurringDate)
+//                    }
+//                }
+//            }
+//            currentDate = calendar.date(byAdding: .weekOfYear, value: 1, to: currentDate)!
+//        }
+//
+//    case .monthly:
+//        let dayOfMonth = calendar.component(.day, from: reminder.startDate)
+//        var currentDate = today
+//
+//        for _ in 0..<12 {
+//            if let recurringDate = calendar.date(bySetting: .day, value: dayOfMonth, of: currentDate), recurringDate >= today {
+//                dates.append(recurringDate)
+//            }
+//            currentDate = calendar.date(byAdding: .month, value: 1, to: currentDate)!
+//        }
+//
+//    case .yearly:
+//        let reminderComponents = calendar.dateComponents([.month, .day], from: reminder.startDate)
+//        for i in 0..<5 {
+//            if let recurringDate = calendar.date(from: DateComponents(
+//                year: calendar.component(.year, from: today) + i,
+//                month: reminderComponents.month,
+//                day: reminderComponents.day
+//            )), recurringDate >= today {
+//                dates.append(recurringDate)
+//            }
+//        }
+//
+//    case .none:
+//        if reminder.startDate >= today {
+//            dates.append(reminder.startDate)
+//        }
+//    }
     return dates
 }
 

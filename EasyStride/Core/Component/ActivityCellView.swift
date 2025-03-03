@@ -137,8 +137,8 @@ struct ActivityCellView: View {
     ///   - `.neutral`: Some activities are complete, but not all.
     ///   - `.none`: No activities are completed.
     private func updateCurrentDayIfNeeded() -> Status {
-        mainVModel.decrementLiveComplatedActivitySize()
-        return mainVModel.isActivitiesCompleted() ? .checked : mainVModel.liveComplatedActivitySize == 0 ? .none : .neutral
+        mainVModel.decrementComplatedActivity()
+        return mainVModel.isActivitiesCompleted() ? .checked : mainVModel.complatedActivity == 0 ? .none : .neutral
     }
     // MARK: - Helpers
     

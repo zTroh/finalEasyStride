@@ -109,35 +109,33 @@ struct TodayRoutineCellView: View {
     ///   - `.neutral`: Some activities are complete, but not all.
     ///   - `.none`: No activities are completed.
     private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
-        
         switch status {
         case .complete:
             // Decrement the count of completed activities
-            mainVModel.incrementLiveComplatedActivitySize()
             
+            mainVModel.incrementComplatedActivity()
             // If all activities are complete and there are still live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are still some completed activities but not all
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // No completed or live activities remaining
             return .none
             
         case .pending:
-            mainVModel.decrementLiveComplatedActivitySize()
             // Check if all activities are complete or there are no live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are no live or completed activities
-            else if mainVModel.liveActivitySize == 0 && mainVModel.liveComplatedActivitySize == 0 {
+            else if mainVModel.numberOfActivity == 0 && mainVModel.complatedActivity == 0 {
                 return .none
             }
             // If some activities are completed
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // Default fallback

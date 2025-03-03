@@ -294,7 +294,6 @@ struct TodayTasksView: View {
     // MARK: - Add or Update Reminder
     func addReminder() {
         guard !addVModal.activityString.isEmpty else { return }
-        mainVModel.incrementLiveActivitySize()
         let newReminder = ReminderDataModel(
             id: UUID(),
             startDate: addVModal.selectedDate,
@@ -330,9 +329,9 @@ struct TodayTasksView: View {
         let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
             // Include items with a date between the start and end of the current day.
         if (addVModal.selectedDate >= startOfDay && addVModal.selectedDate <= endOfDay) {
-            mainVModel.incrementLiveActivitySize()
+            mainVModel.incrementNumberOfActivity()
             if mainVModel.dayStatus != nil {
-                if mainVModel.liveComplatedActivitySize > 0 {
+                if mainVModel.complatedActivity > 0 {
                     mainVModel.dayStatus?.status = .neutral
                 }
             }
@@ -342,7 +341,6 @@ struct TodayTasksView: View {
     // MARK: - Add or Update Routine
     func addRoutine() {
         guard !addVModal.activityString.isEmpty else { return }
-        mainVModel.incrementLiveActivitySize()
         let newRoutine =
         RoutineDataModel(id: UUID(), startDate: Date(), time: addVModal.selectedTime, statusString: "pending" , title: addVModal.activityString, selectedDays: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: addVModal.color.toHex() ?? "#FFFFFF", category: addVModal.allSeletedCategories, notes: addVModal.notes)
         
@@ -366,11 +364,11 @@ struct TodayTasksView: View {
 
         // Check if the current weekday exists in the `daysOfWeek` string
         if let daysOfWeek = newActivityTask.daysOfWeek, daysOfWeek.contains(currentWeekdayString) {
-            mainVModel.incrementLiveActivitySize()
+            mainVModel.incrementNumberOfActivity()
             // Proceed only if `dayStatus` is not nil
             if let dayStatus = mainVModel.dayStatus {
                 // Update the status to `.neutral` if there are completed activities
-                if mainVModel.liveComplatedActivitySize > 0 {
+                if mainVModel.complatedActivity > 0 {
                     dayStatus.status = .neutral
                 }
             }
@@ -380,7 +378,9 @@ struct TodayTasksView: View {
     
     // MARK: - Add or Update Today Activity
     func addTodayActivity() {
+        
         guard !addVModal.activityString.isEmpty else { return }
+        mainVModel.incrementNumberOfActivity()
         let newActivity = ActivityTaskModel(id:  UUID(), name: addVModal.activityString, colorHex: addVModal.color.toHex() ?? "#FFFFFF", startTime:Date(), complationTime: Date(), taskType: .today,notes: addVModal.notes,isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         if mainVModel.dayStatus == nil {
             createNewCurrentDay(with: .complete)
@@ -403,6 +403,7 @@ struct TodayTasksView: View {
             }
         }
         modelContext.delete(activity)
+        mainVModel.decrementNumberOfActivity()
         if mainVModel.dayStatus == nil {
             createNewCurrentDayDelete(with: activity.isComplete)
         } else {
@@ -512,20 +513,17 @@ struct TodayTasksView: View {
     ///   - `.neutral`: Some activities are complete, but not all.
     ///   - `.none`: No activities are completed.
     private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
-        // Decrement the total number of live activities
-        mainVModel.incrementLiveActivitySize()
-        
         switch status {
         case .complete:
             // Decrement the count of completed activities
-            mainVModel.incrementLiveComplatedActivitySize()
             
+            mainVModel.incrementComplatedActivity()
             // If all activities are complete and there are still live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are still some completed activities but not all
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // No completed or live activities remaining
@@ -533,15 +531,15 @@ struct TodayTasksView: View {
             
         case .pending:
             // Check if all activities are complete or there are no live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are no live or completed activities
-            else if mainVModel.liveActivitySize == 0 && mainVModel.liveComplatedActivitySize == 0 {
+            else if mainVModel.numberOfActivity == 0 && mainVModel.complatedActivity == 0 {
                 return .none
             }
             // If some activities are completed
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // Default fallback
@@ -561,19 +559,18 @@ struct TodayTasksView: View {
     ///   - `.none`: No activities remain or all are pending.
     private func updateCurrentDayIfNeededForDeletion(with status: CompletionStatus) -> Status {
         // Decrement the total number of live activities
-        mainVModel.decrementLiveActivitySize()
-        
+
         switch status {
         case .complete:
             // Decrement the count of completed activities
-            mainVModel.decrementLiveComplatedActivitySize()
+            mainVModel.decrementComplatedActivity()
             
             // If all activities are complete and there are still live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are still some completed activities but not all
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // No completed or live activities remaining
@@ -581,15 +578,15 @@ struct TodayTasksView: View {
             
         case .pending:
             // Check if all activities are complete or there are no live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are no live or completed activities
-            else if mainVModel.liveActivitySize == 0 && mainVModel.liveComplatedActivitySize == 0 {
+            else if mainVModel.numberOfActivity == 0 && mainVModel.complatedActivity == 0 {
                 return .none
             }
             // If some activities are completed
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // Default fallback
