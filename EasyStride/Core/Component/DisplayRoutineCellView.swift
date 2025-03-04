@@ -102,8 +102,9 @@ struct DisplayRoutineCellView: View {
             }
             // No completed or live activities remaining
             return .none
-            
+             
         case .pending:
+            mainVModel.decrementComplatedActivity()
             // Check if all activities are complete or there are no live activities
             if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked

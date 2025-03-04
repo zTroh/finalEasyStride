@@ -212,7 +212,7 @@ extension HomescreenInspectorSheetView {
     private var selectedItemBackground: some View {
         Group {
             if let reminder = homeVModel.selectedActivity {
-                Color(hex: reminder.colorHex)?.opacity(0.2)
+                Color(hex: reminder.colorHex)?.opacity(0.9)
             } else {
                 Color.clear
             }
