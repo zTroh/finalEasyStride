@@ -45,12 +45,12 @@ struct EasyStrideApp: App {
             }
             // Application lifecycle event handlers
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
-                
-                print("didEnterBackgroundNotification")
+                mainVModel.saveComplatedActivity()
+                mainVModel.saveNumberOfActivity()
+                print("............")
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-                print("didBecomeActiveNotification MAIN VIEW")
-                synchronizeDataOnAppLaunch()
+                    synchronizeDataOnAppLaunch()
             }
         }
     }
@@ -83,10 +83,19 @@ struct EasyStrideApp: App {
         let activityTasks = await fetchActivityTasksForToday(using: modelContext)
         let easyStride = await fetchEasyStrideModelForToday(using: modelContext)
         
-        // Synchronize activity tasks with routines and reminders
-        synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext)
-        synchronizeActivityTasksWithReminders(reminders: reminders, modelContext: modelContext)
-        mainVModel.dayStatus = easyStride.first
         
+        // Ensure modelContext is used safely inside the main actor context
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { @MainActor in
+                synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext)
+            }
+            group.addTask { @MainActor in
+                synchronizeActivityTasksWithReminders(reminders: reminders, modelContext: modelContext)
+            }
+        }
+        
+        // Fetch routine and reminders after synchronization is complete
+        mainVModel.routineAndReminder = await fetchroutineAndRemindersForToday(using: modelContext)
+        mainVModel.dayStatus = easyStride.first
     }
 }

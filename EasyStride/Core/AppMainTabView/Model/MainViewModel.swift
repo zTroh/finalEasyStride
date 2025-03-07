@@ -24,6 +24,7 @@ class MainViewModel {
     /// Stores a message for when goals are partially accomplished.
     var partiallyAccomplishedMessages: String = ""
     var dayStatus: EasyStride?
+    var routineAndReminder: [ActivityTaskModel]?
     init() {
         getUserDefaultMessages()
     }
@@ -42,11 +43,8 @@ class MainViewModel {
             incompleteGoalMessages = userDefaults.string(forKey: AppConstants.UserDefault.AppStorage.incompleteGoalMessages) ?? AppConstants.AppMessage.incompleteGoalMessages.randomElement()!
             partiallyAccomplishedMessages = userDefaults.string(forKey: AppConstants.UserDefault.AppStorage.partiallyAccomplishedMessages) ?? AppConstants.AppMessage.partiallyAccomplishedMessages.randomElement()!
             headerMessage = userDefaults.string(forKey: AppConstants.UserDefault.AppStorage.headerMessage) ?? AppConstants.AppMessage.headerMessage.randomElement()!
-            
-            numberOfActivity = userDefaults.integer(forKey: AppConstants.UserDefault.AppStorage.numberOfActivity)
             complatedActivity = userDefaults.integer(forKey: AppConstants.UserDefault.AppStorage.complatedActivity)
-            saveComplatedActivity()
-            saveNumberOfActivity()
+            numberOfActivity = userDefaults.integer(forKey: AppConstants.UserDefault.AppStorage.numberOfActivity)
             
         } else {
             // If no messages exist for today, generate random default messages.
@@ -61,16 +59,19 @@ class MainViewModel {
             userDefaults.set(incompleteGoalMessages, forKey: AppConstants.UserDefault.AppStorage.incompleteGoalMessages)
             userDefaults.set(partiallyAccomplishedMessages, forKey: AppConstants.UserDefault.AppStorage.partiallyAccomplishedMessages)
             userDefaults.set(headerMessage, forKey: AppConstants.UserDefault.AppStorage.headerMessage)
+            userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentActivities)
         }
+       
     }
-    
     
     func saveNumberOfActivity() {
         let userDefaults = UserDefaults.standard
+        print(numberOfActivity)
         userDefaults.set(numberOfActivity, forKey: AppConstants.UserDefault.AppStorage.numberOfActivity)
     }
     func saveComplatedActivity() {
         let userDefaults = UserDefaults.standard
+        print("\(complatedActivity)")
         userDefaults.set(complatedActivity, forKey: AppConstants.UserDefault.AppStorage.complatedActivity)
     }
     

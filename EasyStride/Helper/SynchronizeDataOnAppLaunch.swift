@@ -30,6 +30,16 @@ func fetchActivityTasksForToday(using modelContext: ModelContext) async -> [Acti
 }
 // MARK: - Fetch Activity Tasks for Today
 @MainActor
+func fetchComplatedActivityForToday(using modelContext: ModelContext) async -> [ActivityTaskModel] {
+    
+    do {
+        return try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.complatedActivity()))
+    } catch {
+        return []
+    }
+}
+// MARK: - Fetch Activity Tasks for Today
+@MainActor
 func fetchEasyStrideModelForToday(using modelContext: ModelContext) async -> [EasyStride] {
     do {
         return try modelContext.fetch(FetchDescriptor<EasyStride>(predicate: EasyStride.currentPredicate()))
@@ -44,6 +54,15 @@ func fetchEasyStrideModelForToday(using modelContext: ModelContext) async -> [Ea
 func fetchRemindersForToday(using modelContext: ModelContext) async -> [ReminderDataModel] {
     do {
         return try modelContext.fetch(FetchDescriptor<ReminderDataModel>(predicate: ReminderDataModel.currentPredicate()))
+    } catch {
+        return []
+    }
+}
+
+@MainActor
+func fetchroutineAndRemindersForToday(using modelContext: ModelContext) async -> [ActivityTaskModel] {
+    do {
+        return try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.returnReminderAndRoutines()))
     } catch {
         return []
     }

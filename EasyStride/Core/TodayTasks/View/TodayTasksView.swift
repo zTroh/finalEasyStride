@@ -320,6 +320,7 @@ struct TodayTasksView: View {
 
         modelContext.insert(newReminder)
         modelContext.insert(newActivityTask)
+        mainVModel.routineAndReminder?.append(newActivityTask)
         updateDayStatusForCreatedReminderAndRoutine()
         saveContext(modelContext: modelContext)
     }
@@ -358,6 +359,9 @@ struct TodayTasksView: View {
         newActivityTask.routine = newRoutine
         modelContext.insert(newActivityTask)
         modelContext.insert(newRoutine)
+        mainVModel.routineAndReminder?.append(newActivityTask)
+        
+        
         let calendar = Calendar.current
         let currentWeekday = calendar.component(.weekday, from: Date()) // Get the current weekday as an integer
         let currentWeekdayString = "\(currentWeekday)" // Convert the weekday to a string
@@ -480,9 +484,12 @@ struct TodayTasksView: View {
                 activity.reminder?.category = addVModal.allSeletedCategories
                 activity.reminder?.notes = addVModal.notes
             }
+            let firstIndex = mainVModel.routineAndReminder?.firstIndex { $0.id == activity.id }
+            mainVModel.routineAndReminder?[firstIndex ?? 0] = activity
         }
-        print( "No Data")
+        
         saveContext(modelContext: modelContext)
+      
     }
     
     
@@ -516,7 +523,6 @@ struct TodayTasksView: View {
         switch status {
         case .complete:
             // Decrement the count of completed activities
-            
             mainVModel.incrementComplatedActivity()
             // If all activities are complete and there are still live activities
             if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
