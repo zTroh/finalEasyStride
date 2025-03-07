@@ -9,7 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct CreateNewTaskFieldView: View {
-    @Bindable var addVModal:AddActivityModelView
+    @Bindable var addVModal: AddActivityModelView
     var showRequiredText: Bool
     var showRoutineRequiredText: Bool
     var modelContext: ModelContext
@@ -39,14 +39,15 @@ struct CreateNewTaskFieldView: View {
                 }
             }
             
-            if addVModal.taskType == .reminder || addVModal.taskType == .routine {                SelectTimeView(startDate: $addVModal.selectedTime, color: addVModal.color)
+            if addVModal.taskType == .reminder || addVModal.taskType == .routine {
+                SelectTimeView(startDate: $addVModal.selectedTime, color: addVModal.color)
             }
             
             if addVModal.taskType == .reminder {
                 Divider()
                 SelectDateView(selectedDate: $addVModal.selectedDate, color: addVModal.color)
-                Divider()
-                RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption,color: addVModal.color)
+//                Divider()
+//                RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption,color: addVModal.color)
             }
             if addVModal.taskType == .reminder || addVModal.taskType == .routine {
                 Divider()
@@ -82,7 +83,7 @@ struct CreateNewTaskFieldView: View {
                 SelectColorView(color: $addVModal.color)
             }
             Divider()
-            AddTaskNoteView(color: addVModal.color, notes: $addVModal.notes)
+            AddTaskNoteView(vModel: addVModal, color: addVModal.color, notes: $addVModal.notes)
                 .safeAreaPadding(.bottom)
         }
         .preferredColorScheme(.dark)
@@ -111,7 +112,6 @@ fileprivate struct CategoryShowingView: View {
                 
             } else {
                 MidStringView(title: "Tap to select categories",color: .gray.opacity(0.4))
-                
             }
         }
         .padding(AppConstants.Spacing.small)

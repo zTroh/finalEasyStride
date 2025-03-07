@@ -10,6 +10,7 @@ class AddActivityModelView {
     // Limits for characters (screens) and emojis
     var selectedEmoji:String = "⚽️"
     let maxCharacterLimit = 500 // Allow up to 10 characters per input
+    let categoryMaxCharacterLimit = 3 // Allow up to 10 characters per input
     var selectedDate: Date = Date() // Holds selected date
     var selectedTime: Date = Date() // Holds selected time
     var selectedDays: Set<DayOfWeek> = [] // Holds
@@ -38,11 +39,8 @@ class AddActivityModelView {
     
    
     var alertMessage = ""
-    // Enforces the text field limits (3 emojis or 10 characters max)
-    func enforceTextFieldLimits() {
-        // Only allow up to 3 emojis
-        let limitedCharacters = String(activityString.prefix(maxCharacterLimit))
-        // Combine emojis and text together, ensuring the limits apply
+    func enforceTextFieldLimits(prefix: Int) {
+        let limitedCharacters = String(activityString.prefix(prefix))
         activityString =  limitedCharacters
     }
 }

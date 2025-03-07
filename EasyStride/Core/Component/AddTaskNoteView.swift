@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct AddTaskNoteView: View {
+    var vModel: AddActivityModelView
     @State private var isExpanded: Bool = false // Tracks whether the section is expanded
     var color: Color?
     @Binding var notes: String     // Holds the input for notes
@@ -38,6 +39,9 @@ struct AddTaskNoteView: View {
                     TextField(AppConstants.AppMessage.noteTextFieldPlaceholder, text: $notes)
                         .padding()
                         .transition(.move(edge: .top).combined(with: .opacity))
+                        .onChange(of: notes) { oldValue, newValue in
+                            vModel.enforceTextFieldLimits(prefix: vModel.maxCharacterLimit)           // Enforces text field input limits
+                        }
                 }
             }
             .background(Color.gray.opacity(0.4))
@@ -46,5 +50,5 @@ struct AddTaskNoteView: View {
 }
 
 #Preview {
-    AddTaskNoteView(notes: .constant("Hello World!"))
+    AddTaskNoteView(vModel: AddActivityModelView(),notes: .constant("Hello World!"))
 }

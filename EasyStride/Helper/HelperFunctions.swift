@@ -65,12 +65,29 @@ func triggerVibration(for type: VibrationType) {
         generator.impactOccurred()
     }
 }
+
+/// Cleans up a string by trimming leading and trailing spaces and reducing multiple spaces between words to a single space.
+/// - Parameter text: The input string to be cleaned.
+/// - Returns: A new string with no extra spaces.
+func cleanUpSpacing(from text: String) -> String {
+    // Trim leading and trailing spaces
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    
+    // Replace multiple spaces between words with a single space
+    let cleaned = trimmed.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+    
+    return cleaned
+}
+
+
 /// Checks if the first date is older than the current date.
 /// - Parameters:
 ///   - firstDate: The date to be checked.
 ///   - currentDate: The current date for comparison.
-func isDateOder(firstDate: Date, currentDate: Date) -> Bool {
-    firstDate < Calendar.current.startOfDay(for: currentDate)
+func isDateOder(firstDate: Date) -> Bool {
+    let calendar = Calendar.current
+    let today = calendar.startOfDay(for: Date())
+    return firstDate < Calendar.current.startOfDay(for: today)
 }
 /// Checks if the first date is the same as the current date.
 /// - Parameters:

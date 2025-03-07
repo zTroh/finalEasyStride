@@ -37,7 +37,7 @@ struct SelectActivityView: View {
             .focused($isTextFieldFocused)
             .textFieldStyle(OutlinedTextFieldStyle())
             .onChange(of: title) { oldValue, newValue in
-                vModel.enforceTextFieldLimits()           // Enforces text field input limits
+                vModel.enforceTextFieldLimits(prefix: vModel.maxCharacterLimit)           // Enforces text field input limits
             }
             if !vModel.activityString.isEmpty {
                 SettingSectionIconView(iconName:AppConstants.IconNames.eraser, color: color)

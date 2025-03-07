@@ -298,22 +298,22 @@ struct TodayTasksView: View {
             id: UUID(),
             startDate: addVModal.selectedDate,
             time: addVModal.selectedTime,
-            text: addVModal.activityString,
+            text: cleanUpSpacing(from: addVModal.activityString),
             status: .pending,
             colorHex: addVModal.color.toHex() ?? "#FFFFFF", icon: "", category: addVModal.allSeletedCategories,
-            notes: addVModal.notes,
+            notes: cleanUpSpacing(from: addVModal.notes),
             recurrence: addVModal.selectedRepeatOption
         )
         newReminder.recurrenceDays = generateRecurrenceDays(from: newReminder)
         let newActivityTask = ActivityTaskModel(
             id: newReminder.id,
-            name: addVModal.activityString,
+            name: cleanUpSpacing(from: addVModal.activityString),
             colorHex: addVModal.color.toHex() ?? "#FFFFFF",
             startTime: newReminder.startDate,
             complationTime: nil,
             daysOfWeek: nil,
             taskType: .reminder,
-            notes: addVModal.notes,
+            notes: cleanUpSpacing(from: addVModal.notes),
             category: addVModal.allSeletedCategories
         )
         newActivityTask.reminder = newReminder
@@ -343,17 +343,17 @@ struct TodayTasksView: View {
     func addRoutine() {
         guard !addVModal.activityString.isEmpty else { return }
         let newRoutine =
-        RoutineDataModel(id: UUID(), startDate: Date(), time: addVModal.selectedTime, statusString: "pending" , title: addVModal.activityString, selectedDays: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: addVModal.color.toHex() ?? "#FFFFFF", category: addVModal.allSeletedCategories, notes: addVModal.notes)
+        RoutineDataModel(id: UUID(), startDate: Date(), time: addVModal.selectedTime, statusString: "pending" , title: cleanUpSpacing(from: addVModal.activityString), selectedDays: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: addVModal.color.toHex() ?? "#FFFFFF", category: addVModal.allSeletedCategories, notes: cleanUpSpacing(from: addVModal.notes))
         
         let newActivityTask = ActivityTaskModel(
             id: newRoutine.id,
-            name: addVModal.activityString,
+            name: cleanUpSpacing(from: addVModal.activityString),
             colorHex: addVModal.color.toHex() ?? "#FFFFFF",
             startTime: addVModal.selectedTime, // Current date
             complationTime: nil,
             daysOfWeek: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","),
             taskType: .routine,
-            notes: addVModal.notes,
+            notes: cleanUpSpacing(from: addVModal.notes),
             category: addVModal.allSeletedCategories
         )
         newActivityTask.routine = newRoutine
@@ -385,7 +385,7 @@ struct TodayTasksView: View {
         
         guard !addVModal.activityString.isEmpty else { return }
         mainVModel.incrementNumberOfActivity()
-        let newActivity = ActivityTaskModel(id:  UUID(), name: addVModal.activityString, colorHex: addVModal.color.toHex() ?? "#FFFFFF", startTime:Date(), complationTime: Date(), taskType: .today,notes: addVModal.notes,isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
+        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startTime:Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         if mainVModel.dayStatus == nil {
             createNewCurrentDay(with: .complete)
         } else {
@@ -457,35 +457,38 @@ struct TodayTasksView: View {
     
     // MARK: - Edit Today Activity
     func editTodayActivity() {
-        addVModal.redoActivity?.text = addVModal.activityString
+        addVModal.redoActivity?.text = cleanUpSpacing(from: addVModal.activityString)
         addVModal.redoActivity?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
         addVModal.redoActivity?.complationTime = Date()
         addVModal.redoActivity?.startTime = addVModal.selectedTime
         addVModal.redoActivity?.category?.removeAll()
         addVModal.redoActivity?.category = addVModal.allSeletedCategories
-        addVModal.redoActivity?.notes = addVModal.notes
+        addVModal.redoActivity?.notes = cleanUpSpacing(from: addVModal.notes)
         
         if let activity = addVModal.redoActivity {
             if activity.taskType == .routine {
                 activity.daysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-                activity.routine?.text = addVModal.activityString
+                activity.routine?.text = cleanUpSpacing(from: addVModal.activityString)
                 activity.routine?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
                 activity.routine?.time = addVModal.selectedTime
                 activity.routine?.category?.removeAll()
                 activity.routine?.category = addVModal.allSeletedCategories
-                activity.routine?.notes = addVModal.notes
+                activity.routine?.notes = cleanUpSpacing(from: addVModal.notes)
             } else if activity.taskType == .reminder {
-                activity.reminder?.text = addVModal.activityString
+                activity.reminder?.text = cleanUpSpacing(from: addVModal.activityString)
                 activity.reminder?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
                 activity.startTime = addVModal.selectedDate
                 activity.reminder?.startDate = addVModal.selectedDate
                 activity.reminder?.time = addVModal.selectedTime
                 activity.reminder?.category?.removeAll()
                 activity.reminder?.category = addVModal.allSeletedCategories
-                activity.reminder?.notes = addVModal.notes
+                activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes)
             }
             let firstIndex = mainVModel.routineAndReminder?.firstIndex { $0.id == activity.id }
-            mainVModel.routineAndReminder?[firstIndex ?? 0] = activity
+            if let firstIndex = firstIndex {
+                mainVModel.routineAndReminder?[firstIndex] = activity
+            }
+            
         }
         
         saveContext(modelContext: modelContext)
