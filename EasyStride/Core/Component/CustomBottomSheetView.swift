@@ -21,13 +21,12 @@ struct CustomBottomSheet<Content: View>: View {
         ZStack(alignment: .top) {
             if isPresented {
                 // ✅ Bottom Sheet
-                VStack {
+                VStack{
                     // **Drag Indicator**
                     Capsule()
                         .fill(Color.gray.opacity(0.6))
                         .frame(width: 50, height: 5)
                         .padding(.top, 10)
-                        .padding(.bottom)
 
                     // **Sheet Content**
                     content
