@@ -7,79 +7,39 @@
 
 import SwiftUI
 import SwiftData
-
 struct HistoryView: View {
-    
-    
-    @State private var historyVModel = HistoryViewModel() // ViewModel for managing home view state
-    @Environment(\.modelContext) private var modelContext // Access to SwiftData context
-    @Query private var easyStrides: [EasyStride]
-    @Query(filter: ActivityTaskModel.currentPredicate()) private var currentActivities: [ActivityTaskModel]
+    @State private var historyVModel = HistoryViewModel()
     @State private var navPage: CalendarNagivationPage = .week
     @State private var showTaskViewSheet = false
+    
     var body: some View {
         ZStack {
-            BackgroundColor()
-            VStack {
+            VStack(spacing: AppConstants.Spacing.medium) {
                 CalendarNavePageView(navPage: $navPage)
+                    
                 if navPage == .week {
-                    InfiniteWeeklyView(selectedDay: $historyVModel.selectedDay, weekStart: $historyVModel.weekStart, currentWeekOffset: $historyVModel.currentWeekOffset)
-                        .transition(.scale(scale: 0.1, anchor: .center).combined(with: .opacity))
+                    InfiniteWeeklyView(
+                        weekStart: $historyVModel.weekStart,
+                        selectedDay: $historyVModel.selectedDay
+                    )
+                    .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 } else {
-                    VStack {
-                        HStack {
-                            HeaderTitleView(title: historyVModel.headerTitle(navPage: navPage), bold: true)
-                            
-                            Spacer()
-                            
-                            
-                            if historyVModel.currentMonthOffset != 0 {
-                                
-                                Button {
-                                    withAnimation {
-                                        historyVModel.currentMonthOffset = 0
-                                        historyVModel.currentWeekOffset = 0
-                                    }
-                                    
-                                } label: {
-                                    HStack {
-                                        Text("Curent")
-                                            .foregroundStyle(.black)
-                                        Image(systemName: "arrow.right.and.line.vertical.and.arrow.left")
-                                        
-                                            .padding( 5)
-                                            .background(Capsule().fill(Color.black))
-                                    }
-                                    .padding(5)
-                                    .background(Capsule())
-                                }.background(.green)
-                                    .transition(.move(edge: .trailing).combined(with: .opacity))
-                                    .clipShape(Capsule())
-                            }
-                            
-                        }
-                        .padding(.horizontal)
-                        HStack(spacing: 8) {
-                            ForEach(0..<7, id: \.self) { index in
-                                ScalableTextView(bold: false, text: dayName(index: index), baseFontSize: 16, sizeMultiplier: 1.0, maxFontSize: 20)
-                                    .frame(maxWidth: .infinity, maxHeight: 20)
-                                    .foregroundColor(isWeekendDay(index: index) ? .red : .white)
-                            }
-                        }
-                        .padding([.horizontal, .bottom])
-                        InfiniteMonthlyView(weekStart: $historyVModel.weekStart, currentMonthOffset: $historyVModel.currentMonthOffset)
+                    VStack(spacing: AppConstants.Spacing.small) {
+                        headerView()
+                        dayHeaderView()
+                        InfiniteMonthlyView(
+                            weekStart: $historyVModel.weekStart,
+                            currentMonthOffset: $historyVModel.currentMonthOffset
+                        )
                     }
-                    .transition(.scale(scale: 1, anchor: .center).combined(with: .opacity))
+                    .transition(.opacity.combined(with: .scale(scale: 1)))
                 }
-                
             }
-             
         }
         .overlay(
             CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
                 .padding(),
             alignment: .bottomTrailing
-            
         )
         .animation(.easeInOut, value: historyVModel.isWeeklyView)
         .toolbar(.hidden)
@@ -87,424 +47,165 @@ struct HistoryView: View {
             TodayTasksView(passingEditActivity: nil)
         }
     }
-    func isWeekendDay(index: Int) -> Bool {
-        if historyVModel.weekStart == .sunday {
-            return index == 0 || index == 6
-        } else {
-            return index == 5 || index == 6
+    
+    @ViewBuilder
+    private func headerView() -> some View {
+        HStack {
+            HeaderTitleView(title: historyVModel.headerTitle(navPage: navPage), bold: true)
+            Spacer()
+            
+            if historyVModel.currentMonthOffset != 0 {
+                Button(action: resetOffsets) {
+                    HStack(spacing: AppConstants.Spacing.small) {
+                        if historyVModel.currentMonthOffset < 0 {
+                            MidStringView(title: "Back")
+                                .padding(.leading)
+                            HeaderIconView(iconName: "arrow.uturn.right.circle.fill", color: .black)
+                        } else {
+                            HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: .black)
+                            MidStringView(title: "Back")
+                                .padding(.trailing)
+                        }
+                    }
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 4)
+                    .background(Color.green)
+                    .clipShape(Capsule())
+                }
+                .transition(.move(edge: .trailing).combined(with: .opacity))
+                .animation(.easeInOut, value: historyVModel.currentMonthOffset)
+            }
         }
-    }
-    func dayName(index: Int) -> String {
-        let formatter = DateFormatter()
-        var weekdaySymbols = formatter.shortStandaloneWeekdaySymbols!
-        
-        if historyVModel.weekStart == .monday {
-            let sunday = weekdaySymbols.removeFirst()
-            weekdaySymbols.append(sunday)
-        }
-        
-        return weekdaySymbols[index]
+        .padding(.horizontal)
     }
     
+    @ViewBuilder
+    private func dayHeaderView() -> some View {
+        HStack(spacing: 8) {
+            ForEach(0..<7, id: \.self) { index in
+                ScalableTextView(
+                    bold: false,
+                    text: historyVModel.dayName(index: index),
+                    baseFontSize: 16,
+                    sizeMultiplier: 1.0,
+                    maxFontSize: 20
+                )
+                .frame(maxWidth: .infinity, maxHeight: 20)
+                .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : .black)
+            }
+        }
+        .padding([.horizontal])
+    }
+    
+    private func resetOffsets() {
+        withAnimation {
+            triggerVibration(for: .impactOccurred)
+            historyVModel.resetOffsets()
+        }
+    }
 }
 // MARK: - InfiniteWeeklyView
-
 struct InfiniteWeeklyView: View {
-    @Environment(\.modelContext) private var modelContext // Access to SwiftData context
-    @Binding var selectedDay: EasyStride?
     @Binding var weekStart: WeekStart
-    @Binding var currentWeekOffset: Int
+    @Binding var selectedDay: EasyStride?
     @Query var days: [EasyStride]
-    @Query var reminder: [ReminderDataModel]
-    @State private var displayRemider = false
-    @State private var displayRepeated = false
+
     @State private var currentDaySetIndex: Int = 0
-    @State private var timer: Timer? = nil
-    @State private var isPaused: Bool = false // Track if the auto-scrolling is paused
-    @Query private var currentActivities: [ActivityTaskModel]
-    private let gridItem = Array(repeating: GridItem(.flexible()), count: 4) // Define grid layout
-    
-    private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1) // For non-emoji activities
-    @State private var dismissCreateReminder: Bool = false // Track if the auto-scrolling is paused
-    @State private var randomColor = Color.clear
-    var filterMatchingReminders: [ReminderDataModel] {
-        guard let selectedDay = selectedDay else {return []}
-        let calendar = Calendar.current
-        
-        return reminder.filter { reminder in
-            // Match dates
-            calendar.isDate(reminder.startDate, inSameDayAs: selectedDay.date)
-        }
+    @State private var autoScrollManager = AutoScrollManager()
+    @State private var cachedDaySets: [[EasyStride]] = []
+
+    init(weekStart: Binding<WeekStart>, selectedDay: Binding<EasyStride?>) {
+        self._weekStart = weekStart
+        self._selectedDay = selectedDay
     }
+
     var body: some View {
         GeometryReader { geometry in
-            
             VStack {
-                // Dynamic TabView, centered initially, moves to top when ScrollView appears
                 TabView(selection: $currentDaySetIndex) {
-                    ForEach(0..<daySets().count, id: \.self) { index in
-                        WeekView(selectedDay: $selectedDay, days: daySets()[index], onDayTapped: runAutoScrolling)
+                    ForEach(cachedDaySets.indices, id: \.self) { index in
+                        WeekView(selectedDay: $selectedDay, days: cachedDaySets[index], onDayTapped: autoScrollManager.pause)
                             .tag(index)
                     }
                 }
                 .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-                .frame(height: geometry.size.height * 0.26) // Dynamic height for the TabView (20% of the screen)
-                .offset(y: selectedDay == nil  ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0) // Center it first, move it to top
-                .animation(.easeInOut, value: selectedDay) // Smooth animation to move the TabView
-                
-                // Conditionally show the ScrollView only when there is a selected day with activities
-                if let selectedDay = selectedDay {
-                    ScrollView(.vertical, showsIndicators: false) {
-                        if filterMatchingReminders.count > 0 {
-                            ScalableTextView(bold: true, text: "\(selectedDay.date.formatMonthDay()) Reminders", baseFontSize: 20, sizeMultiplier: 1.5, maxFontSize: 25)
-                                .foregroundStyle(Color.purple)
-                            
-                        }
-                        LazyVGrid(columns: textGridItem){
-                            ForEach(filterMatchingReminders){ reminder in
-                                //                                if !reminder.isEmoji {
-                                //                                    HStack(spacing: 20) {
-                                //                                        RoundedRectangle(cornerRadius: 10)
-                                //                                            .fill(.purple)
-                                //                                            .frame(width: 10)
-                                //                                            .overlay {
-                                //                                                RoundedRectangle(cornerRadius: 10)
-                                //                                                    .stroke(Color.white, lineWidth: 2)
-                                //                                            }
-                                //                                        VStack(alignment: .leading) {
-                                //                                            MainTextView(title: reminder.text,color: Color.white)
-                                //                                                .lineLimit(2)
-                                //                                                .strikethrough(reminder.status == .complete ? true : false)
-                                //                                            SubTextView(title: getMonthAndYear(from: reminder.startDate),color: Color.white)
-                                //                                            SubTextView(title: getTime(from: reminder.time ?? Date()),color: Color.white)
-                                //                                        }
-                                //                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                //                                        CheckBoxIconView(iconName:  reminder.status)
-                                //                                            .colorMultiply(reminder.status == .complete ? Color.green : Color.white)
-                                //                                                .onTapGesture {
-                                //                                                    withAnimation {
-                                //                                                        complate(reminder)
-                                //                                                    }
-                                //                                                }
-                                //                                    }
-                                //                                    .padding(10)
-                                //                                    .background(.regularMaterial)
-                                //                                    .cornerRadius(10)
-                                //                                }
-                                
-                            }
-                        }
-                        .padding(.horizontal)
-                        //                        LazyVGrid(columns: gridItem, alignment: .leading) {
-                        //                            ForEach(filterMatchingReminders){ reminder in
-                        //                                if reminder.isEmoji {
-                        //                                    AddActivityCellView(activity: reminder.text, activeDelete: false, smallImage: false, clear: true)
-                        //                                }
-                        //
-                        //                            }
-                        //                        }
-                        //                        .padding([.horizontal])
-                        VStack(spacing: 20) {
-                            ScalableTextView(bold: true, text: "\(selectedDay.date.formatMonthDay()) \(filterMatchingReminders.count > 0 ? "Activities" : "")", baseFontSize: 20, sizeMultiplier: 1.5, maxFontSize: 25)
-                            WeeklyListItem(days: days, secleted: selectedDay)
-                        }
+                .frame(height: geometry.size.height * 0.26)
+                .offset(y: selectedDay == nil ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0)
+                .animation(.easeInOut, value: selectedDay)
+
+                if selectedDay != nil {
+                    WeeklyViewActivitySheet(selectedDay: $selectedDay) {
+                        autoScrollManager.toggle()
                     }
-                    .frame(maxHeight: .infinity)
-                    .transition(.scale)
                 }
             }
-            .frame(maxHeight: .infinity, alignment: .top) // Push everything to the top
+            .frame(maxHeight: .infinity, alignment: .top)
             .onAppear {
-                startAutoScroll() // Start auto-scrolling when the view appears
+                cachedDaySets = generateDaySets()
+                autoScrollManager.start { updateDaySetIndex() }
             }
             .onDisappear {
-                stopAutoScroll() // Stop auto-scrolling when the view disappears
+                autoScrollManager.stop()
             }
-            .onChange(of: days) { newV, oldV in
-                print("newV \(newV)")
-                print("oldV \(oldV)")
-            }
-            
-        }
-        //        .sheet(isPresented: $displayRemider) {
-        ////            CreateReminderView(dismiss: $dismissCreateReminder)
-        //        }
-        //        .overlay(
-        //            CreateAllActivitiesView(displayRemider: $displayRemider)
-        //                .padding(),
-        //            alignment: .bottomTrailing
-        //
-        //        )
-    }
-    
-    func complate(_ reminder: ReminderDataModel) {
-        if reminder.status == .complete {
-            let newItem = reminder
-            newItem.status = .pending
-        } else {
-            let newItem = reminder
-            newItem.status = .complete
-        }
-        saveContext()
-    }
-    // Save the context after any changes
-    private func saveContext() {
-        do {
-            try modelContext.save()
-            print("Context saved successfully!")
-        } catch {
-            print("Failed to save context: \(error.localizedDescription)")
         }
     }
-    
-    // Split the week into sets of 3 days
-    func daySets() -> [[EasyStride]] {
+
+    /// Caches weekly day sets to prevent recomputation on every render
+    private func generateDaySets() -> [[EasyStride]] {
         let currentWeek = getCurrentWeekDays()
-        var dayChunks: [[EasyStride]] = []
-        var chunk: [EasyStride] = []
-        
-        for (index, day) in currentWeek.enumerated() {
-            chunk.append(day)
-            if chunk.count == 3 || index == currentWeek.count - 1 {
-                dayChunks.append(chunk)
-                chunk = []
-            }
+        return stride(from: 0, to: currentWeek.count, by: 3).map {
+            Array(currentWeek[$0..<min($0 + 3, currentWeek.count)])
         }
-        return dayChunks
     }
-    
-    // Get the days for the current week
-    func getCurrentWeekDays() -> [EasyStride] {
+
+    /// Retrieves the current week’s days, ensuring only necessary date lookups occur
+    private func getCurrentWeekDays() -> [EasyStride] {
         let startOfWeek = getStartOfWeek()
-        return (0..<7).map { offset in
-            let date = Calendar.current.date(byAdding: .day, value: offset, to: startOfWeek)!
-            if let savedDay = days.first(where: { $0.date.formatMonthDayYear() == date.formatMonthDayYear() }) {
-                return savedDay
-            }
-            return EasyStride(date: date, dayOfMonth: Calendar.current.component(.day, from: date), status: Status.none, dateMarked: date)
+        let weekDays = (0..<7).compactMap { offset -> EasyStride? in
+        let date = Calendar.current.date(byAdding: .day, value: offset, to: startOfWeek)!
+            return days.first { $0.date.formatMonthDayYear() == date.formatMonthDayYear() } ??
+            EasyStride(date: date, dayOfMonth: Calendar.current.component(.day, from: date), status: Status.none, dateMarked: date)
         }
+        return weekDays
     }
-    
-    // Get the start of the current week
-    func getStartOfWeek() -> Date {
-        let calendar = Calendar.current
-        if weekStart == .sunday {
-            return calendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
-        } else {
-            var modifiedCalendar = calendar
-            modifiedCalendar.firstWeekday = 2
-            return modifiedCalendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
+
+    /// Returns the start of the current week based on user settings
+    private func getStartOfWeek() -> Date {
+        var calendar = Calendar.current
+        calendar.firstWeekday = (weekStart == .sunday) ? 1 : 2
+        return calendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
+    }
+
+    /// Updates the `currentDaySetIndex` safely
+    private func updateDaySetIndex() {
+        withAnimation {
+            currentDaySetIndex = (currentDaySetIndex + 1) % cachedDaySets.count
         }
-    }
-    
-    // Automatically scroll through the day sets
-    func startAutoScroll() {
-        timer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
-            withAnimation {
-                if currentDaySetIndex < daySets().count - 1 {
-                    currentDaySetIndex += 1
-                } else {
-                    currentDaySetIndex = 0 // Reset to the first set after the last one
-                }
-            }
-        }
-        isPaused = false // Reset pause state when auto-scrolling starts
-    }
-    
-    // Stop the auto-scrolling timer
-    func stopAutoScroll() {
-        timer?.invalidate()
-        timer = nil
-    }
-    
-    // Pause auto-scrolling when a day is tapped
-    func pauseAutoScroll() {
-        stopAutoScroll()
-        isPaused = true
-    }
-    
-    func runAutoScrolling() {
-        if isPaused {
-            resumeAutoScroll()
-        } else {
-            pauseAutoScroll()
-        }
-    }
-    
-    // Resume auto-scrolling when the button is tapped
-    func resumeAutoScroll() {
-        startAutoScroll()
     }
 }
 
 
-// MARK: - InfiniteWeeklyView
-//struct InfiniteWeeklyView: View {
-//    @Binding var selectedDay: EasyStride?
-//    @Binding var weekStart: WeekStart
-//    @Binding var currentWeekOffset: Int
-//    @State private var weeks: [Int] = Array(-5...5) // Optimized smaller range of weeks
-//    let days: [EasyStride]
-//    var body: some View {
-//        TabView(selection: $currentWeekOffset) {
-//            ForEach(weeks, id: \.self) { offset in
-//                WeekView(weekOffset: offset, selectedDay: $selectedDay, weekStart: $weekStart, days: days)
-//                    .tag(offset)
-////                    .onAppear {
-////                        // Append more weeks dynamically when reaching the last week
-////                        if offset == weeks.last {
-////                            addMoreWeeks(at: .end)
-////                        }
-////                        // Prepend weeks if reaching the first week
-////                        if offset == weeks.first {
-////                            addMoreWeeks(at: .start)
-////                        }
-////                    }
-//            }
-//        }
-//        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-//        .padding(.horizontal)
-//        .onAppear {
-//            currentWeekOffset = 0 // Ensure we start on the current week
-//        }
-//    }
-//
-//    enum ScrollPosition {
-//        case start
-//        case end
-//    }
-//
-//    private func addMoreWeeks(at position: ScrollPosition) {
-//        let batchSize = 5 // Smaller batch size to reduce memory usage
-//        switch position {
-//        case .start:
-//            let firstWeek = weeks.first ?? 0
-//            weeks.insert(contentsOf: Array(firstWeek - batchSize..<firstWeek), at: 0)
-//        case .end:
-//            let lastWeek = weeks.last ?? 0
-//            weeks.append(contentsOf: Array(lastWeek + 1...lastWeek + batchSize))
-//        }
-//    }
-//}
 
 // MARK: - InfiniteMonthlyView
 struct InfiniteMonthlyView: View {
-    //    @Binding var selectedDay: EasyStride?
     @Binding var weekStart: WeekStart
     @Binding var currentMonthOffset: Int
-    @State private var months: [Int] = Array(-5...5) // Optimized smaller range of months
-    @Query var days: [EasyStride]
-    @Query var reminder: [ReminderDataModel]
-    @Query private var routines: [RoutineDataModel]
-    @State private var displayRemider = false
-    @State private var displayRepeated = false
-    @State private var dismissCreateReminder = false
-    @Environment(\.modelContext) private var modelContext: ModelContext
-    @Query private var currentActivities: [ActivityTaskModel]
+    @State private var monthManager = MonthManager()
+
     var body: some View {
         TabView(selection: $currentMonthOffset) {
-            ForEach(months, id: \.self) { offset in
-                MonthView(monthOffset: offset, weekStart: $weekStart, days: days, reminder: reminder, routines: routines)
+            ForEach(monthManager.months, id: \.self) { offset in
+                MonthView(monthOffset: offset, weekStart: $weekStart)
                     .onAppear {
-                        // Append more months dynamically when reaching the last month
-                        if offset == months.last {
-                            addMoreMonths(at: .end)
-                        }
-                        // Prepend months if reaching the first month
-                        if offset == months.first {
-                            addMoreMonths(at: .start)
-                        }
+                        monthManager.handleMonthAppearance(offset: offset)
                     }
             }
         }
-        //        .overlay(
-        //            CreateAllActivitiesView(displayRemider: $displayRemider)
-        //                .padding(),
-        //            alignment: .bottomTrailing
-        //
-        //        )
-        //        .sheet(isPresented: $displayRepeated) {
-        //            RepeatedActivityView()
-        //        }
-        //        .sheet(isPresented: $displayRemider) {
-        //            CreateReminderView(dismiss: $dismissCreateReminder)
-        //        }
         .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-        
-    }
-    
-    enum ScrollPosition {
-        case start
-        case end
-    }
-    
-    private func addMoreMonths(at position: ScrollPosition) {
-        let batchSize = 5 // Smaller batch size to reduce memory usage
-        switch position {
-        case .start:
-            let firstMonth = months.first ?? 0
-            months.insert(contentsOf: Array(firstMonth - batchSize..<firstMonth), at: 0)
-        case .end:
-            let lastMonth = months.last ?? 0
-            months.append(contentsOf: Array(lastMonth + 1...lastMonth + batchSize))
-        }
     }
 }
 
-// MARK: - WeekView
-//struct WeekView: View {
-//    let weekOffset: Int
-//    @Binding var selectedDay: EasyStride?
-//    @Binding var weekStart: WeekStart
-//    let days: [EasyStride]
-//
-//    var daysInWeek: [EasyStride] {
-//        let startOfWeek = getStartOfWeek(weekOffset: weekOffset)
-//
-//        return (0..<7).map { offset in
-//            let date = Calendar.current.date(byAdding: .day, value: offset, to: startOfWeek)!
-//            if let saveDay = days.first(where: {$0.date.formatMonthDayYear() == date.formatMonthDayYear()}){
-//                return saveDay
-//            }
-//            return EasyStride(date: date, dayOfMonth: Calendar.current.component(.day, from: date), status: Status.none, dateMarked: date)
-//        }
-//    }
-//
-//    var body: some View {
-//        VStack() {
-//            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7)) {
-//                ForEach(daysInWeek, id:\.self) { dayModel in
-//                    WeekDayView(day: dayModel)
-//                }
-//            }
-//        }
-//    }
-//
-//    func determineDayBackground(dayModel: EasyStride) -> Color {
-//        if Calendar.current.isDate(dayModel.date, inSameDayAs: selectedDay?.date ?? Date()) {
-//            return Color.blue.opacity(0.7) // Highlight selected day
-//        } else if dayModel.isToday {
-//            return Color.green.opacity(0.7) // Highlight current day
-//        } else {
-//            return Color.clear // Default
-//        }
-//    }
-//
-//    func getStartOfWeek(weekOffset: Int) -> Date {
-//        let calendar = Calendar.current
-//        var startOfCurrentWeek: Date?
-//
-//        if weekStart == .sunday {
-//            startOfCurrentWeek = calendar.dateInterval(of: .weekOfYear, for: Date())?.start
-//        } else {
-//            var modifiedCalendar = calendar
-//            modifiedCalendar.firstWeekday = 2
-//            startOfCurrentWeek = modifiedCalendar.dateInterval(of: .weekOfYear, for: Date())?.start
-//        }
-//
-//        return calendar.date(byAdding: .weekOfYear, value: weekOffset, to: startOfCurrentWeek ?? Date()) ?? Date()
-//    }
-//}
+
 // MARK: - WeekView
 struct WeekView: View {
     @Binding var selectedDay: EasyStride?
@@ -514,72 +215,95 @@ struct WeekView: View {
     var body: some View {
         HStack(spacing: 16) {
             ForEach(days, id: \.self) { dayModel in
-                WeekDayView(day: dayModel) {
-                    withAnimation {
-                        if selectedDay != dayModel {
-                            selectedDay = dayModel
-                        } else {
-                            selectedDay = nil
-                            onDayTapped()
-                        }
-                        
-//                        if !dayModel.activities.isEmpty {
-//                            onDayTapped()
-//                        }
-                    }
+                WeekDayView(day: dayModel, selectedDay: $selectedDay) {
+                    selectDay(dayModel)
                 }
             }
         }
+        .padding(.horizontal)
+    }
+    
+    /// Handles selection logic with optimized animations
+    private func selectDay(_ day: EasyStride) {
+        guard selectedDay != day else { return } // Prevents unnecessary updates
+        triggerVibration(for: .impactOccurred)
+        selectedDay = day
+        onDayTapped()
     }
 }
 
+
+// MARK: - MonthView
 struct MonthView: View {
-    
-    @Environment(\.modelContext) private var modelContext
     let monthOffset: Int
-    @State private var selectedDay: EasyStride?
     @Binding var weekStart: WeekStart
-    let days: [EasyStride]
-    @Query private var  currentActivities: [ActivityTaskModel]
-    let reminder: [ReminderDataModel]
-    let routines: [RoutineDataModel]
-    @State var vModel = AddActivityModelView()
-    private let gridItem = Array(repeating: GridItem(.flexible()), count: 4) // Define grid layout
-    private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1) // For non-emoji activities
-    @State private var randomColor = Color.clear
-    @State private var historyVModel = HistoryViewModel()
-    @State private var showBottomSheet = false
-    var filterMatchingReminders: [ReminderDataModel] {
-        guard let selectedDay = selectedDay else {return []}
-        let calendar = Calendar.current
-        
-        return reminder.filter { reminder in
-            // Match dates
-            calendar.isDate(reminder.startDate, inSameDayAs: selectedDay.date)
-        }
+    @State private var selectedDay: EasyStride?
+    
+    // Live query that returns the saved day models (if any) for the given month.
+    @Query private var days: [EasyStride]
+    @State private var showSheet = true
+    // MARK: - Initializer
+    init(monthOffset: Int, weekStart: Binding<WeekStart>) {
+        self.monthOffset = monthOffset
+        self._weekStart = weekStart
+        // Query to fetch saved EasyStride objects for the month.
+        self._days = Query(filter: EasyStride.filterList(monthOffset: monthOffset))
     }
     
+    // MARK: - Static Helpers
+    /// A static DateFormatter to avoid recreating one every time.
+    private static let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter
+    }()
     
+    // MARK: - Computed Properties
+    /// Returns an array of EasyStride objects representing every day in the month,
+    /// including placeholder days for the first week padding.
     var daysInMonth: [EasyStride] {
         let calendar = Calendar.current
-        let startOfMonth = calendar.date(byAdding: .month, value: monthOffset, to: startOfCurrentMonth())!
+        
+        // Safely calculate the start of the month based on the offset.
+        guard let startOfMonth = calendar.date(byAdding: .month, value: monthOffset, to: startOfCurrentMonth()) else {
+            return []
+        }
+        
+        // Use the static date formatter to normalize dates.
+        let formatter = MonthView.dateFormatter
+        
+        // Create a dictionary that maps a normalized date string to its saved EasyStride
+        let savedDaysDict = Dictionary(uniqueKeysWithValues: days.compactMap { day in
+            let key = formatter.string(from: day.date)
+            return (key, day)
+        })
+        
         var monthDays: [EasyStride] = []
         
-        // Get the range of days in the current month
-        let range = calendar.range(of: .day, in: .month, for: startOfMonth)!
-        let firstDayOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: startOfMonth))!
+        // Get the range (1...N) of days in the current month.
+        guard let range = calendar.range(of: .day, in: .month, for: startOfMonth) else {
+            return monthDays
+        }
         
-        // Determine how many empty days to prepend based on the first weekday of the month
+        // Calculate the first day of the month (year-month-day only, no time).
+        guard let firstDayOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: startOfMonth)) else {
+            return monthDays
+        }
+        
+        // Calculate the number of placeholder days before the first day of the month.
         let startOfWeekday = startOfWeekDayForMonth(from: firstDayOfMonth)
-        
         for _ in 0..<startOfWeekday {
+            // Append a dummy EasyStride object with nil dayOfMonth to represent empty cells.
             monthDays.append(EasyStride(date: Date(), dayOfMonth: nil, status: nil, dateMarked: nil))
         }
         
-        // Append the actual days of the current month
+        // For each day in the current month range, use a saved EasyStride if available,
+        // otherwise create a default one.
         for day in range {
-            let date = calendar.date(byAdding: .day, value: day - 1, to: firstDayOfMonth)!
-            if let savedDay = days.first(where: { $0.date.isSameMonthAndYear(as: date) && $0.date.isSameDay(as: date) }) {
+            guard let date = calendar.date(byAdding: .day, value: day - 1, to: firstDayOfMonth) else { continue }
+            let key = formatter.string(from: date)
+            if let savedDay = savedDaysDict[key] {
                 monthDays.append(savedDay)
             } else {
                 monthDays.append(EasyStride(date: date, dayOfMonth: day, status: Status.none, dateMarked: date))
@@ -587,266 +311,78 @@ struct MonthView: View {
         }
         return monthDays
     }
-
+    
+    // MARK: - Body
     var body: some View {
-        VStack {
-            // Month grid display
+        VStack() {
+            // Display the month grid with 7 columns (one for each day of the week).
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
                 ForEach(daysInMonth, id: \.self) { dayModel in
                     MonthlyDayView(day: dayModel, selectedDay: $selectedDay)
                 }
             }
             .padding(.horizontal)
-            ZStack {
-                if (filterList.isEmpty && filterMatchingReminders.isEmpty ){
-                    Spacer()
-                    ContentUnavailableView(" No activities", systemImage: "tray.and.arrow.down.fill", description: Text(""))
-                } else {
-                    ScrollView(.vertical, showsIndicators: false) {
-                        VStack(spacing: 25) {
-                            if selectedDay != nil{
-                                if !filterMatchingReminders.isEmpty {
-                                    VStack {
-                                        SubHeaderTitleView(title: "\(selectedDay!.date.formatMonthDay())  Reminders")
-                                            .padding()
-                                            .frame(maxWidth: .infinity)
-                                            .background(.thinMaterial)
-                                            .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
-                                            .overlay(
-                                                // Inner shadow effect
-                                                RoundedRectangle(cornerRadius: 0)
-                                                    .stroke(Color.clear, lineWidth: 4)
-                                                    .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
-                                                    .clipShape(RoundedRectangle(cornerRadius: 0))
-                                                    .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
-                                            )
-                                        LazyVGrid(columns: textGridItem) {
-                                            ForEach(filterMatchingReminders){ reminder in
-                                                //                                                if !reminder.isEmoji {
-                                                //                                                    HStack(spacing: 20) {
-                                                //                                                        RoundedRectangle(cornerRadius: 10)
-                                                //                                                            .fill(.purple)
-                                                //                                                            .frame(width: 10)
-                                                //                                                            .overlay {
-                                                //                                                                RoundedRectangle(cornerRadius: 10)
-                                                //                                                                    .stroke(Color.white, lineWidth: 2)
-                                                //                                                            }
-                                                //                                                        VStack(alignment: .leading) {
-                                                //                                                            MainTextView(title: reminder.text,color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                                                //                                                                .lineLimit(2)
-                                                //                                                                .strikethrough(reminder.status == .complete ? true : false)
-                                                //                                                            SubTextView(title: getMonthAndYear(from: reminder.startDate),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                                                //                                                            SubTextView(title: getTime(from: reminder.time ?? Date()),color: getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray))
-                                                //                                                        }
-                                                //                                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                                //                                                        CheckBoxIconView(iconName:  reminder.status)
-                                                //                                                                .colorMultiply(reminder.status == .complete ? getTextColor(for: Color(hex: reminder.colorHex) ?? Color.gray) : Color.gray)
-                                                //                                                                .onTapGesture {
-                                                //                                                                    withAnimation {
-                                                //                                                                        complate(reminder)
-                                                //                                                                    }
-                                                //                                                                }
-                                                //                                                    }
-                                                //                                                    .padding(12)
-                                                //                                                    .background(Color(hex: reminder.colorHex) ?? randomColor)
-                                                //                                                    .cornerRadius(10)
-                                                //                                                    .onAppear {
-                                                //                                                        randomColor = Color.random
-                                                //                                                    }
-                                                //                                                }
-                                                
-                                            }
-                                        }
-                                        .padding(.horizontal)
-                                        .padding(.vertical, 10)
-                                        .frame(maxWidth: .infinity)
-                                        //                                        LazyVGrid(columns: gridItem, alignment: .leading) {
-                                        //                                            ForEach(filterMatchingReminders){ reminder in
-                                        //                                                if reminder.isEmoji {
-                                        //                                                    AddActivityCellView(activity: reminder.activities, activeDelete: false, smallImage: true, clear: false)
-                                        //                                                }
-                                        //
-                                        //                                            }
-                                        //                                        }
-                                        //                                        .padding([.horizontal])
-                                        //                                        .frame(maxWidth: .infinity)
-                                    }
-                                    .padding(.bottom)
-                                }
-//                                if !(selectedDay?.activities.isEmpty)! {
-//                                    VStack {
-//                                        SubHeaderTitleView(title:(selectedDay?.date.monthDayString())!)
-//                                        //                                        Text((selectedDay?.date.monthDayString())!)
-//                                            .padding()
-//                                            .frame(maxWidth: .infinity)
-//                                            .background(.thinMaterial)
-//                                            .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
-//                                            .overlay(
-//                                                // Inner shadow effect
-//                                                RoundedRectangle(cornerRadius: 0)
-//                                                    .stroke(Color.clear, lineWidth: 4)
-//                                                    .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
-//                                                    .clipShape(RoundedRectangle(cornerRadius: 0))
-//                                                    .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
-//                                            )
-//                                        LazyVGrid(columns: textGridItem) {
-//                                            ForEach(selectedDay!.activities){ activity in
-//                                                MainTextView(title:activity.text,color: getTextColor(for: Color(hex: activity.colorHex) ?? randomColor))
-//                                                    .frame(maxWidth: .infinity, alignment: .leading)
-//                                                    .padding()
-//                                                    .background(Color(hex: activity.colorHex) ?? randomColor)
-//                                                    .cornerRadius(10)
-//                                                    .onAppear {
-//                                                        randomColor = Color.random
-//                                                    }
-//                                                
-//                                                
-//                                            }
-//                                            .padding(.horizontal)
-//                                        }.frame(maxWidth: .infinity)
-//                                        //                                        LazyVGrid(columns: gridItem, alignment: .leading) {
-//                                        //                                            ForEach(selectedDay!.activitiesEmoji){ activity in
-//                                        //
-//                                        //                                                AddActivityCellView(activity: activity, activeDelete: false, smallImage: true, clear: false)
-//                                        //
-//                                        //                                            }
-//                                        //                                        }.padding(.horizontal)
-//                                        //                                            .frame(maxWidth: .infinity)
-//                                    }
-//                                }
-                                
-                                
-                            } else {
-                                ForEach(filterList, id: \.self) { activity in
-                                    VStack(alignment: .leading, spacing: 10) {
-                                        SubHeaderTitleView(title:activity.startTime.monthDayString())
-                                            .padding()
-                                            .frame(maxWidth: .infinity)
-                                            .background(.thinMaterial)
-                                            .shadow(color: .black.opacity(0.2), radius: 8, x: 5, y: 5)
-                                            .overlay(
-                                                // Inner shadow effect
-                                                RoundedRectangle(cornerRadius: 0)
-                                                    .stroke(Color.clear, lineWidth: 4)
-                                                    .shadow(color: .white.opacity(0.8), radius: 10, x: -5, y: -5)
-                                                    .clipShape(RoundedRectangle(cornerRadius: 0))
-                                                    .blendMode(.overlay) // Overlay blend mode helps with the shadow effect
-                                            )
-                                        VStack(spacing: 15) {
-                                            MonthlyActivityTextList(currentActivities: filterList, reminders: reminder, routines: routines, currentDay: nil, modelContext: modelContext)
-                                                .padding(.horizontal)
-                                        }
-                                    }
-                                    .padding(.bottom)
-                                }
-                            }
-                            
-                        }
-                    }
-                    
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.ultraThinMaterial)
-            .onAppear(perform: {
-                showBottomSheet = true
-            })
-            .cornerRadius(25, corners: [.topLeft, .topRight])
-            
+            .frame(maxWidth: .infinity, alignment: .top)
+            Spacer()
         }
-        
-        
-        
-    }
-    func complate(_ reminder: ReminderDataModel) {
-        if reminder.status == .complete {
-            let newItem = reminder
-            newItem.status = .pending
-        } else {
-            let newItem = reminder
-            newItem.status = .complete
-        }
-        saveContext()
-    }
-    // Save the context after any changes
-    private func saveContext() {
-        do {
-            try modelContext.save()
-            print("Context saved successfully!")
-        } catch {
-            print("Failed to save context: \(error.localizedDescription)")
-        }
+        .customBottomSheet(isPresented: $showSheet, content: {
+                        MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
+        })
+        .zIndex(999)
+    
     }
     
-    // Filter activities for the month the user is currently viewing based on the current month offset
-    private var filterList: [ActivityTaskModel] {
-        let currentDisplayedMonth = historyVModel.getStartOfMonth(monthOffset: monthOffset)
-        return currentActivities.filter { $0.startTime.isSameMonthAndYear(as: currentDisplayedMonth)}
-    }
-    
-    // Group the filtered activities by the full Date (instead of dayOfMonth)
-//    private var orderedList: [(key: Date, value: [EasyStride])] {
-//        let groupedByDate: [Date: [EasyStride]] = Dictionary(grouping: filterList, by: { $0.date })
-//        
-//        
-//        return  groupedByDate.sorted(by: { $0.key > $1.key })
-//    }
-    
-    //    // Helper function to group EasyStride objects by dayOfMonth
-    //       private func groupedByDayOfMonth() -> [(key: Int, value: [EasyStride])] {
-    //           let grouped = Dictionary(grouping: filterList) { $0.dayOfMonth ?? 0 }
-    //           return grouped.sorted { $0.key < $1.key } // Sort by dayOfMonth
-    //       }
-    // Helper function to get the start of the current month
+    // MARK: - Helper Functions
+    /// Returns the start of the current month (for the current date).
     func startOfCurrentMonth() -> Date {
         let calendar = Calendar.current
         return calendar.dateInterval(of: .month, for: Date())?.start ?? Date()
     }
     
-    // Calculate the first weekday of the month
+    /// Calculates the number of days to pad at the beginning of the month grid,
+    /// based on the first weekday of the given date.
     func startOfWeekDayForMonth(from firstDayOfMonth: Date) -> Int {
         let calendar = Calendar.current
         var weekday = calendar.component(.weekday, from: firstDayOfMonth) - 1
-        if weekStart == .monday, weekday == 0 {
-            weekday = 6
-        } else if weekStart == .monday {
-            weekday -= 1
+        if weekStart == .monday {
+            // Adjust for Monday-first calendars.
+            weekday = weekday == 0 ? 6 : weekday - 1
         }
         return weekday
     }
 }
 
+
 fileprivate struct MonthlyActivityTextList: View {
     let currentActivities: [ActivityTaskModel]
-    let reminders: [ReminderDataModel]?
-    let routines: [RoutineDataModel]?
-    let currentDay: EasyStride?
     var modelContext: ModelContext
     
     private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1)
     var body: some View {
         LazyVGrid(columns: textGridItem) {
-                ForEach(currentActivities) { activity in
-                    ActivityCellView(activity: activity, modelContext: modelContext)
-                }
+            ForEach(currentActivities) { activity in
+                ActivityCellView(activity: activity, modelContext: modelContext, showCheckbox: false)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+fileprivate struct MonthlyActivityOnly: View {
+    let currentActivities: [ActivityTaskModel]
+    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
+    
+    private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1)
+    var body: some View {
+        LazyVGrid(columns: textGridItem) {
+            ForEach(currentActivities) { activity in
+                TodayActivityItemView(activity: activity, currentDay: mainVModel.dayStatus)
+            }
             
         }
         .frame(maxWidth: .infinity)
     }
 }
-fileprivate struct BackToCurrentMonthButton:View {
-    @Bindable var hVModel: HistoryViewModel
-    var body: some View {
-        Button{
-            withAnimation {
-                hVModel.currentMonthOffset = 0
-                hVModel.currentWeekOffset = 0
-            }
-        }label: {
-            HeaderIconView(iconName: AppConstants.IconNames.currentMonth)
-        }
-    }
-}
+
 fileprivate struct HomeIcon: View {
     @Environment(\.dismiss) var dismiss
     var body: some View {
@@ -862,44 +398,8 @@ fileprivate struct HomeIcon: View {
 }
 
 
-fileprivate struct WeeklyListItem: View {
-    @State var vModel = AddActivityModelView()
-    var days: [EasyStride]
-    var secleted: EasyStride?
-    
-    private let gridItem:[GridItem] = Array(repeating: GridItem(.flexible()), count: 3)
-    
-    var body: some View {
-        LazyVGrid(columns: gridItem) {
-            // Only show activities for the selected day
-//                        ForEach(selectedDayActivities?.activitiesEmoji ?? []) { activity in
-//                            AddActivityCellView(activity: activity, activeDelete: false, smallImage: false, clear: true)
-//                        }
-        }
-    }
-    
-    // Function to filter the activities based on the selected day
-    private var selectedDayActivities: EasyStride? {
-        guard let selected = secleted else { return nil }
-        return days.first(where: { Calendar.current.isDate($0.date, inSameDayAs: selected.date) })
-    }
-}
-
-
 #Preview {
     HistoryView()
-}
-struct VerticalTextView: View {
-    let text: String
-    
-    var body: some View {
-        VStack {
-            // For each character in the string, create a Text view
-            ForEach(Array(text), id: \.self) { character in
-                Text(String(character))
-            }
-        }
-    }
 }
 
 // Custom shape that rounds specific corners
@@ -910,5 +410,366 @@ struct RoundedCorner: Shape {
     func path(in rect: CGRect) -> Path {
         let path = UIBezierPath(roundedRect: rect, byRoundingCorners: corners, cornerRadii: CGSize(width: radius, height: radius))
         return Path(path.cgPath)
+    }
+}
+// MARK: - MonthViewActivitySheet
+fileprivate struct MonthViewActivitySheet: View {
+    // MARK: Environment & Dependencies
+    @Environment(\.modelContext) private var modelContext
+    
+    // MARK: Input Parameters
+    let monthOffset: Int
+    @Binding var selectedDay: EasyStride?
+    
+    // MARK: Live Query
+    @Query private var allActivities: [ActivityTaskModel] // ✅ Keep this for live updates
+    
+    // MARK: Local State
+    @State private var displayedActivities: [ActivityTaskModel] = [] // ✅ Holds fetched activities
+    @State private var reminders: [ActivityTaskModel] = []
+    @State private var routines: [ActivityTaskModel] = []
+    @State private var activitiesWithNoTask: [ActivityTaskModel] = []
+    @State private var isLoading: Bool = true
+    
+    // MARK: Computed Properties
+    private var groupedActivities: [(key: Date, value: [ActivityTaskModel])] {
+        groupActivitiesByDay(displayedActivities) // ✅ Use displayedActivities instead of allActivities
+    }
+    
+    private var tasksCount: Int {
+        reminders.count + routines.count + activitiesWithNoTask.count
+    }
+    
+    
+    // MARK: - Body
+    var body: some View {
+        ZStack(alignment: .top) {
+            if isLoading {
+                ProgressView("Loading activities...")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                if selectedDay == nil {
+                    if groupedActivities.isEmpty {
+                            EmptyStateView(selectedDay: $selectedDay) {}
+                        
+                    } else {
+                        ScrollView(.vertical, showsIndicators: false) {
+                            LazyVStack(alignment: .leading, spacing: 0) {
+                                ForEach(groupedActivities, id: \.key) { date, activities in
+                                    ActivitySectionView(
+                                        title: date.formatDay(),
+                                        activities: activities,
+                                        type: .today,
+                                        date: nil
+                                    )
+                                }
+                            }
+                            .padding(.top)
+                        }
+                    }
+                } else {
+                    if tasksCount == 0 {
+                        EmptyStateView(selectedDay: $selectedDay) {}
+                        Spacer()
+                    } else {
+                        ScrollView(.vertical, showsIndicators: false) {
+                            LazyVStack(spacing: 0) {
+                                ActivitySectionView(
+                                    title: "Reminders",
+                                    activities: reminders,
+                                    type: .reminder,
+                                    date: selectedDay?.date
+                                )
+                                ActivitySectionView(
+                                    title: "Routines",
+                                    activities: routines,
+                                    type: .routine,
+                                    date: selectedDay?.date
+                                )
+                                ActivitySectionView(
+                                    title: "Completed Activities",
+                                    activities: activitiesWithNoTask,
+                                    type: .today,
+                                    date: selectedDay?.date
+                                )
+                            }
+                            .padding(.top)
+                        }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // MARK: - Data Fetching & Refresh
+        .onAppear { fetchAllActivities() }
+        .onChange(of: selectedDay) { _, _ in filterActivities() }
+        .onChange(of: allActivities) { _, _ in handleModelChange() } // ✅ Updates when SwiftData changes
+    }
+    
+    // MARK: - Fetch Data Function
+    @MainActor
+    private func fetchAllActivities() {
+        Task {
+            DispatchQueue.main.async { self.isLoading = true }
+            
+            let descriptor = FetchDescriptor<ActivityTaskModel>(
+                predicate: ActivityTaskModel.allComplatedActivitiesList(monthOffset: monthOffset)
+            )
+
+            do {
+                let fetchedActivities = try modelContext.fetch(descriptor)
+                await MainActor.run {
+                    self.displayedActivities = fetchedActivities // ✅ Assign fetched activities
+                    self.isLoading = false
+                    filterActivities()
+                }
+            } catch {
+                print("Error fetching activities: \(error)")
+                await MainActor.run { self.isLoading = false }
+            }
+        }
+    }
+    
+    // MARK: - Handle Changes in SwiftData
+    private func handleModelChange() {
+        DispatchQueue.main.async {
+            self.isLoading = true
+            fetchAllActivities() // ✅ **Reload when any activity changes**
+        }
+    }
+
+    // MARK: - Filtering Activities
+    private func filterActivities() {
+        guard let selectedDate = selectedDay?.date else {
+            self.reminders = []
+            self.routines = []
+            self.activitiesWithNoTask = []
+            return
+        }
+
+        let calendar = Calendar.current
+        let weekdayString = "\(calendar.component(.weekday, from: selectedDate))"
+
+        DispatchQueue.main.async {
+            self.reminders = displayedActivities.filter { activity in
+                !activity.isDeleted && activity.taskType == .reminder &&
+                calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
+            }
+            
+            self.routines = displayedActivities.filter { activity in
+                !activity.isDeleted && activity.taskType == .routine &&
+                (activity.daysOfWeek?.contains(weekdayString) == true)
+            }
+            
+            self.activitiesWithNoTask = displayedActivities.filter { activity in
+                !activity.isDeleted && activity.regular == true &&
+                calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
+            }
+        }
+    }
+    
+    // MARK: - Grouping Function
+    private func groupActivitiesByDay(_ activities: [ActivityTaskModel]) -> [(key: Date, value: [ActivityTaskModel])] {
+        let calendar = Calendar.current
+        
+        let currentMonthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
+        let date =  Calendar.current.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
+        let endOfMonth =  Calendar.current.dateInterval(of: .month, for: date)?.end ?? date
+        
+        let grouped = Dictionary(
+            grouping: activities.filter {item in  !item.isDeleted && item.isCompleteString == true &&  (item.complationTime ?? Date() >= date  && item
+                .complationTime ?? Date() <= endOfMonth) }
+        ) { calendar.startOfDay(for: $0.startTime) }
+        return grouped.sorted { $0.key > $1.key }
+    }
+}
+
+// 📌 **Reusable Section for Activity Types**
+fileprivate struct ActivitySectionView: View {
+    let title: String
+    let activities: [ActivityTaskModel]
+    let type: TaskType
+    let date: Date?
+    
+    @Environment(\.modelContext) private var modelContext // Inject ModelContext
+    
+    var body: some View {
+        if activities.isEmpty { return AnyView(EmptyView()) } // Avoid unnecessary rendering
+        
+        return AnyView(
+            HStack(alignment: .top, spacing: 15) {
+                
+                // 📍 Vertical timeline UI (circle + line)
+                VStack( spacing: 0) {
+                    SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle", color: Color(AppConstants.Colors.appMain))
+                    RoundedRectangle(cornerRadius: 20)
+                        .fill(Color(AppConstants.Colors.appMain))
+                        .frame(width: 2) // Adjusted height for better spacing
+                }
+                
+                // 📍 Activity List Content
+                VStack(alignment: .leading, spacing: 15) {
+                    SubHeaderTitleView(title: date != nil ? title : "",color: Color(AppConstants.Colors.appMain))
+                    
+                    // 🔹 Uses `LazyVStack` for better performance with large lists
+                    if type == .today {
+                        MonthlyActivityTextList(currentActivities: activities, modelContext: modelContext)
+                            .padding(.bottom)
+                            .transition(.opacity)
+                    } else {
+                        MonthlyActivityOnly(currentActivities: activities)
+                            .padding(.bottom)
+                            .transition(.opacity)
+                    }
+                }
+            }
+            .animation(.easeInOut, value: activities.count) // Smooth animation when items change
+        )
+    }
+}
+
+/// 📌 **Empty State View**
+fileprivate struct EmptyStateView: View {
+    @Binding var selectedDay: EasyStride?
+    var callback: () -> Void
+    var body: some View {
+        Button {
+            triggerVibration(for: .impactOccurred)
+            selectedDay = nil
+            callback()
+        } label: {
+            ContentUnavailableView(
+                "No complated activities \(selectedDay?.date.monthDayString() ?? "")",
+                systemImage: "tray.and.arrow.down.fill",
+                description: Text("Tap here to view all activities")
+            )
+            .foregroundStyle(.red)
+        }
+    }
+}
+
+// MARK: - View State Enum
+enum ActivityViewState {
+    case loading, loaded, empty
+}
+
+fileprivate struct WeeklyViewActivitySheet: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var allActivities: [ActivityTaskModel] // ✅ Directly uses @Query for real-time updates
+    
+    @Binding var selectedDay: EasyStride?
+    
+    @State private var reminders: [ActivityTaskModel] = []
+    @State private var routines: [ActivityTaskModel] = []
+    @State private var regularActivities: [ActivityTaskModel] = []
+    
+    @State private var viewState: ActivityViewState = .loading
+
+    var callback: () -> Void
+    
+    var body: some View {
+        ZStack {
+            switch viewState {
+            case .loading:
+                ProgressView("Loading activities...")
+                    .progressViewStyle(CircularProgressViewStyle())
+            case .empty:
+                Spacer()
+                Button {
+                    triggerVibration(for: .impactOccurred)
+                    selectedDay = nil
+                    callback()
+                } label: {
+                    ContentUnavailableView("No activities \(selectedDay?.date.monthDayString() ?? "")",
+                                          systemImage: "tray.and.arrow.down.fill",
+                                          description: Text("Tap to hide sheet"))
+                }
+                .foregroundStyle(Color(AppConstants.Colors.appMain))
+            case .loaded:
+                ScrollView(.vertical, showsIndicators: false) {
+                    LazyVStack(spacing: 10) {
+                        if !reminders.isEmpty {
+                            ActivitySectionView(title: "Reminders", activities: reminders, type: .reminder, date: selectedDay?.date)
+                        }
+                        if !routines.isEmpty {
+                            ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date)
+                        }
+                        
+                        if !regularActivities.isEmpty {
+                            ActivitySectionView(title: "Completed activities", activities: regularActivities, type: .today, date: selectedDay?.date)
+                        }
+                    }
+                    .padding()
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.white)
+        .cornerRadius(22, corners: [.topLeft, .topRight])
+        .shadow(radius: 5)
+        .overlay(alignment: .topTrailing, content: {
+            Button {
+                triggerVibration(for: .impactOccurred)
+                selectedDay = nil
+                callback()
+            } label: {
+                SubHeaderIconView(iconName: "arrow.turn.left.down", color: .black)
+            }
+            .padding()
+        })
+        .onAppear(perform: fetchData)
+        .onChange(of: selectedDay) { _, _ in fetchData() }  // ✅ Reload when selectedDay changes
+        .onChange(of: allActivities) { _, _ in fetchData() } // ✅ Reload when new items are added instantly
+    }
+
+    // MARK: - Fetch Data with Live Updates
+    @MainActor
+    private func fetchData() {
+        guard let selectedDate = selectedDay?.date else {
+            clearActivities()
+            return
+        }
+
+        viewState = .loading
+        Task(priority: .userInitiated) {
+            let calendar = Calendar.current
+            let weekdayString = "\(calendar.component(.weekday, from: selectedDate))"
+            
+            // ✅ **Directly filter @Query to ensure real-time updates**
+            let newReminders = allActivities.filter { activity in
+                calendar.isDate(activity.startTime, inSameDayAs: selectedDate) &&
+                !activity.isDeleted &&
+                activity.taskType == .reminder
+            }
+
+            let newRoutines = allActivities.filter { activity in
+                !activity.isDeleted &&
+                activity.taskType == .routine &&
+                (activity.daysOfWeek?.contains(weekdayString) ?? false)
+            }
+
+            let newRegular = allActivities.filter { activity in
+                !activity.isDeleted &&
+                activity.regular == true &&
+                calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
+            }
+
+            await MainActor.run {
+                // ✅ **Update UI instantly**
+                reminders = newReminders
+                routines = newRoutines
+                regularActivities = newRegular
+                
+                viewState = (reminders.isEmpty && routines.isEmpty && regularActivities.isEmpty) ? .empty : .loaded
+            }
+        }
+    }
+
+    // MARK: - Clears Activities and Resets View State
+    private func clearActivities() {
+        reminders.removeAll()
+        routines.removeAll()
+        regularActivities.removeAll()
+        viewState = .empty
     }
 }

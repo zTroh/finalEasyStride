@@ -9,6 +9,24 @@ import SwiftUI
 
 struct MainView: View {
     @State private var selection = 0
+    init() {
+        let appearance = UITabBarAppearance()
+           
+           // 🎨 Change Tab Bar Background Color
+           appearance.backgroundColor = UIColor(Color.black) // Adjust the color
+           
+           // 🎨 Change Unselected Item Color
+           appearance.stackedLayoutAppearance.normal.iconColor = UIColor.white
+           appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.white]
+           
+           // 🎨 Change Selected Item Color
+        appearance.stackedLayoutAppearance.selected.iconColor = UIColor(Color(AppConstants.Colors.appMain))
+           appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: UIColor(Color(AppConstants.Colors.appMain))]
+           
+           // Apply appearance
+           UITabBar.appearance().standardAppearance = appearance
+           UITabBar.appearance().scrollEdgeAppearance = appearance
+        }
     var body: some View {
         TabView(selection: $selection) {
                     SettingsView()

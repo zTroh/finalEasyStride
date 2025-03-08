@@ -113,12 +113,38 @@ struct ReminderCellView: View {
     private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
         switch status {
         case .complete:
-            mainVModel.incrementLiveComplatedActivitySize()
-            return mainVModel.isActivitiesCompleted() ? .checked : .neutral
+            // Decrement the count of completed activities
+            
+            mainVModel.incrementComplatedActivity()
+            // If all activities are complete and there are still live activities
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
+                return .checked
+            }
+            // If there are still some completed activities but not all
+            else if mainVModel.complatedActivity > 0 {
+                return .neutral
+            }
+            // No completed or live activities remaining
+            return .none
+            
         case .pending:
-            mainVModel.decrementLiveComplatedActivitySize()
-            return mainVModel.liveComplatedActivitySize == 0 ? .none : .neutral
+            // Check if all activities are complete or there are no live activities
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
+                return .checked
+            }
+            // If there are no live or completed activities
+            else if mainVModel.numberOfActivity == 0 && mainVModel.complatedActivity == 0 {
+                return .none
+            }
+            // If some activities are completed
+            else if mainVModel.complatedActivity > 0 {
+                return .neutral
+            }
+            // Default fallback
+            return .none
+            
         default:
+            // Default to `.none` if the status doesn't match known cases
             return .none
         }
     }

@@ -9,11 +9,12 @@ import SwiftUI
 import SwiftData
 
 struct SelectCategoryView: View {
+    @Environment(\.modelContext) private var modelContext: ModelContext
     // State to track selected symbols
     @Bindable var addVModal:AddActivityModelView
     @Query var categories: [CategoryModel]
     @State private var lastSelectedSymbol: UUID? // Tracks the last selected symbol for scrolling
-        
+    @State private var edit: Bool = false
     var body: some View {
         VStack(spacing: AppConstants.Spacing.medium) {
             if !addVModal.allSeletedCategories.isEmpty {
@@ -44,11 +45,17 @@ struct SelectCategoryView: View {
                          }
                      }
             GroupBox {
-                CategorysIconView(categories: categories, allSeletedCategories: $addVModal.allSeletedCategories, lastSelectedSymbol: $lastSelectedSymbol)
+                CategorysIconView(categories: categories, allSeletedCategories: $addVModal.allSeletedCategories, lastSelectedSymbol: $lastSelectedSymbol, isEditing: $edit, modelContext: modelContext)
             }
         }
         .padding()
         .navigationTitle("Select Categories")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                AddButton(editItem: $edit)
+                    
+            }
+        }
     }
     
 }
@@ -58,11 +65,11 @@ struct SelectedCategoryView: View {
     
     var body: some View {
         HStack {
-            DisplayCategoryIconView(iconName: category.icon,color: getTextColor(for: Color(category.colorHex)))
-            MidStringView(title: category.name.capitalized,color: getTextColor(for: Color(category.colorHex)))
+            DisplayCategoryIconView(iconName: category.icon,color:  getTextColor(for: Color(hex: category.colorHex) ?? .gray))
+            MidStringView(title: category.name.capitalized,color:  getTextColor(for: Color(hex: category.colorHex) ?? .gray))
                 .frame(maxWidth: .infinity)
             Button(action: onRemove) {
-                DisplayCategoryIconView(iconName: AppConstants.IconNames.plus,color: getTextColor(for: Color(category.colorHex)))
+                DisplayCategoryIconView(iconName: AppConstants.IconNames.plus,color:  getTextColor(for: Color(hex: category.colorHex) ?? .gray))
                     .rotationEffect(.degrees(45))
             }
         }
@@ -77,6 +84,8 @@ struct CategorysIconView: View {
     var categories: [CategoryModel]
     @Binding var allSeletedCategories: [CategoryModel]
     @Binding var lastSelectedSymbol: UUID?
+    @Binding var isEditing: Bool
+    var modelContext: ModelContext
     let columns = Array(repeating:  GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 3)
     var body: some View {
         // Grid of Categories
@@ -86,15 +95,22 @@ struct CategorysIconView: View {
                     ForEach(categories, id: \.self) { categorie in
                         Button(action: {
                             withAnimation {
-                                triggerVibration(for: .impactOccurred)
-                                toggleSelection(for: categorie)
-                                lastSelectedSymbol = categorie.id
+                                if isEditing {
+                                    deleteSelectedCategories(for: categorie)
+                                } else {
+                                    triggerVibration(for: .impactOccurred)
+                                    toggleSelection(for: categorie)
+                                    lastSelectedSymbol = categorie.id
+                                }
                             }
                         }) {
-                            VStack(spacing: AppConstants.Spacing.small) {
-                                HeaderIconView(iconName: categorie.icon)
-                                MidStringView(title: categorie.name)
-                                    .lineLimit(1)
+                            ZStack {
+                                VStack(spacing: AppConstants.Spacing.small) {
+                                    HeaderIconView(iconName:isEditing ?  AppConstants.IconNames.trashCan : categorie.icon, color: getTextColor(for: Color(hex: categorie.colorHex) ?? .gray))
+                                    MidStringView(title: categorie.name, color: getTextColor(for: Color(hex: categorie.colorHex) ?? .gray))
+                                        .lineLimit(1)
+                                }
+     
                             }
                         }
                         .frame(maxWidth: .infinity)
@@ -115,6 +131,7 @@ struct CategorysIconView: View {
             )
         }
     }
+    
     // Function to toggle selection
     private func toggleSelection(for categoryModel: CategoryModel) {
         if allSeletedCategories.contains(categoryModel) {
@@ -123,8 +140,25 @@ struct CategorysIconView: View {
             allSeletedCategories.append(categoryModel)
         }
     }
+    private func deleteSelectedCategories(for categoryModel: CategoryModel) {
+        allSeletedCategories.removeAll { $0.id == categoryModel.id }
+        modelContext.delete(categoryModel)
+        saveContext(modelContext: modelContext)
+    }
 }
-
+fileprivate struct AddButton: View {
+    @Binding var editItem: Bool
+    var body: some View {
+        Button {
+            withAnimation {
+                triggerVibration(for: .impactOccurred)
+                editItem.toggle()
+            }
+        } label: {
+                SubHeaderTitleView(title: editItem ? "Done" : "Edit")
+        }
+    }
+}
 //#Preview {
 //    SelectCategoryView()
 //}

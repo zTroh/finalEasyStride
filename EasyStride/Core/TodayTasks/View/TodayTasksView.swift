@@ -75,13 +75,6 @@ struct TodayTasksView: View {
                 
                 .presentationDetents([.medium, .large])
             })
-            .alert(isPresented: Binding(get: { viewState == .showAlert }, set: { _ in viewState = .idle })) {
-                           Alert(
-                               title: Text(AppConstants.AlertUtility.invalidDate),
-                               message: Text(AppConstants.AlertUtility.dataIsOrder),
-                               dismissButton: .default(Text("OK"))
-                           )
-                       }
             .onAppear {
                 if passingEditActivity != nil {
                     addVModal.isEditing = true
@@ -103,6 +96,7 @@ struct TodayTasksView: View {
                 }
             }
         }
+        .preferredColorScheme(.dark)
     }
     // MARK: - Redo Action
     
@@ -110,11 +104,11 @@ struct TodayTasksView: View {
     private func redoLastAction() {
         withAnimation(.spring()) {
             if let activity = addVModal.redoActivity {
-                activity.isDeleted = false
+                modelContext.insert(activity)
                 if activity.taskType == .routine {
-                    activity.routine?.isDeleted = false
+                    modelContext.insert(activity.routine!)
                 } else if activity.taskType == .reminder {
-                    activity.reminder?.isDeleted = false
+                    modelContext.insert(activity.reminder!)
                 }
                 
                 if mainVModel.dayStatus == nil {
@@ -149,7 +143,7 @@ struct TodayTasksView: View {
             if !currentActivities.isEmpty {
                 Section(header: HeaderTitleView(title: "Completed", bold: true)) {
                     ForEach(currentActivities) { activity in
-                        ActivityCellView(activity: activity, modelContext: modelContext)
+                        ActivityCellView(activity: activity, modelContext: modelContext, showCheckbox: true)
                             .swipeActions {
                                 Button(role: .destructive) { withAnimation {
                                     triggerVibration(for: .impactOccurred)
@@ -263,9 +257,48 @@ struct TodayTasksView: View {
         // Reset input fields and state
         resetInputItem()
     }
+    /// Handles editing an activity based on its type and conditions.
+    /// - Ensures that only valid activities are processed.
+    /// - Prevents editing past activities unless conditions are met.
+    /// - Handles different activity types: reminders, routines, and others.
     private func handleEditActivity() {
-        editTodayActivity()
+        // Ensure there is an activity to edit; otherwise, exit early.
+        guard let activity = addVModal.redoActivity else { return }
+        
+        switch activity.taskType {
+        case .reminder:
+            // Only edit if the selected date is today or in the future.
+            if !isDateOder(firstDate: addVModal.selectedDate) && activity.isComplete != .complete {
+                editTodayActivity()
+            }
+        
+        case .routine:
+            // Ensure the activity has associated days of the week; otherwise, proceed with editing.
+            guard let daysOfWeek = activity.daysOfWeek else {
+                editTodayActivity()
+                return
+            }
+            
+            // Convert the selected days into a comma-separated string.
+            let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
+            
+            // If the routine's days match the selected days OR it's incomplete, allow editing.
+            if daysOfWeek == selectedDaysString || activity.isComplete != .complete {
+                editTodayActivity()
+            }
+            
+            // Additionally, allow editing if the activity is already completed and today matches one of the selected days.
+            if activity.isComplete == .complete && isCurrentWeekDay(weeks: selectedDaysString) {
+                editTodayActivity()
+            }
+        
+        default:
+            // Handle all other activity types with default editing behavior.
+            editTodayActivity()
+        }
     }
+
+
     
     
     
@@ -292,34 +325,36 @@ struct TodayTasksView: View {
     
     // MARK: - Add or Update Reminder
     func addReminder() {
-        guard !addVModal.activityString.isEmpty else { return }
-        mainVModel.incrementLiveActivitySize()
+        guard !addVModal.activityString.isEmpty, !isDateOder(firstDate:  addVModal.selectedDate) else { return }
         let newReminder = ReminderDataModel(
             id: UUID(),
             startDate: addVModal.selectedDate,
             time: addVModal.selectedTime,
-            text: addVModal.activityString,
+            text: cleanUpSpacing(from: addVModal.activityString),
             status: .pending,
             colorHex: addVModal.color.toHex() ?? "#FFFFFF", icon: "", category: addVModal.allSeletedCategories,
-            notes: addVModal.notes,
+            notes: cleanUpSpacing(from: addVModal.notes),
             recurrence: addVModal.selectedRepeatOption
         )
         newReminder.recurrenceDays = generateRecurrenceDays(from: newReminder)
         let newActivityTask = ActivityTaskModel(
             id: newReminder.id,
-            name: addVModal.activityString,
+            name: cleanUpSpacing(from: addVModal.activityString),
             colorHex: addVModal.color.toHex() ?? "#FFFFFF",
             startTime: newReminder.startDate,
             complationTime: nil,
             daysOfWeek: nil,
             taskType: .reminder,
-            notes: addVModal.notes,
+            notes: cleanUpSpacing(from: addVModal.notes),
             category: addVModal.allSeletedCategories
         )
         newActivityTask.reminder = newReminder
 
         modelContext.insert(newReminder)
         modelContext.insert(newActivityTask)
+        if isSameDate(firstDate: newActivityTask.startTime) {
+            mainVModel.routineAndReminder?.append(newActivityTask)
+        }
         updateDayStatusForCreatedReminderAndRoutine()
         saveContext(modelContext: modelContext)
     }
@@ -329,9 +364,9 @@ struct TodayTasksView: View {
         let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
             // Include items with a date between the start and end of the current day.
         if (addVModal.selectedDate >= startOfDay && addVModal.selectedDate <= endOfDay) {
-            mainVModel.incrementLiveActivitySize()
+            mainVModel.incrementNumberOfActivity()
             if mainVModel.dayStatus != nil {
-                if mainVModel.liveComplatedActivitySize > 0 {
+                if mainVModel.complatedActivity > 0 {
                     mainVModel.dayStatus?.status = .neutral
                 }
             }
@@ -341,46 +376,51 @@ struct TodayTasksView: View {
     // MARK: - Add or Update Routine
     func addRoutine() {
         guard !addVModal.activityString.isEmpty else { return }
-        mainVModel.incrementLiveActivitySize()
         let newRoutine =
-        RoutineDataModel(id: UUID(), startDate: Date(), time: addVModal.selectedTime, statusString: "pending" , title: addVModal.activityString, selectedDays: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: addVModal.color.toHex() ?? "#FFFFFF", category: addVModal.allSeletedCategories, notes: addVModal.notes)
+        RoutineDataModel(id: UUID(), startDate: Date(), time: addVModal.selectedTime, statusString: "pending" , title: cleanUpSpacing(from: addVModal.activityString), selectedDays: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: addVModal.color.toHex() ?? "#FFFFFF", category: addVModal.allSeletedCategories, notes: cleanUpSpacing(from: addVModal.notes))
         
         let newActivityTask = ActivityTaskModel(
             id: newRoutine.id,
-            name: addVModal.activityString,
+            name: cleanUpSpacing(from: addVModal.activityString),
             colorHex: addVModal.color.toHex() ?? "#FFFFFF",
             startTime: addVModal.selectedTime, // Current date
             complationTime: nil,
             daysOfWeek: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","),
             taskType: .routine,
-            notes: addVModal.notes,
+            notes: cleanUpSpacing(from: addVModal.notes),
             category: addVModal.allSeletedCategories
         )
         newActivityTask.routine = newRoutine
         modelContext.insert(newActivityTask)
         modelContext.insert(newRoutine)
-        let calendar = Calendar.current
-        let currentWeekday = calendar.component(.weekday, from: Date()) // Get the current weekday as an integer
-        let currentWeekdayString = "\(currentWeekday)" // Convert the weekday to a string
 
         // Check if the current weekday exists in the `daysOfWeek` string
-        if let daysOfWeek = newActivityTask.daysOfWeek, daysOfWeek.contains(currentWeekdayString) {
-            mainVModel.incrementLiveActivitySize()
-            // Proceed only if `dayStatus` is not nil
-            if let dayStatus = mainVModel.dayStatus {
-                // Update the status to `.neutral` if there are completed activities
-                if mainVModel.liveComplatedActivitySize > 0 {
-                    dayStatus.status = .neutral
+        if let daysOfWeek = newActivityTask.daysOfWeek {
+            if isCurrentWeekDay(weeks: daysOfWeek) {
+                
+                mainVModel.routineAndReminder?.append(newActivityTask)
+                mainVModel.incrementNumberOfActivity()
+                // Proceed only if `dayStatus` is not nil
+                if let dayStatus = mainVModel.dayStatus {
+                    // Update the status to `.neutral` if there are completed activities
+                    if mainVModel.complatedActivity > 0 {
+                        dayStatus.status = .neutral
+                    }
                 }
             }
+            
+            
+
         }
         saveContext(modelContext: modelContext)
     }
     
     // MARK: - Add or Update Today Activity
     func addTodayActivity() {
+        
         guard !addVModal.activityString.isEmpty else { return }
-        let newActivity = ActivityTaskModel(id:  UUID(), name: addVModal.activityString, colorHex: addVModal.color.toHex() ?? "#FFFFFF", startTime:Date(), complationTime: Date(), taskType: .today,notes: addVModal.notes,isComplete: .complete,isCompleteString: CompletionStatus.complete.rawValue, category: addVModal.allSeletedCategories)
+        mainVModel.incrementNumberOfActivity()
+        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startTime:Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         if mainVModel.dayStatus == nil {
             createNewCurrentDay(with: .complete)
         } else {
@@ -391,27 +431,27 @@ struct TodayTasksView: View {
     }
     // MARK: - Delete Activity
     func deleteActivity(_ activity: ActivityTaskModel) {
-        activity.isDeleted = true
         addVModal.redoActivity = activity
-        
         if activity.taskType == .reminder {
-            activity.reminder?.isDeleted = true
+            if let reminder = activity.reminder {
+                modelContext.delete(reminder)
+            }
         } else if activity.taskType == .routine {
-            activity.routine?.isDeleted = true
+            if let routine = activity.routine {
+                modelContext.delete(routine)
+            }
         }
-
+        modelContext.delete(activity)
+        mainVModel.decrementNumberOfActivity()
         if mainVModel.dayStatus == nil {
             createNewCurrentDayDelete(with: activity.isComplete)
         } else {
             mainVModel.dayStatus?.status = updateCurrentDayIfNeededForDeletion(with: activity.isComplete)
         }
-
-        // **🔹 Show Redo Button when deleting**
+//        // **🔹 Show Redo Button when deleting**
         viewState = .showRedoButton
-        
         // Start auto-dismiss timer
         showRedoButtonWithTimer()
-        
         saveContext(modelContext: modelContext)
     }
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
@@ -452,36 +492,46 @@ struct TodayTasksView: View {
     
     // MARK: - Edit Today Activity
     func editTodayActivity() {
-        addVModal.redoActivity?.text = addVModal.activityString
+        addVModal.redoActivity?.text = cleanUpSpacing(from: addVModal.activityString)
         addVModal.redoActivity?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
         addVModal.redoActivity?.complationTime = Date()
         addVModal.redoActivity?.startTime = addVModal.selectedTime
         addVModal.redoActivity?.category?.removeAll()
         addVModal.redoActivity?.category = addVModal.allSeletedCategories
-        addVModal.redoActivity?.notes = addVModal.notes
+        addVModal.redoActivity?.notes = cleanUpSpacing(from: addVModal.notes)
         
         if let activity = addVModal.redoActivity {
             if activity.taskType == .routine {
                 activity.daysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-                activity.routine?.text = addVModal.activityString
+                activity.routine?.text = cleanUpSpacing(from: addVModal.activityString)
                 activity.routine?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
                 activity.routine?.time = addVModal.selectedTime
                 activity.routine?.category?.removeAll()
                 activity.routine?.category = addVModal.allSeletedCategories
-                activity.routine?.notes = addVModal.notes
+                activity.routine?.notes = cleanUpSpacing(from: addVModal.notes)
             } else if activity.taskType == .reminder {
-                activity.reminder?.text = addVModal.activityString
+                activity.reminder?.text = cleanUpSpacing(from: addVModal.activityString)
                 activity.reminder?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
                 activity.startTime = addVModal.selectedDate
                 activity.reminder?.startDate = addVModal.selectedDate
                 activity.reminder?.time = addVModal.selectedTime
                 activity.reminder?.category?.removeAll()
                 activity.reminder?.category = addVModal.allSeletedCategories
-                activity.reminder?.notes = addVModal.notes
+                activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes)
+            }
+            
+            
+            if !isSameDate(firstDate: activity.startTime) || !isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") {
+                print("not same date")
+                let firstIndex = mainVModel.routineAndReminder?.firstIndex { $0.id == activity.id }
+                if let firstIndex = firstIndex {
+                    mainVModel.routineAndReminder?.remove(at: firstIndex)
+                }
             }
         }
-        print( "No Data")
+        
         saveContext(modelContext: modelContext)
+      
     }
     
     
@@ -512,20 +562,16 @@ struct TodayTasksView: View {
     ///   - `.neutral`: Some activities are complete, but not all.
     ///   - `.none`: No activities are completed.
     private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
-        // Decrement the total number of live activities
-        mainVModel.incrementLiveActivitySize()
-        
         switch status {
         case .complete:
             // Decrement the count of completed activities
-            mainVModel.incrementLiveComplatedActivitySize()
-            
+            mainVModel.incrementComplatedActivity()
             // If all activities are complete and there are still live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are still some completed activities but not all
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // No completed or live activities remaining
@@ -533,15 +579,15 @@ struct TodayTasksView: View {
             
         case .pending:
             // Check if all activities are complete or there are no live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are no live or completed activities
-            else if mainVModel.liveActivitySize == 0 && mainVModel.liveComplatedActivitySize == 0 {
+            else if mainVModel.numberOfActivity == 0 && mainVModel.complatedActivity == 0 {
                 return .none
             }
             // If some activities are completed
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // Default fallback
@@ -561,19 +607,18 @@ struct TodayTasksView: View {
     ///   - `.none`: No activities remain or all are pending.
     private func updateCurrentDayIfNeededForDeletion(with status: CompletionStatus) -> Status {
         // Decrement the total number of live activities
-        mainVModel.decrementLiveActivitySize()
-        
+
         switch status {
         case .complete:
             // Decrement the count of completed activities
-            mainVModel.decrementLiveComplatedActivitySize()
+            mainVModel.decrementComplatedActivity()
             
             // If all activities are complete and there are still live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are still some completed activities but not all
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // No completed or live activities remaining
@@ -581,15 +626,15 @@ struct TodayTasksView: View {
             
         case .pending:
             // Check if all activities are complete or there are no live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are no live or completed activities
-            else if mainVModel.liveActivitySize == 0 && mainVModel.liveComplatedActivitySize == 0 {
+            else if mainVModel.numberOfActivity == 0 && mainVModel.complatedActivity == 0 {
                 return .none
             }
             // If some activities are completed
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // Default fallback
@@ -641,10 +686,10 @@ fileprivate struct AddButton: View {
     }
 }
 
-/// Function to check if the first date is older than the second date
-private func isDateOlder(_ firstDate: Date, than currentDate: Date) -> Bool {
-    return firstDate < currentDate
-}
+///// Function to check if the first date is older than the second date
+//private func isDateOlder(_ firstDate: Date, than currentDate: Date) -> Bool {
+//    return firstDate < currentDate
+//}
 #Preview {
     TodayTasksView(passingEditActivity: nil)
 }

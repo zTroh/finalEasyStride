@@ -24,7 +24,7 @@ struct SFCategorySelectionView: View {
                     SearchFiledView(searchText: $searchText)
                 }
                 GroupBox {
-                    CreateCatgoryView(image: addVModal.categoryImage, showRequiredText: showRequiredText, name: $addVModal.categoryName, note: $addVModal.categoryNote, color: addVModal.categoryColor)
+                    CreateCatgoryView(addVModal: addVModal, image: addVModal.categoryImage, showRequiredText: showRequiredText, name: $addVModal.categoryName, note: $addVModal.categoryNote, color: addVModal.categoryColor)
                 }
                 GroupBox {
                     HStack {
@@ -52,7 +52,7 @@ struct SFCategorySelectionView: View {
                         if addVModal.categoryName.isEmpty {
                             showRequiredText.toggle()
                         } else {
-                            let newCategory = CategoryModel(id: UUID(),icon: addVModal.categoryImage, name: addVModal.categoryName, colorHex: addVModal.categoryColor.toHex() ?? "#FFFFFF",notes: addVModal.categoryNote)
+                            let newCategory = CategoryModel(id: UUID(),icon: addVModal.categoryImage, name: cleanUpSpacing(from: addVModal.categoryName), colorHex: addVModal.categoryColor.toHex() ?? "#FFFFFF",notes:   cleanUpSpacing(from: addVModal.categoryNote))
                             modelContext.insert(newCategory)
                             showRequiredText.toggle()
                             addVModal.categoryName = ""
@@ -86,6 +86,7 @@ struct SearchFiledView: View {
     }
 }
 struct CreateCatgoryView: View {
+    @Bindable var addVModal:AddActivityModelView
     let image: String
     var showRequiredText: Bool
     @Binding var name: String
@@ -100,13 +101,21 @@ struct CreateCatgoryView: View {
                 .cornerRadius(AppConstants.Sizes.cornerRadius)
             VStack(alignment: .leading) {
                 TextField("Category name", text: $name)
+                    .onChange(of: name) { oldValue, newValue in
+                        addVModal.enforceTextFieldLimits(prefix: addVModal.categoryMaxCharacterLimit)           // Enforces text field input limits
+                    }
                     .textFieldStyle(RoundedBorderTextFieldStyle())
                     .background(RoundedRectangle(cornerRadius: 10).stroke(showRequiredText ? Color.red : Color.clear, lineWidth: 2))
+                    
                 if showRequiredText {
                     MidStringView(title: "Field is required", color: .red)
                 }
                 TextField("Note (optional)", text: $note)
+                    .onChange(of: name) { oldValue, newValue in
+                        addVModal.enforceTextFieldLimits(prefix: addVModal.maxCharacterLimit)           // Enforces text field input limits
+                    }
                     .textFieldStyle(RoundedBorderTextFieldStyle())
+                
             }
             if !name.isEmpty {
                 SettingSectionIconView(iconName:"eraser.line.dashed", color: .red)

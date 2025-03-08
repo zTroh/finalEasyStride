@@ -1,0 +1,79 @@
+import SwiftUI
+
+struct CustomBottomSheet<Content: View>: View {
+    @Binding var isPresented: Bool
+    let screenHeight = UIScreen.main.bounds.height
+    let content: Content
+
+    @State private var currentHeight: CGFloat
+    @GestureState private var dragOffset: CGFloat = 0
+
+    let minHeightRatio: CGFloat = 0.4 // ✅ 58% of screen height (mid position)
+    let maxHeightRatio: CGFloat = 0.84 // ✅ 86% of screen height (top position)
+
+    init(isPresented: Binding<Bool>, content: @escaping () -> Content) {
+        self._isPresented = isPresented
+        self.content = content()
+        _currentHeight = State(initialValue: UIScreen.main.bounds.height * 0.5) // ✅ Start at 50%
+    }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            if isPresented {
+                // ✅ Bottom Sheet
+                VStack{
+                    // **Drag Indicator**
+                    Capsule()
+                        .fill(Color.gray.opacity(0.6))
+                        .frame(width: 50, height: 5)
+                        .padding(.top, 10)
+
+                    // **Sheet Content**
+                    content
+                        .frame(maxHeight: .infinity)
+                        .padding(.horizontal)
+                    RoundedRectangle(cornerRadius: 22)
+                        .fill(.clear)
+                        .frame(height: 130)
+                    
+                }
+                .frame(width: UIScreen.main.bounds.width, height: currentHeight)
+                .background(
+                    RoundedRectangle(cornerRadius: 22)
+                        .fill(Color.white)
+                        .shadow(radius: 5)
+                )
+                .offset(y: (screenHeight - currentHeight) / 2) // ✅ Ensures it starts in the middle
+                .gesture(
+                    DragGesture()
+                        .updating($dragOffset) { value, state, _ in
+                            state = value.translation.height
+                        }
+                        .onChanged { value in
+                            DispatchQueue.main.async {
+                                let newHeight = currentHeight - value.translation.height
+                                let minHeight = screenHeight * minHeightRatio // 50%
+                                let maxHeight = screenHeight * maxHeightRatio // 80%
+
+                                if newHeight >= minHeight && newHeight <= maxHeight {
+                                    currentHeight = newHeight // ✅ Follows user drag within limits
+                                }
+                            }
+                        }
+                        .onEnded { value in
+                            withAnimation(.spring(response: 0.4, dampingFraction: 0.7, blendDuration: 0.2)) {
+                                let newHeight = currentHeight - value.translation.height
+                                let midThreshold = (screenHeight * (minHeightRatio + maxHeightRatio)) / 2
+
+                                if newHeight > midThreshold {
+                                    currentHeight = screenHeight * maxHeightRatio // ✅ Expand to 80%
+                                } else {
+                                    currentHeight = screenHeight * minHeightRatio // ✅ Collapse back to 50%
+                                }
+                            }
+                        }
+                )
+            }
+        }
+    }
+}

@@ -20,7 +20,7 @@ struct HomeView: View {
     @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
     /// All curent day activities
 //    @Query(filter: ActivityTaskModel.currentPredicate()) private var currentActivities: [ActivityTaskModel]
-    @Query(filter: ActivityTaskModel.returnReminderAndRoutines()) private var activities: [ActivityTaskModel]
+//    @Query(filter: ActivityTaskModel.returnReminderAndRoutines()) private var activities: [ActivityTaskModel]
     /// Indicates whether the settings view is currently being shown.
     @State private var showSettingsView = false
     @State private var sidePosition: CGFloat = 0
@@ -40,11 +40,11 @@ struct HomeView: View {
     var body: some View {
         ZStack {
             // Background gradient or animation
-            BackgroundColor()
+//            BackgroundColor()
             // Main content stack
             VStack(spacing: AppConstants.Spacing.small) {
                 mainContent
-                HomescreenMainContentView(activities: activities, homeVModel: homeVModel,
+                HomescreenMainContentView(activities: mainVModel.routineAndReminder ?? [], homeVModel: homeVModel,
                                           showingInspector: $showingInspector, animationStates: $animationStates
                 )
                 /// Displays a button to create all activities if no current day exists or if the current day's status is `.none`.
@@ -64,7 +64,7 @@ struct HomeView: View {
             .overlay(
                 HStack {
                     if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
-                        EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, activities: activities, animationStates: $animationStates)
+                        EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, activities: mainVModel.routineAndReminder, animationStates: $animationStates)
                             .padding()
                     }
                     Spacer()
@@ -88,12 +88,12 @@ struct HomeView: View {
                 //            SectionTaskView()
                 TodayTasksView(passingEditActivity: nil)
             }
-            // Application lifecycle event handlers
-            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
-                // Handle actions when the app enters the background
-            }
             // Enforce dark mode for the view
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(.light)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            // this function will make user current home activities change if they reopen the app without close it
+            getCurrentActivities()
         }
     }
 }
@@ -102,7 +102,19 @@ struct HomeView: View {
 
 /// Extension for `HomeView` to organize subviews and helper methods.
 extension HomeView {
-    
+    private func getCurrentActivities() {
+        // Handle actions when the app enters the background
+        let userDefaults = UserDefaults.standard
+        let currentDate = Date()
+        if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentActivities) as? Date,
+           Calendar.current.isDate(lastSavedDate, inSameDayAs: currentDate) {
+            mainVModel.complatedActivity = userDefaults.integer(forKey: AppConstants.UserDefault.AppStorage.complatedActivity)
+            mainVModel.numberOfActivity = userDefaults.integer(forKey: AppConstants.UserDefault.AppStorage.numberOfActivity)
+            
+            print("complated activity: \(mainVModel.complatedActivity)")
+            print("number of activity: \(mainVModel.numberOfActivity)")
+        }
+    }
     /// The main content of the `HomeView`.
     ///
     /// - Retrieves a dynamic message based on the current day's status using the `homeVModel`.
@@ -168,7 +180,7 @@ fileprivate struct HeaderMessage: View {
     let message: String
     
     var body: some View {
-        HeaderMessageView(message: message, color: Color.white) // Styled message view.
+        HeaderMessageView(message: message, color: Color.black) // Styled message view.
             .padding(.horizontal) // Add horizontal padding.
     }
 }
@@ -182,12 +194,12 @@ fileprivate struct EditStatusToggle: View {
         Button {
             withAnimation {
                 triggerVibration(for: .impactOccurred)
-                mainVModel.liveComplatedActivitySize = 0
+                mainVModel.complatedActivity = 0
                 resetAnimationStates()
                 changeStatus()
             }
         }label: {
-            HeaderIconView(iconName: AppConstants.IconNames.edit, color: Color.white)
+            HeaderIconView(iconName: AppConstants.IconNames.edit, color: Color.black)
         }
     }
     
@@ -207,7 +219,7 @@ fileprivate struct EditStatusToggle: View {
     private func autoDeselecteAllCurrentActivities() {
         activities?.forEach { activity in
             activity.isComplete = .pending
-            activity.isCompleteString = CompletionStatus.pending.rawValue
+            activity.isCompleteString = false
         }
     }
 }

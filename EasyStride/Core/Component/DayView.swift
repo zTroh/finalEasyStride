@@ -1,67 +1,217 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - DayView
-/// A view representing a day in the calendar, which can be displayed in different contexts such as the full month view or individual day view.
+// MARK: - MonthlyDayView
 struct MonthlyDayView: View {
-    var day: EasyStride // The day model representing the day's data
+    var day: EasyStride
     @Binding var selectedDay: EasyStride?
+
+    @Environment(\.modelContext) private var modelContext
+
+    @Query private var activities: [ActivityTaskModel]
+    @Query private var routines: [ActivityTaskModel]
     
-    @State private var selected: Bool  = true
-    @Query var activities: [ReminderDataModel]
-    // MARK: - Body
+    @State private var selected: Bool = true
+    private let calendar = Calendar.current
+
+    init(day: EasyStride, selectedDay: Binding<EasyStride?>) {
+        self.day = day
+        self._selectedDay = selectedDay
+        self._activities = Query(filter: ActivityTaskModel.returnReminders(date: day.date))
+        self._routines = Query(filter: ActivityTaskModel.returnRoutines(date: day.date))
+    }
+
     var body: some View {
         Button {
-            /*
-            selected.toggle()
-            if (day.activities.isEmpty){
-                if (activities.first(where:{ $0.startDate.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
-                    selectedDay = day
-                }else {
-                    selectedDay = nil
-                }
-            } else {
-                if selected {
-                    selectedDay = nil
-                } else {
-                    selectedDay = day
-                }
+            withAnimation {
+                triggerVibration(for: .impactOccurred)
+                selected.toggle()
+                selectedDay = (selectedDay?.id == day.id) ? nil : day
             }
-            */
         } label: {
             dayContent
         }
     }
-    var getRimColor:Color {
-        if (activities.first(where:{ $0.startDate.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
-            return Color.green
-        } else {
-            return Color.clear
+}
+
+// MARK: - Computed Properties & Subviews
+extension MonthlyDayView {
+    private var dayContent: some View {
+        VStack {
+            if let dayNum = day.dayOfMonth {
+                ZStack {
+                    if selected && hasStatus {
+                        background
+                            .foregroundStyle(day.status?.color ?? .clear)
+                    } else {
+                        Circle()
+                            .fill(Color(AppConstants.Colors.appMain).opacity(isSelected ? 1 : 0))
+                        ScalableTextView(
+                            bold: isToday,
+                            text: "\(dayNum)",
+                            baseFontSize: 20,
+                            sizeMultiplier: 1.0,
+                            maxFontSize: 25
+                        )
+                        .lineLimit(1)
+                        .foregroundStyle(textColor)
+                    }
+                }
+                Circle()
+                    .fill(getCapsuleColor)
+                    .frame(height: 10)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: 60)
+    }
+
+    private var getCapsuleColor: LinearGradient {
+        switch (hasRecurringReminders, hasRoutines) {
+        case (true, true):
+            return LinearGradient(colors: [AppConstants.Colors.routine, AppConstants.Colors.reminder], startPoint: .leading, endPoint: .trailing)
+        case (true, false):
+            return LinearGradient(colors: [AppConstants.Colors.reminder, AppConstants.Colors.reminder], startPoint: .leading, endPoint: .trailing)
+        case (false, true):
+            return LinearGradient(colors: [AppConstants.Colors.routine, AppConstants.Colors.routine], startPoint: .leading, endPoint: .trailing)
+        default:
+            return LinearGradient(colors: [.clear, .clear], startPoint: .leading, endPoint: .trailing)
+        }
+    }
+
+    private var isSelected: Bool {
+        selectedDay?.id == day.id
+    }
+
+    private var hasStatus: Bool {
+        selected && (day.status != nil && day.status != Status.none)
+    }
+
+    private var textColor: Color {
+        if isToday {
+            return .red
+        } else if isDateOlderThanToday && day.isWeekend {
+            return .red
+        } else if isDateOlderThanToday {
+            return .gray
+        } else if day.isWeekend {
+            return .red
+        }
+        return .black
+    }
+
+    private var isToday: Bool {
+        day.isToday
+    }
+
+//    private var hasRecurringReminders: Bool {
+//        activities.contains { reminder in
+//            guard let reminder = reminder.reminder else { return false }
+//            return generateRecurringDates(for: reminder).contains { calendar.isDate($0, inSameDayAs: day.date) }
+//        }
+//    }
+    private var hasRecurringReminders: Bool {
+        activities.contains { reminder in
+                guard let reminder = reminder.reminder else { return false }
+            return shouldDisplayReminder(reminder, for: day.date)
+            }
+        }
+    private var hasRoutines: Bool {
+        !routines.isEmpty
+    }
+
+    private var background: some View {
+        ScalableImageView(imageName: day.status?.getStatusIconName ?? "", baseSize: 40, sizeMultiplier: 1.0, maxSize: 40)
+    }
+
+    private var isDateOlderThanToday: Bool {
+        let today = calendar.startOfDay(for: Date())
+        let inputDate = calendar.startOfDay(for: day.date)
+        return inputDate < today
+    }
+}
+
+
+
+// MARK: - WeekDayView
+struct WeekDayView: View {
+    var day: EasyStride
+    @Binding var selectedDay: EasyStride?
+    var onDayTapped: () -> Void
+
+    @Query private var activities: [ActivityTaskModel]
+    @Query private var routines: [ActivityTaskModel]
+    @State private var selected: Bool  = true
+    init(day: EasyStride, selectedDay: Binding<EasyStride?>, onDayTapped: @escaping () -> Void) {
+        self.day = day
+        self._selectedDay = selectedDay
+        self.onDayTapped = onDayTapped
+        self._activities = Query(filter: ActivityTaskModel.returnReminders(date: day.date))
+        self._routines = Query(filter: ActivityTaskModel.returnRoutines(date: day.date))
+    }
+
+    var body: some View {
+        Button {
+            selected = !selected
+            onDayTapped()
+        } label: {
+            ZStack {
+                if selectedDay == day {
+                    RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
+                        .foregroundColor(Color(AppConstants.Colors.appMain))
+                }
+                VStack {
+                    dayOfWeekShort
+                    createDayText
+                }
+                .frame(maxWidth: .infinity)
+            }
         }
     }
 }
 
-// MARK: - Subviews and Computed Properties
-extension MonthlyDayView {
-    /// The content view for the day, showing the day number with appropriate styling.
+// MARK: - Computed Properties & Subviews
+extension WeekDayView {
+    private var dayOfWeekShort: some View {
+        ScalableTextView(
+            bold: true,
+            text: day.dayOfWeekShort,
+            baseFontSize: 20,
+            sizeMultiplier: 1.0,
+            maxFontSize: 21
+        )
+        .foregroundStyle(day.isWeekend ? .red : .black)
+    }
+
+    /// ✅ Show the **icon first** if available, then switch to the day number when clicked
     @ViewBuilder
-    private var dayContent: some View {
-        VStack(spacing: 20) {
-        // Display the day number in a larger font for individual day view
-        if selected && (day.status != nil && day.status != Status.none){
-            background()
-                .foregroundStyle(day.status?.color ?? Color.clear)
-                .frame(height: 20)
-        } else {
-                ScalableTextView(bold: true, text: dayOfMonthText, baseFontSize: 20, sizeMultiplier: 1.0, maxFontSize: 25)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, minHeight: 5)
-                    .foregroundStyle(day.isToday ? Color(AppConstants.Colors.appMain) : isDateOlderThanToday(day.date) ? .gray : day.isWeekend ? .red : .white )
+    private var createDayText: some View {
+        VStack {
+            if selected && (day.status != nil && day.status != Status.none){
+                background
+                    .foregroundStyle(day.status?.color ?? .clear)
+                    .frame(height: 120)
+            } else {
+                    ScalableTextView(
+                        bold: true,
+                        text: "\(day.dayOfMonth ?? 0)",
+                        baseFontSize: 25,
+                        sizeMultiplier: 1.0,
+                        maxFontSize: 28
+                    )
+                    .foregroundStyle(day.isToday ? .red : isDateOlderThanToday(day.date) ? .gray : day.isWeekend ? .red : .black )
+                    .frame(maxWidth: .infinity, minHeight: 120)
                 
             }
-            Circle()
-                .fill(getRimColor)
-                .frame(width: 10, height: 10)
+            // ✅ Show Different Colors for Events (Routines & Reminders)
+            if hasBothEvents {
+                Capsule().fill(LinearGradient(colors: [AppConstants.Colors.routine, AppConstants.Colors.reminder], startPoint: .leading, endPoint: .trailing)).frame(width: 50, height: 10) // Both
+            } else if hasReminders {
+                Capsule().fill(.purple).frame(width: 50, height: 10) // Reminders
+            } else if hasRoutines {
+                Capsule().fill(.green).frame(width: 50, height: 10) // Routines
+            } else {
+                Capsule().fill(.clear).frame(width: 50, height: 10) // Routines
+            }
         }
     }
     /// Function to check if a date is older than the current date
@@ -71,86 +221,25 @@ extension MonthlyDayView {
             let inputDate = calendar.startOfDay(for: date) // Input date without time components
             return inputDate < today
     }
-    
-    /// Returns the day number as a string, or a space if the day number is nil.
-    private var dayOfMonthText: String {
-        day.dayOfMonth.map { "\($0)" } ?? " " // Return a single space to handle nil gracefully
-    }
-    
-    private func background() -> some View {
-        return ScalableImageView(imageName: day.status?.getStatusIconName ?? [AppConstants.IconNames.check, AppConstants.IconNames.xmark, AppConstants.IconNames.neutral].randomElement()!, baseSize: 40, sizeMultiplier: 1.0, maxSize: 40)
-    }
-}
 
-// MARK: - DayView
-/// A view representing a day in the calendar, which can be displayed in different contexts such as the full month view or individual day view.
-struct WeekDayView: View {
-    @State private var selected: Bool  = true
-    var day: EasyStride // The day model representing the day's data
-    var onDayTapped: () -> Void // Callback when a day is
-    @Query var activities: [ReminderDataModel]
-    // MARK: - Body
-    var body: some View {
-
-            Button {
-                /*
-                if day.activities.isEmpty {
-                    selected.toggle()
-                }
-                onDayTapped()
-                */
-            } label: {
-                VStack() {
-                    dayOfWeekShort
-                    createDayText()
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
-    
-    
-    
-    var getRimColor:Color {
-        if (activities.first(where:{ $0.startDate.formatMonthDayYear() == day.date.formatMonthDayYear()}) != nil){
-            return Color.purple
-        } else {
-            return Color.clear
-        }
-    }
-}
-
-// MARK: - Subviews and Computed Properties
-extension WeekDayView {
-    
-    /// The content view for the day, showing the day number with appropriate styling.
-    @ViewBuilder
-    private func createDayText() -> some View {
-        VStack {
-            if selected && (day.status != nil && day.status != Status.none) {
-                background()
-                    .foregroundStyle(day.status?.color ?? Color.clear)
-                    .frame(height: 120)
-            } else {
-                ScalableTextView(bold: true, text: "\(day.dayOfMonth ?? 0)", baseFontSize: 25, sizeMultiplier: 1.0, maxFontSize: 28)
-                    .foregroundStyle(day.isToday ? .blue : day.isWeekend ? .red : .white)
-                    .frame(maxWidth: .infinity,minHeight: 120)
-            }
-            Circle()
-                .fill(getRimColor)
-                .frame(width: 10, height: 10)
-        }
-    }
-    /// The content view for the day, showing the day number with appropriate styling.
-    private var dayOfWeekShort: some View {
-        ScalableTextView(bold: true,text: day.dayOfWeekShort, baseFontSize: 20, sizeMultiplier: 1.0, maxFontSize: 21)
-            .foregroundStyle(day.isWeekend ? .red : .white)
-    }
-    
-    /// Returns the background color based on the day's status, or clear if no status is set.
-    private func background() -> some View {
+    /// ✅ Fix: Ensure a valid icon is always returned
+    private var background: some View {
         return ScalableImageView(imageName: day.status?.getStatusIconName ?? "", baseSize: 120, sizeMultiplier: 1.0, maxSize: 120)
     }
+
+    /// ✅ Determines if **both reminders & routines exist**
+    private var hasBothEvents: Bool {
+        !activities.isEmpty && !routines.isEmpty
+    }
+
+    /// ✅ Determines if **only reminders exist**
+    private var hasReminders: Bool {
+        !activities.isEmpty && routines.isEmpty
+    }
+
+    /// ✅ Determines if **only routines exist**
+    private var hasRoutines: Bool {
+        activities.isEmpty && !routines.isEmpty
+    }
+    
 }
-
-
-

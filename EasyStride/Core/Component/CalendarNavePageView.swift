@@ -12,35 +12,44 @@ enum CalendarNagivationPage: String, CaseIterable {
 struct CalendarNavePageView: View {
     @Binding var navPage: CalendarNagivationPage // Binding to the currently selected navigation page.
     @Namespace private var nameSpace // Namespace for matched geometry animations.
+    @State private var selectedWidth: CGFloat = 50 // Tracks the width of the selected title
     
     var body: some View {
-        HStack(spacing: AppConstants.Spacing.medium) { // Horizontal layout with spacing.
-            ForEach(CalendarNagivationPage.allCases, id: \.rawValue) { page in
+        HStack(spacing: AppConstants.Spacing.small) { // Horizontal layout with spacing.
+            ForEach(CalendarNagivationPage.allCases, id: \ .rawValue) { page in
                 Button {
                     // Animate the transition when a navigation button is selected.
                     withAnimation {
+                        triggerVibration(for: .impactOccurred)
                         navPage = page
                     }
                 } label: {
-                    VStack(spacing: AppConstants.Spacing.small) { // Vertical layout for button and underline.
-                        createButton(title: page.rawValue.capitalized, page: page) // Create the navigation button.
-                        
+                    VStack(spacing: 0) { // Vertical layout for button and underline.
+                        createButton(title: page.rawValue.capitalized, page: page)
+                            .background(GeometryReader { geo in
+                                Color.clear.preference(key: WidthPreferenceKey.self, value: geo.size.width)
+                            })
+                            .onPreferenceChange(WidthPreferenceKey.self) { width in
+                                if page == navPage {
+                                    selectedWidth = width
+                                }
+                            }
+
                         // Highlight underline for the selected page.
                         if page == navPage {
                             RoundedRectangle(cornerRadius: 20)
                                 .fill(Color(AppConstants.Colors.appMain)) // Active color for the underline.
-                                .frame(width: 50, height: 2) // Dimensions of the underline.
-                                .matchedGeometryEffect(id: "navPage", in: nameSpace) // Matched geometry animation.
+                                .frame(width: selectedWidth, height: 2) // Dynamically adjust width.
+                                .matchedGeometryEffect(id: "navPage", in: nameSpace)
                         } else {
                             RoundedRectangle(cornerRadius: 20)
-                                .fill(Color.clear) // No color for non-selected pages.
-                                .frame(width: 50, height: 2) // Dimensions of the underline.
+                                .fill(Color.clear)
+                                .frame(width: selectedWidth, height: 2)
                         }
                     }
                 }
             }
         }
-        .padding(.bottom) // Add padding to the bottom of the navigation bar.
     }
     
     // MARK: - Create Button
@@ -50,13 +59,15 @@ struct CalendarNavePageView: View {
     ///   - page: The associated navigation page.
     /// - Returns: A view representing the navigation button.
     func createButton(title: String, page: CalendarNagivationPage) -> some View {
-        VStack {
-            HeaderTitleView(
-                title: title,
-                color: page == navPage ? Color(AppConstants.Colors.appMain) : Color.white, // Highlight if selected.
-                bold: true // Bold text for better emphasis.
-            )
-        }
+        HeaderTitleView(title: title, color: page == navPage ? Color(AppConstants.Colors.appMain) : Color.black, bold: true)
+    }
+}
+
+// MARK: - Preference Key for Width Calculation
+struct WidthPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat = 50
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }
 

@@ -212,7 +212,7 @@ extension HomescreenInspectorSheetView {
     private var selectedItemBackground: some View {
         Group {
             if let reminder = homeVModel.selectedActivity {
-                Color(hex: reminder.colorHex)?.opacity(0.2)
+                Color(hex: reminder.colorHex)?.opacity(0.9)
             } else {
                 Color.clear
             }
@@ -237,7 +237,7 @@ extension HomescreenInspectorSheetView {
             homeVModel.selectedActivity?.isComplete = (actitivy.isComplete == .complete) ? .pending : .complete
             playConfitte = .playing(.fromProgress(0, toProgress: homeVModel.selectedActivity?.isComplete == .complete ? 1 : 0, loopMode: homeVModel.selectedActivity?.isComplete == .complete ? .playOnce : .autoReverse))
             
-            homeVModel.selectedActivity?.isCompleteString = homeVModel.selectedActivity?.isComplete.rawValue ?? CompletionStatus.pending.rawValue
+            homeVModel.selectedActivity?.isCompleteString = homeVModel.selectedActivity?.isComplete == .complete ? true : false
             
             
             if homeVModel.selectedActivity?.isComplete == .complete {
@@ -278,17 +278,17 @@ extension HomescreenInspectorSheetView {
         switch status {
         case .complete:
             // Increment the count of completed activities
-            mainVModel.incrementLiveComplatedActivitySize()
+            mainVModel.incrementComplatedActivity()
             
             // Return `.checked` if all activities are complete, otherwise `.neutral`
             return mainVModel.isActivitiesCompleted() ? .checked : .neutral
             
         case .pending:
             // Decrement the count of completed activities
-            mainVModel.decrementLiveComplatedActivitySize()
+            mainVModel.decrementComplatedActivity()
             
             // Return `.none` if no activities are completed, otherwise `.neutral`
-            return mainVModel.liveComplatedActivitySize == 0 ? .none : .neutral
+            return mainVModel.complatedActivity == 0 ? .none : .neutral
             
         default:
             // Default to `.none` for unhandled statuses
@@ -304,19 +304,19 @@ extension HomescreenInspectorSheetView {
     ///   - `.none`: No activities remain or all are pending.
     private func updateCurrentDayIfNeededForDeletion(with status: CompletionStatus) -> Status {
         // Decrement the total number of live activities
-        mainVModel.decrementLiveActivitySize()
+        mainVModel.decrementNumberOfActivity()
         
         switch status {
         case .complete:
             // Decrement the count of completed activities
-            mainVModel.decrementLiveComplatedActivitySize()
+            mainVModel.decrementComplatedActivity()
             
             // If all activities are complete and there are still live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are still some completed activities but not all
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // No completed or live activities remaining
@@ -324,15 +324,15 @@ extension HomescreenInspectorSheetView {
             
         case .pending:
             // Check if all activities are complete or there are no live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are no live or completed activities
-            else if mainVModel.liveActivitySize == 0 && mainVModel.liveComplatedActivitySize == 0 {
+            else if mainVModel.numberOfActivity == 0 && mainVModel.complatedActivity == 0 {
                 return .none
             }
             // If some activities are completed
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // Default fallback
@@ -371,13 +371,11 @@ extension HomescreenInspectorSheetView {
             // Handle the deletion of a selected reminder
             guard let activity = homeVModel.selectedActivity else { return }
             homeVModel.selectedActivity?.isDeleted = true
-            if activity.reminder != nil {
-                let originalReminder = activity.reminder
-                originalReminder?.isDeleted = true
+            if let originalRoutine = activity.reminder {
+                modelContext.delete(originalRoutine)
             }
-            if activity.routine != nil {
-                let originalRoutine = activity.routine
-                originalRoutine?.isDeleted = true
+            if let originalRoutine =  activity.routine  {
+                modelContext.delete(originalRoutine)
             }
             // Check if there is a current day entry
             if mainVModel.dayStatus  != nil {

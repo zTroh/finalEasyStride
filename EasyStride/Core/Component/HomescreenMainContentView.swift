@@ -183,19 +183,22 @@ struct HomescreenMainContentView: View {
             status: dayStatus,
             dateMarked: currentDate
         )
+        var count: Int = 0
         switch dayStatus {
         case .checked:
             activities.filter { $0.isComplete != .complete }.forEach { activity in
                 activity.isComplete = .complete
-                activity.isCompleteString = CompletionStatus.complete.rawValue
+                activity.isCompleteString = true
+                count = count + 1
             }
-            mainVModel.incrementLiveComplatedActivitySize(by: activities.count)
+            mainVModel.complatedActivity += count
         case .xmark:
             activities.forEach { activity in
                 activity.isComplete = .xmardown
-                activity.isCompleteString = CompletionStatus.xmardown.rawValue
+                activity.isCompleteString = false
+                count = count + 1
             }
-            mainVModel.liveComplatedActivitySize = 0
+            mainVModel.complatedActivity -= count
         default:
             print("Unhandled status: \(dayStatus)")
         }
@@ -210,12 +213,14 @@ struct HomescreenMainContentView: View {
     }
     /// Automatically completes all current activities for the given day status.
     private func autoComplateAllCurrentActivities(dayStatus: Status) {
+        var count: Int = 0
         if dayStatus == .checked {
             activities.filter { $0.isComplete != .complete }.forEach { activity in
                 activity.isComplete = .complete
-                activity.isCompleteString = CompletionStatus.complete.rawValue
+                activity.isCompleteString = true
+                count = count + 1
             }
-            mainVModel.incrementLiveComplatedActivitySize(by: activities.count)
+            mainVModel.complatedActivity += count
             // Save the updated context
             saveContext(modelContext: modelContext)
         }
@@ -226,9 +231,9 @@ struct HomescreenMainContentView: View {
         if dayStatus == .xmark {
             activities.forEach { activity in
                 activity.isComplete = .xmardown
-                activity.isCompleteString = CompletionStatus.xmardown.rawValue
+                activity.isCompleteString = false 
             }
-            mainVModel.liveComplatedActivitySize = 0
+            mainVModel.complatedActivity = 0
             // Save the updated context
             saveContext(modelContext: modelContext)
         }

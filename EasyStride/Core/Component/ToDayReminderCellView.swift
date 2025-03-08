@@ -24,7 +24,9 @@ struct ToDayReminderCellView: View {
                 CheckBoxIconView(iconName: activity.isComplete)
                     .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
                     .onTapGesture {
-                        toggleCompletion()
+                        if isSameDate(firstDate: activity.startTime) {
+                            toggleCompletion()
+                        }
                     }
             }
             if let category = activity.category, category.count > 0  {
@@ -43,6 +45,7 @@ struct ToDayReminderCellView: View {
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
             withAnimation {
+                
                 isExpanded.toggle()
             }
         }
@@ -57,7 +60,12 @@ struct ToDayReminderCellView: View {
         withAnimation {
             triggerVibration(for: .impactOccurred)
             activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
-            activity.isCompleteString = activity.isComplete.rawValue
+            activity.isCompleteString = activity.isComplete == .complete ? true : false
+            if activity.isComplete == .complete {
+                activity.complationTime = Date()
+            } else {
+                activity.complationTime = nil
+            }
             updateOrCreateCurrentDay()
             saveContext(modelContext: modelContext)
         }
@@ -102,35 +110,34 @@ struct ToDayReminderCellView: View {
     ///   - `.neutral`: Some activities are complete, but not all.
     ///   - `.none`: No activities are completed.
     private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
-        
         switch status {
         case .complete:
             // Decrement the count of completed activities
-            mainVModel.incrementLiveComplatedActivitySize()
+            mainVModel.incrementComplatedActivity()
             
             // If all activities are complete and there are still live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are still some completed activities but not all
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // No completed or live activities remaining
             return .none
             
         case .pending:
-            mainVModel.decrementLiveComplatedActivitySize()
+            mainVModel.decrementComplatedActivity()
             // Check if all activities are complete or there are no live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.liveComplatedActivitySize > 0 && mainVModel.liveActivitySize > 0 {
+            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
             }
             // If there are no live or completed activities
-            else if mainVModel.liveActivitySize == 0 && mainVModel.liveComplatedActivitySize == 0 {
+            else if mainVModel.numberOfActivity == 0 && mainVModel.complatedActivity == 0 {
                 return .none
             }
             // If some activities are completed
-            else if mainVModel.liveComplatedActivitySize > 0 {
+            else if mainVModel.complatedActivity > 0 {
                 return .neutral
             }
             // Default fallback
