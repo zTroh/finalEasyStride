@@ -24,7 +24,7 @@ struct ToDayReminderCellView: View {
                 CheckBoxIconView(iconName: activity.isComplete)
                     .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
                     .onTapGesture {
-                        if isSameDate(firstDate: activity.startTime, currentDate: Date()) {
+                        if isSameDate(firstDate: activity.startTime) {
                             toggleCompletion()
                         }
                     }

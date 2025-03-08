@@ -94,8 +94,10 @@ func isDateOder(firstDate: Date) -> Bool {
 ///   - firstDate: The date to be checked.
 ///   - currentDate: The current date for comparison.
 /// - Returns: `true` if the dates are the same, otherwise `false`.
-func isSameDate(firstDate: Date, currentDate: Date) -> Bool {
-    Calendar.current.isDate(firstDate, inSameDayAs: currentDate)
+func isSameDate(firstDate: Date) -> Bool {
+    let calendar = Calendar.current
+    let today = calendar.startOfDay(for: Date())
+   return Calendar.current.isDate(firstDate, inSameDayAs: today)
 }
 func isCurrentWeekDay(weeks: String) -> Bool {
     // Get the current day of the week as an integer (Sunday = 1, ..., Saturday = 7).
