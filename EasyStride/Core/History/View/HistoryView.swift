@@ -494,7 +494,7 @@ fileprivate struct MonthViewActivitySheet: View {
                                     color: settingVModel.selectedAccentColor
                                 )
                                 ActivitySectionView(
-                                    title: "Completed Activities",
+                                    title: "Today Activities",
                                     activities: activitiesWithNoTask,
                                     type: .today,
                                     date: selectedDay?.date,
@@ -705,7 +705,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
                         }
                         
                         if !regularActivities.isEmpty {
-                            ActivitySectionView(title: "Completed activities", activities: regularActivities, type: .today, date: selectedDay?.date,color: settingVModel.selectedAccentColor)
+                            ActivitySectionView(title: "Today activities", activities: regularActivities, type: .today, date: selectedDay?.date,color: settingVModel.selectedAccentColor)
                         }
                     }
                     .padding()

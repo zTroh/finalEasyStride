@@ -12,6 +12,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     let currentDay: EasyStride?
     @Binding var selectedActivity: ActivityTaskModel?
 //    var mainVModel: MainViewModel
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Binding var showingInspector: Bool
 
     // MARK: - Body
@@ -20,7 +21,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
             ScrollView {
                 LazyVStack {
                     ForEach(activity) { activity in
-                        ActivityItemView(activity: activity, currentDay: currentDay, opacity: false)
+                        ActivityItemView(activity: activity, currentDay: currentDay, opacity: settingVModel.backgroundColor() == .dark ? true : false )
                             .onTapGesture {
                                 triggerVibration(for: .impactOccurred)
                                 selectedActivity = activity

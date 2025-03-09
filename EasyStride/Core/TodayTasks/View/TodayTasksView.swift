@@ -657,7 +657,6 @@ struct TodayTasksView: View {
 }
 
 
-
 fileprivate struct SubmitButton: View {
     let color: Color
     let isEditing: Bool

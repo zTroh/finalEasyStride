@@ -26,9 +26,9 @@ struct DisplayRoutineCellView: View {
                     toggleCompletion()
                 }
         }
-            if let category = activity.category, category.count > 0  {
-                CateroyListView(categoryList: category)
-            }
+//            if let category = activity.category, category.count > 0  {
+//                CateroyListView(categoryList: category)
+//            }
     }
         .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: opacity ? AppConstants.OpacityTests.background : 9)
         .cornerRadius(AppConstants.Sizes.cornerRadius)
