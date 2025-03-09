@@ -9,24 +9,7 @@ import SwiftUI
 
 struct MainView: View {
     @State private var selection = 0
-    init() {
-        let appearance = UITabBarAppearance()
-           
-           // 🎨 Change Tab Bar Background Color
-           appearance.backgroundColor = UIColor(Color.black) // Adjust the color
-           
-           // 🎨 Change Unselected Item Color
-           appearance.stackedLayoutAppearance.normal.iconColor = UIColor.white
-           appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.white]
-           
-           // 🎨 Change Selected Item Color
-        appearance.stackedLayoutAppearance.selected.iconColor = UIColor(Color(AppConstants.Colors.appMain))
-           appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: UIColor(Color(AppConstants.Colors.appMain))]
-           
-           // Apply appearance
-           UITabBar.appearance().standardAppearance = appearance
-           UITabBar.appearance().scrollEdgeAppearance = appearance
-        }
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     var body: some View {
         TabView(selection: $selection) {
                     SettingsView()
@@ -57,8 +40,28 @@ struct MainView: View {
                         }
                         .tag(1)
                 }
+        .onAppear { updateTabBarAppearance() } // ✅ Apply Initial Color
+        .onChange(of: settingVModel.selectedBackgroundColor) { updateTabBarAppearance()} // ✅ Update when color changes
     }
-}
+    // MARK: - Function to Update Tab Bar Appearance
+      private func updateTabBarAppearance() {
+          let appearance = UITabBarAppearance()
+          appearance.backgroundColor = settingVModel.backgroundColor() == .dark ? .black : .white
+
+          // Customize icon and text colors
+          appearance.stackedLayoutAppearance.normal.iconColor = UIColor(settingVModel.backgroundColor() == .dark ? .white : .black)
+          appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor(settingVModel.backgroundColor() == .dark ? .white : .black)]
+          appearance.stackedLayoutAppearance.selected.iconColor = UIColor(Color(AppConstants.Colors.appMain))
+          appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: UIColor(Color(AppConstants.Colors.appMain))]
+
+          // Apply to all tab bar appearances
+          UITabBar.appearance().standardAppearance = appearance
+          UITabBar.appearance().scrollEdgeAppearance = appearance
+          
+      }
+  }
+
+
 
 #Preview {
     MainView()
