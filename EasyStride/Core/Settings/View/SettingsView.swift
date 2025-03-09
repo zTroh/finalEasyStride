@@ -21,12 +21,13 @@ struct SettingsView: View {
                 List {
                     appSection
                     generalSection
+                    allTasksSection
                     supportSection
-                    supportMinicalSection
+                    supportEasyStrideSection
                 }
                 .listStyle(InsetGroupedListStyle())
                 .navigationTitle("Settings")
-                .customNavigationBarColor(titleColor: UIColor(settingsViewModel.backgroundColor() == .dark ? .white : .black))
+                .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
             }
             .padding(.top)
             
@@ -92,10 +93,25 @@ extension SettingsView {
             )
         }
     }
+    // MARK: - ALL USER TASKS
+    /// Section for additional task for user.
+    private var allTasksSection: some View {
+        Section {
+            settingsLink(
+                image: AppConstants.IconNames.allTasks,
+                title: "Tasks",
+                destination: SectionTaskView()
+            )
+        } header: {
+            Text("All tasks")
+        } footer: {
+            tasksFooter
+        }
+    }
     
     // MARK: - Support Minical Section
     /// Section for additional support options like sharing the app and donations.
-    private var supportMinicalSection: some View {
+    private var supportEasyStrideSection: some View {
         Section {
             Button {
                 settingsViewModel.shareApp()
@@ -141,6 +157,11 @@ extension SettingsView {
             }
             .frame(maxWidth: .infinity)
         }
+    }
+    // MARK: - Footer for all tasks
+    /// Footer view with additional information and actions.
+    private var tasksFooter: some View {
+        MidStringView(title: "This section helps you manage all your tasks and organize them into categories.",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
     }
     
     // MARK: - Settings Link

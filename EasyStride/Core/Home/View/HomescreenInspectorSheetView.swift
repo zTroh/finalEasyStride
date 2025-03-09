@@ -26,7 +26,7 @@ struct HomescreenInspectorSheetView: View {
     /// Tracks whether the edit activity sheet is being presented.
     @State private var editeActivity = false
     @State private var showActionSheet = false
-    
+    var color: Color
     // MARK: - Body
     var body: some View {
         NavigationView {
@@ -43,7 +43,7 @@ struct HomescreenInspectorSheetView: View {
                                 status: reminder.status
                             )
                             Divider()
-                            InspectorStatusToggleView(status: homeVModel.selectedActivity!.isComplete, color: Color(AppConstants.Colors.checkStatusColor)) {
+                            InspectorStatusToggleView(status: homeVModel.selectedActivity!.isComplete, color: color) {
                                 toggleCompletion()
                             }
                         }
@@ -55,7 +55,7 @@ struct HomescreenInspectorSheetView: View {
                                 status: routine.status
                             )
                             Divider()
-                            InspectorStatusToggleView(status: homeVModel.selectedActivity!.isComplete, color: Color(AppConstants.Colors.checkStatusColor)) {
+                            InspectorStatusToggleView(status: homeVModel.selectedActivity!.isComplete, color: color) {
                                 toggleCompletion()
                             }
                             
@@ -71,7 +71,7 @@ struct HomescreenInspectorSheetView: View {
                     )
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
-                            SubNavigationCloseButtonView(presentationMode: presentationMode)
+                            SubNavigationCloseButtonView(presentationMode: presentationMode, color: color)
                         }
                     }
                     .sheet(isPresented: $editeActivity) {
@@ -191,7 +191,7 @@ extension HomescreenInspectorSheetView {
         HStack(spacing: AppConstants.Spacing.medium) {
             InspectorActionButtonView(
                 iconName: AppConstants.IconNames.edit,
-                text: .edit
+                text: .edit, color: color
             ) {
                 triggerVibration(for: .impactOccurred)
                 editeActivity.toggle()
@@ -199,7 +199,7 @@ extension HomescreenInspectorSheetView {
             
             InspectorActionButtonView(
                 iconName: AppConstants.IconNames.trashCan,
-                text: .delete
+                text: .delete, color: color
             ) {
                 triggerVibration(for: .impactOccurred)
                 showActionSheet.toggle()

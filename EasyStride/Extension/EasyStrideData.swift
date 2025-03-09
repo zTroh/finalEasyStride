@@ -80,6 +80,16 @@ extension ActivityTaskModel {
             reminder.startTime >= startOfDay && reminder.startTime < endOfDay && !reminder.isDeleted && reminder.reminder != nil
         }
     }
+    static func returnAllReminders() -> Predicate<ActivityTaskModel> {
+        return #Predicate<ActivityTaskModel> { reminder in
+           reminder.reminder != nil && reminder.regular == false
+        }
+    }
+    static func returnAllRoutines() -> Predicate<ActivityTaskModel> {
+        return #Predicate<ActivityTaskModel> { reminder in
+            reminder.routine != nil && reminder.regular == false
+        }
+    }
     
     static func returnReminderAndRoutines() -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current

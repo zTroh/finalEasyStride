@@ -8,7 +8,7 @@ struct SFCategorySelectionView: View {
     @Environment(\.presentationMode) var presentationMode
     @State private var showRequiredText = false
     var modelContext: ModelContext
-    var color: Color
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     var filteredSymbols: [String] {
         if searchText.isEmpty {
             return AppConstants.IconNames.sfSymbols
@@ -31,14 +31,14 @@ struct SFCategorySelectionView: View {
                     HStack {
                         ColorPicker(selection: $addVModal.categoryColor) {
                             HStack {
-                                MidStringView(title: "Background", color: color)
+                                MidStringView(title: "Background", color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
                             }
                         }
                         SelectColorView(color: $addVModal.categoryColor)
                     }
                 }
                 GroupBox {
-                    CategoryIconsView(filteredSymbols: filteredSymbols, image: $addVModal.categoryImage, color: addVModal.categoryColor, backgroundColor: color){ name in
+                    CategoryIconsView(filteredSymbols: filteredSymbols, image: $addVModal.categoryImage, color: addVModal.categoryColor, backgroundColor: settingVModel.backgroundColor() == .dark ? Color.white : Color.black){ name in
                         addVModal.categoryImage = name
                     }
                 }
@@ -49,7 +49,7 @@ struct SFCategorySelectionView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    AddButton(color: color){
+                    AddButton(color: settingVModel.selectedAccentColor){
                         if addVModal.categoryName.isEmpty {
                             showRequiredText.toggle()
                         } else {

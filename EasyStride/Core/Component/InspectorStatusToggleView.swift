@@ -11,7 +11,7 @@ import SwiftUI
 struct InspectorStatusToggleView: View {
     /// The current status of the item.
     let status: CompletionStatus
-    let color: Color?
+    let color: Color
     
     /// Action to perform when the status is toggled.
     let onToggle: () -> Void
@@ -22,19 +22,20 @@ struct InspectorStatusToggleView: View {
         } label: {
             HStack {
                 // Icon displayed on the left side of the button.
-                SettingSectionIconView(iconName: status == .complete ? AppConstants.IconNames.progressIndicator  : AppConstants.IconNames.check)
+                SettingSectionIconView(iconName: status == .complete ? AppConstants.IconNames.progressIndicator  : AppConstants.IconNames.check, color:
+                                        status == .complete ? .white :  getTextColor(for: color))
                 
                 // Label displayed next to the icon, derived from the action type.
                 MidStringView(
-                    title: status == .complete ? "Incomplete" : "Conplate"
-                )
+                    title: status == .complete ? "Incomplete" : "Conplate", color:
+                        status == .complete ? .white :  getTextColor(for: color))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             
         }
         .padding() // Add padding around the button.
         .customButtonStyle(
-            color: .white,
+            color: getTextColor(for: color),
             backGroundColor: status == .complete ? .gray : color
         ) // Custom styling based on the action type.
     }

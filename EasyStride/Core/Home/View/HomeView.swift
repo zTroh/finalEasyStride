@@ -51,7 +51,7 @@ struct HomeView: View {
                 )
                 /// Displays a button to create all activities if no current day exists or if the current day's status is `.none`.
                 if mainVModel.dayStatus == nil || mainVModel.dayStatus?.status == Status.none {
-                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
+                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
                         .frame(maxWidth: .infinity, alignment: .bottomTrailing)
                         .padding()
                 }
@@ -66,12 +66,12 @@ struct HomeView: View {
             .overlay(
                 HStack {
                     if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
-                        EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, activities: mainVModel.routineAndReminder, animationStates: $animationStates, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
+                        EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, activities: mainVModel.routineAndReminder, animationStates: $animationStates, color: settingVModel.selectedAccentColor)
                             .padding()
                     }
                     Spacer()
                     if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
-                        CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
+                        CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
                             .padding()
                     }
                 },
@@ -80,7 +80,7 @@ struct HomeView: View {
             )
             // Sheet for InspectorView
             .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
-                HomescreenInspectorSheetView(homeVModel: homeVModel,mainVModel: mainVModel)
+                HomescreenInspectorSheetView(homeVModel: homeVModel,mainVModel: mainVModel, color: settingVModel.selectedAccentColor)
                     .presentationDetents([.medium, .large]) // Customizable detents for sheet size
                     .presentationBackgroundInteraction(.automatic) // Allows interactions with background content
                     .presentationCompactAdaptation(.sheet) // Adapts to sheet presentation
@@ -96,6 +96,7 @@ struct HomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             // this function will make user current home activities change if they reopen the app without close it
             getCurrentActivities()
+            getUserDefaultMessages()
         }
     }
 }
@@ -117,6 +118,46 @@ extension HomeView {
             print("number of activity: \(mainVModel.numberOfActivity)")
         }
     }
+    // MARK: - Fetch User Default Messages in Background
+    /// Fetches or generates default messages for the current date.
+    /// Runs in the background and updates the UI on the main thread.
+    private func getUserDefaultMessages() {
+        DispatchQueue.global(qos: .background).async {
+            let userDefaults = UserDefaults.standard
+            let currentDate = Date()
+            let calendar = Calendar.current
+
+            // Fetch the last saved date from UserDefaults
+            if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+               calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
+                return // ✅ Skip re-generating messages if already set for today
+            }
+            // ✅ Generate new messages with a default fallback to prevent crashes
+            let newAccomplishedGoalMessages = AppConstants.AppMessage.accomplishedGoalMessages.randomElement() ?? "Keep pushing towards your goals!"
+            let newIncompleteGoalMessages = AppConstants.AppMessage.incompleteGoalMessages.randomElement() ?? "Don't give up, tomorrow is another chance!"
+            let newPartiallyAccomplishedMessages = AppConstants.AppMessage.partiallyAccomplishedMessages.randomElement() ?? "You're making progress, keep it up!"
+            let newHeaderMessage = AppConstants.AppMessage.headerMessage.randomElement() ?? "Stay focused and keep striving!"
+
+            // ✅ Move UI updates to the main thread safely
+            DispatchQueue.main.async {
+                self.mainVModel.accomplishedGoalMessages = newAccomplishedGoalMessages
+                self.mainVModel.incompleteGoalMessages = newIncompleteGoalMessages
+                self.mainVModel.partiallyAccomplishedMessages = newPartiallyAccomplishedMessages
+                self.mainVModel.headerMessage = newHeaderMessage
+            }
+
+            // ✅ Store messages in UserDefaults efficiently
+            userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
+            userDefaults.set(newAccomplishedGoalMessages, forKey: AppConstants.UserDefault.AppStorage.accomplishedGoalMessages)
+            userDefaults.set(newIncompleteGoalMessages, forKey: AppConstants.UserDefault.AppStorage.incompleteGoalMessages)
+            userDefaults.set(newPartiallyAccomplishedMessages, forKey: AppConstants.UserDefault.AppStorage.partiallyAccomplishedMessages)
+            userDefaults.set(newHeaderMessage, forKey: AppConstants.UserDefault.AppStorage.headerMessage)
+
+            // ✅ Ensure data is saved immediately
+            userDefaults.synchronize()
+        }
+    }
+
     /// The main content of the `HomeView`.
     ///
     /// - Retrieves a dynamic message based on the current day's status using the `homeVModel`.

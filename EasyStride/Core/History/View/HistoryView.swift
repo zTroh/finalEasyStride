@@ -62,18 +62,18 @@ struct HistoryView: View {
                 Button(action: resetOffsets) {
                     HStack(spacing: AppConstants.Spacing.small) {
                         if historyVModel.currentMonthOffset < 0 {
-                            MidStringView(title: "Back")
+                            MidStringView(title: "Back", color: getTextColor(for: settingVModel.selectedAccentColor))
                                 .padding(.leading)
-                            HeaderIconView(iconName: "arrow.uturn.right.circle.fill", color: .black)
+                            HeaderIconView(iconName: "arrow.uturn.right.circle.fill", color: getTextColor(for: settingVModel.selectedAccentColor))
                         } else {
-                            HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: .black)
-                            MidStringView(title: "Back")
+                            HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: getTextColor(for: settingVModel.selectedAccentColor))
+                            MidStringView(title: "Back", color: getTextColor(for: settingVModel.selectedAccentColor))
                                 .padding(.trailing)
                         }
                     }
                     .padding(.horizontal, 4)
                     .padding(.vertical, 4)
-                    .background(Color.green)
+                    .background(settingVModel.selectedAccentColor)
                     .clipShape(Capsule())
                 }
                 .transition(.move(edge: .trailing).combined(with: .opacity))
@@ -420,7 +420,7 @@ struct RoundedCorner: Shape {
 fileprivate struct MonthViewActivitySheet: View {
     // MARK: Environment & Dependencies
     @Environment(\.modelContext) private var modelContext
-    
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     // MARK: Input Parameters
     let monthOffset: Int
     @Binding var selectedDay: EasyStride?
@@ -454,7 +454,7 @@ fileprivate struct MonthViewActivitySheet: View {
             } else {
                 if selectedDay == nil {
                     if groupedActivities.isEmpty {
-                            EmptyStateView(selectedDay: $selectedDay) {}
+                        EmptyStateView(selectedDay: $selectedDay, color: settingVModel.selectedAccentColor) {}
                         
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
@@ -464,7 +464,8 @@ fileprivate struct MonthViewActivitySheet: View {
                                         title: date.formatDay(),
                                         activities: activities,
                                         type: .today,
-                                        date: nil
+                                        date: nil,
+                                        color: settingVModel.selectedAccentColor
                                     )
                                 }
                             }
@@ -473,7 +474,7 @@ fileprivate struct MonthViewActivitySheet: View {
                     }
                 } else {
                     if tasksCount == 0 {
-                        EmptyStateView(selectedDay: $selectedDay) {}
+                        EmptyStateView(selectedDay: $selectedDay, color: settingVModel.selectedAccentColor) {}
                         Spacer()
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
@@ -482,19 +483,22 @@ fileprivate struct MonthViewActivitySheet: View {
                                     title: "Reminders",
                                     activities: reminders,
                                     type: .reminder,
-                                    date: selectedDay?.date
+                                    date: selectedDay?.date,
+                                    color: settingVModel.selectedAccentColor
                                 )
                                 ActivitySectionView(
                                     title: "Routines",
                                     activities: routines,
                                     type: .routine,
-                                    date: selectedDay?.date
+                                    date: selectedDay?.date,
+                                    color: settingVModel.selectedAccentColor
                                 )
                                 ActivitySectionView(
                                     title: "Completed Activities",
                                     activities: activitiesWithNoTask,
                                     type: .today,
-                                    date: selectedDay?.date
+                                    date: selectedDay?.date,
+                                    color: settingVModel.selectedAccentColor
                                 )
                             }
                             .padding(.top)
@@ -594,7 +598,7 @@ fileprivate struct ActivitySectionView: View {
     let activities: [ActivityTaskModel]
     let type: TaskType
     let date: Date?
-    
+    var color: Color
     @Environment(\.modelContext) private var modelContext // Inject ModelContext
     
     var body: some View {
@@ -605,15 +609,15 @@ fileprivate struct ActivitySectionView: View {
                 
                 // 📍 Vertical timeline UI (circle + line)
                 VStack( spacing: 0) {
-                    SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle", color: Color(AppConstants.Colors.appMain))
+                    SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle", color: color)
                     RoundedRectangle(cornerRadius: 20)
-                        .fill(Color(AppConstants.Colors.appMain))
+                        .fill(color)
                         .frame(width: 2) // Adjusted height for better spacing
                 }
                 
                 // 📍 Activity List Content
                 VStack(alignment: .leading, spacing: 15) {
-                    SubHeaderTitleView(title: date != nil ? title : "",color: Color(AppConstants.Colors.appMain))
+                    SubHeaderTitleView(title: date != nil ? title : "",color: color)
                     
                     // 🔹 Uses `LazyVStack` for better performance with large lists
                     if type == .today {
@@ -635,6 +639,7 @@ fileprivate struct ActivitySectionView: View {
 /// 📌 **Empty State View**
 fileprivate struct EmptyStateView: View {
     @Binding var selectedDay: EasyStride?
+    var color: Color
     var callback: () -> Void
     var body: some View {
         Button {
@@ -647,7 +652,7 @@ fileprivate struct EmptyStateView: View {
                 systemImage: "tray.and.arrow.down.fill",
                 description: Text("Tap here to view all activities")
             )
-            .foregroundStyle(.red)
+            .foregroundStyle(color)
         }
     }
 }
@@ -666,7 +671,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
     @State private var reminders: [ActivityTaskModel] = []
     @State private var routines: [ActivityTaskModel] = []
     @State private var regularActivities: [ActivityTaskModel] = []
-    
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @State private var viewState: ActivityViewState = .loading
 
     var callback: () -> Void
@@ -688,19 +693,19 @@ fileprivate struct WeeklyViewActivitySheet: View {
                                           systemImage: "tray.and.arrow.down.fill",
                                           description: Text("Tap to hide sheet"))
                 }
-                .foregroundStyle(Color(AppConstants.Colors.appMain))
+                .foregroundStyle(settingVModel.selectedAccentColor)
             case .loaded:
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(spacing: 10) {
                         if !reminders.isEmpty {
-                            ActivitySectionView(title: "Reminders", activities: reminders, type: .reminder, date: selectedDay?.date)
+                            ActivitySectionView(title: "Reminders", activities: reminders, type: .reminder, date: selectedDay?.date, color: settingVModel.selectedAccentColor)
                         }
                         if !routines.isEmpty {
-                            ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date)
+                            ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor)
                         }
                         
                         if !regularActivities.isEmpty {
-                            ActivitySectionView(title: "Completed activities", activities: regularActivities, type: .today, date: selectedDay?.date)
+                            ActivitySectionView(title: "Completed activities", activities: regularActivities, type: .today, date: selectedDay?.date,color: settingVModel.selectedAccentColor)
                         }
                     }
                     .padding()
@@ -717,7 +722,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
                 selectedDay = nil
                 callback()
             } label: {
-                SubHeaderIconView(iconName: "arrow.turn.left.down", color: .black)
+                SubHeaderIconView(iconName: "arrow.turn.left.down", color: settingVModel.selectedAccentColor)
             }
             .padding()
         })

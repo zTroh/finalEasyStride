@@ -30,7 +30,7 @@ struct CreateNewTaskFieldView: View {
             
             if addVModal.taskType == .routine {
                 VStack(alignment: .leading,spacing: AppConstants.Spacing.small) {
-                    SelectDaysOfTheWeekView(selectedDays: $addVModal.selectedDays, color: addVModal.color)
+                    SelectDaysOfTheWeekView(selectedDays: $addVModal.selectedDays, color: addVModal.color, colorTheBox: settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
                     if showRoutineRequiredText {
                         MidStringView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
                     }
@@ -63,7 +63,7 @@ struct CreateNewTaskFieldView: View {
             Divider()
             HStack(spacing: AppConstants.Spacing.medium) {
                 
-                NavigationLink(destination: SelectCategoryView(addVModal: addVModal)) {
+                NavigationLink(destination: SelectCategoryView(addVModal: addVModal, color: settingVModel.selectedAccentColor)) {
                     HStack  {
                         //                                SettingSectionIconView(iconName: AppConstants.IconNames.tray, color: addVModal.color)
                         MidStringView(title: "Category", color: addVModal.color)
@@ -71,7 +71,7 @@ struct CreateNewTaskFieldView: View {
                     CategoryShowingView(addVModal: addVModal)
                 }
                 NavigationLink {
-                    SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext, color: settingVModel.backgroundColor() == .dark ? .white : .black)
+                    SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                 } label: {
                     SettingSectionIconView(iconName: AppConstants.IconNames.pluscircle, color: addVModal.color)
                 }
@@ -87,9 +87,10 @@ struct CreateNewTaskFieldView: View {
             AddTaskNoteView(vModel: addVModal, color: addVModal.color, notes: $addVModal.notes)
                 .safeAreaPadding(.bottom)
         }
+        .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                SubNavigationCloseButtonView(presentationMode: presentationMode, color: settingVModel.backgroundColor() == .dark ? .white : .black)
+                SubNavigationCloseButtonView(presentationMode: presentationMode, color: addVModal.color)
             }
         }
     }

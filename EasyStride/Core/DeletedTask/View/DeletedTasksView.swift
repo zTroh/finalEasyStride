@@ -15,16 +15,11 @@ struct DeletedTasksView: View {
     @Query(filter: ReminderDataModel.deletedItemsPredicate()) var deletedReminders: [ReminderDataModel]
        
     var body: some View {
-        List {
-            ForEach(deletedReminders) { reminder in
-                Text("\(reminder.text)")
-            }
-            ForEach(deletedRoutines) { routine in
-                Text("\(routine.text)")
-            }
-        }
+        ContentUnavailableView(AppConstants.AppMessage.noActivity,
+                               systemImage: AppConstants.IconNames.trashCan,
+                               description: Text("Take your ass back! This screen is comimg soon!")
+        )
     }
-    
    
 }
 

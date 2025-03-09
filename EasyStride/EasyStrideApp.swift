@@ -47,7 +47,6 @@ struct EasyStrideApp: App {
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
                 mainVModel.saveComplatedActivity()
                 mainVModel.saveNumberOfActivity()
-                print("............")
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                     synchronizeDataOnAppLaunch()
@@ -71,7 +70,8 @@ struct EasyStrideApp: App {
             await synchronizeData()
         }
     }
-    
+
+
     // MARK: Main Synchronization Function
     @MainActor
     private func synchronizeData() async {
@@ -96,6 +96,7 @@ struct EasyStrideApp: App {
         
         // Fetch routine and reminders after synchronization is complete
         mainVModel.routineAndReminder = await fetchroutineAndRemindersForToday(using: modelContext)
+        
         mainVModel.dayStatus = easyStride.first
     }
 }

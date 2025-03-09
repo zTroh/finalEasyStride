@@ -304,6 +304,7 @@ struct AppConstants {
         static let calendar: String = "calendar"
         static let clipboard: String = "arrow.triangle.2.circlepath.doc.on.clipboard"
         static let taskComplatedTask: String = "checkmark.rectangle.stack.fill"
+        static let allTasks: String = "list.clipboard"
         static let taskIncomplatedTask: String = "xmark.bin.fill"
         static let taskAllComplatedTask: String = "trophy.fill"
         static let tray: String = "tray.full"

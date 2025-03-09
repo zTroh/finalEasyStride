@@ -34,6 +34,7 @@ struct TodayTasksView: View {
     @State private var showRedoButton = false
     @State private var timer:Timer?
     let passingEditActivity: ActivityTaskModel?
+    var showEditButton: Bool = true
     // MARK: - Body
     var body: some View {
         NavigationStack {
@@ -88,11 +89,16 @@ struct TodayTasksView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    AddButton(createNewActivity: $addActivity, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
-                        .onAppear { addActivity = true }
+                    AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor)
+                        .onAppear { if showEditButton {
+                            addActivity = true
+                        }
+                        }
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    SubNavigationCloseButtonView(presentationMode: presentationMode, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
+                    if showEditButton {
+                        SubNavigationCloseButtonView(presentationMode: presentationMode, color: settingVModel.selectedAccentColor)
+                    }
                 }
             }
         }

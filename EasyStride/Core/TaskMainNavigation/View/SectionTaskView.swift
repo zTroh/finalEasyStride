@@ -10,6 +10,7 @@ import SwiftUI
 /// The main view displaying a sectioned task interface with navigation links to various task-related views.
 struct SectionTaskView: View {
     @Environment(\.presentationMode) var presentationMode // Access the environment variable for dismissing the view.
+    @Environment(SettingViewModel.self) private var settingsViewModel
     let gridItem:[GridItem] = Array(repeating: GridItem(.flexible(), spacing: 20), count: 2)
     var body: some View {
         NavigationStack { // Provides navigation capabilities for managing navigation links.
@@ -21,7 +22,7 @@ struct SectionTaskView: View {
                     spacing: 20 // Vertical spacing between rows.
                 ) {
                     // Navigation Link to Today's Tasks
-                    NavigationLink(destination: TodayTasksView(passingEditActivity: nil)) {
+                    NavigationLink(destination: TodayTasksView(passingEditActivity: nil, showEditButton: false)) {
                         TaskButtonView(icon: AppConstants.IconNames.star, iconColor: .yellow, title: "Today")
                     }
                     // Navigation Link to Reminders
@@ -41,10 +42,11 @@ struct SectionTaskView: View {
             }
             .padding()
             .navigationTitle("Tasks")
+            .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { // Toolbar button on the top-right corner.
-                    SubNavigationCloseButtonView(presentationMode: presentationMode)
-                }
+//                ToolbarItem(placement: .topBarTrailing) { // Toolbar button on the top-right corner.
+//                    SubNavigationCloseButtonView(presentationMode: presentationMode, color: settingsViewModel.selectedAccentColor)
+//                }
                 
             }
         }

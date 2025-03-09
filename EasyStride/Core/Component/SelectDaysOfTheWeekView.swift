@@ -14,6 +14,7 @@ struct SelectDaysOfTheWeekView: View {
     /// A binding to a set of selected days. Updates dynamically as the user interacts with the buttons.
     @Binding var selectedDays: Set<DayOfWeek>
     var color: Color = Color.green
+    var colorTheBox: Color
     // MARK: - Body
     var body: some View {
         HStack {
@@ -25,7 +26,7 @@ struct SelectDaysOfTheWeekView: View {
                 }) {
                     SmallStringButtonView(
                         title: day.shortDayNames.capitalized, // Display the name of the day
-                        color: selectedDays.contains(day) ? getTextColor(for:  color) : Color.white // Highlight if selected
+                        color: selectedDays.contains(day) ? getTextColor(for:  color) : colorTheBox // Highlight if selected
                     )
                     .padding(.vertical)
                     .frame(maxWidth: .infinity) // Ensure even spacing
@@ -53,6 +54,6 @@ struct SelectDaysOfTheWeekView: View {
 // MARK: - Preview
 #Preview {
     // Example with a preselected set of days for preview purposes
-    SelectDaysOfTheWeekView(selectedDays: .constant(Set<DayOfWeek>([.monday, .wednesday])))
+    SelectDaysOfTheWeekView(selectedDays: .constant(Set<DayOfWeek>([.monday, .wednesday])), colorTheBox: .red)
 }
 

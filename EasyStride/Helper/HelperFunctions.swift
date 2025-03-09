@@ -248,3 +248,13 @@ func sortedAndFormattedSelectedDays(_ selectedDays: String) -> String {
     
     return formatSelectedDays(sortedDays) // Convert to readable format
 }
+// Helper function to map `[String]` (like ["1", "3"]) to human-readable day names
+func formatSelectedDays(_ selectedDays: [String]) -> String {
+    selectedDays.compactMap { dayString in
+        if let dayInt = Int(dayString), let dayOfWeek = DayOfWeek(rawValue: dayInt) {
+            return dayOfWeek.day.capitalized
+        }
+        return nil
+    }
+    .joined(separator: ", ") // Combine with a comma
+}
