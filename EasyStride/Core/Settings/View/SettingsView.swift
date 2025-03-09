@@ -72,7 +72,7 @@ extension SettingsView {
             settingsLink(
                 image: AppConstants.IconNames.advanceGearshape,
                 title: "Advance",
-                destination: AdvanceSettingView()
+                destination: AdvanceSettingView(settingModl: settingsViewModel)
             )
         }
     }

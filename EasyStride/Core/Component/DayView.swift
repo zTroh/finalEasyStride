@@ -198,7 +198,7 @@ extension WeekDayView {
                         sizeMultiplier: 1.0,
                         maxFontSize: 28
                     )
-                    .foregroundStyle(day.isToday ? .red : isDateOlderThanToday(day.date) ? .gray : day.isWeekend ? .red : .black )
+                    .foregroundStyle(day.isToday ? .red : isDateOlderThanToday(day.date) ? .gray : day.isWeekend ? .red : settingVModel.backgroundColor() == .dark ? .white : .black )
                     .frame(maxWidth: .infinity, minHeight: 120)
                 
             }

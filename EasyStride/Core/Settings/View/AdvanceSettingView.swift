@@ -12,7 +12,7 @@ struct AdvanceSettingView: View  {
     @State private var selectedLanguage: String = "English"
     @State private var isBackupEnabled = false
     @State private var isStructuredCloudEnabled = false
-    
+    @Bindable var settingModl: SettingViewModel
     var body: some View {
             Form {
                 // First Day of the Week Section
@@ -87,13 +87,14 @@ struct AdvanceSettingView: View  {
             }
             .padding(.top)
             .navigationTitle("Advanced")
+            .customNavigationBarColor(titleColor: UIColor(settingModl.selectedAccentColor))
     }
 }
 
 
 struct AdvanceSettingView_Previews: PreviewProvider {
     static var previews: some View {
-        AdvanceSettingView()
+        AdvanceSettingView(settingModl: SettingViewModel())
     }
 }
 

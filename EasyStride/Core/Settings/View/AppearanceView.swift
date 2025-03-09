@@ -24,6 +24,7 @@ struct AppearanceView: View {
         .navigationBarTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
+        .customNavigationBarColor(titleColor: UIColor(settingModl.selectedAccentColor))
            .navigationBarItems(leading: Button(action: {
                self.presentationMode.wrappedValue.dismiss()
            }) {
