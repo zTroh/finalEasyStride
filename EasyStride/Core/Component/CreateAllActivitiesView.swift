@@ -13,7 +13,7 @@ struct CreateAllActivitiesView: View {
     // MARK: - Properties
     /// A binding property to toggle the visibility of reminders.
     @Binding var displayReminder: Bool
-
+    var color: Color
     // MARK: - Body
     var body: some View {
         VStack(alignment: .trailing, spacing: 30) {
@@ -25,7 +25,7 @@ struct CreateAllActivitiesView: View {
                 }
             } label: {
                 // Icon representation of the button.
-                HeaderIconView(iconName: "plus.circle.fill",color: .black)
+                HeaderIconView(iconName: "plus.circle.fill",color: color)
             }
         }
     }
@@ -35,5 +35,5 @@ struct CreateAllActivitiesView: View {
 /// Preview for the `CreateAllActivitiesView` to test its functionality.
 #Preview {
     // Preview with a bound `displayReminder` value.
-    CreateAllActivitiesView(displayReminder: .constant(true))
+    CreateAllActivitiesView(displayReminder: .constant(true), color: .blue)
 }

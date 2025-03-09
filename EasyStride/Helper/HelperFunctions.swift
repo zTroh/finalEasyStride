@@ -140,8 +140,8 @@ func shouldDisplayReminder(_ reminder: ReminderDataModel, for date: Date) -> Boo
 
 
 func generateRecurringDates(for reminder: ReminderDataModel) -> [Date] {
-    let calendar = Calendar.current
-    let today = calendar.startOfDay(for: Date()) // Normalize the current date
+//    let calendar = Calendar.current
+//    let today = calendar.startOfDay(for: Date()) // Normalize the current date
     var dates: [Date] = []
     
 //    switch reminder.recurrence {

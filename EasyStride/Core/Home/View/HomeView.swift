@@ -40,7 +40,9 @@ struct HomeView: View {
     var body: some View {
         ZStack {
             // Background gradient or animation
-//            BackgroundColor()
+           if settingVModel.backgroundColor() == .dark {
+               BackgroundColor()
+            }
             // Main content stack
             VStack(spacing: AppConstants.Spacing.small) {
                 mainContent
@@ -49,7 +51,7 @@ struct HomeView: View {
                 )
                 /// Displays a button to create all activities if no current day exists or if the current day's status is `.none`.
                 if mainVModel.dayStatus == nil || mainVModel.dayStatus?.status == Status.none {
-                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
+                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
                         .frame(maxWidth: .infinity, alignment: .bottomTrailing)
                         .padding()
                 }
@@ -64,12 +66,12 @@ struct HomeView: View {
             .overlay(
                 HStack {
                     if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
-                        EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, activities: mainVModel.routineAndReminder, animationStates: $animationStates)
+                        EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, activities: mainVModel.routineAndReminder, animationStates: $animationStates, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
                             .padding()
                     }
                     Spacer()
                     if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
-                        CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
+                        CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
                             .padding()
                     }
                 },
@@ -142,7 +144,7 @@ extension HomeView {
             message = mainVModel.headerMessage
         }
         
-        return HeaderMessage(message: message)
+        return HeaderMessage(message: message, color: settingVModel.backgroundColor() == .dark ? .white : .black)
             .transition(transition)
             .id(mainVModel.dayStatus?.status) // Force a new view instance.
             .animation(.easeInOut, value: mainVModel.dayStatus?.status)
@@ -178,9 +180,9 @@ extension HomeView {
 fileprivate struct HeaderMessage: View {
     /// The message text to display in the header.
     let message: String
-    
+    var color: Color
     var body: some View {
-        HeaderMessageView(message: message, color: Color.black) // Styled message view.
+        HeaderMessageView(message: message, color: color) // Styled message view.
             .padding(.horizontal) // Add horizontal padding.
     }
 }
@@ -190,6 +192,7 @@ fileprivate struct EditStatusToggle: View {
     var mainVModel: MainViewModel
     let activities: [ActivityTaskModel]?
     @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
+    var color: Color
     var body: some View {
         Button {
             withAnimation {
@@ -199,7 +202,7 @@ fileprivate struct EditStatusToggle: View {
                 changeStatus()
             }
         }label: {
-            HeaderIconView(iconName: AppConstants.IconNames.edit, color: Color.black)
+            HeaderIconView(iconName: AppConstants.IconNames.edit, color: color)
         }
     }
     

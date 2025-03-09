@@ -11,12 +11,15 @@ struct HistoryView: View {
     @State private var historyVModel = HistoryViewModel()
     @State private var navPage: CalendarNagivationPage = .week
     @State private var showTaskViewSheet = false
-    
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     var body: some View {
         ZStack {
+            // Background gradient or animation
+           if settingVModel.backgroundColor() == .dark {
+               BackgroundColor()
+            }
             VStack(spacing: AppConstants.Spacing.medium) {
-                CalendarNavePageView(navPage: $navPage)
-                    
+                CalendarNavePageView(navPage: $navPage, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black, lineStyle: settingVModel.selectedAccentColor)
                 if navPage == .week {
                     InfiniteWeeklyView(
                         weekStart: $historyVModel.weekStart,
@@ -37,8 +40,9 @@ struct HistoryView: View {
             }
         }
         .overlay(
-            CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
-                .padding(),
+            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+                .padding()
+            ,
             alignment: .bottomTrailing
         )
         .animation(.easeInOut, value: historyVModel.isWeeklyView)
@@ -91,7 +95,7 @@ struct HistoryView: View {
                     maxFontSize: 20
                 )
                 .frame(maxWidth: .infinity, maxHeight: 20)
-                .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : .black)
+                .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
             }
         }
         .padding([.horizontal])

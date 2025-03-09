@@ -15,7 +15,7 @@ struct SubNavigationCloseButtonView: View {
             triggerVibration(for: .impactOccurred)
             $presentationMode.wrappedValue.dismiss()
         } label: {
-            SubHeaderIconView(iconName: AppConstants.IconNames.plus, color: (color != nil) ? color : .white)
+            SubHeaderIconView(iconName: AppConstants.IconNames.plus, color: (color != nil) ? color : color)
                 .rotationEffect(.degrees(45))
         }
     }

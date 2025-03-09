@@ -27,6 +27,7 @@ struct CustomBottomSheet<Content: View>: View {
                         .fill(Color.gray.opacity(0.6))
                         .frame(width: 50, height: 5)
                         .padding(.top, 10)
+                        .padding(.bottom, AppConstants.Spacing.small)
 
                     // **Sheet Content**
                     content

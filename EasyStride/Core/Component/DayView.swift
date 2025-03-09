@@ -7,7 +7,7 @@ struct MonthlyDayView: View {
     @Binding var selectedDay: EasyStride?
 
     @Environment(\.modelContext) private var modelContext
-
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Query private var activities: [ActivityTaskModel]
     @Query private var routines: [ActivityTaskModel]
     
@@ -45,7 +45,7 @@ extension MonthlyDayView {
                             .foregroundStyle(day.status?.color ?? .clear)
                     } else {
                         Circle()
-                            .fill(Color(AppConstants.Colors.appMain).opacity(isSelected ? 1 : 0))
+                            .fill(settingVModel.selectedAccentColor.opacity(isSelected ? 0.3 : 0))
                         ScalableTextView(
                             bold: isToday,
                             text: "\(dayNum)",
@@ -96,7 +96,7 @@ extension MonthlyDayView {
         } else if day.isWeekend {
             return .red
         }
-        return .black
+        return settingVModel.backgroundColor() == .dark ? .white : .black
     }
 
     private var isToday: Bool {
@@ -137,7 +137,7 @@ struct WeekDayView: View {
     var day: EasyStride
     @Binding var selectedDay: EasyStride?
     var onDayTapped: () -> Void
-
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Query private var activities: [ActivityTaskModel]
     @Query private var routines: [ActivityTaskModel]
     @State private var selected: Bool  = true
@@ -157,7 +157,7 @@ struct WeekDayView: View {
             ZStack {
                 if selectedDay == day {
                     RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                        .foregroundColor(Color(AppConstants.Colors.appMain))
+                        .foregroundColor(settingVModel.selectedAccentColor.opacity(0.3))
                 }
                 VStack {
                     dayOfWeekShort
@@ -179,7 +179,7 @@ extension WeekDayView {
             sizeMultiplier: 1.0,
             maxFontSize: 21
         )
-        .foregroundStyle(day.isWeekend ? .red : .black)
+        .foregroundStyle(day.isWeekend ? .red : settingVModel.backgroundColor() == .dark ? .white : .black)
     }
 
     /// ✅ Show the **icon first** if available, then switch to the day number when clicked

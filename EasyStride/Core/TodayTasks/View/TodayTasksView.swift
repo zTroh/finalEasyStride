@@ -20,7 +20,7 @@ struct TodayTasksView: View {
     @Query(filter: ActivityTaskModel.complatedActivity()) private var currentActivities: [ActivityTaskModel]
     @Query(filter: ActivityTaskModel.returnInComplatedActivityTaskModel()) private var inComplatedActivities: [ActivityTaskModel]
     @Environment(\.modelContext) private var modelContext: ModelContext
-    
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     
     
     @Environment(\.presentationMode) var presentationMode
@@ -65,7 +65,7 @@ struct TodayTasksView: View {
                 NavigationStack {
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack {
-                            CreateNewTaskFieldView(addVModal: addVModal, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
+                            CreateNewTaskFieldView(addVModal: addVModal, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
                             Divider()
                             SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
                         }
@@ -88,15 +88,14 @@ struct TodayTasksView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    AddButton(createNewActivity: $addActivity)
+                    AddButton(createNewActivity: $addActivity, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
                         .onAppear { addActivity = true }
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    SubNavigationCloseButtonView(presentationMode: presentationMode)
+                    SubNavigationCloseButtonView(presentationMode: presentationMode, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
                 }
             }
         }
-        .preferredColorScheme(.dark)
     }
     // MARK: - Redo Action
     
@@ -674,6 +673,7 @@ fileprivate struct SubmitButton: View {
 
 fileprivate struct AddButton: View {
     @Binding var createNewActivity: Bool
+    var color: Color
     var body: some View {
         Button {
             withAnimation {
@@ -681,7 +681,7 @@ fileprivate struct AddButton: View {
                 createNewActivity.toggle()
             }
         } label: {
-                SubHeaderTitleView(title: createNewActivity ?  "Cancel" : "Add")
+            SubHeaderTitleView(title: createNewActivity ?  "Cancel" : "Add", color: color)
         }
     }
 }

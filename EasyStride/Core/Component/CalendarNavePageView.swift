@@ -13,7 +13,8 @@ struct CalendarNavePageView: View {
     @Binding var navPage: CalendarNagivationPage // Binding to the currently selected navigation page.
     @Namespace private var nameSpace // Namespace for matched geometry animations.
     @State private var selectedWidth: CGFloat = 50 // Tracks the width of the selected title
-    
+    var color: Color
+    var lineStyle: Color
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) { // Horizontal layout with spacing.
             ForEach(CalendarNagivationPage.allCases, id: \ .rawValue) { page in
@@ -38,7 +39,7 @@ struct CalendarNavePageView: View {
                         // Highlight underline for the selected page.
                         if page == navPage {
                             RoundedRectangle(cornerRadius: 20)
-                                .fill(Color(AppConstants.Colors.appMain)) // Active color for the underline.
+                                .fill(lineStyle) // Active color for the underline.
                                 .frame(width: selectedWidth, height: 2) // Dynamically adjust width.
                                 .matchedGeometryEffect(id: "navPage", in: nameSpace)
                         } else {
@@ -59,7 +60,7 @@ struct CalendarNavePageView: View {
     ///   - page: The associated navigation page.
     /// - Returns: A view representing the navigation button.
     func createButton(title: String, page: CalendarNagivationPage) -> some View {
-        HeaderTitleView(title: title, color: page == navPage ? Color(AppConstants.Colors.appMain) : Color.black, bold: true)
+        HeaderTitleView(title: title, color: page == navPage ? lineStyle : color, bold: true)
     }
 }
 
@@ -74,5 +75,5 @@ struct WidthPreferenceKey: PreferenceKey {
 // MARK: - Preview
 /// Preview for the `CalendarNavePageView`.
 #Preview {
-    CalendarNavePageView(navPage: .constant(.week)) // Preview with the initial selection as "week".
+    CalendarNavePageView(navPage: .constant(.week), color: .white, lineStyle: .accentColor) // Preview with the initial selection as "week".
 }

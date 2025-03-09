@@ -10,6 +10,7 @@ import SwiftData
 
 struct CreateNewTaskFieldView: View {
     @Bindable var addVModal: AddActivityModelView
+    var settingVModel: SettingViewModel
     var showRequiredText: Bool
     var showRoutineRequiredText: Bool
     var modelContext: ModelContext
@@ -70,7 +71,7 @@ struct CreateNewTaskFieldView: View {
                     CategoryShowingView(addVModal: addVModal)
                 }
                 NavigationLink {
-                    SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                    SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext, color: settingVModel.backgroundColor() == .dark ? .white : .black)
                 } label: {
                     SettingSectionIconView(iconName: AppConstants.IconNames.pluscircle, color: addVModal.color)
                 }
@@ -86,10 +87,9 @@ struct CreateNewTaskFieldView: View {
             AddTaskNoteView(vModel: addVModal, color: addVModal.color, notes: $addVModal.notes)
                 .safeAreaPadding(.bottom)
         }
-        .preferredColorScheme(.dark)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                SubNavigationCloseButtonView(presentationMode: presentationMode)
+                SubNavigationCloseButtonView(presentationMode: presentationMode, color: settingVModel.backgroundColor() == .dark ? .white : .black)
             }
         }
     }

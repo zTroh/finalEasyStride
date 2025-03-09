@@ -38,7 +38,7 @@ struct EasyStrideApp: App {
                 }
             }
             .environment(\.modelContext, modelContainer.mainContext)
-            .preferredColorScheme(.light)
+            .preferredColorScheme(settingsViewModel.backgroundColor())
             .onAppear {
                 print(">>> AppDelegate.applicationDidFinishLaunching() <<<\n")
                 performMigrations()

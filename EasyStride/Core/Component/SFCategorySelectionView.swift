@@ -8,6 +8,7 @@ struct SFCategorySelectionView: View {
     @Environment(\.presentationMode) var presentationMode
     @State private var showRequiredText = false
     var modelContext: ModelContext
+    var color: Color
     var filteredSymbols: [String] {
         if searchText.isEmpty {
             return AppConstants.IconNames.sfSymbols
@@ -30,14 +31,14 @@ struct SFCategorySelectionView: View {
                     HStack {
                         ColorPicker(selection: $addVModal.categoryColor) {
                             HStack {
-                                MidStringView(title: "Background")
+                                MidStringView(title: "Background", color: color)
                             }
                         }
                         SelectColorView(color: $addVModal.categoryColor)
                     }
                 }
                 GroupBox {
-                    CategoryIconsView(filteredSymbols: filteredSymbols, image: $addVModal.categoryImage, color: addVModal.categoryColor){ name in
+                    CategoryIconsView(filteredSymbols: filteredSymbols, image: $addVModal.categoryImage, color: addVModal.categoryColor, backgroundColor: color){ name in
                         addVModal.categoryImage = name
                     }
                 }
@@ -48,7 +49,7 @@ struct SFCategorySelectionView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    AddButton(){
+                    AddButton(color: color){
                         if addVModal.categoryName.isEmpty {
                             showRequiredText.toggle()
                         } else {
@@ -125,6 +126,7 @@ struct CreateCatgoryView: View {
     }
 }
 fileprivate struct AddButton: View {
+    var color: Color
     let action: () -> Void
     var body: some View {
         Button {
@@ -132,7 +134,7 @@ fileprivate struct AddButton: View {
             action()
         } label: {
             
-            SubHeaderTitleView(title: "Add")
+            SubHeaderTitleView(title: "Add", color: color)
         }
     }
 }

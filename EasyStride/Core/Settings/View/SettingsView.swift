@@ -9,21 +9,164 @@ import SwiftUI
 import Lottie
 
 struct SettingsView: View {
-    @State var playbackMode:LottiePlaybackMode = .paused
+    // MARK: - Environment and State Properties
+    @Environment(SettingViewModel.self) private var settingsViewModel
+    @State private var notification = false // State variable to manage the notification toggle
+    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.colorScheme) private var currentMode // Environment property for detecting color scheme (light/dark mode)
+    // MARK: - Body
     var body: some View {
-
-            //        ContentUnavailableView("Settings", systemImage: AppConstants.IconNames.settings, description: Text("Cooming soon!"))
-            // Displaying a Lottie animation from the local StarAnimation.json file
-            LottieView(animation: .named("CheckMark.json"))
-            .configure({ LottieAnimationView in
-                LottieAnimationView.contentMode = .scaleToFill
-            })
-            .looping()
-            .allowsHitTesting(false)
-
+        NavigationStack {
+            VStack {
+                List {
+                    appSection
+                    generalSection
+                    supportSection
+                    supportMinicalSection
+                }
+                .listStyle(InsetGroupedListStyle())
+                .navigationTitle("Settings")
+                .customNavigationBarColor(titleColor: UIColor(settingsViewModel.backgroundColor() == .dark ? .white : .black))
+            }
+            .padding(.top)
+            
+        }
     }
 }
 
-#Preview {
-    SettingsView()
+// MARK: - Subviews
+extension SettingsView {
+    
+    // MARK: - App Section
+    /// Section for app-specific settings like removing ads.
+    private var appSection: some View {
+                VStack {
+                    HStack() {
+                        SettingSectionIconView(iconName: "lightbulb", color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                        MidStringView(title: AppConstants.Titles.appName, color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    }
+                    MidStringView(title: "Remove Ads",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    MidStringView(title: "Already purchased?",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    MidStringView(title: "Restore Purchase",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                }
+                .frame(maxWidth: .infinity )
+    }
+    
+    // MARK: - General Section
+    /// Section for general settings options.
+    private var generalSection: some View {
+        Section(header: Text("General")) {
+            settingsLink(
+                image: AppConstants.IconNames.paintbrush,
+                title: "Appearance",
+                destination: AppearanceView(settingModl: settingsViewModel)
+            )
+            Toggle(isOn: $notification) {
+                HStack {
+                    SettingSectionIconView(iconName: AppConstants.IconNames.bell,color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    MidStringView(title: "Notification",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                }
+            }
+            .toggleStyle(CustomToggleStyle(onTintColor: UIColor.systemGreen, thumbColor: UIColor(settingsViewModel.selectedAccentColor)))
+            settingsLink(
+                image: AppConstants.IconNames.advanceGearshape,
+                title: "Advance",
+                destination: AdvanceSettingView()
+            )
+        }
+    }
+    
+    // MARK: - Support Section
+    /// Section for support-related links like feedback and help.
+    private var supportSection: some View {
+        Section(header: Text("Support")) {
+            settingsLink(
+                image: AppConstants.IconNames.message,
+                title: "Feedback",
+                destination: FeedbackView(settingModl: settingsViewModel)
+            )
+            settingsLink(
+                image: AppConstants.IconNames.questionmark,
+                title: "Help",
+                destination: Text("Help")
+            )
+        }
+    }
+    
+    // MARK: - Support Minical Section
+    /// Section for additional support options like sharing the app and donations.
+    private var supportMinicalSection: some View {
+        Section {
+            Button {
+                settingsViewModel.shareApp()
+            } label: {
+                HStack {
+                    SettingSectionIconView(iconName: AppConstants.IconNames.squarAarrowUp,color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    MidStringView(title: "Share EasyStride",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    Spacer()
+                    SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight,color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                }
+            }
+            settingsLink(
+                image: AppConstants.IconNames.star,
+                title: "Write an App Store Review",
+                destination: Text("Write Review")
+            )
+            settingsLink(
+                image: AppConstants.IconNames.heart,
+                title: "Donation",
+                destination: DonationView(settingModl: settingsViewModel)
+            )
+        } header: {
+            Text("Support EasyStride")
+        } footer: {
+            footer // Footer view containing additional information and actions
+        }
+    }
+    
+    // MARK: - Footer
+    /// Footer view with additional information and actions.
+    private var footer: some View {
+
+        GroupBox {
+            VStack(spacing: AppConstants.Spacing.small) {
+                SecondaryMessageView(message: "little message to the user",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                SecondaryMessageView(message: "version 1.0",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                SecondaryMessageView(message: "Created by zlanny & Doubble",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                Button{
+                    
+                } label: {
+                    StringButtonView(title: "Terms and Conditions Privacy Policy", color: settingsViewModel.selectedAccentColor)
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+    
+    // MARK: - Settings Link
+    /// Function to generate a settings link with an optional badge count.
+    /// - Parameters:
+    ///   - image: The name of the SF Symbol icon.
+    ///   - title: The title of the settings option.
+    ///   - destination: The destination view when the link is tapped.
+    /// - Returns: A view representing a settings link.
+    private func settingsLink<Destination: View>(image: String, title: String, destination: Destination) -> some View {
+        HStack {
+            SettingSectionIconView(iconName: image, color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+            MidStringView(title: title, color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+            Spacer()
+            SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight, color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+        }
+        .contentShape(Rectangle()) // Ensure the whole row is tappable
+        .background(
+            NavigationLink(destination: destination) {
+                EmptyView()
+            }
+                .opacity(0) // Hide the NavigationLink but keep it functional
+        )
+    }
 }
+
+//#Preview {
+//    SettingsView()
+//}
