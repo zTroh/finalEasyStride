@@ -33,7 +33,6 @@ struct TodayTasksView: View {
     @State private var showRCategorySheet = false
     @State private var showRedoButton = false
     @State private var timer:Timer?
-    let passingEditActivity: ActivityTaskModel?
     var showEditButton: Bool = true
     // MARK: - Body
     var body: some View {
@@ -76,12 +75,6 @@ struct TodayTasksView: View {
                 
                 .presentationDetents([.medium, .large])
             })
-            .onAppear {
-                if passingEditActivity != nil {
-                    addVModal.isEditing = true
-                    editActivity(passingEditActivity!)
-                }
-            }
             .onDisappear {
                 resetInputItem()
             }
@@ -696,5 +689,5 @@ fileprivate struct AddButton: View {
 //    return firstDate < currentDate
 //}
 #Preview {
-    TodayTasksView(passingEditActivity: nil)
+    TodayTasksView()
 }

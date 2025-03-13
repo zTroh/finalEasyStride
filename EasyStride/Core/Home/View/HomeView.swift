@@ -78,17 +78,9 @@ struct HomeView: View {
                 alignment: .bottomTrailing
                 
             )
-            // Sheet for InspectorView
-            .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
-                HomescreenInspectorSheetView(homeVModel: homeVModel,mainVModel: mainVModel, color: settingVModel.selectedAccentColor)
-                    .presentationDetents([.medium, .large]) // Customizable detents for sheet size
-                    .presentationBackgroundInteraction(.automatic) // Allows interactions with background content
-                    .presentationCompactAdaptation(.sheet) // Adapts to sheet presentation
-                    .presentationDragIndicator(.visible) // Displays drag indicator at the top
-            }
             .sheet(isPresented: $showTaskViewSheet) {
                 //            SectionTaskView()
-                TodayTasksView(passingEditActivity: nil)
+                TodayTasksView()
             }
             // Enforce dark mode for the view
             .preferredColorScheme(.light)

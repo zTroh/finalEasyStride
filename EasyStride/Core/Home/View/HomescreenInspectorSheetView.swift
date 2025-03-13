@@ -75,7 +75,7 @@ struct HomescreenInspectorSheetView: View {
                         }
                     }
                     .sheet(isPresented: $editeActivity) {
-                        TodayTasksView(passingEditActivity: homeVModel.selectedActivity)
+                        TodayTasksView()
                     }
                     CreateLottieView(playConfitte: $playConfitte)
 

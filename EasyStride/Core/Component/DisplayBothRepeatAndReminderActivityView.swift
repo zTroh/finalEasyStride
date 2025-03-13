@@ -22,11 +22,6 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                 LazyVStack {
                     ForEach(activity) { activity in
                         ActivityItemView(activity: activity, currentDay: currentDay, opacity: settingVModel.backgroundColor() == .dark ? true : false )
-                            .onTapGesture {
-                                triggerVibration(for: .impactOccurred)
-                                selectedActivity = activity
-                                showingInspector.toggle()
-                            }
                     }
                 }
                 .padding()
