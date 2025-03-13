@@ -25,7 +25,7 @@ struct CreateAllActivitiesView: View {
                 }
             } label: {
                 // Icon representation of the button.
-                HeaderIconView(iconName: "plus.circle.fill",color: color)
+                AddNewTaskButtonView(iconName: "plus.circle.fill",color: color)
             }
         }
     }
