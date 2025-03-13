@@ -49,13 +49,8 @@ struct HomeView: View {
                 HomescreenMainContentView(activities: mainVModel.routineAndReminder ?? [], homeVModel: homeVModel,
                                           showingInspector: $showingInspector, animationStates: $animationStates
                 )
-                /// Displays a button to create all activities if no current day exists or if the current day's status is `.none`.
-                if mainVModel.dayStatus == nil || mainVModel.dayStatus?.status == Status.none {
-                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
-                        .frame(maxWidth: .infinity, alignment: .bottomTrailing)
-                        .padding()
-                }
             }
+            .padding(.bottom)
             .onChange(of: mainVModel.dayStatus) { oldValue, newValue in
                 if let newValue = newValue {
                     animationDirection = getAnimationDirection(for: newValue.status ?? Status.none)
@@ -70,10 +65,9 @@ struct HomeView: View {
                             .padding()
                     }
                     Spacer()
-                    if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
                         CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
                             .padding()
-                    }
+                    
                 },
                 alignment: .bottomTrailing
                 
