@@ -25,15 +25,12 @@ struct AppearanceView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .customNavigationBarColor(titleColor: UIColor(settingModl.selectedAccentColor))
-           .navigationBarItems(leading: Button(action: {
-               self.presentationMode.wrappedValue.dismiss()
-           }) {
-               HStack {
-                   Image(systemName: "chevron.left")
-                   Text("Settigs")
+        .toolbar {
+                   ToolbarItem(placement: .navigationBarLeading) {
+                       CustomBackButtonView(title: "Go Back", color: .red) // ✅ Custom Button
+                   }
                }
-               .foregroundColor(settingModl.selectedAccentColor) // Custom back button color
-           })
+               .enableSwipeBack() // ✅ Enable Swipe-to-Go-Back
     }
         .padding()
     }

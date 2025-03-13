@@ -71,4 +71,8 @@ extension View {
             CustomBottomSheet(isPresented: isPresented, content: content)
         )
     }
+        func enableSwipeBack() -> some View {
+            self.modifier(EnableSwipeBackModifier())
+        }
+    
 }
