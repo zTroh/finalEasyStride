@@ -38,51 +38,60 @@ struct HomeView: View {
     /// - Combines a background, main content, and navigation to the inspector sheet.
     /// - Monitors application lifecycle events such as entering the background or becoming active.
     var body: some View {
-        ZStack {
-            // Background gradient or animation
-           if settingVModel.backgroundColor() == .dark {
-               BackgroundColor()
-            }
-            // Main content stack
-            VStack(spacing: AppConstants.Spacing.small) {
-                mainContent
-                HomescreenMainContentView(activities: mainVModel.routineAndReminder ?? [], homeVModel: homeVModel,
-                                          showingInspector: $showingInspector, animationStates: $animationStates
+        NavigationStack {
+            ZStack {
+                // Background gradient or animation
+               if settingVModel.backgroundColor() == .dark {
+                   BackgroundColor()
+                }
+                // Main content stack
+                VStack(spacing: AppConstants.Spacing.small) {
+                    mainContent
+                    HomescreenMainContentView(activities: mainVModel.routineAndReminder ?? [], homeVModel: homeVModel,
+                                              showingInspector: $showingInspector, animationStates: $animationStates
+                    )
+                }
+                .padding(.bottom)
+                .onChange(of: mainVModel.dayStatus) { oldValue, newValue in
+                    if let newValue = newValue {
+                        animationDirection = getAnimationDirection(for: newValue.status ?? Status.none)
+                    } else {
+                        animationDirection = .leading
+                    }
+                }
+                .overlay(
+                    HStack {
+                        if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
+                            EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, activities: mainVModel.routineAndReminder, animationStates: $animationStates, color: settingVModel.selectedAccentColor)
+                                .padding()
+                        }
+                        Spacer()
+                            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+                                .padding()
+                        
+                    },
+                    alignment: .bottomTrailing
+                    
                 )
+                .sheet(isPresented: $showTaskViewSheet) {
+                    //            SectionTaskView()
+                    TodayTasksView()
+                }
+                // Enforce dark mode for the view
+                .preferredColorScheme(.light)
             }
-            .padding(.bottom)
-            .onChange(of: mainVModel.dayStatus) { oldValue, newValue in
-                if let newValue = newValue {
-                    animationDirection = getAnimationDirection(for: newValue.status ?? Status.none)
-                } else {
-                    animationDirection = .leading
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                // this function will make user current home activities change if they reopen the app without close it
+                getCurrentActivities()
+                getUserDefaultMessages()
+            }
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                        NavigationLink(destination: SettingsView()) {
+                            HeaderIconView(iconName: AppConstants.IconNames.settings, color: settingVModel.selectedAccentColor)
+                        }
                 }
             }
-            .overlay(
-                HStack {
-                    if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
-                        EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, activities: mainVModel.routineAndReminder, animationStates: $animationStates, color: settingVModel.selectedAccentColor)
-                            .padding()
-                    }
-                    Spacer()
-                        CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
-                            .padding()
-                    
-                },
-                alignment: .bottomTrailing
-                
-            )
-            .sheet(isPresented: $showTaskViewSheet) {
-                //            SectionTaskView()
-                TodayTasksView()
-            }
-            // Enforce dark mode for the view
-            .preferredColorScheme(.light)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            // this function will make user current home activities change if they reopen the app without close it
-            getCurrentActivities()
-            getUserDefaultMessages()
         }
     }
 }

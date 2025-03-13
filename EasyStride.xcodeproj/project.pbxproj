@@ -7,8 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		DA4FE12A2D8378AB007C97AA /* AddNewTaskButtonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA4FE1292D8378AB007C97AA /* AddNewTaskButtonView.swift */; };
-		DA9150932D424F1A0011D972 /* ActivityItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA9150922D424F1A0011D972 /* ActivityItemView.swift */; };
 		DAC7B33B2D1D530300548C54 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = DAC7B33A2D1D530300548C54 /* Lottie */; };
 		DAC7B33E2D1D53FB00548C54 /* MCEmojiPicker in Frameworks */ = {isa = PBXBuildFile; productRef = DAC7B33D2D1D53FB00548C54 /* MCEmojiPicker */; };
 /* End PBXBuildFile section */
@@ -34,8 +32,6 @@
 		8BC6AE642C9E6662004247AF /* EasyStride.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EasyStride.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC6AE742C9E6666004247AF /* EasyStrideTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC6AE7E2C9E6666004247AF /* EasyStrideUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		DA4FE1292D8378AB007C97AA /* AddNewTaskButtonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddNewTaskButtonView.swift; sourceTree = "<group>"; };
-		DA9150922D424F1A0011D972 /* ActivityItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityItemView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -99,8 +95,6 @@
 		8BC6AE5B2C9E6662004247AF = {
 			isa = PBXGroup;
 			children = (
-				DA4FE1292D8378AB007C97AA /* AddNewTaskButtonView.swift */,
-				DA9150922D424F1A0011D972 /* ActivityItemView.swift */,
 				8BC6AE662C9E6662004247AF /* EasyStride */,
 				8BC6AE772C9E6666004247AF /* EasyStrideTests */,
 				8BC6AE812C9E6666004247AF /* EasyStrideUITests */,
@@ -269,8 +263,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DA4FE12A2D8378AB007C97AA /* AddNewTaskButtonView.swift in Sources */,
-				DA9150932D424F1A0011D972 /* ActivityItemView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
