@@ -22,7 +22,6 @@ struct TodayRoutineCellView: View {
             StatusIndicatorView(color: .green)
             RoutineDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, lineLimit: true, color:  getTextColor(for: resolvedColor))
             CheckBoxIconView(iconName: activity.isComplete)
-                .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
                 .onTapGesture {
                     if isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") {
                         toggleCompletion()

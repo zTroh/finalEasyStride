@@ -66,7 +66,6 @@ struct ActivityCellView: View {
                     // Completion Checkbox for non-today tasks
                     if activity.taskType != .today && showCheckbox {
                         CheckBoxIconView(iconName: .complete)
-                            .checkBoxWithLottie(status: .complete, checkBoxSize: $checkBoxSize)
                             .onTapGesture {
                                 toggleCompletion()
                             }
