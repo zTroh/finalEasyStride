@@ -18,7 +18,7 @@ struct StatusIndicatorView: View {
               .frame(width: 5)
               .overlay(
                 RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                    .stroke(style: StrokeStyle(lineWidth: 1))
+                    .stroke(style: StrokeStyle(lineWidth: 0.5))
               )
       }
 }
