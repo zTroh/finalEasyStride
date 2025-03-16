@@ -20,7 +20,7 @@ struct RoutineDetailsView: View {
             // Routine Title with completion status
             VStack(alignment: .leading, spacing: 0){
             MainTextView(title: title, color: color)
-                .lineLimit(lineLimit ? 2 : nil)
+                .lineLimit(nil)
                 .strikethrough(status == .complete) // Strikethrough if completed
                 if let notes = note, !notes.isEmpty {
                     SmallImageView(iconName: AppConstants.IconNames.textAppend, color: color)
@@ -36,7 +36,9 @@ struct RoutineDetailsView: View {
             )
 
             // Routine Time
-            SubTextView(title: getTime(from: time ?? Date()), color: color)
+            if let time = time {
+                SubTextView(title: "\(status == .complete ? "Complated:" : "Start:") \(getTime(from: time))", color: color)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

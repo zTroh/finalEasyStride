@@ -23,20 +23,16 @@ struct ReminderDetailsView: View {
             VStack(alignment: .leading, spacing: 0){
             // Reminder Title with completion status
             MainTextView(title: title,bigSize: bigSize, color: color)
-                .lineLimit(lineLimit ? 2 : nil)
+                .lineLimit(nil)
                 .strikethrough( status == .complete)
                 if let notes = note, !notes.isEmpty {
                     SmallImageView(iconName: AppConstants.IconNames.textAppend, color: color)
                 }
         }
                 .padding(.bottom, AppConstants.Spacing.small)
-
-            // Reminder Date and Time
-            SubTextView(title: getMonthAndYear(from: date),bigZise: bigSize, color: color)
             if let time = time {
-                SubTextView(title: getTime(from: time),bigZise: bigSize, color: color)
+                SubTextView(title: "\(status == .complete ? "Complated:" : "Start:") \(getTime(from: time))",bigZise: bigSize, color: color)
             }
-           
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -32,6 +32,7 @@ struct ActivityCellView: View {
                         // Main title text
                         VStack(alignment: .leading, spacing: 0){
                             MainTextView(title: activity.text, color: getTextColor(for: resolvedColor))
+                            
                             if let notes = activity.notes, !notes.isEmpty {
                                 SmallImageView(iconName: AppConstants.IconNames.textAppend, color: getTextColor(for: resolvedColor))
                             }
@@ -41,7 +42,7 @@ struct ActivityCellView: View {
                         // Date and time for reminders
                         if activity.taskType == .reminder {
                             SubTextView(
-                                title: "Start: \(getMonthAndYear(from: activity.startTime))",
+                                title: "Created: \(getMonthAndYear(from: activity.startTime))",
                                 color: getTextColor(for: resolvedColor)
                             )
                         }
@@ -56,7 +57,7 @@ struct ActivityCellView: View {
                         
                         // Completion time
                         SubTextView(
-                            title: "Completed: \(getMonthAndYear(from: activity.complationTime ?? Date())) - \(getTime(from: activity.complationTime ?? Date()))",
+                            title: "Completed: \(getTime(from: activity.complationTime ?? Date()))",
                             color: getTextColor(for: resolvedColor)
                         )
                     }
