@@ -14,10 +14,9 @@ struct CheckBoxIconView: View {
     // MARK: - Properties
     /// The name of the SF Symbol or image to display.
     let iconName: CompletionStatus
-    
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     /// A flag to toggle between two size configurations (large or small).
     var size: Bool = false
-    
     // MARK: - Body
     var body: some View {
         ScalableImageView(
@@ -26,7 +25,9 @@ struct CheckBoxIconView: View {
             sizeMultiplier: size ? 1.0 : 0.8, // Adjust size scaling for the icon.
             maxSize: size ? 40 : 45 // Set the maximum size for the icon.
         )
-        .foregroundStyle(iconName == .xmardown ? .red : .white)// Apply color to the icon, defaulting to white.
+        .foregroundStyle(iconName == .complete ? .white : iconName == .xmardown ? .white : settingVModel.selectedAccentColor ,
+                         iconName == .complete ? Color(AppConstants.Colors.checkStatusColor) : iconName == .xmardown ? Color(AppConstants.Colors.xmarkStatusColor) : settingVModel.selectedAccentColor)
+        .overlay(Circle().stroke(getTextColor(for: settingVModel.selectedAccentColor), lineWidth: 0.5))
     }
 }
 
