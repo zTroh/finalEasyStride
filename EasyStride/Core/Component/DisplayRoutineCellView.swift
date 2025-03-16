@@ -19,9 +19,8 @@ struct DisplayRoutineCellView: View {
         VStack {
         HStack {
             StatusIndicatorView(color: .green)
-            RoutineDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, lineLimit: true, color: opacity ? .white : getTextColor(for: resolvedColor))
+            HomeScreenActivityReminderView(title: activity.text, note: activity.notes, status: activity.isComplete, date: activity.startTime, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,color: opacity ? .white : getTextColor(for: resolvedColor))
             CheckBoxIconView(iconName: activity.isComplete)
-                .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
                 .onTapGesture {
                     toggleCompletion()
                 }
@@ -42,6 +41,11 @@ struct DisplayRoutineCellView: View {
             triggerVibration(for: .impactOccurred)
             activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
             activity.isCompleteString = activity.isComplete == .complete ? true : false
+            if activity.isComplete == .complete {
+                activity.complationTime = Date()
+            }else {
+                activity.complationTime = nil
+            }
             updateOrCreateCurrentDay()
             saveContext(modelContext: modelContext)
         }
