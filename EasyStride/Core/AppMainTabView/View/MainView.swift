@@ -13,7 +13,6 @@ struct MainView: View {
     var body: some View {
         TabView(selection: $selection) {
             
-            
             ContentUnavailableView(
                 "REWARDS",
                 systemImage: AppConstants.IconNames.awards,
