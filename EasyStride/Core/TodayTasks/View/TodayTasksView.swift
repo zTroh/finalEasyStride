@@ -489,48 +489,56 @@ struct TodayTasksView: View {
     }
     
     // MARK: - Edit Today Activity
-    func editTodayActivity() {
-        addVModal.redoActivity?.text = cleanUpSpacing(from: addVModal.activityString)
-        addVModal.redoActivity?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
-        addVModal.redoActivity?.complationTime = Date()
-        addVModal.redoActivity?.startTime = addVModal.selectedTime
-        addVModal.redoActivity?.category?.removeAll()
-        addVModal.redoActivity?.category = addVModal.allSeletedCategories
-        addVModal.redoActivity?.notes = cleanUpSpacing(from: addVModal.notes)
-        
-        if let activity = addVModal.redoActivity {
-            if activity.taskType == .routine {
-                activity.daysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-                activity.routine?.text = cleanUpSpacing(from: addVModal.activityString)
-                activity.routine?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
-                activity.routine?.time = addVModal.selectedTime
-                activity.routine?.category?.removeAll()
-                activity.routine?.category = addVModal.allSeletedCategories
-                activity.routine?.notes = cleanUpSpacing(from: addVModal.notes)
-            } else if activity.taskType == .reminder {
-                activity.reminder?.text = cleanUpSpacing(from: addVModal.activityString)
-                activity.reminder?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
-                activity.startTime = addVModal.selectedDate
-                activity.reminder?.startDate = addVModal.selectedDate
-                activity.reminder?.time = addVModal.selectedTime
-                activity.reminder?.category?.removeAll()
-                activity.reminder?.category = addVModal.allSeletedCategories
-                activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes)
-            }
+        func editTodayActivity() {
+            guard let activity = addVModal.redoActivity else { return }
+                    
+                    if !(areDatesEqual(addVModal.selectedDate, activity.startTime)) {
+                        print("COMINMG FROM THE FIRST F STATEMENT")
+                        let firstIndex = mainVModel.routineAndReminder?.firstIndex { $0.id == activity.id }
+                        if let firstIndex = firstIndex {
+                            mainVModel.routineAndReminder?.remove(at: firstIndex)
+                        }
+                    }
+            addVModal.redoActivity?.text = cleanUpSpacing(from: addVModal.activityString)
+            addVModal.redoActivity?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
+            addVModal.redoActivity?.complationTime = Date()
+            addVModal.redoActivity?.startTime = addVModal.selectedTime
+            addVModal.redoActivity?.category?.removeAll()
+            addVModal.redoActivity?.category = addVModal.allSeletedCategories
+            addVModal.redoActivity?.notes = cleanUpSpacing(from: addVModal.notes)
             
-            
-            if !isSameDate(firstDate: activity.startTime) || !isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") {
-                print("not same date")
-                let firstIndex = mainVModel.routineAndReminder?.firstIndex { $0.id == activity.id }
-                if let firstIndex = firstIndex {
-                    mainVModel.routineAndReminder?.remove(at: firstIndex)
+          
+            if let activity = addVModal.redoActivity {
+                if activity.taskType == .routine {
+                    activity.daysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
+                    activity.routine?.text = cleanUpSpacing(from: addVModal.activityString)
+                    activity.routine?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
+                    activity.routine?.time = addVModal.selectedTime
+                    activity.routine?.category?.removeAll()
+                    activity.routine?.category = addVModal.allSeletedCategories
+                    activity.routine?.notes = cleanUpSpacing(from: addVModal.notes)
+                } else if activity.taskType == .reminder {
+                    activity.reminder?.text = cleanUpSpacing(from: addVModal.activityString)
+                    activity.reminder?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
+                    activity.startTime = addVModal.selectedDate
+                    activity.reminder?.startDate = addVModal.selectedDate
+                    activity.reminder?.time = addVModal.selectedTime
+                    activity.reminder?.category?.removeAll()
+                    activity.reminder?.category = addVModal.allSeletedCategories
+                    activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes)
+                }
+                if !isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") {
+                    print("not same date")
+                    let firstIndex = mainVModel.routineAndReminder?.firstIndex { $0.id == activity.id }
+                    if let firstIndex = firstIndex {
+                        mainVModel.routineAndReminder?.remove(at: firstIndex)
+                    }
                 }
             }
+            
+            saveContext(modelContext: modelContext)
+          
         }
-        
-        saveContext(modelContext: modelContext)
-      
-    }
     
     
     // MARK: - Edit Activity

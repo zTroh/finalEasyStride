@@ -108,6 +108,11 @@ func isCurrentWeekDay(weeks: String) -> Bool {
     return weeks.contains(currentWeekdayString)
     
 }
+/// ✅ Checks if two dates are the same (ignoring time)
+func areDatesEqual(_ date1: Date, _ date2: Date) -> Bool {
+    let calendar = Calendar.current
+    return calendar.isDate(date1, inSameDayAs: date2)
+}
 
 
 func seccesVibration(){
