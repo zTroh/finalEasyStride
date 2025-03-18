@@ -22,7 +22,7 @@ class ReminderDataModel: Identifiable {
     var notes: String? = nil
     var recurrence: RecurrenceType = RecurrenceType.none
     var recurrenceDays: String = "" // Comma-separated list of days for weekly recurrence (e.g., "1,2,3" for Sun, Mon, Tue)
-    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.reminders)  var category: [CategoryModel]?
+    var category: [CategoryModel]?
  
     init(id: UUID, startDate: Date, time: Date? = nil, text: String = "", status: CompletionStatus = .pending,statusString: String = "", colorHex: String = "",icon: String = "", isDeleted: Bool = false, category: [CategoryModel]? = nil, notes: String? = nil,recurrence: RecurrenceType = RecurrenceType.none,  recurrenceDays: String = "" ) {
         self.id = id

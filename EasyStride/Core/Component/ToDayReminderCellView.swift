@@ -18,7 +18,7 @@ struct ToDayReminderCellView: View {
     var body: some View {
         VStack(alignment: .leading){
         VStack {
-            HStack(spacing: AppConstants.Spacing.small) {
+            HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
                 StatusIndicatorView(color: AppConstants.Colors.reminder)
                 ReminderDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, date: activity.startTime, time: activity.reminder?.time,color: getTextColor(for: resolvedColor), lineLimit: true)
                 CheckBoxIconView(iconName: activity.isComplete)

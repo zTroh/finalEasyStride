@@ -15,9 +15,9 @@ class CategoryModel: Identifiable {
     var colorHex: String = ""
     var isDeleted: Bool = false
     var notes: String? = nil
-    @Relationship(deleteRule: .nullify) var routins: [RoutineDataModel]? = nil
-    @Relationship(deleteRule: .nullify) var reminders: [ReminderDataModel]? = nil
-    @Relationship(deleteRule: .nullify) var activityTask: [ActivityTaskModel]? = nil
+    @Relationship(deleteRule: .nullify, inverse: \RoutineDataModel.category) var routins: [RoutineDataModel]? = nil
+    @Relationship(deleteRule: .nullify, inverse: \ReminderDataModel.category) var reminders: [ReminderDataModel]? = nil
+    @Relationship(deleteRule: .nullify, inverse: \ActivityTaskModel.category) var activityTask: [ActivityTaskModel]? = nil
 
     /// Computed property for total activity count
     var activityCount: Int {

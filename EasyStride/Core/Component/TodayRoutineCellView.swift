@@ -18,7 +18,7 @@ struct TodayRoutineCellView: View {
     var body: some View {
         VStack(alignment: .leading){
         VStack {
-        HStack {
+            HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: .green)
             RoutineDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, lineLimit: true, color:  getTextColor(for: resolvedColor))
             CheckBoxIconView(iconName: activity.isComplete)

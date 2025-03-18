@@ -24,7 +24,7 @@ class RoutineDataModel: Identifiable {
     var colorHex: String = ""
     var isDeleted: Bool = false
     var notes: String? = nil
-    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.routins)  var category: [CategoryModel]?
+    var category: [CategoryModel]?
  
     init(id: UUID, startDate: Date, time: Date? = nil, status: CompletionStatus = .pending,statusString: String , title: String = "", selectedDays: String = "1",icon: String = "", colorHex: String = "", isDeleted: Bool = false, category: [CategoryModel]? = nil, notes: String? = nil) {
         self.id = id

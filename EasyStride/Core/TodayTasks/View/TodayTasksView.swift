@@ -492,7 +492,7 @@ struct TodayTasksView: View {
         func editTodayActivity() {
             guard let activity = addVModal.redoActivity else { return }
                     
-                    if !(areDatesEqual(addVModal.selectedDate, activity.startTime)) {
+            if (!areDatesEqual(addVModal.selectedDate, activity.startTime) && activity.taskType == .reminder) {
                         print("COMINMG FROM THE FIRST F STATEMENT")
                         let firstIndex = mainVModel.routineAndReminder?.firstIndex { $0.id == activity.id }
                         if let firstIndex = firstIndex {
@@ -527,7 +527,7 @@ struct TodayTasksView: View {
                     activity.reminder?.category = addVModal.allSeletedCategories
                     activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes)
                 }
-                if !isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") {
+                if (!isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") && activity.taskType == .routine){
                     print("not same date")
                     let firstIndex = mainVModel.routineAndReminder?.firstIndex { $0.id == activity.id }
                     if let firstIndex = firstIndex {
