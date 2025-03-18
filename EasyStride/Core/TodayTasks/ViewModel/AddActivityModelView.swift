@@ -10,7 +10,7 @@ class AddActivityModelView {
     // Limits for characters (screens) and emojis
     var selectedEmoji:String = "⚽️"
     let maxCharacterLimit = 500 // Allow up to 10 characters per input
-    let categoryMaxCharacterLimit = 3 // Allow up to 10 characters per input
+    let categoryMaxCharacterLimit = 100 // Allow up to 10 characters per input
     var selectedDate: Date = Date() // Holds selected date
     var selectedTime: Date = Date() // Holds selected time
     var selectedDays: Set<DayOfWeek> = [] // Holds
@@ -39,10 +39,28 @@ class AddActivityModelView {
     
    
     var alertMessage = ""
-    func enforceTextFieldLimits(prefix: Int) {
-        let limitedCharacters = String(activityString.prefix(prefix))
-        activityString =  limitedCharacters
+    /// Ensures that text fields adhere to their respective character limits.
+    func enforceTextFieldLimits(prefix: Int, textField: InputTypeLimits) {
+        switch textField {
+        case .activityStringLimit:
+            if activityString.count > prefix {
+                activityString = String(activityString.prefix(prefix))
+            }
+        case .categoryNameLimit:
+            if categoryName.count > prefix {
+                categoryName = String(categoryName.prefix(prefix))
+            }
+        case .categoryNoteLimit:
+            if categoryNote.count > prefix {
+                categoryNote = String(categoryNote.prefix(prefix))
+            }
+        case .notesLimit:
+            if notes.count > prefix {
+                notes = String(notes.prefix(prefix))
+            }
+        }
     }
+
 }
 enum TaskType:String, CaseIterable,Codable  {
     case reminder
@@ -50,3 +68,9 @@ enum TaskType:String, CaseIterable,Codable  {
     case today
 }
 
+enum InputTypeLimits: String, CaseIterable {
+    case activityStringLimit
+    case categoryNameLimit
+    case categoryNoteLimit
+    case notesLimit
+}

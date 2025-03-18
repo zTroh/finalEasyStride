@@ -40,7 +40,8 @@ struct AddTaskNoteView: View {
                         .padding()
                         .transition(.move(edge: .top).combined(with: .opacity))
                         .onChange(of: notes) { oldValue, newValue in
-                            vModel.enforceTextFieldLimits(prefix: vModel.maxCharacterLimit)           // Enforces text field input limits
+                            
+                            vModel.enforceTextFieldLimits(prefix: vModel.maxCharacterLimit, textField: .notesLimit)           // Enforces text field input limits
                         }
                 }
             }

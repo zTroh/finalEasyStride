@@ -103,7 +103,7 @@ struct CreateCatgoryView: View {
             VStack(alignment: .leading) {
                 TextField("Category name", text: $name)
                     .onChange(of: name) { oldValue, newValue in
-                        addVModal.enforceTextFieldLimits(prefix: addVModal.categoryMaxCharacterLimit)           // Enforces text field input limits
+                        addVModal.enforceTextFieldLimits(prefix: addVModal.categoryMaxCharacterLimit, textField: .categoryNameLimit)           // Enforces text field input limits
                     }
                     .textFieldStyle(RoundedBorderTextFieldStyle())
                     .background(RoundedRectangle(cornerRadius: 10).stroke(showRequiredText ? Color.red : Color.clear, lineWidth: 2))
@@ -113,7 +113,7 @@ struct CreateCatgoryView: View {
                 }
                 TextField("Note (optional)", text: $note)
                     .onChange(of: name) { oldValue, newValue in
-                        addVModal.enforceTextFieldLimits(prefix: addVModal.maxCharacterLimit)           // Enforces text field input limits
+                        addVModal.enforceTextFieldLimits(prefix: addVModal.maxCharacterLimit, textField: .categoryNoteLimit)           // Enforces text field input limits
                     }
                     .textFieldStyle(RoundedBorderTextFieldStyle())
                 
