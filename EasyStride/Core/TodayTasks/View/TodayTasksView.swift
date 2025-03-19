@@ -668,7 +668,6 @@ fileprivate struct SubmitButton: View {
             action()
         } label: {
             HStack {
-                SettingSectionIconView(iconName: AppConstants.IconNames.squareAndRrrow,color: getTextColor(for: color))
                 MidStringView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
             }
             .frame(maxWidth: .infinity)

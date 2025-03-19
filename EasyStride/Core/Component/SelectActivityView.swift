@@ -31,7 +31,7 @@ struct SelectActivityView: View {
     var body: some View {
         HStack {
             TextField(text: $title) {
-                Text("Enter \(vModel.taskType == .reminder ? "reminder's" : vModel.taskType == .routine ? "routine's" : "activity") \(vModel.taskType == .today ? "you did today" : "")")
+                Text("\(vModel.taskType == .reminder ? "Set a reminder" : vModel.taskType == .routine ? "Establish a consistent routine" : "Log an activity") \(vModel.taskType == .today ? "you completed today" : "")")
             }
             .frame(maxWidth: .infinity, maxHeight: 50)
             .focused($isTextFieldFocused)

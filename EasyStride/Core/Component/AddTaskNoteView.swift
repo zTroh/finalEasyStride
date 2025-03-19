@@ -25,7 +25,7 @@ struct AddTaskNoteView: View {
                     HStack {
                         SettingSectionIconView(iconName: AppConstants.IconNames.pluscircle, color: getTextColor(for: color ?? .white))
                             .fontWeight(.bold)
-                        MidStringView(title: isExpanded ? "Add Note" : "Any details?", color: getTextColor(for: color ?? .white))
+                        MidStringView(title: "Any details?", color: getTextColor(for: color ?? .white))
                         Spacer()
                         SettingSectionIconView(iconName: isExpanded ? AppConstants.IconNames.chevronUpn: AppConstants.IconNames.chevronDown, color: getTextColor(for: color ?? .white))
                             .font(.system(size: 16, weight: .semibold))
