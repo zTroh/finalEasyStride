@@ -12,7 +12,7 @@ struct HistoryView: View {
     @State private var path: [CalendarNagivationPage] = []
     @State private var showTaskViewSheet = false
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    @Namespace private var nameSpace
+    @Namespace private var namespace
     var body: some View {
         NavigationStack(path: $path) {
             ZStack {
@@ -23,18 +23,34 @@ struct HistoryView: View {
                 VStack(spacing: 0) {
                     CalendarNavePageView(currentPage: .week, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black, lineStyle: settingVModel.selectedAccentColor){ selected in
                         if selected == .month {
-                            path.append(.month)
+                            withAnimation {
+                                path.append(.month)
+                            }
                         }
                     }
                     InfiniteWeeklyView(
                         weekStart: $historyVModel.weekStart,
                         selectedDay: $historyVModel.selectedDay
                     )
+                    .applyTransition(for: .month, current: .week, namespace: namespace)
                 }
+                .overlay(
+                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+                        .padding()
+                    ,
+                    alignment: .bottomTrailing
+                )
             }
             .navigationDestination(for: CalendarNagivationPage.self) { page in
                 if page == .month {
                     VStack(spacing: AppConstants.Spacing.medium) {
+                        CalendarNavePageView(currentPage: .month, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black, lineStyle: settingVModel.selectedAccentColor){ selected in
+                            if selected == .week {
+                                withAnimation {
+                                    path.removeAll()
+                                }
+                            }
+                        }
                             VStack(spacing: AppConstants.Spacing.small) {
                                 headerView()
                                 dayHeaderView()
@@ -44,28 +60,16 @@ struct HistoryView: View {
                                 )
                             }
                     }
+                    .navigationBarBackButtonHidden(true)
+                    .transitionView(for: .month, current: .month, namespace: namespace)
                 }
             }
         }
-        
-        
-        
-        
-//        ZStack {
-//           
-//           
+//        .animation(.easeInOut, value: historyVModel.isWeeklyView)
+//        .toolbar(.hidden)
+//        .sheet(isPresented: $showTaskViewSheet) {
+//            TodayTasksView()
 //        }
-//        .overlay(
-//            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
-//                .padding()
-//            ,
-//            alignment: .bottomTrailing
-//        )
-        .animation(.easeInOut, value: historyVModel.isWeeklyView)
-        .toolbar(.hidden)
-        .sheet(isPresented: $showTaskViewSheet) {
-            TodayTasksView()
-        }
     }
     
     @ViewBuilder
@@ -129,7 +133,7 @@ struct InfiniteWeeklyView: View {
     @Binding var weekStart: WeekStart
     @Binding var selectedDay: EasyStride?
     @Query var days: [EasyStride]
-
+    @State private var showSheet: Bool = false
     @State private var currentDaySetIndex: Int = 0
     @State private var autoScrollManager = AutoScrollManager()
     @State private var cachedDaySets: [[EasyStride]] = []
@@ -144,7 +148,7 @@ struct InfiniteWeeklyView: View {
             VStack {
                 TabView(selection: $currentDaySetIndex) {
                     ForEach(cachedDaySets.indices, id: \.self) { index in
-                        WeekView(selectedDay: $selectedDay, days: cachedDaySets[index], onDayTapped: autoScrollManager.pause)
+                        WeekView(showSheet: $showSheet, selectedDay: $selectedDay, days: cachedDaySets[index], onDayTapped: autoScrollManager.pause)
                             .tag(index)
                     }
                 }
@@ -228,7 +232,9 @@ struct InfiniteMonthlyView: View {
 
 // MARK: - WeekView
 struct WeekView: View {
+    @Binding var showSheet: Bool
     @Binding var selectedDay: EasyStride?
+    
     let days: [EasyStride]
     var onDayTapped: () -> Void // Callback when a day is tapped
     
@@ -248,6 +254,7 @@ struct WeekView: View {
         guard selectedDay != day else { return } // Prevents unnecessary updates
         triggerVibration(for: .impactOccurred)
         selectedDay = day
+        showSheet.toggle()
         onDayTapped()
     }
 }
@@ -796,5 +803,33 @@ fileprivate struct WeeklyViewActivitySheet: View {
         routines.removeAll()
         regularActivities.removeAll()
         viewState = .empty
+    }
+}
+
+// MARK: - Transition Extension
+extension View {
+    @ViewBuilder
+    func applyTransition(for page: CalendarNagivationPage, current: CalendarNagivationPage, namespace: Namespace.ID) -> some View {
+        if #available(iOS 18.0, *) {
+            self
+                .matchedTransitionSource(id: "world", in: namespace)
+        } else {
+            self
+                .transition(current == page
+                            ? .scale(scale: 0.95).combined(with: .opacity)
+                            : .identity)
+        }
+    }
+    @ViewBuilder
+    func transitionView(for page: CalendarNagivationPage, current: CalendarNagivationPage, namespace: Namespace.ID) -> some View {
+        if #available(iOS 18.0, *) {
+            self
+                .navigationTransition(.zoom(sourceID: "world", in: namespace))
+        } else {
+            self
+                .transition(current == page
+                            ? .scale(scale: 0.95).combined(with: .opacity)
+                            : .identity)
+        }
     }
 }

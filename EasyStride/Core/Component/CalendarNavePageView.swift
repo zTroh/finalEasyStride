@@ -55,6 +55,7 @@ struct CalendarNavePageView: View {
                 }
             }
         }
+        .animation(.easeInOut(duration: 0.3), value: currentPage)
     }
     
     // MARK: - Create Button
