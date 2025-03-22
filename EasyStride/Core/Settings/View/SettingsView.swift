@@ -30,7 +30,6 @@ struct SettingsView: View {
                 .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
             }
             .padding(.top)
-            
         }
     }
 }

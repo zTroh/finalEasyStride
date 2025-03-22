@@ -9,42 +9,58 @@ import SwiftUI
 import SwiftData
 struct HistoryView: View {
     @State private var historyVModel = HistoryViewModel()
-    @State private var navPage: CalendarNagivationPage = .week
+    @State private var path: [CalendarNagivationPage] = []
     @State private var showTaskViewSheet = false
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @Namespace private var nameSpace
     var body: some View {
-        ZStack {
-            // Background gradient or animation
-           if settingVModel.backgroundColor() == .dark {
-               BackgroundColor()
-            }
-            VStack(spacing: AppConstants.Spacing.medium) {
-                CalendarNavePageView(navPage: $navPage, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black, lineStyle: settingVModel.selectedAccentColor)
-                if navPage == .week {
+        NavigationStack(path: $path) {
+            ZStack {
+                // Background gradient or animation
+               if settingVModel.backgroundColor() == .dark {
+                   BackgroundColor()
+                }
+                VStack(spacing: 0) {
+                    CalendarNavePageView(currentPage: .week, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black, lineStyle: settingVModel.selectedAccentColor){ selected in
+                        if selected == .month {
+                            path.append(.month)
+                        }
+                    }
                     InfiniteWeeklyView(
                         weekStart: $historyVModel.weekStart,
                         selectedDay: $historyVModel.selectedDay
                     )
-                    .transition(.opacity.combined(with: .scale(scale: 0.95)))
-                } else {
-                    VStack(spacing: AppConstants.Spacing.small) {
-                        headerView()
-                        dayHeaderView()
-                        InfiniteMonthlyView(
-                            weekStart: $historyVModel.weekStart,
-                            currentMonthOffset: $historyVModel.currentMonthOffset
-                        )
+                }
+            }
+            .navigationDestination(for: CalendarNagivationPage.self) { page in
+                if page == .month {
+                    VStack(spacing: AppConstants.Spacing.medium) {
+                            VStack(spacing: AppConstants.Spacing.small) {
+                                headerView()
+                                dayHeaderView()
+                                InfiniteMonthlyView(
+                                    weekStart: $historyVModel.weekStart,
+                                    currentMonthOffset: $historyVModel.currentMonthOffset
+                                )
+                            }
                     }
-                    .transition(.opacity.combined(with: .scale(scale: 1)))
                 }
             }
         }
-        .overlay(
-            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
-                .padding()
-            ,
-            alignment: .bottomTrailing
-        )
+        
+        
+        
+        
+//        ZStack {
+//           
+//           
+//        }
+//        .overlay(
+//            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+//                .padding()
+//            ,
+//            alignment: .bottomTrailing
+//        )
         .animation(.easeInOut, value: historyVModel.isWeeklyView)
         .toolbar(.hidden)
         .sheet(isPresented: $showTaskViewSheet) {
@@ -55,7 +71,7 @@ struct HistoryView: View {
     @ViewBuilder
     private func headerView() -> some View {
         HStack {
-            HeaderTitleView(title: historyVModel.headerTitle(navPage: navPage), bold: true)
+            HeaderTitleView(title: historyVModel.headerTitle(navPage: .month), bold: true)
             Spacer()
             
             if historyVModel.currentMonthOffset != 0 {
