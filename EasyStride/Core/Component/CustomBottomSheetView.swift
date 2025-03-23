@@ -9,9 +9,9 @@ struct CustomBottomSheet<Content: View>: View {
     @GestureState private var dragOffset: CGFloat = 0
 
     let minHeightRatio: CGFloat = 0.4 // ✅ 58% of screen height (mid position)
-    let maxHeightRatio: CGFloat = 0.84 // ✅ 86% of screen height (top position)
+    let maxHeightRatio: CGFloat = 0.87 // ✅ 86% of screen height (top position)
 
-    init(isPresented: Binding<Bool>, content: @escaping () -> Content) {
+    init(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) {
         self._isPresented = isPresented
         self.content = content()
         _currentHeight = State(initialValue: UIScreen.main.bounds.height * 0.5) // ✅ Start at 50%
@@ -21,7 +21,7 @@ struct CustomBottomSheet<Content: View>: View {
         ZStack(alignment: .top) {
             if isPresented {
                 // ✅ Bottom Sheet
-                VStack{
+                VStack(spacing: 0){
                     // **Drag Indicator**
                     Capsule()
                         .fill(Color.gray.opacity(0.6))
@@ -35,7 +35,7 @@ struct CustomBottomSheet<Content: View>: View {
                         .padding(.horizontal)
                     RoundedRectangle(cornerRadius: 22)
                         .fill(.clear)
-                        .frame(height: 130)
+                        .frame(height: 145)
                     
                 }
                 .frame(width: UIScreen.main.bounds.width, height: currentHeight)
@@ -44,7 +44,7 @@ struct CustomBottomSheet<Content: View>: View {
                         .fill(Color.white)
                         .shadow(radius: 5)
                 )
-                .offset(y: (screenHeight - currentHeight) / 2) // ✅ Ensures it starts in the middle
+                .offset(y: (screenHeight - currentHeight) / 1.5) // ✅ Ensures it starts in the middle
                 .gesture(
                     DragGesture()
                         .updating($dragOffset) { value, state, _ in

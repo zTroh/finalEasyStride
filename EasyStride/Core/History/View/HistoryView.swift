@@ -7,6 +7,9 @@
 
 import SwiftUI
 import SwiftData
+import NavigationTransitions
+
+
 struct HistoryView: View {
     @State private var historyVModel = HistoryViewModel()
     @State private var path: [CalendarNagivationPage] = []
@@ -20,7 +23,7 @@ struct HistoryView: View {
                if settingVModel.backgroundColor() == .dark {
                    BackgroundColor()
                 }
-                VStack(spacing: 0) {
+                VStack(spacing: AppConstants.Spacing.small) {
                     CalendarNavePageView(currentPage: .week, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black, lineStyle: settingVModel.selectedAccentColor){ selected in
                         if selected == .month {
                             withAnimation {
@@ -32,7 +35,7 @@ struct HistoryView: View {
                         weekStart: $historyVModel.weekStart,
                         selectedDay: $historyVModel.selectedDay
                     )
-                    .applyTransition(for: .month, current: .week, namespace: namespace)
+                   
                 }
                 .overlay(
                     CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
@@ -61,10 +64,9 @@ struct HistoryView: View {
                             }
                     }
                     .navigationBarBackButtonHidden(true)
-                    .transitionView(for: .month, current: .month, namespace: namespace)
                 }
             }
-        }
+        } .navigationTransition(.fade(.in))
 //        .animation(.easeInOut, value: historyVModel.isWeeklyView)
 //        .toolbar(.hidden)
 //        .sheet(isPresented: $showTaskViewSheet) {
@@ -158,12 +160,23 @@ struct InfiniteWeeklyView: View {
                 .animation(.easeInOut, value: selectedDay)
 
                 if selectedDay != nil {
+                    Divider()
                     WeeklyViewActivitySheet(selectedDay: $selectedDay) {
                         autoScrollManager.toggle()
                     }
+                    .overlay(alignment: .topTrailing, content: {
+                        Button {
+                            selectedDay = nil
+                        } label: {
+                            SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: .white)
+                        }
+                        .padding()
+
+                    })
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
+
             .onAppear {
                 cachedDaySets = generateDaySets()
                 autoScrollManager.start { updateDaySetIndex() }
@@ -488,7 +501,8 @@ fileprivate struct MonthViewActivitySheet: View {
                                         activities: activities,
                                         type: .today,
                                         date: nil,
-                                        color: settingVModel.selectedAccentColor
+                                        color: settingVModel.selectedAccentColor,
+                                        calendarNagivationPage: .month
                                     )
                                 }
                             }
@@ -622,6 +636,7 @@ fileprivate struct ActivitySectionView: View {
     let type: TaskType
     let date: Date?
     var color: Color
+    var calendarNagivationPage: CalendarNagivationPage?
     @Environment(\.modelContext) private var modelContext // Inject ModelContext
     
     var body: some View {
@@ -629,18 +644,21 @@ fileprivate struct ActivitySectionView: View {
         
         return AnyView(
             HStack(alignment: .top, spacing: 15) {
-                
-                // 📍 Vertical timeline UI (circle + line)
-                VStack( spacing: 0) {
-                    SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle", color: color)
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(color)
-                        .frame(width: 2) // Adjusted height for better spacing
+                if calendarNagivationPage == .month {
+                    // 📍 Vertical timeline UI (circle + line)
+                    VStack( spacing: 0) {
+                        SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle", color: color)
+                        RoundedRectangle(cornerRadius: 20)
+                            .fill(color)
+                            .frame(width: 2) // Adjusted height for better spacing
+                        RoundedRectangle(cornerRadius: 22)
+                            .fill(.clear)
+                            .frame(width: 2, height: 25)
+                    }
                 }
-                
                 // 📍 Activity List Content
                 VStack(alignment: .leading, spacing: 15) {
-                    SubHeaderTitleView(title: date != nil ? title : "",color: color)
+                    SubHeaderTitleView(title: date != nil ? title : "\(activities.first?.startTime.formatMonthDay() ?? "")",color: color)
                     
                     // 🔹 Uses `LazyVStack` for better performance with large lists
                     if type == .today {
@@ -736,19 +754,6 @@ fileprivate struct WeeklyViewActivitySheet: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.white)
-        .cornerRadius(22, corners: [.topLeft, .topRight])
-        .shadow(radius: 5)
-        .overlay(alignment: .topTrailing, content: {
-            Button {
-                triggerVibration(for: .impactOccurred)
-                selectedDay = nil
-                callback()
-            } label: {
-                SubHeaderIconView(iconName: "arrow.turn.left.down", color: settingVModel.selectedAccentColor)
-            }
-            .padding()
-        })
         .onAppear(perform: fetchData)
         .onChange(of: selectedDay) { _, _ in fetchData() }  // ✅ Reload when selectedDay changes
         .onChange(of: allActivities) { _, _ in fetchData() } // ✅ Reload when new items are added instantly
