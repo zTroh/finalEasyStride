@@ -78,7 +78,48 @@ func cleanUpSpacing(from text: String) -> String {
     
     return cleaned
 }
-
+/// Compares two dates by month and year.
+/// - Returns `true` if `firstDate` comes before `secondDate` in terms of month and year.
+func isFirstMonthBeforeSecondMonth(_ firstDate: Date, _ secondDate: Date) -> Bool {
+    let calendar = Calendar.current
+    
+    // Extract only the year and month components from both dates.
+    let firstComponents = calendar.dateComponents([.year, .month], from: firstDate)
+    let secondComponents = calendar.dateComponents([.year, .month], from: secondDate)
+    
+    // Safely unwrap the components
+    if let firstYear = firstComponents.year,
+       let secondYear = secondComponents.year,
+       let firstMonth = firstComponents.month,
+       let secondMonth = secondComponents.month {
+        
+        // First compare the years
+        if firstYear < secondYear {
+            return true // ✅ firstDate is from a previous year
+        } else if firstYear == secondYear {
+            // If the years are the same, compare the months
+            return firstMonth < secondMonth // ✅ true if firstDate is from an earlier month in the same year
+        }
+    }
+    
+    return false // 🔴 Fallback: either same date, same month, or failed to unwrap
+}
+/// Checks if the first date is older (earlier) than the second date.
+/// - Returns `true` if `firstDate` comes before `secondDate`.
+func isDateOlder(_ firstDate: Date, than secondDate: Date) -> Bool {
+    return firstDate < secondDate
+}
+// MARK: - Date Range Check
+   /// Checks if the date falls between (or on) the start and end date (inclusive).
+   /// - Returns `true` if date is valid and within range; otherwise `false`.
+   func checkDatePosition(date: Date, start: Date, end: Date) -> Bool {
+       let calendar = Calendar.current
+       let test = calendar.startOfDay(for: date)
+       let startDay = calendar.startOfDay(for: start)
+       let endDay = calendar.startOfDay(for: end)
+       
+       return test >= startDay && test <= endDay
+   }
 
 /// Checks if the first date is older than the current date.
 /// - Parameters:

@@ -462,7 +462,7 @@ fileprivate struct MonthViewActivitySheet: View {
     @Binding var selectedDay: EasyStride?
     
     // MARK: Live Query
-    @Query private var allActivities: [ActivityTaskModel] // ✅ Keep this for live updates
+    @Query(sort: \ActivityTaskModel.complationTime) private var allActivities: [ActivityTaskModel] // ✅ Keep this for live updates
     
     // MARK: Local State
     @State private var displayedActivities: [ActivityTaskModel] = [] // ✅ Holds fetched activities
@@ -610,6 +610,7 @@ fileprivate struct MonthViewActivitySheet: View {
                 !activity.isDeleted && activity.regular == true &&
                 calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
             }
+            .sorted { ($0.complationTime ?? .distantPast) < ($1.complationTime ?? .distantPast) }
         }
     }
     
@@ -617,16 +618,30 @@ fileprivate struct MonthViewActivitySheet: View {
     private func groupActivitiesByDay(_ activities: [ActivityTaskModel]) -> [(key: Date, value: [ActivityTaskModel])] {
         let calendar = Calendar.current
         
-        let currentMonthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
-        let date =  Calendar.current.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
-        let endOfMonth =  Calendar.current.dateInterval(of: .month, for: date)?.end ?? date
-        
-        let grouped = Dictionary(
-            grouping: activities.filter {item in  !item.isDeleted && item.isCompleteString == true &&  (item.complationTime ?? Date() >= date  && item
-                .complationTime ?? Date() <= endOfMonth) }
-        ) { calendar.startOfDay(for: $0.startTime) }
+        // Calculate the range of the current month based on offset
+        let currentMonthStart = calendar.dateInterval(of: .month, for: Date())?.start ?? Date()
+        let targetMonthStart = calendar.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
+        let endOfMonth = calendar.dateInterval(of: .month, for: targetMonthStart)?.end ?? targetMonthStart
+
+        // Filter completed activities for this month
+        let filtered = activities.filter { item in
+            !item.isDeleted &&
+            item.isCompleteString == true &&
+            (item.complationTime ?? Date()) >= targetMonthStart &&
+            (item.complationTime ?? Date()) <= endOfMonth
+        }
+
+        // Group by day and sort each group by complationTime descending
+        let grouped = Dictionary(grouping: filtered) { activity in
+            calendar.startOfDay(for: activity.startTime)
+        }.mapValues { group in
+            group.sorted { ($0.complationTime ?? .distantPast) > ($1.complationTime ?? .distantPast) }
+        }
+
+        // Sort the groups by day descending (newest day first)
         return grouped.sorted { $0.key > $1.key }
     }
+
 }
 
 // 📌 **Reusable Section for Activity Types**
