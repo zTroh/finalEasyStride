@@ -828,9 +828,27 @@ fileprivate struct WeeklyViewActivitySheet: View {
             }
 
             let newRoutines = allActivities.filter { activity in
-                !activity.isDeleted &&
-                activity.taskType == .routine &&
-                (activity.daysOfWeek?.contains(weekdayString) ?? false)
+                // ✅ Ensure it's a routine task, not deleted, and has a valid routine object
+                guard
+                    !activity.isDeleted,
+                    activity.taskType == .routine,
+                    let routine = activity.routine,
+                    let selectedDays = activity.daysOfWeek
+                else { return false }
+
+                // ✅ Check if selected weekday (as string) is part of routine days
+                let weekdayMatches = selectedDays.contains(weekdayString)
+
+                // ✅ Normalize selected date and routine's start/end dates (remove time)
+                let calendar = Calendar.current
+                let selectedDay = calendar.startOfDay(for: selectedDate)
+                let start = calendar.startOfDay(for: routine.startDate)
+                let end = calendar.startOfDay(for: routine.endDate ?? Date.distantFuture) // Use distantFuture if no end date
+
+                // ✅ Check if selected date is within the valid range (inclusive)
+                let isInRange = selectedDay >= start && selectedDay <= end
+
+                return weekdayMatches && isInRange
             }
 
             let newRegular = allActivities.filter { activity in
