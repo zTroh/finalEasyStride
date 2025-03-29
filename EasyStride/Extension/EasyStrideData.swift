@@ -190,18 +190,26 @@ extension ReminderDataModel {
 }
 // MARK: - RoutineDataModel Predicates
 extension RoutineDataModel {
-    /// Predicate to filter `RoutineDataModel` items for the current day of the week and ensure `isDeleted` is false.
+
+    /// ✅ Filters routines where:
+    /// - The current weekday is in `selectedDays`
+    /// - The routine is not deleted
+    /// - The routine's endDate is today or later (or distantFuture if nil)
     static func currentDayPredicate() -> Predicate<RoutineDataModel> {
-        // Get the current day of the week as an integer (Sunday = 1, ..., Saturday = 7).
         let calendar = Calendar.current
         let currentWeekday = calendar.component(.weekday, from: Date())
-        let currentWeekdayString = "\(currentWeekday)" // Convert to string for comparison
-        
+        let currentWeekdayString = "\(currentWeekday)"
+        let today = Date()
+        let fallbackEndDate = Date(timeIntervalSince1970: 4102444800) // Equivalent to Date.distantFuture (~2100)
+
         return #Predicate<RoutineDataModel> { routine in
-            // Include routines where the current weekday is in `selectedDays` and the routine is not deleted.
-            routine.selectedDays.contains(currentWeekdayString) && routine.isDeleted == false
+            routine.selectedDays.contains(currentWeekdayString) &&
+            routine.isDeleted == false &&
+            (routine.endDate ?? fallbackEndDate) >= today
         }
     }
+
+
     /// Predicate to fetch all deleted `RoutineDataModel` items.
     static func deletedItemsPredicate() -> Predicate<RoutineDataModel> {
         return #Predicate<RoutineDataModel> { routine in
