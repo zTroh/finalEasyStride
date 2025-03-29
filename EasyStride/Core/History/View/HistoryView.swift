@@ -37,6 +37,9 @@ struct HistoryView: View {
                     )
                    
                 }
+                        .sheet(isPresented: $showTaskViewSheet) {
+                            TodayTasksView()
+                        }
                 .overlay(
                     CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
                         .padding()
@@ -69,9 +72,7 @@ struct HistoryView: View {
         } .navigationTransition(.fade(.in))
 //        .animation(.easeInOut, value: historyVModel.isWeeklyView)
 //        .toolbar(.hidden)
-//        .sheet(isPresented: $showTaskViewSheet) {
-//            TodayTasksView()
-//        }
+
     }
     
     @ViewBuilder
@@ -228,7 +229,8 @@ struct InfiniteMonthlyView: View {
     @Binding var weekStart: WeekStart
     @Binding var currentMonthOffset: Int
     @State private var monthManager = MonthManager()
-
+    @State private var showTaskViewSheet = false
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     var body: some View {
         TabView(selection: $currentMonthOffset) {
             ForEach(monthManager.months, id: \.self) { offset in
@@ -238,7 +240,16 @@ struct InfiniteMonthlyView: View {
                     }
             }
         }
+        .overlay(
+            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+                .padding()
+            ,
+            alignment: .bottomTrailing
+        )
         .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+        .sheet(isPresented: $showTaskViewSheet) {
+                    TodayTasksView()
+                }
     }
 }
 
