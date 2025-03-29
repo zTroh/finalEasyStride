@@ -27,7 +27,7 @@ struct CustomBottomSheet<Content: View>: View {
                         .fill(Color.gray.opacity(0.6))
                         .frame(width: 50, height: 5)
                         .padding(.top, 10)
-                        .padding(.bottom, AppConstants.Spacing.small)
+                        .padding(.bottom, AppConstants.Spacing.medium)
 
                     // **Sheet Content**
                     content
@@ -42,7 +42,7 @@ struct CustomBottomSheet<Content: View>: View {
                 .background(
                     RoundedRectangle(cornerRadius: 22)
                         .fill(Color.white)
-                        .shadow(radius: 5)
+                        .shadow(radius: 3)
                 )
                 .offset(y: (screenHeight - currentHeight) / 1.5) // ✅ Ensures it starts in the middle
                 .gesture(

@@ -60,13 +60,34 @@ func fetchRemindersForToday(using modelContext: ModelContext) async -> [Reminder
 }
 
 @MainActor
-func fetchroutineAndRemindersForToday(using modelContext: ModelContext) async -> [ActivityTaskModel] {
+func fetchRoutineAndRemindersForToday(using modelContext: ModelContext) async -> [ActivityTaskModel] {
     do {
-        return try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.returnReminderAndRoutines()))
+        // 🔹 Fetch all ActivityTaskModel items that are either routines or reminders
+        let result: [ActivityTaskModel] = try modelContext.fetch(
+            FetchDescriptor<ActivityTaskModel>(
+                predicate: ActivityTaskModel.returnReminderAndRoutines()
+            )
+        )
+        
+        // 🔹 Get the first reminder from the fetched list (if any)
+        let reminder = result.first(where: { $0.reminder != nil })
+        
+        // 🔹 Get the first routine that matches today's date
+        let routine = result.first(where: {
+            $0.routine != nil &&
+            Calendar.current.isDateInToday($0.startTime) // ✅ Safer date comparison ignoring time
+        })
+        
+        // 🔹 Combine non-nil reminder and routine into an array
+        return [reminder, routine].compactMap { $0 } // ✅ Removes any nil values safely
+        
     } catch {
+        // 🔴 If an error occurs during fetching, return an empty list
         return []
     }
 }
+
+
 
 // MARK: - Synchronize Activity Tasks with Routines
 @MainActor

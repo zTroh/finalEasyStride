@@ -140,7 +140,7 @@ struct InfiniteWeeklyView: View {
     @State private var currentDaySetIndex: Int = 0
     @State private var autoScrollManager = AutoScrollManager()
     @State private var cachedDaySets: [[EasyStride]] = []
-
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     init(weekStart: Binding<WeekStart>, selectedDay: Binding<EasyStride?>) {
         self._weekStart = weekStart
         self._selectedDay = selectedDay
@@ -169,7 +169,7 @@ struct InfiniteWeeklyView: View {
                         Button {
                             selectedDay = nil
                         } label: {
-                            SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: .white)
+                            SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
                         }
                         .padding()
 
