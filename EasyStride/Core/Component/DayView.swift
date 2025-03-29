@@ -2,6 +2,10 @@ import SwiftUI
 import SwiftData
 
 // MARK: - MonthlyDayView
+/// Displays a day inside the month grid with support for:
+/// - Status indicator (image background)
+/// - Selected-day highlighting
+/// - Markers for reminders and routines (with logic tied to their valid ranges)
 struct MonthlyDayView: View {
     var day: EasyStride
     @Binding var selectedDay: EasyStride?
@@ -36,14 +40,18 @@ struct MonthlyDayView: View {
 
 // MARK: - Computed Properties & Subviews
 extension MonthlyDayView {
+    
+    /// Main layout for the day cell, includes the background, text, and marker
     private var dayContent: some View {
         VStack {
             if let dayNum = day.dayOfMonth {
                 ZStack {
                     if selected && hasStatus {
+                        // Show background image when status is set
                         background
                             .foregroundStyle(day.status?.color ?? .clear)
                     } else {
+                        // Regular text display with accent circle on selected
                         Circle()
                             .fill(settingVModel.selectedAccentColor.opacity(isSelected ? 0.3 : 0))
                         ScalableTextView(
@@ -57,6 +65,7 @@ extension MonthlyDayView {
                         .foregroundStyle(textColor)
                     }
                 }
+                // Small capsule below to indicate a reminder or routine on that day
                 Circle()
                     .fill(getCapsuleColor)
                     .frame(height: 10)
@@ -65,6 +74,7 @@ extension MonthlyDayView {
         .frame(maxWidth: .infinity, maxHeight: 60)
     }
 
+    /// Returns a gradient capsule color for both routine and reminder presence
     private var getCapsuleColor: LinearGradient {
         switch (hasRecurringReminders, hasRoutines) {
         case (true, true):
@@ -78,14 +88,17 @@ extension MonthlyDayView {
         }
     }
 
+    /// Returns `true` if the user has selected this specific day
     private var isSelected: Bool {
         selectedDay?.id == day.id
     }
 
+    /// Checks if the day has a status and the view is selected
     private var hasStatus: Bool {
         selected && (day.status != nil && day.status != Status.none)
     }
 
+    /// Dynamic text color depending on the theme, weekend, or today
     private var textColor: Color {
         if isToday {
             return .red
@@ -99,36 +112,70 @@ extension MonthlyDayView {
         return settingVModel.backgroundColor() == .dark ? .white : .black
     }
 
+    /// Returns `true` if this day is today
     private var isToday: Bool {
         day.isToday
     }
 
-//    private var hasRecurringReminders: Bool {
-//        activities.contains { reminder in
-//            guard let reminder = reminder.reminder else { return false }
-//            return generateRecurringDates(for: reminder).contains { calendar.isDate($0, inSameDayAs: day.date) }
-//        }
-//    }
+    /// Determines if any reminder should be shown on this day
     private var hasRecurringReminders: Bool {
         activities.contains { reminder in
-                guard let reminder = reminder.reminder else { return false }
+            guard let reminder = reminder.reminder else { return false }
             return shouldDisplayReminder(reminder, for: day.date)
-            }
         }
-    private var hasRoutines: Bool {
-        !routines.isEmpty
     }
 
+    /// ✅ Determines if a routine marker should appear for this day.
+    /// A marker is shown if:
+    /// 1. The weekday matches the routine's selected days.
+    /// 2. The day falls within the start and end dates (inclusive).
+    private var hasRoutines: Bool {
+        routines.contains { activity in
+            // Unwrap the routine itself
+            guard let routine = activity.routine else { return false }
+
+            // These properties are assumed to be non-optional.
+            let startDate = routine.startDate
+            let endDate = routine.endDate
+            let selectedDays = routine.selectedDays
+
+            // Get the current weekday as a string
+            let weekday = calendar.component(.weekday, from: day.date)
+            let weekdayString = String(weekday)
+
+            // Check if this weekday is part of the selected days
+            let isSelectedDay = selectedDays.contains(weekdayString)
+
+            // Check if the day is in the valid range
+            let dayStart = calendar.startOfDay(for: day.date)
+            let startDay = calendar.startOfDay(for: startDate)
+            let endDay = calendar.startOfDay(for: endDate ?? Date())
+            let isInRange = dayStart >= startDay && dayStart <= endDay
+
+            return isSelectedDay && isInRange
+        }
+    }
+
+
+
+
+
+
+
+    /// Returns the background image for a day's status
     private var background: some View {
         ScalableImageView(imageName: day.status?.getStatusIconName ?? "", baseSize: 40, sizeMultiplier: 1.0, maxSize: 40)
     }
 
+    /// Returns `true` if this date is earlier than today
     private var isDateOlderThanToday: Bool {
         let today = calendar.startOfDay(for: Date())
         let inputDate = calendar.startOfDay(for: day.date)
         return inputDate < today
     }
 }
+
+
 
 
 
