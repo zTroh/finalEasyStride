@@ -5,6 +5,7 @@
 //  Created by Dennis Lurlay on 12/3/24.
 //
 import SwiftUI
+import SwiftData
 
 // MARK: - SectionTaskView
 /// The main view displaying a sectioned task interface with navigation links to various task-related views.
@@ -12,6 +13,7 @@ struct SectionTaskView: View {
     @Environment(\.presentationMode) var presentationMode // Access the environment variable for dismissing the view.
     @Environment(SettingViewModel.self) private var settingsViewModel
     let gridItem:[GridItem] = Array(repeating: GridItem(.flexible(), spacing: 20), count: 2)
+    @Query var categories: [CategoryModel]
     var body: some View {
         NavigationStack { // Provides navigation capabilities for managing navigation links.
             VStack(alignment: .leading, spacing: 20) {
@@ -37,8 +39,26 @@ struct SectionTaskView: View {
                     NavigationLink(destination: DeletedTasksView()) {
                         TaskButtonView(icon: AppConstants.IconNames.trashCan, iconColor: .red, title: "Deleted")
                     }
+
                 }
-                Spacer() // Pushes content to the top of the screen.
+                 // Pushes content to the top of the screen.
+                Divider()
+                ForEach(categories) { category in
+                    HStack(spacing: AppConstants.Spacing.medium) {
+                        // Icon View
+                        CategoryIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .white))
+                        CategoryTitleView(title: category.icon.capitalized, color: getTextColor(for: Color(hex: category.colorHex) ?? .white))
+                        Spacer()
+                        SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight, color: getTextColor(for: Color(hex: category.colorHex) ?? .white))
+                        // Title View
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .background(Color(hex: category.colorHex) ?? .gray)
+                    .cornerRadius(AppConstants.Sizes.cornerRadius)
+                }
+                
+                Spacer()
             }
             .padding()
             .navigationTitle("Tasks")
