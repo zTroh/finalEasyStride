@@ -50,6 +50,12 @@ struct CreateNewTaskFieldView: View {
 //                Divider()
 //                RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption,color: addVModal.color)
             }
+            if addVModal.taskType == .routine {
+                Divider()
+                SelectDateView(startDate: "Ends", selectedDate: $addVModal.endDate, color: addVModal.color)
+//                Divider()
+//                RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption,color: addVModal.color)
+            }
             if addVModal.taskType == .reminder || addVModal.taskType == .routine {
                 Divider()
             }

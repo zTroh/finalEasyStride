@@ -14,7 +14,7 @@ class AddActivityModelView {
     var selectedDate: Date = Date() // Holds selected date
     var selectedTime: Date = Date() // Holds selected time
     var selectedDays: Set<DayOfWeek> = [] // Holds
-    var endDate: Date? = nil
+    var endDate: Date = Date()
     var color: Color = Color.green
     var selectedRepeatOption:RecurrenceType = .none
     var isEditing: Bool = false

@@ -25,8 +25,8 @@ class RoutineDataModel: Identifiable {
     var isDeleted: Bool = false
     var notes: String? = nil
     var category: [CategoryModel]?
- 
-    init(id: UUID, startDate: Date, time: Date? = nil, status: CompletionStatus = .pending,statusString: String , title: String = "", selectedDays: String = "1",icon: String = "", colorHex: String = "", isDeleted: Bool = false, category: [CategoryModel]? = nil, notes: String? = nil) {
+    var endDate: Date? = nil
+    init(id: UUID, startDate: Date, time: Date? = nil, status: CompletionStatus = .pending,statusString: String , title: String = "", selectedDays: String = "1",icon: String = "", colorHex: String = "", isDeleted: Bool = false,endDate: Date? = nil, category: [CategoryModel]? = nil, notes: String? = nil) {
         self.id = id
         self.startDate = startDate
         self.time = time
@@ -36,6 +36,7 @@ class RoutineDataModel: Identifiable {
         self.icon = icon 
         self.colorHex = colorHex
         self.isDeleted = isDeleted
+        self.endDate = endDate
         self.category = category
         self.notes = notes
     }

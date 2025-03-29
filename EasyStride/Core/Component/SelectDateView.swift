@@ -20,20 +20,21 @@ struct SelectDateView: View {
 
     /// Observes the user's preferred font size to adjust the UI dynamically.
     @Environment(\.sizeCategory) var sizeCategory
-
+    var startDate: String = "Date"
     /// A binding to the selected date.
     @Binding var selectedDate: Date
+    
     var color: Color?
     // MARK: - Body
     var body: some View {
         HStack {
-            MidStringView(title: "Date",color: color)
+            MidStringView(title: startDate,color: color)
             
             Spacer() // Spacer for layout adjustment
             
             // Date picker to select a date
             DatePicker(
-                "Date", // Accessibility label
+                "Start Date", // Accessibility label
                 selection: $selectedDate, // Bind to the selected date
                 displayedComponents: .date // Show only the date (no time)
             )

@@ -14,6 +14,7 @@ class ActivityTaskModel: Identifiable {
     var colorHex: String = ""
     var startTime: Date = Date()
     var complationTime: Date? = nil
+    var endDate: Date? = nil
     var daysOfWeek: String? = nil
     var taskType: TaskType? = nil
     var notes: String? = ""
@@ -25,7 +26,7 @@ class ActivityTaskModel: Identifiable {
     var isDeleted: Bool = false
     var category: [CategoryModel]?
     
-    init(id: UUID, name: String, colorHex: String, startTime: Date = Date(), complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "",isComplete: CompletionStatus = .pending,isCompleteString: Bool = false, regular: Bool = false,category: [CategoryModel]?) {
+    init(id: UUID, name: String, colorHex: String, startTime: Date = Date(), complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "",isComplete: CompletionStatus = .pending,isCompleteString: Bool = false, regular: Bool = false,endDate: Date? = nil, category: [CategoryModel]?) {
         self.id = id
         self.text = name
         self.colorHex = colorHex
@@ -35,6 +36,7 @@ class ActivityTaskModel: Identifiable {
         self.taskType = taskType
         self.notes = notes
         self.isComplete = isComplete
+        self.endDate = endDate
         self.category = category
         self.isCompleteString = isCompleteString
         self.regular = regular
