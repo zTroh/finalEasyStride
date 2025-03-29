@@ -19,12 +19,13 @@ struct RoutineCellView: View {
     let currentActivities: [ActivityTaskModel]
     @State private var checkBoxSize: CGSize = .zero
     @State private var isExpanded: Bool = false // Tracks whether the section is expanded
+    let endDate: Date?
     var body: some View {
         VStack (alignment: .leading, spacing: AppConstants.Spacing.small){
             VStack {
             HStack {
                 StatusIndicatorView(color: .green)
-                RoutineDetailsView(title: routine.text, note: routine.notes, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, lineLimit: lineLimit, color: color)
+                RoutineDetailsView(title: routine.text, note: routine.notes, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, endDate: endDate, lineLimit: lineLimit, color: color)
                 CheckBoxIconView(iconName: routine.status)
                     .checkBoxWithLottie(status: routine.status, checkBoxSize: $checkBoxSize)
                     .onTapGesture {

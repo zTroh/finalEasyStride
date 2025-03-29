@@ -13,6 +13,7 @@ struct RoutineDetailsView: View {
     let status: CompletionStatus
     let selectedDays: String
     let time: Date?
+    let endDate: Date?
     var lineLimit: Bool = false
     var color = Color.white
     var body: some View {
@@ -29,15 +30,23 @@ struct RoutineDetailsView: View {
         }
                 .padding(.bottom, AppConstants.Spacing.small)
 
-            // Selected Days for the routine
-            SubTextView(
-                title: sortedAndFormattedSelectedDays(selectedDays),
-                color: color
-            )
+            VStack(alignment: .leading, spacing: AppConstants.Spacing.small){
+                // Selected Days for the routine
+                SubTextView(
+                    title: sortedAndFormattedSelectedDays(selectedDays),
+                    color: color
+                )
 
-            // Routine Time
-            if let time = time {
-                SubTextView(title: "\(status == .complete ? "Complated:" : "Start:") \(getTime(from: time))", color: color)
+                // Routine Time
+                if let time = time {
+                    SubTextView(title: "\(status == .complete ? "Complated:" : "Start:") \(getTime(from: time))", color: color)
+                }
+                if let endDate = endDate {
+                    SubTextView(
+                        title: "Ending: \(getMonthAndYear(from: endDate))",
+                        color: color
+                    )
+                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -49,7 +58,7 @@ struct RoutineDetailsView: View {
         title: "Morning Exercise", note: "",                   // Example title
         status: .pending,                            // Example status
         selectedDays: "1,3,5",                       // Example selected days (e.g., Monday, Wednesday, Friday)
-        time: Date()                                 // Example time (current date/time)
+        time: Date(), endDate: Date()                                 // Example time (current date/time)
     )
     .background(Color.black)                        // Background to contrast text
     

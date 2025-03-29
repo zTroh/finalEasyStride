@@ -218,6 +218,7 @@ struct HomescreenMainContentView: View {
             activities.filter { $0.isComplete != .complete }.forEach { activity in
                 activity.isComplete = .complete
                 activity.isCompleteString = true
+                activity.complationTime = Date()
                 count = count + 1
             }
             mainVModel.complatedActivity += count
@@ -231,7 +232,8 @@ struct HomescreenMainContentView: View {
         if dayStatus == .xmark {
             activities.forEach { activity in
                 activity.isComplete = .xmardown
-                activity.isCompleteString = false 
+                activity.isCompleteString = false
+                activity.complationTime = nil
             }
             mainVModel.complatedActivity = 0
             // Save the updated context

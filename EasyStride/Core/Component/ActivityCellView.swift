@@ -39,27 +39,37 @@ struct ActivityCellView: View {
                         }
                         .padding(.bottom, AppConstants.Spacing.small)
                         
-                        // Date and time for reminders
-                        if activity.taskType == .reminder {
-                            SubTextView(
-                                title: "Created: \(getMonthAndYear(from: activity.startTime))",
-                                color: getTextColor(for: resolvedColor)
-                            )
+                        VStack(alignment: .leading,spacing: AppConstants.Spacing.small) {
+                            // Date and time for reminders
+                            if activity.taskType == .reminder {
+                                SubTextView(
+                                    title: "Created: \(getMonthAndYear(from: activity.startTime))",
+                                    color: getTextColor(for: resolvedColor)
+                                )
+                            }
+                            
+                            // Selected days for routines
+                            if activity.taskType == .routine, let daysOfWeek = activity.daysOfWeek {
+                                SubTextView(
+                                    title: sortedAndFormattedSelectedDays(daysOfWeek),
+                                    color: getTextColor(for: resolvedColor)
+                                )
+                            }
+                            
+                            // Completion time
+                        
+                                SubTextView(
+                                    title: "Completed: \(getTime(from: activity.complationTime ?? Date()))",
+                                    color: getTextColor(for: resolvedColor)
+                                )
+                               if let endDate = activity.endDate {
+                                   SubTextView(
+                                       title: "Ending: \(getMonthAndYear(from: endDate))",
+                                       color: getTextColor(for: resolvedColor)
+                                   )
+                                }
                         }
                         
-                        // Selected days for routines
-                        if activity.taskType == .routine, let daysOfWeek = activity.daysOfWeek {
-                            SubTextView(
-                                title: sortedAndFormattedSelectedDays(daysOfWeek),
-                                color: getTextColor(for: resolvedColor)
-                            )
-                        }
-                        
-                        // Completion time
-                        SubTextView(
-                            title: "Completed: \(getTime(from: activity.complationTime ?? Date()))",
-                            color: getTextColor(for: resolvedColor)
-                        )
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     

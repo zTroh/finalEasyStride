@@ -20,7 +20,7 @@ struct TodayRoutineCellView: View {
         VStack {
             HStack(spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: .green)
-            RoutineDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, lineLimit: true, color:  getTextColor(for: resolvedColor))
+                RoutineDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  getTextColor(for: resolvedColor))
             CheckBoxIconView(iconName: activity.isComplete)
                 .onTapGesture {
                     if isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") {
