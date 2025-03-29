@@ -421,12 +421,12 @@ fileprivate struct MonthlyActivityTextList: View {
 fileprivate struct MonthlyActivityOnly: View {
     let currentActivities: [ActivityTaskModel]
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
-    
+    let date: Date?
     private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1)
     var body: some View {
         LazyVGrid(columns: textGridItem) {
             ForEach(currentActivities) { activity in
-                TodayActivityItemView(activity: activity, currentDay: mainVModel.dayStatus)
+                TodayActivityItemView(activity: activity, currentDay: mainVModel.dayStatus, date: date)
             }
             
         }
@@ -692,7 +692,7 @@ fileprivate struct ActivitySectionView: View {
                             .padding(.bottom)
                             .transition(.opacity)
                     } else {
-                        MonthlyActivityOnly(currentActivities: activities)
+                        MonthlyActivityOnly(currentActivities: activities, date: date)
                             .padding(.bottom)
                             .transition(.opacity)
                     }

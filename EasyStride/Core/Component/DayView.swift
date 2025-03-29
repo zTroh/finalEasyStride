@@ -125,43 +125,35 @@ extension MonthlyDayView {
         }
     }
 
-    /// ✅ Determines if a routine marker should appear for this day.
+    /// ✅ Determines if a routine marker should appear for this day (past, present, or future).
     /// A marker is shown if:
     /// 1. The weekday matches the routine's selected days.
-    /// 2. The day falls within the start and end dates (inclusive).
+    /// 2. The day falls within the routine's start and end dates (inclusive).
+    /// ✅ This allows the marker to be shown for both active and completed routines.
     private var hasRoutines: Bool {
         routines.contains { activity in
-            // Unwrap the routine itself
+            // Unwrap the associated routine model
             guard let routine = activity.routine else { return false }
 
-            // These properties are assumed to be non-optional.
-            let startDate = routine.startDate
-            let endDate = routine.endDate
-            let selectedDays = routine.selectedDays
+            // Extract values
+            let selectedDays = routine.selectedDays               // e.g., "1,7" for Sunday and Saturday
+            let startDate = calendar.startOfDay(for: routine.startDate)
+            let endDate = calendar.startOfDay(for: routine.endDate ?? Date()) // Defaults to today if missing
 
-            // Get the current weekday as a string
-            let weekday = calendar.component(.weekday, from: day.date)
-            let weekdayString = String(weekday)
+            // The day being rendered
+            let currentDay = calendar.startOfDay(for: day.date)
+            let currentWeekday = String(calendar.component(.weekday, from: currentDay)) // Get weekday as string
 
-            // Check if this weekday is part of the selected days
-            let isSelectedDay = selectedDays.contains(weekdayString)
+            // Check if this date is in the selectedDays string (e.g., "1,3,7" contains "7")
+            let isMatchingWeekday = selectedDays.contains(currentWeekday)
 
-            // Check if the day is in the valid range
-            let dayStart = calendar.startOfDay(for: day.date)
-            let startDay = calendar.startOfDay(for: startDate)
-            let endDay = calendar.startOfDay(for: endDate ?? Date())
-            let isInRange = dayStart >= startDay && dayStart <= endDay
+            // Check if the current day is within the range of the routine's duration
+            let isWithinRange = currentDay >= startDate && currentDay <= endDate
 
-            return isSelectedDay && isInRange
+            // ✅ Only show marker if both conditions are met
+            return isMatchingWeekday && isWithinRange
         }
     }
-
-
-
-
-
-
-
     /// Returns the background image for a day's status
     private var background: some View {
         ScalableImageView(imageName: day.status?.getStatusIconName ?? "", baseSize: 40, sizeMultiplier: 1.0, maxSize: 40)
@@ -183,6 +175,7 @@ extension MonthlyDayView {
 struct WeekDayView: View {
     var day: EasyStride
     @Binding var selectedDay: EasyStride?
+    private let calendar = Calendar.current
     var onDayTapped: () -> Void
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Query private var activities: [ActivityTaskModel]
@@ -284,9 +277,35 @@ extension WeekDayView {
         !activities.isEmpty && routines.isEmpty
     }
 
-    /// ✅ Determines if **only routines exist**
+    /// ✅ Determines if a routine marker should appear for this day (past, present, or future).
+    /// A marker is shown if:
+    /// 1. The weekday matches the routine's selected days.
+    /// 2. The day falls within the routine's start and end dates (inclusive).
+    /// ✅ This allows the marker to be shown for both active and completed routines.
     private var hasRoutines: Bool {
-        activities.isEmpty && !routines.isEmpty
+        routines.contains { activity in
+            // Unwrap the associated routine model
+            guard let routine = activity.routine else { return false }
+
+            // Extract values
+            let selectedDays = routine.selectedDays               // e.g., "1,7" for Sunday and Saturday
+            let startDate = calendar.startOfDay(for: routine.startDate)
+            let endDate = calendar.startOfDay(for: routine.endDate ?? Date()) // Defaults to today if missing
+
+            // The day being rendered
+            let currentDay = calendar.startOfDay(for: day.date)
+            let currentWeekday = String(calendar.component(.weekday, from: currentDay)) // Get weekday as string
+
+            // Check if this date is in the selectedDays string (e.g., "1,3,7" contains "7")
+            let isMatchingWeekday = selectedDays.contains(currentWeekday)
+
+            // Check if the current day is within the range of the routine's duration
+            let isWithinRange = currentDay >= startDate && currentDay <= endDate
+
+            // ✅ Only show marker if both conditions are met
+            return isMatchingWeekday && isWithinRange
+        }
     }
+
     
 }

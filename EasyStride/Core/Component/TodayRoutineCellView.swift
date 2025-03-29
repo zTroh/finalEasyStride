@@ -15,19 +15,14 @@ struct TodayRoutineCellView: View {
     @Environment(\.modelContext) private  var modelContext: ModelContext
     @State private var isExpanded: Bool = false
     @State private var checkBoxSize: CGSize = .zero
+    let date: Date?
     var body: some View {
         VStack(alignment: .leading){
         VStack {
             HStack(spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: .green)
                 RoutineDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  getTextColor(for: resolvedColor))
-            CheckBoxIconView(iconName: activity.isComplete)
-                .onTapGesture {
-                    if isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") {
-                        toggleCompletion()
-                    }
-                    
-                }
+                conditionalCheckBox(for: activity, on: date)
         }
             if let category = activity.category, category.count > 0  {
                 CateroyListView(categoryList: category)
@@ -145,5 +140,36 @@ struct TodayRoutineCellView: View {
             return .none
         }
     }
+    // MARK: - Conditional Completion Toggle View
+    @ViewBuilder
+    private func conditionalCheckBox(for activity: ActivityTaskModel, on date: Date?) -> some View {
+        // Only proceed if the activity has an end date
+        if activity.endDate != nil {
+            if let date = date {
+                // 🔹 Show .pending if the date is in the future, else show actual completion status
+                CheckBoxIconView(iconName: date > Date() ? .pending : activity.isComplete)
+                    .onTapGesture {
+                        guard isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") else { return }
+
+                        if isSameDate(firstDate: date) {
+                            withAnimation {
+                                toggleCompletion()
+                            }
+                        }
+                    }
+            } else {
+                // 🔹 No specific date provided — fallback to base logic
+                CheckBoxIconView(iconName: activity.isComplete)
+                    .onTapGesture {
+                        guard isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") else { return }
+
+                        withAnimation {
+                            toggleCompletion()
+                        }
+                    }
+            }
+        }
+    }
+
 }
 

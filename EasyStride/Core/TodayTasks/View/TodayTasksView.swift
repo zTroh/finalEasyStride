@@ -180,7 +180,7 @@ struct TodayTasksView: View {
             if !inComplatedActivities.isEmpty {
                 Section(header: HeaderTitleView(title: "Incomplete", bold: true)) {
                     ForEach(inComplatedActivities) { activity in
-                        TodayActivityItemView(activity: activity, currentDay: currentDay.first)
+                        TodayActivityItemView(activity: activity, currentDay: currentDay.first, date: nil)
                             .swipeActions {
                                 Button(role: .destructive) { withAnimation {
                                     triggerVibration(for: .impactOccurred)
