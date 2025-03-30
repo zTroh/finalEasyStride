@@ -69,23 +69,24 @@ func fetchRoutineAndRemindersForToday(using modelContext: ModelContext) async ->
             )
         )
         
-        // 🔹 Get the first reminder from the fetched list (if any)
-        let reminder = result.first(where: { $0.reminder != nil })
+        // 🔹 Filter all reminders
+        let reminders = result.filter { $0.reminder != nil }
         
-        // 🔹 Get the first routine that matches today's date
-        let routine = result.first(where: {
+        // 🔹 Filter all routines that match today’s date
+        let routines = result.filter {
             $0.routine != nil &&
-            Calendar.current.isDateInToday($0.startTime) // ✅ Safer date comparison ignoring time
-        })
-        
-        // 🔹 Combine non-nil reminder and routine into an array
-        return [reminder, routine].compactMap { $0 } // ✅ Removes any nil values safely
+            Calendar.current.isDateInToday($0.startTime)
+        }
+
+        // 🔹 Combine both arrays into one result
+        return reminders + routines
         
     } catch {
-        // 🔴 If an error occurs during fetching, return an empty list
+        // 🔴 If fetching fails, return an empty list
         return []
     }
 }
+
 
 
 
