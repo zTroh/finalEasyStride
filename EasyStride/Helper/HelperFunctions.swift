@@ -294,6 +294,64 @@ func sortedAndFormattedSelectedDays(_ selectedDays: String) -> String {
     
     return formatSelectedDays(sortedDays) // Convert to readable format
 }
+/// Checks if today's weekday is included in the selectedDays string.
+/// If so, returns the full name of the weekday (e.g., "Monday").
+/// Otherwise, returns an empty string.
+func currentWeekdayFullNameIfSelected(_ selectedDays: String) -> String {
+    let calendar = Calendar.current
+    let today = calendar.component(.weekday, from: Date()) // Sunday = 1, Monday = 2, ..., Saturday = 7
+    let todayString = String(today)
+    
+    // 🔹 Convert the string of selected days into an array of strings (e.g., ["1", "2", "3"])
+    let selectedDayArray = selectedDays
+        .split(separator: ",")
+        .map { $0.trimmingCharacters(in: .whitespaces) }
+    
+    // 🔹 Check if today's weekday is in the selected list
+    guard selectedDayArray.contains(todayString) else {
+        return "" // ❌ Today's weekday is not selected
+    }
+
+    // ✅ Return the full name of today's weekday (e.g., "Wednesday")
+    let dateFormatter = DateFormatter()
+    dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+    return dateFormatter.weekdaySymbols[today - 1] // Index is 0-based, weekday starts at 1
+}
+/// Returns a string of weekday names based on selectedDays:
+/// - If today's weekday is in the list, only return today's name.
+/// - Otherwise, return all selected days as full weekday names.
+func formattedSelectedWeekdays(_ selectedDays: String) -> String {
+    let calendar = Calendar.current
+    let todayWeekday = calendar.component(.weekday, from: Date()) // 1 = Sunday
+
+    // Convert string to sorted array of weekday integers
+    let selected = selectedDays
+        .split(separator: ",")
+        .compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+        .sorted()
+
+    // Get full weekday names, ensuring they exist
+    guard let weekdaySymbols = DateFormatter().weekdaySymbols else {
+        return ""
+    }
+
+    // If today is part of selected days, return just today
+    if selected.contains(todayWeekday) {
+        return weekdaySymbols[todayWeekday - 1]
+    }
+
+    // Convert each valid weekday number (1-7) to its full name (e.g., 1 -> "Sunday").
+    // Invalid values are safely ignored using compactMap.
+    let names: [String] = selected.compactMap { weekday in
+        guard weekday >= 1 && weekday <= 7 else { return nil }
+        return DateFormatter().weekdaySymbols[weekday - 1]
+    }
+
+
+    return names.joined(separator: ", ")
+}
+
+
 // Helper function to map `[String]` (like ["1", "3"]) to human-readable day names
 func formatSelectedDays(_ selectedDays: [String]) -> String {
     selectedDays.compactMap { dayString in
