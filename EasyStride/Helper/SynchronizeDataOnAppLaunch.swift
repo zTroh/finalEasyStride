@@ -75,7 +75,7 @@ func fetchRoutineAndRemindersForToday(using modelContext: ModelContext) async ->
         // 🔹 Filter all routines that match today’s date
         let routines = result.filter {
             $0.routine != nil &&
-            Calendar.current.isDateInToday($0.startTime)
+            Calendar.current.isDateInToday($0.routine!.startDate)
         }
 
         // 🔹 Combine both arrays into one result

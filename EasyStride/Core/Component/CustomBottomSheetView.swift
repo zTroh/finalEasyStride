@@ -28,7 +28,7 @@ struct CustomBottomSheet<Content: View>: View {
                         .frame(width: 50, height: 5)
                         .padding(.top, 10)
                         .padding(.bottom, AppConstants.Spacing.medium)
-
+                    Divider()
                     // **Sheet Content**
                     content
                         .frame(maxHeight: .infinity)

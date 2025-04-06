@@ -21,7 +21,7 @@ struct TodayTasksView: View {
     @Query(filter: ActivityTaskModel.returnInComplatedActivityTaskModel()) private var inComplatedActivities: [ActivityTaskModel]
     @Environment(\.modelContext) private var modelContext: ModelContext
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    
+    @State private var historyVModel = HistoryViewModel()
     
     @Environment(\.presentationMode) var presentationMode
     @State private var viewState: TodayTasksViewState = .idle
@@ -337,8 +337,8 @@ struct TodayTasksView: View {
         let newActivityTask = ActivityTaskModel(
             id: newReminder.id,
             name: cleanUpSpacing(from: addVModal.activityString),
-            colorHex: addVModal.color.toHex() ?? "#FFFFFF",
-            startTime: newReminder.startDate,
+            colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: newReminder.startDate,
+            startTime: addVModal.selectedTime,
             complationTime: nil,
             daysOfWeek: nil,
             taskType: .reminder,
@@ -372,16 +372,17 @@ struct TodayTasksView: View {
     
     // MARK: - Add or Update Routine
     func addRoutine() {
-        guard !addVModal.activityString.isEmpty, (isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: Date()))  else {print("Please fill all the fields"); return }
+        guard !addVModal.activityString.isEmpty, (isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)))  else {print("Please fill all the fields"); return }
         
         
         let newRoutine =
-        RoutineDataModel(id: UUID(), startDate: Date(), time: addVModal.selectedTime, statusString: "pending" , title: cleanUpSpacing(from: addVModal.activityString), selectedDays: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: addVModal.color.toHex() ?? "#FFFFFF",endDate: addVModal.endDate, category: addVModal.allSeletedCategories, notes: cleanUpSpacing(from: addVModal.notes))
+        RoutineDataModel(id: UUID(), startDate: nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart), time: addVModal.selectedTime, statusString: "pending" , title: cleanUpSpacing(from: addVModal.activityString), selectedDays: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: addVModal.color.toHex() ?? "#FFFFFF",endDate: addVModal.endDate, category: addVModal.allSeletedCategories, notes: cleanUpSpacing(from: addVModal.notes))
      
         let newActivityTask = ActivityTaskModel(
             id: newRoutine.id,
             name: cleanUpSpacing(from: addVModal.activityString),
             colorHex: addVModal.color.toHex() ?? "#FFFFFF",
+            startDate: nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart),
             startTime: addVModal.selectedTime, // Current date
             complationTime: nil,
             daysOfWeek: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), taskType: .routine, notes: cleanUpSpacing(from: addVModal.notes), endDate: addVModal.endDate,
@@ -413,7 +414,7 @@ struct TodayTasksView: View {
         
         guard !addVModal.activityString.isEmpty else { return }
         mainVModel.incrementNumberOfActivity()
-        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startTime:Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
+        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         if mainVModel.dayStatus == nil {
             createNewCurrentDay(with: .complete)
         } else {
@@ -487,7 +488,7 @@ struct TodayTasksView: View {
         func editTodayActivity() {
             guard let activity = addVModal.redoActivity else { return }
                     
-            if (!areDatesEqual(addVModal.selectedDate, activity.startTime) && activity.taskType == .reminder) {
+            if (!areDatesEqual(addVModal.selectedDate, activity.startDate ?? Date()) && activity.taskType == .reminder) {
                         print("COMINMG FROM THE FIRST F STATEMENT")
                         let firstIndex = mainVModel.routineAndReminder?.firstIndex { $0.id == activity.id }
                         if let firstIndex = firstIndex {
@@ -501,7 +502,7 @@ struct TodayTasksView: View {
             addVModal.redoActivity?.category?.removeAll()
             addVModal.redoActivity?.category = addVModal.allSeletedCategories
             addVModal.redoActivity?.notes = cleanUpSpacing(from: addVModal.notes)
-          
+    
             if let activity = addVModal.redoActivity {
                 addVModal.redoActivity?.endDate = addVModal.endDate
                 if activity.taskType == .routine {

@@ -362,3 +362,31 @@ func formatSelectedDays(_ selectedDays: [String]) -> String {
     }
     .joined(separator: ", ") // Combine with a comma
 }
+
+
+/// Returns the next valid date that matches one of the provided `DayOfWeek` values.
+/// - Parameters:
+///   - validDays: A set of `DayOfWeek` values that represent valid weekdays.
+///   - weekStart: Whether the week starts on `.sunday` or `.monday`.
+/// - Returns: The current date if it matches a valid day, otherwise the next valid date.
+func nextValidWeekday(from validDays: Set<DayOfWeek>, weekStart: WeekStart) -> Date {
+    let calendar = Calendar.current
+    let today = calendar.startOfDay(for: Date())
+
+    for offset in 0..<7 {
+        guard let checkDate = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
+
+        var weekday = calendar.component(.weekday, from: checkDate) // Sunday = 1, Monday = 2, ..., Saturday = 7
+
+        // Adjust weekday if the week starts on Monday
+        if weekStart == .monday {
+            weekday = weekday == 1 ? 7 : weekday - 1
+        }
+
+        if validDays.contains(where: { $0.rawValue == weekday }) {
+            return checkDate
+        }
+    }
+
+    return today // fallback (should never happen if validDays has values)
+}

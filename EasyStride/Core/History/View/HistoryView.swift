@@ -168,6 +168,7 @@ struct InfiniteWeeklyView: View {
                     .overlay(alignment: .topTrailing, content: {
                         Button {
                             selectedDay = nil
+                            triggerVibration(for: .impactOccurred)
                         } label: {
                             SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
                         }
@@ -549,7 +550,6 @@ fileprivate struct MonthViewActivitySheet: View {
                                     color: settingVModel.selectedAccentColor
                                 )
                             }
-                            .padding(.top)
                         }
                     }
                 }
