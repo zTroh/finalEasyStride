@@ -112,7 +112,7 @@ fileprivate struct ReminderDetailView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-            MainTextView(title: reminder.text, bigSize: true)
+            MainTextView(title: reminder.activityText, bigSize: true)
             VStack(alignment: .leading) {
                 Divider()
                 VStack(alignment: .leading){
@@ -145,7 +145,7 @@ fileprivate struct RoutineDetailView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-            MainTextView(title: routine.text,bigSize: true)
+            MainTextView(title: routine.activityText,bigSize: true)
             SubTextView(
                 title: formatSelectedDays(routine.daysOfWeek!.split(separator: ",").map { String($0)}.sorted()) ,
                 bigZise: true)

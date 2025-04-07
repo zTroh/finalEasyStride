@@ -31,7 +31,7 @@ struct ActivityCellView: View {
                     VStack(alignment: .leading) {
                         // Main title text
                         VStack(alignment: .leading, spacing: 0){
-                            MainTextView(title: activity.text, color: getTextColor(for: resolvedColor))
+                            MainTextView(title: activity.activityText, color: getTextColor(for: resolvedColor))
                             
                             if let notes = activity.notes, !notes.isEmpty {
                                 SmallImageView(iconName: AppConstants.IconNames.textAppend, color: getTextColor(for: resolvedColor))

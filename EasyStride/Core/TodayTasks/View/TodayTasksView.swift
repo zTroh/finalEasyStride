@@ -337,7 +337,7 @@ struct TodayTasksView: View {
         let newActivityTask = ActivityTaskModel(
             id: newReminder.id,
             name: cleanUpSpacing(from: addVModal.activityString),
-            colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: newReminder.startDate,
+            colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: addVModal.selectedDate,
             startTime: addVModal.selectedTime,
             complationTime: nil,
             daysOfWeek: nil,
@@ -495,7 +495,7 @@ struct TodayTasksView: View {
                             mainVModel.routineAndReminder?.remove(at: firstIndex)
                         }
             }
-            addVModal.redoActivity?.text = cleanUpSpacing(from: addVModal.activityString)
+            addVModal.redoActivity?.activityText = cleanUpSpacing(from: addVModal.activityString)
             addVModal.redoActivity?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
             addVModal.redoActivity?.complationTime = Date()
             addVModal.redoActivity?.startTime = addVModal.selectedTime
@@ -507,7 +507,7 @@ struct TodayTasksView: View {
                 addVModal.redoActivity?.endDate = addVModal.endDate
                 if activity.taskType == .routine {
                     activity.daysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-                    activity.routine?.text = cleanUpSpacing(from: addVModal.activityString)
+                    activity.routine?.activityText = cleanUpSpacing(from: addVModal.activityString)
                     activity.routine?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
                     activity.routine?.time = addVModal.selectedTime
                     activity.routine?.category?.removeAll()
@@ -516,7 +516,7 @@ struct TodayTasksView: View {
                     activity.endDate = addVModal.endDate
                     
                 } else if activity.taskType == .reminder {
-                    activity.reminder?.text = cleanUpSpacing(from: addVModal.activityString)
+                    activity.reminder?.activityText = cleanUpSpacing(from: addVModal.activityString)
                     activity.reminder?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
                     activity.startTime = addVModal.selectedDate
                     activity.reminder?.startDate = addVModal.selectedDate
@@ -543,13 +543,15 @@ struct TodayTasksView: View {
     func editActivity(_ activity: ActivityTaskModel) {
         addVModal.isEditing = true
         addActivity.toggle()
-        addVModal.activityString = activity.text
+        addVModal.activityString = activity.activityText
         addVModal.color = Color(hex: activity.colorHex) ?? .gray
         addVModal.selectedTime = activity.startTime
         addVModal.editActivityID = activity.id
         addVModal.taskType = activity.taskType ?? .today
         addVModal.notes = activity.notes ?? ""
         addVModal.allSeletedCategories = activity.category ?? []
+        
+        
         if activity.taskType == .routine, let daysOfWeek = activity.daysOfWeek {
             addVModal.selectedDays = Set(DayOfWeek.from(strings: daysOfWeek))
             addVModal.endDate = activity.endDate ?? Date()

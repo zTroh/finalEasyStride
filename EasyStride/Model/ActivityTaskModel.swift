@@ -10,7 +10,7 @@ import SwiftData
 @Model
 class ActivityTaskModel: Identifiable {
     var id: UUID = UUID()
-    var text: String = ""
+    var activityText: String = ""
     var colorHex: String = ""
     var startDate: Date? = nil
     var startTime: Date = Date()
@@ -29,7 +29,7 @@ class ActivityTaskModel: Identifiable {
     
     init(id: UUID, name: String, colorHex: String,startDate: Date? = nil, startTime: Date = Date(), complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "",isComplete: CompletionStatus = .pending,isCompleteString: Bool = false, regular: Bool = false,endDate: Date? = nil, category: [CategoryModel]?) {
         self.id = id
-        self.text = name
+        self.activityText = name
         self.colorHex = colorHex
         self.startDate = startDate
         self.startTime = startTime

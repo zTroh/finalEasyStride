@@ -380,7 +380,7 @@ struct RoutinedActivityView: View {
     
     // MARK: - Edit Today Activity
     func editTodayActivity() {
-        addVModal.redoActivity?.text = cleanUpSpacing(from: addVModal.activityString)
+        addVModal.redoActivity?.activityText = cleanUpSpacing(from: addVModal.activityString)
         addVModal.redoActivity?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
         addVModal.redoActivity?.complationTime = Date()
         addVModal.redoActivity?.startTime = addVModal.selectedTime
@@ -390,7 +390,7 @@ struct RoutinedActivityView: View {
         
         if let activity = addVModal.redoActivity {
                 activity.daysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-                activity.routine?.text = cleanUpSpacing(from: addVModal.activityString)
+                activity.routine?.activityText = cleanUpSpacing(from: addVModal.activityString)
                 activity.routine?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
                 activity.routine?.time = addVModal.selectedTime
                 activity.routine?.category?.removeAll()
@@ -416,7 +416,7 @@ struct RoutinedActivityView: View {
     func editActivity(_ activity: ActivityTaskModel) {
         addVModal.isEditing = true
         addActivity.toggle()
-        addVModal.activityString = activity.text
+        addVModal.activityString = activity.activityText
         addVModal.color = Color(hex: activity.colorHex) ?? .gray
         addVModal.selectedTime = activity.startTime
         addVModal.editActivityID = activity.id

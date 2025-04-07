@@ -24,7 +24,7 @@ struct ReminderCellView: View {
             VStack {
             HStack(spacing: AppConstants.Spacing.small) {
                 StatusIndicatorView(color: AppConstants.Colors.reminder)
-                ReminderDetailsView(title: reminder.text, note: reminder.notes, status: reminder.status, date: reminder.startDate, time: reminder.time,color: color, lineLimit: lineLimit)
+                ReminderDetailsView(title: reminder.activityText, note: reminder.notes, status: reminder.status, date: reminder.startDate, time: reminder.time,color: color, lineLimit: lineLimit)
                 CheckBoxIconView(iconName: reminder.status)
                     .checkBoxWithLottie(status: reminder.status, checkBoxSize: $checkBoxSize)
                     .onTapGesture {
@@ -74,7 +74,7 @@ struct ReminderCellView: View {
                 currentDay.status = updateCurrentDayIfNeeded(with: .pending)
             }
         } else {
-            let newActivity = ActivityTaskModel(id: reminder.id, name: reminder.text, colorHex: reminder.colorHex, startTime: reminder.time ?? Date(), complationTime: Date(), taskType: .reminder,notes: reminder.notes,category: reminder.category)
+            let newActivity = ActivityTaskModel(id: reminder.id, name: reminder.activityText, colorHex: reminder.colorHex, startTime: reminder.time ?? Date(), complationTime: Date(), taskType: .reminder,notes: reminder.notes,category: reminder.category)
             modelContext.insert(newActivity)
             if let currentDay = currentDay {
                 currentDay.status = updateCurrentDayIfNeeded(with: .complete)

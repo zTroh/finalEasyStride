@@ -18,7 +18,7 @@ class RoutineDataModel: Identifiable {
     var time: Date? = nil
     var status: CompletionStatus = CompletionStatus.pending
     var statusString: String = ""
-    var text: String = ""
+    var activityText: String = ""
     var selectedDays: String = ""
     var icon: String = ""
     var colorHex: String = ""
@@ -31,7 +31,7 @@ class RoutineDataModel: Identifiable {
         self.startDate = startDate
         self.time = time
         self.status = status
-        self.text = title
+        self.activityText = title
         self.selectedDays = selectedDays
         self.icon = icon 
         self.colorHex = colorHex

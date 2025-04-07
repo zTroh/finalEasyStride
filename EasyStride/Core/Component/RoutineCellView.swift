@@ -25,7 +25,7 @@ struct RoutineCellView: View {
             VStack {
             HStack {
                 StatusIndicatorView(color: .green)
-                RoutineDetailsView(title: routine.text, note: routine.notes, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, endDate: endDate, lineLimit: lineLimit, color: color)
+                RoutineDetailsView(title: routine.activityText, note: routine.notes, status: routine.status, selectedDays: routine.selectedDays, time: routine.time, endDate: endDate, lineLimit: lineLimit, color: color)
                 CheckBoxIconView(iconName: routine.status)
                     .checkBoxWithLottie(status: routine.status, checkBoxSize: $checkBoxSize)
                     .onTapGesture {
@@ -76,7 +76,7 @@ struct RoutineCellView: View {
                 currentDay.status = updateCurrentDayIfNeeded(with: .pending)
             }
         } else {
-            let newActivity = ActivityTaskModel(id: routine.id, name: routine.text, colorHex: routine.colorHex, startTime: routine.time ?? Date(), complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine,notes: routine.notes,category: routine.category)
+            let newActivity = ActivityTaskModel(id: routine.id, name: routine.activityText, colorHex: routine.colorHex, startTime: routine.time ?? Date(), complationTime: Date(), daysOfWeek: routine.selectedDays, taskType: .routine,notes: routine.notes,category: routine.category)
             modelContext.insert(newActivity)
             if let currentDay = currentDay {
                 currentDay.status = updateCurrentDayIfNeeded(with: .complete)

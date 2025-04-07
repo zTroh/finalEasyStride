@@ -378,7 +378,7 @@ struct ReminderView: View {
     
     // MARK: - Edit Today Activity
     func editTodayActivity() {
-        addVModal.redoActivity?.text = cleanUpSpacing(from: addVModal.activityString)
+        addVModal.redoActivity?.activityText = cleanUpSpacing(from: addVModal.activityString)
         addVModal.redoActivity?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
         addVModal.redoActivity?.complationTime = Date()
         addVModal.redoActivity?.startTime = addVModal.selectedTime
@@ -387,7 +387,7 @@ struct ReminderView: View {
         addVModal.redoActivity?.notes = cleanUpSpacing(from: addVModal.notes)
         
         if let activity = addVModal.redoActivity {
-                activity.reminder?.text = cleanUpSpacing(from: addVModal.activityString)
+                activity.reminder?.activityText = cleanUpSpacing(from: addVModal.activityString)
                 activity.reminder?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
                 activity.startTime = addVModal.selectedDate
                 activity.reminder?.startDate = addVModal.selectedDate
@@ -412,7 +412,7 @@ struct ReminderView: View {
     func editActivity(_ activity: ActivityTaskModel) {
         addVModal.isEditing = true
         addActivity.toggle()
-        addVModal.activityString = activity.text
+        addVModal.activityString = activity.activityText
         addVModal.color = Color(hex: activity.colorHex) ?? .gray
         addVModal.selectedTime = activity.startTime
         addVModal.editActivityID = activity.id

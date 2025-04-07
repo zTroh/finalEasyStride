@@ -19,7 +19,7 @@ struct DisplayRoutineCellView: View {
         VStack {
         HStack {
             StatusIndicatorView(color: .green)
-            HomeScreenActivityReminderView(title: activity.text, note: activity.notes, status: activity.isComplete, date: activity.startTime, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,color: opacity ? .white : getTextColor(for: resolvedColor))
+            HomeScreenActivityReminderView(title: activity.activityText, note: activity.notes, status: activity.isComplete, date: activity.startTime, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,color: opacity ? .white : getTextColor(for: resolvedColor))
             CheckBoxIconView(iconName: activity.isComplete)
                 .onTapGesture {
                     toggleCompletion()

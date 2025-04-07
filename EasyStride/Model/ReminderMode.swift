@@ -13,7 +13,7 @@ class ReminderDataModel: Identifiable {
     @Attribute(.unique) var id: UUID = UUID()
     var startDate: Date = Date()
     var time: Date? = nil
-    var text: String = ""
+    var activityText: String = ""
     var status: CompletionStatus = CompletionStatus.pending
     var statusString: String = ""
     var colorHex: String = ""
@@ -28,7 +28,7 @@ class ReminderDataModel: Identifiable {
         self.id = id
         self.startDate = startDate
         self.time = time
-        self.text = text
+        self.activityText = text
         self.status = status
         self.statusString = statusString
         self.colorHex = colorHex

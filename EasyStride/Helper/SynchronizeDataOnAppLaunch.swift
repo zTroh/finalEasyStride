@@ -103,9 +103,10 @@ func synchronizeActivityTasks(
             // Create a new ActivityTaskModel if no match is found
             let newActivityTask = ActivityTaskModel(
                 id: UUID(),
-                name: routine.text,
+                name: routine.activityText,
                 colorHex: routine.colorHex,
-                startTime: Date(), // Current date
+                startDate: Date(),
+                startTime: routine.time ?? Date(), // Current date
                 complationTime: nil,
                 daysOfWeek: routine.selectedDays,
                 taskType: .routine,
@@ -144,7 +145,7 @@ func synchronizeActivityTasksWithReminders(
                     if existingTask == nil {
                         let newActivityTask = ActivityTaskModel(
                             id: UUID(),
-                            name: reminder.text,
+                            name: reminder.activityText,
                             colorHex: reminder.colorHex,
                             startTime: date,
                             complationTime: nil,
