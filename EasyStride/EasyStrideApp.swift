@@ -94,9 +94,6 @@ struct EasyStrideApp: App {
             }
         }
         
-        // Fetch routine and reminders after synchronization is complete
-        mainVModel.routineAndReminder = await fetchRoutineAndRemindersForToday(using: modelContext)
-        
         mainVModel.dayStatus = easyStride.first
     }
 }

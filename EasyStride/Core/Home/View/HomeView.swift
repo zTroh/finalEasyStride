@@ -47,8 +47,7 @@ struct HomeView: View {
                 // Main content stack
                 VStack(spacing: AppConstants.Spacing.small) {
                     mainContent
-                    HomescreenMainContentView(activities: mainVModel.routineAndReminder ?? [], homeVModel: homeVModel,
-                                              showingInspector: $showingInspector, animationStates: $animationStates
+                    HomescreenMainContentView(animationStates: $animationStates
                     )
                 }
                 .padding(.bottom)
@@ -62,7 +61,7 @@ struct HomeView: View {
                 .overlay(
                     HStack {
                         if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
-                            EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, activities: mainVModel.routineAndReminder, animationStates: $animationStates, color: settingVModel.selectedAccentColor)
+                            EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, animationStates: $animationStates, color: settingVModel.selectedAccentColor)
                                 .padding()
                         }
                         Spacer()
@@ -226,7 +225,6 @@ fileprivate struct HeaderMessage: View {
 fileprivate struct EditStatusToggle: View {
     var modelContext: ModelContext
     var mainVModel: MainViewModel
-    let activities: [ActivityTaskModel]?
     @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
     var color: Color
     var body: some View {
@@ -256,10 +254,8 @@ fileprivate struct EditStatusToggle: View {
     }
     /// Automatically deselects all current activities for the given day status.
     private func autoDeselecteAllCurrentActivities() {
-        activities?.forEach { activity in
-            activity.isComplete = .pending
-            activity.isCompleteString = false
-        }
+
+        
     }
 }
 

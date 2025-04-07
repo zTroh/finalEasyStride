@@ -59,34 +59,34 @@ func fetchRemindersForToday(using modelContext: ModelContext) async -> [Reminder
     }
 }
 
-@MainActor
-func fetchRoutineAndRemindersForToday(using modelContext: ModelContext) async -> [ActivityTaskModel] {
-    do {
-        // 🔹 Fetch all ActivityTaskModel items that are either routines or reminders
-        let result: [ActivityTaskModel] = try modelContext.fetch(
-            FetchDescriptor<ActivityTaskModel>(
-                predicate: ActivityTaskModel.returnReminderAndRoutines()
-            )
-        )
-        
-        // 🔹 Filter all reminders
-        let reminders = result.filter { $0.reminder != nil }
-        
-        // 🔹 Filter all routines that match today’s date
-        let routines = result.filter {
-            $0.routine != nil &&
-            Calendar.current.isDateInToday($0.routine!.startDate)
-        }
-
-        // 🔹 Combine both arrays into one result
-        return reminders + routines
-        
-    } catch {
-        // 🔴 If fetching fails, return an empty list
-        return []
-    }
-}
-
+//@MainActor
+//func fetchRoutineAndRemindersForToday(using modelContext: ModelContext) async -> [ActivityTaskModel] {
+//    do {
+//        // 🔹 Fetch all ActivityTaskModel items that are either routines or reminders
+//        let result: [ActivityTaskModel] = try modelContext.fetch(
+//            FetchDescriptor<ActivityTaskModel>(
+//                predicate: ActivityTaskModel.returnReminderAndRoutines()
+//            )
+//        )
+//        
+//        // 🔹 Filter all reminders
+//        let reminders = result.filter { $0.reminder != nil }
+//        
+//        // 🔹 Filter all routines that match today’s date
+//        let routines = result.filter {
+//            $0.routine != nil &&
+//            Calendar.current.isDateInToday($0.routine!.startDate)
+//        }
+//
+//        // 🔹 Combine both arrays into one result
+//        return reminders + routines
+//        
+//    } catch {
+//        // 🔴 If fetching fails, return an empty list
+//        return []
+//    }
+//}
+//
 
 
 

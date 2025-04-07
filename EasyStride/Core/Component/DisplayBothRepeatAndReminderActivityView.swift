@@ -10,10 +10,8 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     // MARK: - Properties
     var activity: [ActivityTaskModel]
     let currentDay: EasyStride?
-    @Binding var selectedActivity: ActivityTaskModel?
 //    var mainVModel: MainViewModel
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    @Binding var showingInspector: Bool
 
     // MARK: - Body
     var body: some View {

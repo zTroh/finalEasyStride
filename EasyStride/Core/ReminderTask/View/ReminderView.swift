@@ -287,9 +287,6 @@ struct ReminderView: View {
 
         modelContext.insert(newReminder)
         modelContext.insert(newActivityTask)
-        if isSameDate(firstDate: newActivityTask.startTime) {
-            mainVModel.routineAndReminder?.append(newActivityTask)
-        }
         updateDayStatusForCreatedReminderAndRoutine()
         saveContext(modelContext: modelContext)
     }
@@ -395,14 +392,6 @@ struct ReminderView: View {
                 activity.reminder?.category?.removeAll()
                 activity.reminder?.category = addVModal.allSeletedCategories
                 activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes)
-            
-            if !isSameDate(firstDate: activity.startTime) || !isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") {
-                print("not same date")
-                let firstIndex = mainVModel.routineAndReminder?.firstIndex { $0.id == activity.id }
-                if let firstIndex = firstIndex {
-                    mainVModel.routineAndReminder?.remove(at: firstIndex)
-                }
-            }
         }
         saveContext(modelContext: modelContext)
     }

@@ -349,9 +349,6 @@ struct TodayTasksView: View {
 
         modelContext.insert(newReminder)
         modelContext.insert(newActivityTask)
-        if isSameDate(firstDate: newActivityTask.startTime) {
-            mainVModel.routineAndReminder?.append(newActivityTask)
-        }
         updateDayStatusForCreatedReminderAndRoutine()
         saveContext(modelContext: modelContext)
     }
@@ -395,7 +392,6 @@ struct TodayTasksView: View {
         // Check if the current weekday exists in the `daysOfWeek` string
         if let daysOfWeek = newActivityTask.daysOfWeek {
             if isCurrentWeekDay(weeks: daysOfWeek) {
-                mainVModel.routineAndReminder?.append(newActivityTask)
                 mainVModel.incrementNumberOfActivity()
                 // Proceed only if `dayStatus` is not nil
                 if let dayStatus = mainVModel.dayStatus {
@@ -487,14 +483,7 @@ struct TodayTasksView: View {
     // MARK: - Edit Today Activity
         func editTodayActivity() {
             guard let activity = addVModal.redoActivity else { return }
-                    
-            if (!areDatesEqual(addVModal.selectedDate, activity.startDate ?? Date()) && activity.taskType == .reminder) {
-                        print("COMINMG FROM THE FIRST F STATEMENT")
-                        let firstIndex = mainVModel.routineAndReminder?.firstIndex { $0.id == activity.id }
-                        if let firstIndex = firstIndex {
-                            mainVModel.routineAndReminder?.remove(at: firstIndex)
-                        }
-            }
+
             addVModal.redoActivity?.activityText = cleanUpSpacing(from: addVModal.activityString)
             addVModal.redoActivity?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
             addVModal.redoActivity?.complationTime = Date()
@@ -504,9 +493,12 @@ struct TodayTasksView: View {
             addVModal.redoActivity?.notes = cleanUpSpacing(from: addVModal.notes)
     
             if let activity = addVModal.redoActivity {
-                addVModal.redoActivity?.endDate = addVModal.endDate
+                
                 if activity.taskType == .routine {
+                    addVModal.redoActivity?.endDate = addVModal.endDate
+                    addVModal.redoActivity?.startDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
                     activity.daysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
+                    activity.startDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
                     activity.routine?.activityText = cleanUpSpacing(from: addVModal.activityString)
                     activity.routine?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
                     activity.routine?.time = addVModal.selectedTime
@@ -525,13 +517,7 @@ struct TodayTasksView: View {
                     activity.reminder?.category = addVModal.allSeletedCategories
                     activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes)
                 }
-                if (!isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") && activity.taskType == .routine){
-                    print("not same date")
-                    let firstIndex = mainVModel.routineAndReminder?.firstIndex { $0.id == activity.id }
-                    if let firstIndex = firstIndex {
-                        mainVModel.routineAndReminder?.remove(at: firstIndex)
-                    }
-                }
+
             }
             
             saveContext(modelContext: modelContext)

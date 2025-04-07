@@ -42,9 +42,10 @@ extension ActivityTaskModel {
         
         return #Predicate<ActivityTaskModel> { item in
             // Include items with a date between the start and end of the current day.
-            item.startTime >= startOfDay && item.startTime <= endOfDay && !item.isDeleted
+            item.startDate >= startOfDay && item.startDate <= endOfDay && !item.isDeleted && item.regular == false
         }
     }
+    
     static func returnRoutines(date: Date) -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
         let currentWeekday = calendar.component(.weekday, from: date)
@@ -57,7 +58,6 @@ extension ActivityTaskModel {
             // Include routines where the current weekday is in `selectedDays` and the routine is not deleted.
             (routine.daysOfWeek?.contains(currentWeekdayString) == true)  && !routine.isDeleted && routine.routine != nil
         }
-        
         
     }
     static func regular(date: Date) -> Predicate<ActivityTaskModel> {
@@ -109,7 +109,7 @@ extension ActivityTaskModel {
         let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
         let currentWeekdayString = "\(calendar.component(.weekday, from: .now))"
         return #Predicate<ActivityTaskModel> { item in
-            ((item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil)) && item.isDeleted == false && item.isCompleteString == false
+            (item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeleted == false && item.isCompleteString == false)
         }
     }
     /// Predicate to fetch all deleted `EasyStride` items.
@@ -119,7 +119,7 @@ extension ActivityTaskModel {
         
         return #Predicate<ActivityTaskModel> { item in
             // Include items with a date between the start and end of the current day.
-            (item.startTime >= startOfDay && item.startTime <= endOfDay && item.isDeleted == false && item.isCompleteString == true)
+            (item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeleted == false && item.isCompleteString == true)
         }
     }
     
