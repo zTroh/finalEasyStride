@@ -138,7 +138,7 @@ func synchronizeActivityTasksWithReminders(
                     // 🔹 **Check if an ActivityTaskModel already exists in the database**
                     let existingTask = existingTasks.first { activityTask in
                         activityTask.reminder?.id == reminder.id &&
-                        Calendar.current.isDate(activityTask.startTime, inSameDayAs: date)
+                        Calendar.current.isDate(activityTask.startDate, inSameDayAs: date)
                     }
 
                     // 🔹 **Only insert if no matching task is found**
@@ -147,7 +147,8 @@ func synchronizeActivityTasksWithReminders(
                             id: UUID(),
                             name: reminder.activityText,
                             colorHex: reminder.colorHex,
-                            startTime: date,
+                            startDate: date,
+                            startTime: reminder.time ?? Date(),
                             complationTime: nil,
                             daysOfWeek: nil,
                             taskType: .reminder,

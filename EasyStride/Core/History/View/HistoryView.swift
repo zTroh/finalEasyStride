@@ -609,7 +609,7 @@ fileprivate struct MonthViewActivitySheet: View {
         DispatchQueue.main.async {
             self.reminders = displayedActivities.filter { activity in
                 !activity.isDeleted && activity.taskType == .reminder &&
-                calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
+                calendar.isDate(activity.startDate, inSameDayAs: selectedDate)
             }
             
             self.routines = displayedActivities.filter { activity in
@@ -636,9 +636,6 @@ fileprivate struct MonthViewActivitySheet: View {
                 return weekdayMatches && isInRange
             }
 
-
-
-            
             self.activitiesWithNoTask = displayedActivities.filter { activity in
                 !activity.isDeleted && activity.regular == true &&
                 calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
@@ -666,7 +663,7 @@ fileprivate struct MonthViewActivitySheet: View {
 
         // Group by day and sort each group by complationTime descending
         let grouped = Dictionary(grouping: filtered) { activity in
-            calendar.startOfDay(for: activity.startTime)
+            calendar.startOfDay(for: activity.startDate)
         }.mapValues { group in
             group.sorted { ($0.complationTime ?? .distantPast) > ($1.complationTime ?? .distantPast) }
         }
@@ -822,7 +819,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
             
             // ✅ **Directly filter @Query to ensure real-time updates**
             let newReminders = allActivities.filter { activity in
-                calendar.isDate(activity.startTime, inSameDayAs: selectedDate) &&
+                calendar.isDate(activity.startDate, inSameDayAs: selectedDate) &&
                 !activity.isDeleted &&
                 activity.taskType == .reminder
             }

@@ -77,7 +77,7 @@ extension ActivityTaskModel {
         let startOfDay = calendar.startOfDay(for: date)
         let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
         return #Predicate<ActivityTaskModel> { reminder in
-            reminder.startTime >= startOfDay && reminder.startTime < endOfDay && !reminder.isDeleted && reminder.reminder != nil
+            reminder.startDate >= startOfDay && reminder.startDate < endOfDay && !reminder.isDeleted && reminder.reminder != nil
         }
     }
     static func returnAllReminders() -> Predicate<ActivityTaskModel> {
@@ -107,7 +107,6 @@ extension ActivityTaskModel {
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: .now)
         let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
-        let currentWeekdayString = "\(calendar.component(.weekday, from: .now))"
         return #Predicate<ActivityTaskModel> { item in
             (item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeleted == false && item.isCompleteString == false)
         }
@@ -142,8 +141,8 @@ extension ActivityTaskModel {
         let endOfMonth =  Calendar.current.dateInterval(of: .month, for: date)?.end ?? date
         
         return #Predicate<ActivityTaskModel> { activity in
-            (activity.startTime >= date && activity
-                .startTime <= endOfMonth || (activity.routine != nil) == true) && !activity.isDeleted
+            (activity.startDate >= date && activity
+                .startDate <= endOfMonth || (activity.routine != nil) == true) && !activity.isDeleted
         }
     }
 
