@@ -190,16 +190,31 @@ extension ReminderDataModel {
 // MARK: - RoutineDataModel Predicates
 extension RoutineDataModel {
 
-    /// ✅ Filters routines where:
-    /// - The current weekday is in `selectedDays`
-    /// - The routine is not deleted
-    /// - The routine's endDate is today or later (or distantFuture if nil)
+//    /// ✅ Filters routines where:
+//    /// - The current weekday is in `selectedDays`
+//    /// - The routine is not deleted
+//    /// - The routine's endDate is today or later (or distantFuture if nil)
+//    static func currentDayPredicate() -> Predicate<RoutineDataModel> {
+//        let calendar = Calendar.current
+//        let currentWeekday = calendar.component(.weekday, from: Date())
+//        let currentWeekdayString = "\(currentWeekday)"
+//        let today = Date()
+//        let fallbackEndDate = Date(timeIntervalSince1970: 4102444800) // Equivalent to Date.distantFuture (~2100)
+//
+//        return #Predicate<RoutineDataModel> { routine in
+//            routine.selectedDays.contains(currentWeekdayString) &&
+//            routine.isDeleted == false &&
+//            (routine.endDate ?? fallbackEndDate) >= today
+//        }
+//    }
     static func currentDayPredicate() -> Predicate<RoutineDataModel> {
         let calendar = Calendar.current
-        let currentWeekday = calendar.component(.weekday, from: Date())
-        let currentWeekdayString = "\(currentWeekday)"
-        let today = Date()
-        let fallbackEndDate = Date(timeIntervalSince1970: 4102444800) // Equivalent to Date.distantFuture (~2100)
+
+        // Normalize the current date before building the predicate
+        let today = calendar.startOfDay(for: Date())
+        let fallbackEndDate = Date(timeIntervalSince1970: 4102444800) // ~2100
+
+        let currentWeekdayString = "\(calendar.component(.weekday, from: today))"
 
         return #Predicate<RoutineDataModel> { routine in
             routine.selectedDays.contains(currentWeekdayString) &&
@@ -207,6 +222,9 @@ extension RoutineDataModel {
             (routine.endDate ?? fallbackEndDate) >= today
         }
     }
+
+
+
 
 
     /// Predicate to fetch all deleted `RoutineDataModel` items.

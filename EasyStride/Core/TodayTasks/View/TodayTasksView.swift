@@ -374,7 +374,12 @@ struct TodayTasksView: View {
         
         let newRoutine =
         RoutineDataModel(id: UUID(), startDate: nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart), time: addVModal.selectedTime, statusString: "pending" , title: cleanUpSpacing(from: addVModal.activityString), selectedDays: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: addVModal.color.toHex() ?? "#FFFFFF",endDate: addVModal.endDate, category: addVModal.allSeletedCategories, notes: cleanUpSpacing(from: addVModal.notes))
-     
+        
+        if isTodayInValidDays(addVModal.selectedDays, weekStart: historyVModel.weekStart){
+            print("Current Date is in the selected days")
+        } else {
+            print("CURRENT DATE IS NOT IN THE SELECTED DAYS")
+        }
         let newActivityTask = ActivityTaskModel(
             id: newRoutine.id,
             name: cleanUpSpacing(from: addVModal.activityString),

@@ -390,3 +390,47 @@ func nextValidWeekday(from validDays: Set<DayOfWeek>, weekStart: WeekStart) -> D
 
     return today // fallback (should never happen if validDays has values)
 }
+
+/// Checks if the current day of the week is part of the valid `DayOfWeek` set.
+/// - Parameters:
+///   - validDays: A set of valid weekdays (e.g., [.monday, .wednesday]).
+///   - weekStart: Whether the week starts on `.sunday` or `.monday`.
+/// - Returns: `true` if today is one of the valid days, else `false`.
+func isTodayInValidDays(_ validDays: Set<DayOfWeek>, weekStart: WeekStart) -> Bool {
+    let calendar = Calendar.current
+    let today = calendar.startOfDay(for: Date())
+    
+    var weekday = calendar.component(.weekday, from: today) // Sunday = 1, Monday = 2, ..., Saturday = 7
+    
+    // Adjust weekday based on weekStart
+    if weekStart == .monday {
+        weekday = weekday == 1 ? 7 : weekday - 1
+    }
+    
+    return validDays.contains(where: { $0.rawValue == weekday })
+}
+
+/// Returns a Set containing today's `DayOfWeek` if it exists in `validDays`.
+/// Otherwise, returns an empty Set.
+/// - Parameters:
+///   - validDays: Set of valid days of the week.
+///   - weekStart: Determines if the week starts on Sunday or Monday.
+/// - Returns: A set containing only today's `DayOfWeek` if valid, or an empty set.
+func filterTodayFromValidDays(_ validDays: Set<DayOfWeek>, weekStart: WeekStart) -> Set<DayOfWeek> {
+    let calendar = Calendar.current
+    let today = calendar.startOfDay(for: Date())
+    
+    var weekday = calendar.component(.weekday, from: today) // Sunday = 1, Monday = 2...
+
+    // Adjust if the week starts on Monday
+    if weekStart == .monday {
+        weekday = (weekday == 1) ? 7 : weekday - 1
+    }
+
+    if let todayEnum = DayOfWeek(rawValue: weekday), validDays.contains(todayEnum) {
+        return [todayEnum]
+    } else {
+        return []
+    }
+}
+

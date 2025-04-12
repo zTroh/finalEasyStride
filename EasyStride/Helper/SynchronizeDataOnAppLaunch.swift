@@ -97,20 +97,22 @@ func synchronizeActivityTasks(
     activityTasks: [ActivityTaskModel],
     modelContext: ModelContext
 ) {
+//    let fakeNow = Calendar.current.date(from: DateComponents(year: 2025, month: 4, day: 13))!
+
     for routine in routines {
+        print("... synchronizing routine \(routine.activityText)")
         // Check if an ActivityTaskModel with the same routine ID already exists
-        if !activityTasks.contains(where: { $0.routine?.id == routine.id }) {
+        if !activityTasks.contains(where: { $0.id == routine.id }) {
             // Create a new ActivityTaskModel if no match is found
             let newActivityTask = ActivityTaskModel(
                 id: UUID(),
                 name: routine.activityText,
                 colorHex: routine.colorHex,
                 startDate: Date(),
-                startTime: routine.time ?? Date(), // Current date
-                complationTime: nil,
-                daysOfWeek: routine.selectedDays,
-                taskType: .routine,
-                notes: routine.notes,
+                startTime: routine.time ?? Date(),
+                complationTime: nil, daysOfWeek: routine.selectedDays,
+                taskType: .routine, notes: routine.notes,
+                endDate: routine.endDate ?? Date(),
                 category: routine.category
             )
             newActivityTask.routine = routine
