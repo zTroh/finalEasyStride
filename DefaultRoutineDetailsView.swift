@@ -10,7 +10,6 @@ import SwiftUI
 struct DefaultRoutineDetailsView: View {
     let title: String
     let note: String?
-    let selectedDays: String
     let time: Date?
     let selectedDate: Date
     var color = Color.white

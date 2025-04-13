@@ -540,7 +540,7 @@ fileprivate struct MonthViewActivitySheet: View {
                                 VStack(spacing: 0) {
                                     if !routines.isEmpty {
                                         ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor)
-                                      
+                                        
                                     }
                                     if !defaultRoutines.isEmpty {
                                         CalendarDefaultSectionView(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
@@ -570,13 +570,13 @@ fileprivate struct MonthViewActivitySheet: View {
     private func fetchAllActivities() {
         Task {
             DispatchQueue.main.async { self.isLoading = true }
-
+            
             let referenceDate = Calendar.current.date(byAdding: .month, value: monthOffset, to: Calendar.current.startOfMonth(for: Date())) ?? Date()
-
+            
             let descriptor = FetchDescriptor<ActivityTaskModel>(
                 predicate: ActivityTaskModel.allComplatedActivitiesList(referenceDate: referenceDate)
             )
-
+            
             do {
                 let fetchedActivities = try modelContext.fetch(descriptor)
                 await MainActor.run {
@@ -590,7 +590,7 @@ fileprivate struct MonthViewActivitySheet: View {
             }
         }
     }
-
+    
     
     // MARK: - Handle Changes in SwiftData
     private func handleModelChange() {
@@ -643,7 +643,7 @@ fileprivate struct MonthViewActivitySheet: View {
                 let isInRange = selectedDay >= start && selectedDay <= end
                 
                 return weekdayMatches && isInRange
-               
+                
             }
             // ✅ Step 2: Build a set of activityText values from routines
             let routineTexts = Set(routines.map { $0.activityText })
@@ -668,14 +668,14 @@ fileprivate struct MonthViewActivitySheet: View {
         let grouped = Dictionary(grouping: activities) { activity in
             calendar.startOfDay(for: activity.complationTime ?? activity.startDate)
         }
-        .mapValues { group in
-            group.sorted { ($0.complationTime ?? .distantPast) > ($1.complationTime ?? .distantPast) }
-        }
-
+            .mapValues { group in
+                group.sorted { ($0.complationTime ?? .distantPast) > ($1.complationTime ?? .distantPast) }
+            }
+        
         // 🔹 Sort the groups by date (descending)
         return grouped.sorted { $0.key > $1.key }
     }
-
+    
     
 }
 
@@ -795,7 +795,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
                         VStack(spacing: 0) {
                             if !routines.isEmpty {
                                 ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor)
-                              
+                                
                             }
                             if !defaultRoutines.isEmpty {
                                 CalendarDefaultSectionView(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
@@ -877,15 +877,15 @@ fileprivate struct WeeklyViewActivitySheet: View {
                 reminders = newReminders
                 routines = newRoutines
                 regularActivities = newRegular
-
+                
                 // ✅ Step 2: Build a set of activityText values from routines
                 let routineTexts = Set(newRoutines.map { $0.activityText })
-
+                
                 // ✅ Step 3: Keep only default routines whose activityText is NOT already in routines
                 defaultRoutines = newDefaultRoutines.filter { defaultItem in
                     !routineTexts.contains(defaultItem.activityText)
                 }
-
+                
                 // ✅ Step 4: Set the view state
                 viewState = (
                     reminders.isEmpty &&
@@ -894,8 +894,8 @@ fileprivate struct WeeklyViewActivitySheet: View {
                     defaultRoutines.isEmpty
                 ) ? .empty : .loaded
             }
-
-
+            
+            
         }
     }
     

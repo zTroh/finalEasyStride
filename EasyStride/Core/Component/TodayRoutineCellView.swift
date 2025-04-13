@@ -21,7 +21,9 @@ struct TodayRoutineCellView: View {
         VStack {
             HStack(spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: .green)
-                RoutineDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  getTextColor(for: resolvedColor))
+//                RoutineDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  getTextColor(for: resolvedColor))
+//
+                CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime)
                 conditionalCheckBox(for: activity, on: date)
         }
             if let category = activity.category, category.count > 0  {
