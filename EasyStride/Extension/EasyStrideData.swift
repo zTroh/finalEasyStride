@@ -133,16 +133,25 @@ extension ActivityTaskModel {
 //                .startTime <= endOfMonth && activity.isCompleteString == true && !activity.isDeleted
 //        }
 //    }
-    
-    /// Predicate to fetch all deleted `EasyStride` items.
-    static func allComplatedActivitiesList(monthOffset: Int) -> Predicate<ActivityTaskModel> {
-        let currentMonthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
-        let date =  Calendar.current.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
-        let endOfMonth =  Calendar.current.dateInterval(of: .month, for: date)?.end ?? date
-        
+
+
+    /// Returns a predicate to fetch all completed and non-deleted activities for a given month.
+    /// - Parameter referenceDate: Any date within the target month (e.g., April 1st or April 20th).
+    /// - Returns: A predicate used to fetch activities from SwiftData.
+    static func allComplatedActivitiesList(referenceDate: Date) -> Predicate<ActivityTaskModel> {
+        let calendar = Calendar.current
+
+        // Start of the month (e.g., April 1)
+        let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: referenceDate)) ?? referenceDate
+
+        // End of the month (e.g., May 1, but treated as non-inclusive upper bound)
+        let endOfMonth = calendar.date(byAdding: DateComponents(month: 1, day: 0), to: startOfMonth) ?? referenceDate
+
         return #Predicate<ActivityTaskModel> { activity in
-            (activity.startDate >= date && activity
-                .startDate <= endOfMonth || (activity.routine != nil) == true) && !activity.isDeleted
+            activity.isCompleteString == true &&
+            activity.isDeleted == false &&
+            activity.startDate >= startOfMonth &&
+            activity.startDate < endOfMonth
         }
     }
 

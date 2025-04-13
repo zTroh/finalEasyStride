@@ -464,6 +464,7 @@ struct RoundedCorner: Shape {
         return Path(path.cgPath)
     }
 }
+
 // MARK: - MonthViewActivitySheet
 fileprivate struct MonthViewActivitySheet: View {
     // MARK: Environment & Dependencies
@@ -565,20 +566,21 @@ fileprivate struct MonthViewActivitySheet: View {
         .onChange(of: allActivities) { _, _ in handleModelChange() } // ✅ Updates when SwiftData changes
     }
     
-    // MARK: - Fetch Data Function
     @MainActor
     private func fetchAllActivities() {
         Task {
             DispatchQueue.main.async { self.isLoading = true }
-            
+
+            let referenceDate = Calendar.current.date(byAdding: .month, value: monthOffset, to: Calendar.current.startOfMonth(for: Date())) ?? Date()
+
             let descriptor = FetchDescriptor<ActivityTaskModel>(
-                predicate: ActivityTaskModel.allComplatedActivitiesList(monthOffset: monthOffset)
+                predicate: ActivityTaskModel.allComplatedActivitiesList(referenceDate: referenceDate)
             )
-            
+
             do {
                 let fetchedActivities = try modelContext.fetch(descriptor)
                 await MainActor.run {
-                    self.displayedActivities = fetchedActivities // ✅ Assign fetched activities
+                    self.displayedActivities = fetchedActivities
                     self.isLoading = false
                     filterActivities()
                 }
@@ -588,6 +590,7 @@ fileprivate struct MonthViewActivitySheet: View {
             }
         }
     }
+
     
     // MARK: - Handle Changes in SwiftData
     private func handleModelChange() {
@@ -657,33 +660,22 @@ fileprivate struct MonthViewActivitySheet: View {
         }
     }
     
-    // MARK: - Grouping Function
+    /// Groups completed activities by day using their `complationTime`.
+    /// Ensures only activities completed within the target month are included.
     private func groupActivitiesByDay(_ activities: [ActivityTaskModel]) -> [(key: Date, value: [ActivityTaskModel])] {
         let calendar = Calendar.current
-        
-        // Calculate the range of the current month based on offset
-        let currentMonthStart = calendar.dateInterval(of: .month, for: Date())?.start ?? Date()
-        let targetMonthStart = calendar.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
-        let endOfMonth = calendar.dateInterval(of: .month, for: targetMonthStart)?.end ?? targetMonthStart
-        
-        // Filter completed activities for this month
-        let filtered = activities.filter { item in
-            !item.isDeleted &&
-            item.isCompleteString == true &&
-            (item.complationTime ?? Date()) >= targetMonthStart &&
-            (item.complationTime ?? Date()) <= endOfMonth
+        // 🔹 Group by `complationTime`'s day
+        let grouped = Dictionary(grouping: activities) { activity in
+            calendar.startOfDay(for: activity.complationTime ?? activity.startDate)
         }
-        
-        // Group by day and sort each group by complationTime descending
-        let grouped = Dictionary(grouping: filtered) { activity in
-            calendar.startOfDay(for: activity.startDate)
-        }.mapValues { group in
+        .mapValues { group in
             group.sorted { ($0.complationTime ?? .distantPast) > ($1.complationTime ?? .distantPast) }
         }
-        
-        // Sort the groups by day descending (newest day first)
+
+        // 🔹 Sort the groups by date (descending)
         return grouped.sorted { $0.key > $1.key }
     }
+
     
 }
 
@@ -986,3 +978,4 @@ fileprivate struct ActivitySectionViewDefault: View {
         )
     }
 }
+
