@@ -13,7 +13,6 @@ struct DefaultRoutineDetailsView: View {
     let selectedDays: String
     let time: Date?
     let selectedDate: Date
-    let endDate: Date?
     var color = Color.white
     var body: some View {
         VStack(alignment: .leading) {
@@ -28,7 +27,7 @@ struct DefaultRoutineDetailsView: View {
             .padding(.bottom, AppConstants.Spacing.small)
             // Routine Time
             if let time = time {
-                SubTextView(title: "Start Time: \(dayOfWeek(from: selectedDate)) - \(getTime(from: time))", color: color)
+                SubTextView(title: "Start time: \(dayOfWeek(from: selectedDate)) - \(getTime(from: time))", color: color)
             }
             
         }

@@ -16,7 +16,7 @@ struct DefaultRoutineActivityCellView: View {
         VStack {
             HStack(spacing: AppConstants.Spacing.small) {
                 StatusIndicatorView(color: AppConstants.Colors.routine)
-                DefaultRoutineDetailsView(title: activity.activityText, note: activity.notes, selectedDays: activity.selectedDays, time: activity.time, selectedDate: selectedDate, endDate: activity.endDate, color:  getTextColor(for: resolvedColor))
+                DefaultRoutineDetailsView(title: activity.activityText, note: activity.notes, selectedDays: activity.selectedDays, time: activity.time, selectedDate: selectedDate, color:  getTextColor(for: resolvedColor))
                 CheckBoxIconView(iconName: .pending)
         }
             if let category = activity.category, category.count > 0  {

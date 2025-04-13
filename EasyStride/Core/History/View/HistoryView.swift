@@ -543,7 +543,7 @@ fileprivate struct MonthViewActivitySheet: View {
                                       
                                     }
                                     if !defaultRoutines.isEmpty {
-                                        ActivitySectionViewDefault(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
+                                        CalendarDefaultSectionView(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
                                     }
                                 }
                                 ActivitySectionView(
@@ -798,7 +798,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
                               
                             }
                             if !defaultRoutines.isEmpty {
-                                ActivitySectionViewDefault(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
+                                CalendarDefaultSectionView(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
                             }
                         }
                         if !regularActivities.isEmpty {
@@ -935,32 +935,3 @@ extension View {
         }
     }
 }
-
-// 📌 **Reusable Section for Activity Types**
-fileprivate struct ActivitySectionViewDefault: View {
-    let title: String
-    let activities: [RoutineDataModel]
-    let date: Date?
-    var color: Color
-    var showTitle: Bool = false
-    
-    var body: some View {
-        if activities.isEmpty { return AnyView(EmptyView()) } // Avoid unnecessary rendering
-        
-        return AnyView(
-                // 📍 Activity List Content
-            VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-                    if showTitle {
-                        SubHeaderTitleView(title: date != nil ? title : "\(activities.first?.startDate.formatMonthDay() ?? "")",color: color)
-                    }
-
-                    ForEach(activities) { activity in
-                        DefaultRoutineActivityCellView(activity: activity, selectedDate: date ?? Date())
-                    }
-                
-            }
-                .animation(.easeInOut, value: activities.count) // Smooth animation when items change
-        )
-    }
-}
-
