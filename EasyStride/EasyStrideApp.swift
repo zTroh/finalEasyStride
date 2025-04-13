@@ -89,9 +89,6 @@ struct EasyStrideApp: App {
             group.addTask { @MainActor in
                 synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext)
             }
-            group.addTask { @MainActor in
-                synchronizeActivityTasksWithReminders(reminders: reminders, modelContext: modelContext)
-            }
         }
         
         mainVModel.dayStatus = easyStride.first

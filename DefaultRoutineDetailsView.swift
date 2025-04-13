@@ -12,38 +12,25 @@ struct DefaultRoutineDetailsView: View {
     let note: String?
     let selectedDays: String
     let time: Date?
+    let selectedDate: Date
     let endDate: Date?
     var color = Color.white
     var body: some View {
         VStack(alignment: .leading) {
             // Routine Title with completion status
             VStack(alignment: .leading, spacing: 0){
-            MainTextView(title: title, color: color)
-                .lineLimit(nil)
+                MainTextView(title: title, color: color)
+                    .lineLimit(nil)
                 if let notes = note, !notes.isEmpty {
                     SmallImageView(iconName: AppConstants.IconNames.textAppend, color: color)
                 }
-        }
-                .padding(.bottom, AppConstants.Spacing.small)
-
-            VStack(alignment: .leading, spacing: AppConstants.Spacing.small){
-                // Selected Days for the routine
-                SubTextView(
-                    title: sortedAndFormattedSelectedDays(selectedDays),
-                    color: color
-                )
-
-                // Routine Time
-                if let time = time {
-                    SubTextView(title: "Start: \(getTime(from: time))", color: color)
-                }
-                if let endDate = endDate {
-                    SubTextView(
-                        title: "Ending: \(getMonthAndYear(from: endDate))",
-                        color: color
-                    )
-                 }
             }
+            .padding(.bottom, AppConstants.Spacing.small)
+            // Routine Time
+            if let time = time {
+                SubTextView(title: "Start Time: \(dayOfWeek(from: selectedDate)) - \(getTime(from: time))", color: color)
+            }
+            
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

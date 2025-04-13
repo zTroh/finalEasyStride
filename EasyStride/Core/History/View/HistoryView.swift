@@ -942,37 +942,22 @@ fileprivate struct ActivitySectionViewDefault: View {
     let activities: [RoutineDataModel]
     let date: Date?
     var color: Color
-    var calendarNagivationPage: CalendarNagivationPage?
     var showTitle: Bool = false
-    @Environment(\.modelContext) private var modelContext // Inject ModelContext
     
     var body: some View {
         if activities.isEmpty { return AnyView(EmptyView()) } // Avoid unnecessary rendering
         
         return AnyView(
-            HStack(alignment: .top, spacing: 15) {
-                if calendarNagivationPage == .month {
-                    // 📍 Vertical timeline UI (circle + line)
-                    VStack( spacing: 0) {
-                        SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle", color: color)
-                        RoundedRectangle(cornerRadius: 20)
-                            .fill(color)
-                            .frame(width: 2) // Adjusted height for better spacing
-                        RoundedRectangle(cornerRadius: 22)
-                            .fill(.clear)
-                            .frame(width: 2, height: 25)
-                    }
-                }
                 // 📍 Activity List Content
-                VStack(alignment: .leading, spacing: 15) {
+            VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
                     if showTitle {
                         SubHeaderTitleView(title: date != nil ? title : "\(activities.first?.startDate.formatMonthDay() ?? "")",color: color)
                     }
 
                     ForEach(activities) { activity in
-                        DefaultRoutineActivityView(activity: activity)
+                        DefaultRoutineActivityCellView(activity: activity, selectedDate: date ?? Date())
                     }
-                }
+                
             }
                 .animation(.easeInOut, value: activities.count) // Smooth animation when items change
         )

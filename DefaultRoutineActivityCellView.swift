@@ -7,15 +7,16 @@
 
 import SwiftUI
 
-struct DefaultRoutineActivityView: View {
+struct DefaultRoutineActivityCellView: View {
     let activity: RoutineDataModel
+    let selectedDate: Date
     @State private var isExpanded: Bool = false
     var body: some View {
         VStack(alignment: .leading){
         VStack {
             HStack(spacing: AppConstants.Spacing.small) {
-            StatusIndicatorView(color: .green)
-                DefaultRoutineDetailsView(title: activity.activityText, note: activity.notes, selectedDays: activity.selectedDays, time: activity.time, endDate: activity.endDate, color:  getTextColor(for: resolvedColor))
+                StatusIndicatorView(color: AppConstants.Colors.routine)
+                DefaultRoutineDetailsView(title: activity.activityText, note: activity.notes, selectedDays: activity.selectedDays, time: activity.time, selectedDate: selectedDate, endDate: activity.endDate, color:  getTextColor(for: resolvedColor))
                 CheckBoxIconView(iconName: .pending)
         }
             if let category = activity.category, category.count > 0  {

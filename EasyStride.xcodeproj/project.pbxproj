@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		DA40DF1D2DB4440900396A91 /* DefaultRoutineActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA40DF1C2DB4440900396A91 /* DefaultRoutineActivityView.swift */; };
+		DA40DF1D2DB4440900396A91 /* DefaultRoutineActivityCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA40DF1C2DB4440900396A91 /* DefaultRoutineActivityCellView.swift */; };
 		DA40DF1F2DB444CB00396A91 /* DefaultRoutineDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA40DF1E2DB444CB00396A91 /* DefaultRoutineDetailsView.swift */; };
 		DA4FE12C2D838FF5007C97AA /* HomeScreenActivityReminderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA4FE12B2D838FF5007C97AA /* HomeScreenActivityReminderView.swift */; };
 		DA4FE12E2D87017F007C97AA /* HomeScreenActivityRoutineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA4FE12D2D87017F007C97AA /* HomeScreenActivityRoutineView.swift */; };
@@ -37,7 +37,7 @@
 		8BC6AE642C9E6662004247AF /* EasyStride.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EasyStride.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC6AE742C9E6666004247AF /* EasyStrideTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC6AE7E2C9E6666004247AF /* EasyStrideUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		DA40DF1C2DB4440900396A91 /* DefaultRoutineActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultRoutineActivityView.swift; sourceTree = "<group>"; };
+		DA40DF1C2DB4440900396A91 /* DefaultRoutineActivityCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultRoutineActivityCellView.swift; sourceTree = "<group>"; };
 		DA40DF1E2DB444CB00396A91 /* DefaultRoutineDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultRoutineDetailsView.swift; sourceTree = "<group>"; };
 		DA4FE12B2D838FF5007C97AA /* HomeScreenActivityReminderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScreenActivityReminderView.swift; sourceTree = "<group>"; };
 		DA4FE12D2D87017F007C97AA /* HomeScreenActivityRoutineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScreenActivityRoutineView.swift; sourceTree = "<group>"; };
@@ -108,7 +108,7 @@
 				DA40DF1E2DB444CB00396A91 /* DefaultRoutineDetailsView.swift */,
 				DA4FE12D2D87017F007C97AA /* HomeScreenActivityRoutineView.swift */,
 				DA4FE12B2D838FF5007C97AA /* HomeScreenActivityReminderView.swift */,
-				DA40DF1C2DB4440900396A91 /* DefaultRoutineActivityView.swift */,
+				DA40DF1C2DB4440900396A91 /* DefaultRoutineActivityCellView.swift */,
 				8BC6AE662C9E6662004247AF /* EasyStride */,
 				8BC6AE772C9E6666004247AF /* EasyStrideTests */,
 				8BC6AE812C9E6666004247AF /* EasyStrideUITests */,
@@ -279,7 +279,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DA4FE12E2D87017F007C97AA /* HomeScreenActivityRoutineView.swift in Sources */,
-				DA40DF1D2DB4440900396A91 /* DefaultRoutineActivityView.swift in Sources */,
+				DA40DF1D2DB4440900396A91 /* DefaultRoutineActivityCellView.swift in Sources */,
 				DA40DF1F2DB444CB00396A91 /* DefaultRoutineDetailsView.swift in Sources */,
 				DA4FE12C2D838FF5007C97AA /* HomeScreenActivityReminderView.swift in Sources */,
 			);

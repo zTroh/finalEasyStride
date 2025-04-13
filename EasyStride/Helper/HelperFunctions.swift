@@ -297,26 +297,26 @@ func sortedAndFormattedSelectedDays(_ selectedDays: String) -> String {
 /// Checks if today's weekday is included in the selectedDays string.
 /// If so, returns the full name of the weekday (e.g., "Monday").
 /// Otherwise, returns an empty string.
-func currentWeekdayFullNameIfSelected(_ selectedDays: String) -> String {
-    let calendar = Calendar.current
-    let today = calendar.component(.weekday, from: Date()) // Sunday = 1, Monday = 2, ..., Saturday = 7
-    let todayString = String(today)
-    
-    // 🔹 Convert the string of selected days into an array of strings (e.g., ["1", "2", "3"])
-    let selectedDayArray = selectedDays
-        .split(separator: ",")
-        .map { $0.trimmingCharacters(in: .whitespaces) }
-    
-    // 🔹 Check if today's weekday is in the selected list
-    guard selectedDayArray.contains(todayString) else {
-        return "" // ❌ Today's weekday is not selected
-    }
-
-    // ✅ Return the full name of today's weekday (e.g., "Wednesday")
-    let dateFormatter = DateFormatter()
-    dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-    return dateFormatter.weekdaySymbols[today - 1] // Index is 0-based, weekday starts at 1
-}
+//func currentWeekdayFullNameIfSelected(_ selectedDays: String) -> String {
+//    let calendar = Calendar.current
+//    let today = calendar.component(.weekday, from: Date()) // Sunday = 1, Monday = 2, ..., Saturday = 7
+//    let todayString = String(today)
+//    
+//    // 🔹 Convert the string of selected days into an array of strings (e.g., ["1", "2", "3"])
+//    let selectedDayArray = selectedDays
+//        .split(separator: ",")
+//        .map { $0.trimmingCharacters(in: .whitespaces) }
+//    
+//    // 🔹 Check if today's weekday is in the selected list
+//    guard selectedDayArray.contains(todayString) else {
+//        return "" // ❌ Today's weekday is not selected
+//    }
+//
+//    // ✅ Return the full name of today's weekday (e.g., "Wednesday")
+//    let dateFormatter = DateFormatter()
+//    dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+//    return dateFormatter.weekdaySymbols[today - 1] // Index is 0-based, weekday starts at 1
+//}
 /// Returns a string of weekday names based on selectedDays:
 /// - If today's weekday is in the list, only return today's name.
 /// - Otherwise, return all selected days as full weekday names.
@@ -434,3 +434,12 @@ func filterTodayFromValidDays(_ validDays: Set<DayOfWeek>, weekStart: WeekStart)
     }
 }
 
+/// Returns the full day of the week (e.g., "Monday") from a given `Date`.
+/// - Parameter date: The `Date` you want to extract the weekday from.
+/// - Returns: A `String` representing the name of the weekday.
+func dayOfWeek(from date: Date) -> String {
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US") // You can change this to the user's locale if needed
+    formatter.dateFormat = "EEEE" // Full day name (e.g., "Monday")
+    return formatter.string(from: date)
+}
