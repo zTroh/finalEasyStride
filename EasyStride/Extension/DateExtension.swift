@@ -63,7 +63,7 @@ extension Date {
     func formatMonthDay() -> String {
         let dateFormatter = DateFormatter()
         dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-        dateFormatter.dateFormat = "MMM d"
+        dateFormatter.dateFormat = "MMMM d"
         return dateFormatter.string(from: self)
     }
     // MARK: - Formatting Date to Month and Day

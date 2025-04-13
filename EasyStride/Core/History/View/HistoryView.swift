@@ -716,7 +716,7 @@ fileprivate struct ActivitySectionView: View {
                 }
                 // 📍 Activity List Content
                 VStack(alignment: .leading, spacing: 15) {
-                    SubHeaderTitleView(title: date != nil ? title : "\(activities.first?.startTime.formatMonthDay() ?? "")",color: color)
+                    SubHeaderTitleView(title: date != nil ? title : "\(activities.first?.startDate.formatMonthDay() ?? "")",color: color)
                     
                     // 🔹 Uses `LazyVStack` for better performance with large lists
                     if type == .today {
