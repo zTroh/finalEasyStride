@@ -13,6 +13,9 @@ struct TodayRoutineCellView: View {
     let currentDay: EasyStride?
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.modelContext) private  var modelContext: ModelContext
+    
+    
+    
     @State private var isExpanded: Bool = false
     @State private var checkBoxSize: CGSize = .zero
     let date: Date?
@@ -25,12 +28,16 @@ struct TodayRoutineCellView: View {
 //
                 CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime)
                 conditionalCheckBox(for: activity, on: date)
+                    .onTapGesture {
+                        toggleCompletion()
+                    }
+                                      
         }
             if let category = activity.category, category.count > 0  {
                 CateroyListView(categoryList: category)
             }
     }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: 9)
+        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: 0.3)
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         // Expanded Content
         if let notes = activity.notes, !notes.isEmpty, isExpanded {

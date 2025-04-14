@@ -23,9 +23,8 @@ struct ToDayReminderCellView: View {
                 ReminderDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, date: activity.startTime, time: activity.reminder?.time,color: getTextColor(for: resolvedColor), lineLimit: true)
                 CheckBoxIconView(iconName: activity.isComplete)
                     .onTapGesture {
-                        if isSameDate(firstDate: activity.startTime) {
                             toggleCompletion()
-                        }
+                        
                     }
             }
             if let category = activity.category, category.count > 0  {
