@@ -513,7 +513,7 @@ fileprivate struct MonthViewActivitySheet: View {
                                         
                                     }
                                     if !defaultRoutines.isEmpty {
-                                        CalendarDefaultSectionView(title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
+                                        CalendarDefaultSectionView(title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty, navPage: .month)
                                     }
                                 }
                                 ActivitySectionView(
@@ -683,7 +683,7 @@ fileprivate struct ActivitySectionView: View {
                     
                     // 🔹 Uses `LazyVStack` for better performance with large lists
                     if type == .today {
-                        CalendarComplatedActivityListView(currentActivities: activities)
+                        CalendarComplatedActivityListView(currentActivities: activities, navPage: calendarNagivationPage)
                             .padding(.bottom)
                             .transition(.opacity)
                     } else {
@@ -769,7 +769,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
                                 
                             }
                             if !defaultRoutines.isEmpty {
-                                CalendarDefaultSectionView(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
+                                CalendarDefaultSectionView(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty, navPage: .week)
                             }
                         }
                         if !regularActivities.isEmpty {
