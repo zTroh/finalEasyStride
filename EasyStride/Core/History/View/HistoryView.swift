@@ -533,7 +533,7 @@ fileprivate struct MonthViewActivitySheet: View {
                         ScrollView(.vertical, showsIndicators: false) {
                             LazyVStack(spacing: 0) {
                                 ActivitySectionView(
-                                    title: "Reminders",
+                                    title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Reminders",
                                     activities: reminders,
                                     type: .reminder,
                                     date: selectedDay?.date,
@@ -541,15 +541,15 @@ fileprivate struct MonthViewActivitySheet: View {
                                 )
                                 VStack(spacing: 0) {
                                     if !routines.isEmpty {
-                                        ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month)
+                                        ActivitySectionView(title: " \(selectedDay?.date.formatMonthDay() ?? "Date()") Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month)
                                         
                                     }
                                     if !defaultRoutines.isEmpty {
-                                        CalendarDefaultSectionView(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
+                                        CalendarDefaultSectionView(title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
                                     }
                                 }
                                 ActivitySectionView(
-                                    title: "Today Activities",
+                                    title: "Spontaneous Activities",
                                     activities: activitiesWithNoTask,
                                     type: .today,
                                     date: selectedDay?.date,
@@ -805,7 +805,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
                             }
                         }
                         if !regularActivities.isEmpty {
-                            ActivitySectionView(title: "Today activities", activities: regularActivities, type: .today, date: selectedDay?.date,color: settingVModel.selectedAccentColor,calendarNagivationPage: .week)
+                            ActivitySectionView(title: "Spontaneous activities", activities: regularActivities, type: .today, date: selectedDay?.date,color: settingVModel.selectedAccentColor,calendarNagivationPage: .week)
                         }
                     }
                     .padding()
