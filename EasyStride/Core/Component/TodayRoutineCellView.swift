@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct TodayRoutineCellView: View {
+    @State var settingVModel: SettingViewModel
     let activity: ActivityTaskModel
     let currentDay: EasyStride?
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
@@ -21,7 +22,7 @@ struct TodayRoutineCellView: View {
         VStack {
             HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: .green)
-                RoutineDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  getTextColor(for: resolvedColor))
+                RoutineDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  noteMainItemColor())
                 conditionalCheckBox(for: activity, on: date)
                     .frame(maxHeight: .infinity)
                     .onTapGesture {
@@ -33,16 +34,16 @@ struct TodayRoutineCellView: View {
                 CateroyListView(categoryList: category)
             }
     }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: 0.3)
+        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: backgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         // Expanded Content
         if let notes = activity.notes, !notes.isEmpty, isExpanded {
-            SubTextView(title: notes, color: .black)
+            SubTextView(title: notes, color: noteColor())
                 .padding()
                 .transition(.move(edge: .top).combined(with: .opacity))
         }
     }
-    .background(Color(AppConstants.Colors.notePadColor))
+    .background( FullBackgroundOpacity())
     .cornerRadius(AppConstants.Sizes.cornerRadius)
     .onTapGesture {
         withAnimation {
@@ -50,6 +51,22 @@ struct TodayRoutineCellView: View {
         }
     }
     }
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func FullBackgroundOpacity() -> Color {
+           return  settingVModel.backgroundColor() == .dark ? resolvedColor.opacity(AppConstants.OpacityTests.background) : Color(AppConstants.Colors.notePadColor)
+       }
+    private func backgroundOpacity() -> Double {
+        return  settingVModel.backgroundColor() == .dark ?  AppConstants.OpacityTests.background  : 9
+    }
+    private func noteColor() -> Color {
+        settingVModel.backgroundColor() == .dark ? .white : .black
+
+        
+    }
+ private func noteMainItemColor() -> Color {
+     settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
+     
+ }
     private var resolvedColor: Color {
         Color(hex: activity.colorHex) ?? .gray
     }

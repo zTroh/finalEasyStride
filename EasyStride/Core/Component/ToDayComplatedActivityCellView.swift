@@ -11,6 +11,7 @@ import SwiftData
 /// A reusable view representing a single activity (reminder or routine) with its details.
 struct ToDayComplatedActivityCellView: View {
     // MARK: - Properties
+    @State var settingVModel: SettingViewModel
     @State private var isExpanded: Bool = false
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     let activity: ActivityTaskModel
@@ -31,10 +32,10 @@ struct ToDayComplatedActivityCellView: View {
                     VStack(alignment: .leading) {
                         // Main title text
                         VStack(alignment: .leading, spacing: 0){
-                            MainTextView(title: activity.activityText, color: getTextColor(for: resolvedColor))
+                            MainTextView(title: activity.activityText, color: noteMainItemColor())
                             
                             if let notes = activity.notes, !notes.isEmpty {
-                                SmallImageView(iconName: AppConstants.IconNames.textAppend, color: getTextColor(for: resolvedColor))
+                                SmallImageView(iconName: AppConstants.IconNames.textAppend, color: noteMainItemColor())
                             }
                         }
                         .padding(.bottom, AppConstants.Spacing.small)
@@ -44,7 +45,7 @@ struct ToDayComplatedActivityCellView: View {
                             if activity.taskType == .reminder {
                                 SubTextView(
                                     title: "Ending: Today -  \(getMonthAndYear(from: activity.startDate))",
-                                    color: getTextColor(for: resolvedColor)
+                                    color: noteMainItemColor()
                                 )
                             }
                             
@@ -52,14 +53,14 @@ struct ToDayComplatedActivityCellView: View {
                             if activity.taskType == .routine, let daysOfWeek = activity.daysOfWeek {
                                 SubTextView(
                                     title: sortedAndFormattedSelectedDays(daysOfWeek),
-                                    color: getTextColor(for: resolvedColor)
+                                    color: noteMainItemColor()
                                 )
                             }
 
                                if let endDate = activity.endDate {
                                    SubTextView(
                                        title: "Ending: \(dayOfWeek(from: activity.startDate)) -  \(getMonthAndYear(from: endDate))",
-                                       color: getTextColor(for: resolvedColor)
+                                       color: noteMainItemColor()
                                    )
                                 }
                         }
@@ -83,16 +84,16 @@ struct ToDayComplatedActivityCellView: View {
             .activityBackgroundWithOverlay(
                 resolvedColor: resolvedColor,
                 strokeColor: resolvedColor,
-                opacity: 9
+                opacity:  backgroundOpacity()
             )
             // Expanded Content
             if let notes = activity.notes, !notes.isEmpty, isExpanded {
-                SubTextView(title: notes, color: .black)
+                SubTextView(title: notes, color: noteColor())
                     .padding()
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .background(Color(AppConstants.Colors.notePadColor))
+        .background(FullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
             withAnimation {
@@ -101,6 +102,23 @@ struct ToDayComplatedActivityCellView: View {
         }
         
     }
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func FullBackgroundOpacity() -> Color {
+           return  settingVModel.backgroundColor() == .dark ? resolvedColor.opacity(AppConstants.OpacityTests.background) : Color(AppConstants.Colors.notePadColor)
+       }
+    private func backgroundOpacity() -> Double {
+        return  settingVModel.backgroundColor() == .dark ?  AppConstants.OpacityTests.background  : 9
+    }
+    private func noteColor() -> Color {
+        settingVModel.backgroundColor() == .dark ? .white : .black
+
+        
+    }
+ private func noteMainItemColor() -> Color {
+     settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
+     
+ }
+
     private func toggleCompletion() {
         withAnimation {
             triggerVibration(for: .impactOccurred)

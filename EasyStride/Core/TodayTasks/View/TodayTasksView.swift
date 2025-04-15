@@ -141,7 +141,7 @@ struct TodayTasksView: View {
             if !currentActivities.isEmpty {
                 Section(header: HeaderTitleView(title: "Completed", bold: true)) {
                     ForEach(currentActivities) { activity in
-                        ToDayComplatedActivityCellView(activity: activity, modelContext: modelContext, showCheckbox: true)
+                        ToDayComplatedActivityCellView(settingVModel: settingVModel,activity: activity, modelContext: modelContext, showCheckbox: true)
                             .swipeActions {
                                 Button(role: .destructive) { withAnimation {
                                     triggerVibration(for: .impactOccurred)

@@ -8,6 +8,7 @@
 import SwiftUI
 import SwiftData
 struct ToDayReminderCellView: View {
+    @State var settingVModel: SettingViewModel
     /// The activity data model being displayed.
     let activity: ActivityTaskModel
     let currentDay: EasyStride?
@@ -20,7 +21,7 @@ struct ToDayReminderCellView: View {
         VStack {
             HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
                 StatusIndicatorView(color: AppConstants.Colors.reminder)
-                ReminderDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, date: activity.startDate, time: activity.reminder?.time,color: getTextColor(for: resolvedColor), lineLimit: true)
+                ReminderDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, date: activity.startDate, time: activity.reminder?.time,color: noteMainItemColor(), lineLimit: true)
                 CheckBoxIconView(iconName: activity.isComplete)
                     .frame(maxHeight: .infinity)
                     .onTapGesture {
@@ -32,15 +33,15 @@ struct ToDayReminderCellView: View {
                 CateroyListView(categoryList: category)
             }
         }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: 9)
+        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: backgroundOpacity())
             // Expanded Content
             if let notes = activity.notes, !notes.isEmpty, isExpanded {
-                SubTextView(title: notes, color: .black)
+                SubTextView(title: notes, color: noteColor())
                     .padding()
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
     }
-        .background(Color(AppConstants.Colors.notePadColor))
+        .background(FullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
             withAnimation {
@@ -50,7 +51,22 @@ struct ToDayReminderCellView: View {
         }
         
     }
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func FullBackgroundOpacity() -> Color {
+           return  settingVModel.backgroundColor() == .dark ? resolvedColor.opacity(AppConstants.OpacityTests.background) : Color(AppConstants.Colors.notePadColor)
+       }
+    private func backgroundOpacity() -> Double {
+        return  settingVModel.backgroundColor() == .dark ?  AppConstants.OpacityTests.background  : 9
+    }
+    private func noteColor() -> Color {
+        settingVModel.backgroundColor() == .dark ? .white : .black
 
+        
+    }
+ private func noteMainItemColor() -> Color {
+     settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
+     
+ }
     private var resolvedColor: Color {
         Color(hex: activity.colorHex) ?? .gray
     }

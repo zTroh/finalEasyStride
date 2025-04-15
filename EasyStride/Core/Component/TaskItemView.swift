@@ -9,6 +9,7 @@ import SwiftUI
 
 struct TaskItemView: View {
     /// The activity data model being displayed.
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     let activity: ActivityTaskModel
     let currentDay: EasyStride?
     var date: Date? = nil
@@ -16,9 +17,9 @@ struct TaskItemView: View {
     var body: some View {
         ZStack {
             if activity.taskType == .reminder {
-                ToDayReminderCellView(activity: activity, currentDay: currentDay)
+                ToDayReminderCellView(settingVModel: settingVModel,activity: activity, currentDay: currentDay)
             } else {
-                TodayRoutineCellView(activity: activity, currentDay: currentDay, date: date)
+                TodayRoutineCellView(settingVModel: settingVModel, activity: activity, currentDay: currentDay, date: date)
             }
         }
     }
