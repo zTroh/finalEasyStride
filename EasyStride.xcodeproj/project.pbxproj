@@ -10,6 +10,8 @@
 		DA40DF1D2DB4440900396A91 /* DefaultRoutineActivityCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA40DF1C2DB4440900396A91 /* DefaultRoutineActivityCellView.swift */; };
 		DA40DF1F2DB444CB00396A91 /* DefaultRoutineDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA40DF1E2DB444CB00396A91 /* DefaultRoutineDetailsView.swift */; };
 		DA452C922DAE657800CBB500 /* CalendarComplatedActivityCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA452C912DAE657800CBB500 /* CalendarComplatedActivityCellView.swift */; };
+		DA452C942DAE702E00CBB500 /* CalendarComplatedActivityListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA452C932DAE702E00CBB500 /* CalendarComplatedActivityListView.swift */; };
+		DA452C962DAE712A00CBB500 /* CalendarSelectedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA452C952DAE712A00CBB500 /* CalendarSelectedListView.swift */; };
 		DA4FE12C2D838FF5007C97AA /* HomeScreenActivityReminderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA4FE12B2D838FF5007C97AA /* HomeScreenActivityReminderView.swift */; };
 		DA4FE12E2D87017F007C97AA /* HomeScreenActivityRoutineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA4FE12D2D87017F007C97AA /* HomeScreenActivityRoutineView.swift */; };
 		DA680E202DAC4AF600982F6E /* CategoryCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA680E1F2DAC4AF600982F6E /* CategoryCellView.swift */; };
@@ -45,6 +47,8 @@
 		DA40DF1C2DB4440900396A91 /* DefaultRoutineActivityCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultRoutineActivityCellView.swift; sourceTree = "<group>"; };
 		DA40DF1E2DB444CB00396A91 /* DefaultRoutineDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultRoutineDetailsView.swift; sourceTree = "<group>"; };
 		DA452C912DAE657800CBB500 /* CalendarComplatedActivityCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarComplatedActivityCellView.swift; sourceTree = "<group>"; };
+		DA452C932DAE702E00CBB500 /* CalendarComplatedActivityListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarComplatedActivityListView.swift; sourceTree = "<group>"; };
+		DA452C952DAE712A00CBB500 /* CalendarSelectedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarSelectedListView.swift; sourceTree = "<group>"; };
 		DA4FE12B2D838FF5007C97AA /* HomeScreenActivityReminderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScreenActivityReminderView.swift; sourceTree = "<group>"; };
 		DA4FE12D2D87017F007C97AA /* HomeScreenActivityRoutineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScreenActivityRoutineView.swift; sourceTree = "<group>"; };
 		DA680E1F2DAC4AF600982F6E /* CategoryCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryCellView.swift; sourceTree = "<group>"; };
@@ -124,6 +128,8 @@
 				DA680E252DAC555A00982F6E /* CalendarActivityDetailView.swift */,
 				DA680E212DAC4D7A00982F6E /* CalendarDefaultSectionView.swift */,
 				DA452C912DAE657800CBB500 /* CalendarComplatedActivityCellView.swift */,
+				DA452C932DAE702E00CBB500 /* CalendarComplatedActivityListView.swift */,
+				DA452C952DAE712A00CBB500 /* CalendarSelectedListView.swift */,
 				8BC6AE662C9E6662004247AF /* EasyStride */,
 				8BC6AE772C9E6666004247AF /* EasyStrideTests */,
 				8BC6AE812C9E6666004247AF /* EasyStrideUITests */,
@@ -223,7 +229,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
-				LastUpgradeCheck = 1600;
+				LastUpgradeCheck = 1630;
 				TargetAttributes = {
 					8BC6AE632C9E6662004247AF = {
 						CreatedOnToolsVersion = 16.0;
@@ -300,6 +306,8 @@
 				DA680E262DAC555A00982F6E /* CalendarActivityDetailView.swift in Sources */,
 				DA680E202DAC4AF600982F6E /* CategoryCellView.swift in Sources */,
 				DA40DF1F2DB444CB00396A91 /* DefaultRoutineDetailsView.swift in Sources */,
+				DA452C962DAE712A00CBB500 /* CalendarSelectedListView.swift in Sources */,
+				DA452C942DAE702E00CBB500 /* CalendarComplatedActivityListView.swift in Sources */,
 				DA452C922DAE657800CBB500 /* CalendarComplatedActivityCellView.swift in Sources */,
 				DA4FE12C2D838FF5007C97AA /* HomeScreenActivityReminderView.swift in Sources */,
 			);
@@ -370,6 +378,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 62Q6S8998L;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -433,6 +442,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 62Q6S8998L;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -465,7 +475,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EasyStride/Preview Content\"";
-				DEVELOPMENT_TEAM = 62Q6S8998L;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = EasyStride/Info.plist;
@@ -499,7 +508,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EasyStride/Preview Content\"";
-				DEVELOPMENT_TEAM = 62Q6S8998L;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = EasyStride/Info.plist;
@@ -528,7 +536,6 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 62Q6S8998L;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
@@ -547,7 +554,6 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 62Q6S8998L;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
@@ -565,7 +571,6 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 62Q6S8998L;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = comEasyStride.EasyStrideUITests;
@@ -582,7 +587,6 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 62Q6S8998L;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = comEasyStride.EasyStrideUITests;

@@ -405,38 +405,6 @@ struct MonthView: View {
 }
 
 
-fileprivate struct MonthlyActivityTextList: View {
-    let currentActivities: [ActivityTaskModel]
-    var modelContext: ModelContext
-    
-    private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1)
-    var body: some View {
-        LazyVGrid(columns: textGridItem) {
-            ForEach(currentActivities) { activity in
-                CalendarComplatedActivityCellView(activity: activity)
-            }
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-fileprivate struct MonthlyActivityOnly: View {
-    let currentActivities: [ActivityTaskModel]
-    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
-    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    let date: Date?
-    let navPage: CalendarNagivationPage
-    private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1)
-    var body: some View {
-        LazyVGrid(columns: textGridItem) {
-            ForEach(currentActivities) { activity in
-                CalendarTodayActivityCellView(activity: activity, currentDay: mainVModel.dayStatus, navPage: navPage, mainVModel: mainVModel, settingVModel: settingVModel)
-            }
-            
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
 fileprivate struct HomeIcon: View {
     @Environment(\.dismiss) var dismiss
     var body: some View {
@@ -549,7 +517,7 @@ fileprivate struct MonthViewActivitySheet: View {
                                     }
                                 }
                                 ActivitySectionView(
-                                    title: "Spontaneous Activities",
+                                    title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Spontaneous Activities",
                                     activities: activitiesWithNoTask,
                                     type: .today,
                                     date: selectedDay?.date,
@@ -715,11 +683,11 @@ fileprivate struct ActivitySectionView: View {
                     
                     // 🔹 Uses `LazyVStack` for better performance with large lists
                     if type == .today {
-                        MonthlyActivityTextList(currentActivities: activities, modelContext: modelContext)
+                        CalendarComplatedActivityListView(currentActivities: activities)
                             .padding(.bottom)
                             .transition(.opacity)
                     } else {
-                        MonthlyActivityOnly(currentActivities: activities, date: date, navPage: calendarNagivationPage)
+                        CalendarSelectedListView(currentActivities: activities, date: date, navPage: calendarNagivationPage)
                             .padding(.bottom)
                             .transition(.opacity)
                     }
