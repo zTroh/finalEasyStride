@@ -9,7 +9,7 @@ import SwiftUI
 import SwiftData
 
 /// A reusable view representing a single activity (reminder or routine) with its details.
-struct ActivityCellView: View {
+struct ToDayComplatedActivityCellView: View {
     // MARK: - Properties
     @State private var isExpanded: Bool = false
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
@@ -21,8 +21,8 @@ struct ActivityCellView: View {
     // MARK: - Body
     var body: some View {
         VStack(alignment: .leading){
-            VStack {
-                HStack {
+            VStack (alignment: .leading){
+                HStack(alignment: .top) {
                     // Status Indicator for non-today tasks
                     if activity.taskType != .today {
                         StatusIndicatorView(color: indicatorColor)
@@ -43,7 +43,7 @@ struct ActivityCellView: View {
                             // Date and time for reminders
                             if activity.taskType == .reminder {
                                 SubTextView(
-                                    title: "Created: \(getMonthAndYear(from: activity.startTime))",
+                                    title: "Ending: Today -  \(getMonthAndYear(from: activity.startDate))",
                                     color: getTextColor(for: resolvedColor)
                                 )
                             }
@@ -55,16 +55,10 @@ struct ActivityCellView: View {
                                     color: getTextColor(for: resolvedColor)
                                 )
                             }
-                            
-                            // Completion time
-                        
-                                SubTextView(
-                                    title: "Completed: \(getTime(from: activity.complationTime ?? Date()))",
-                                    color: getTextColor(for: resolvedColor)
-                                )
+
                                if let endDate = activity.endDate {
                                    SubTextView(
-                                       title: "Ending: \(getMonthAndYear(from: endDate))",
+                                       title: "Ending: \(dayOfWeek(from: activity.startDate)) -  \(getMonthAndYear(from: endDate))",
                                        color: getTextColor(for: resolvedColor)
                                    )
                                 }
@@ -76,6 +70,7 @@ struct ActivityCellView: View {
                     // Completion Checkbox for non-today tasks
                     if activity.taskType != .today && showCheckbox {
                         CheckBoxIconView(iconName: .complete)
+                            .frame(maxHeight: .infinity)
                             .onTapGesture {
                                 toggleCompletion()
                             }

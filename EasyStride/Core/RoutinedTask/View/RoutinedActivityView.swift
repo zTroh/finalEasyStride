@@ -127,7 +127,7 @@ struct RoutinedActivityView: View {
             if !routines.isEmpty {
                 Section(header: HeaderTitleView(title: "", bold: true)) {
                     ForEach(routines) { activity in
-                        TodayActivityItemView(activity: activity, currentDay: currentDay.first)
+                        TaskItemView(activity: activity, currentDay: currentDay.first)
                             .swipeActions {
                                 Button(role: .destructive) { withAnimation {
                                     triggerVibration(for: .impactOccurred)

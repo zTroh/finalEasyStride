@@ -8,7 +8,7 @@
 import SwiftUI
 import SwiftData
 
-struct DisplayRoutineCellView: View {
+struct DisplayTodayActivityCellView: View {
     let activity: ActivityTaskModel
     let currentDay: EasyStride?
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
@@ -18,16 +18,14 @@ struct DisplayRoutineCellView: View {
     var body: some View {
         VStack {
         HStack {
-            StatusIndicatorView(color: .green)
-            HomeScreenActivityReminderView(title: activity.activityText, note: activity.notes, status: activity.isComplete, date: activity.startTime, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,color: opacity ? .white : getTextColor(for: resolvedColor))
+            StatusIndicatorView(color: activity.taskType == .reminder ? AppConstants.Colors.reminder : AppConstants.Colors.routine)
+            DisplayTodayActivityDetailView(title: activity.activityText, note: activity.notes, status: activity.isComplete, date: activity.startDate, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,color: opacity ? .white : getTextColor(for: resolvedColor))
             CheckBoxIconView(iconName: activity.isComplete)
                 .onTapGesture {
                     toggleCompletion()
                 }
         }
-//            if let category = activity.category, category.count > 0  {
-//                CateroyListView(categoryList: category)
-//            }
+
     }
         .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: opacity ? AppConstants.OpacityTests.background : 9)
         .cornerRadius(AppConstants.Sizes.cornerRadius)

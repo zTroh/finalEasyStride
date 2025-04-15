@@ -141,7 +141,7 @@ struct TodayTasksView: View {
             if !currentActivities.isEmpty {
                 Section(header: HeaderTitleView(title: "Completed", bold: true)) {
                     ForEach(currentActivities) { activity in
-                        ActivityCellView(activity: activity, modelContext: modelContext, showCheckbox: true)
+                        ToDayComplatedActivityCellView(activity: activity, modelContext: modelContext, showCheckbox: true)
                             .swipeActions {
                                 Button(role: .destructive) { withAnimation {
                                     triggerVibration(for: .impactOccurred)
@@ -180,7 +180,7 @@ struct TodayTasksView: View {
             if !inComplatedActivities.isEmpty {
                 Section(header: HeaderTitleView(title: "Incomplete", bold: true)) {
                     ForEach(inComplatedActivities) { activity in
-                        TodayActivityItemView(activity: activity, currentDay: currentDay.first, date: nil)
+                        TaskItemView(activity: activity, currentDay: currentDay.first, date: nil)
                             .swipeActions {
                                 Button(role: .destructive) { withAnimation {
                                     triggerVibration(for: .impactOccurred)

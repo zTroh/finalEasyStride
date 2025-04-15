@@ -19,7 +19,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
             ScrollView {
                 LazyVStack {
                     ForEach(activity) { activity in
-                        ActivityItemView(activity: activity, currentDay: currentDay, opacity: settingVModel.backgroundColor() == .dark ? true : false )
+                        DisplayTodayActivityCellView(activity: activity, currentDay: currentDay, opacity: settingVModel.backgroundColor() == .dark ? true : false)
                     }
                 }
                 .padding()

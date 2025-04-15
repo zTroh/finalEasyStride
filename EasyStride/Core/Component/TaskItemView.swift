@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct TodayActivityItemView: View {
+struct TaskItemView: View {
     /// The activity data model being displayed.
     let activity: ActivityTaskModel
     let currentDay: EasyStride?

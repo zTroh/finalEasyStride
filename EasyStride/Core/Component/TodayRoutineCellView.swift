@@ -19,12 +19,11 @@ struct TodayRoutineCellView: View {
     var body: some View {
         VStack(alignment: .leading){
         VStack {
-            HStack(spacing: AppConstants.Spacing.small) {
+            HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: .green)
                 RoutineDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  getTextColor(for: resolvedColor))
-
-//                CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime)
                 conditionalCheckBox(for: activity, on: date)
+                    .frame(maxHeight: .infinity)
                     .onTapGesture {
                         toggleCompletion()
                     }

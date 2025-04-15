@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct HomeScreenActivityReminderView: View {
+struct DisplayTodayActivityDetailView: View {
     let title: String
     let note: String?
     let status: CompletionStatus
@@ -19,15 +19,14 @@ struct HomeScreenActivityReminderView: View {
     var body: some View {
         VStack(alignment: .leading) {
             VStack(alignment: .leading, spacing: 0){
-                // Reminder Title with completion status
                 MainTextView(title: title,bigSize: bigSize, color: color)
                     .lineLimit(2)
-                    .strikethrough( status == .complete)
+                    .strikethrough(status == .complete)
             }
             .padding(.bottom, AppConstants.Spacing.small)
             
             if let time = time {
-                SubTextView(title: "\(status == .complete ? "Complated:" : "Start:") \(getTime(from: time))",bigZise: bigSize, color: color)
+                SubTextView(title: "\(status == .complete ? "Complated:" : "Start:") \(dayOfWeek(from: date)) - \(getTime(from: time))",bigZise: bigSize, color: color)
             }
             
         }
@@ -36,5 +35,5 @@ struct HomeScreenActivityReminderView: View {
 }
 
 #Preview {
-    HomeScreenActivityReminderView(title: "go to the gym", note: "", status: .complete, date: Date(), time: Date())
+    DisplayTodayActivityDetailView(title: "go to the gym", note: "", status: .complete, date: Date(), time: Date())
 }
