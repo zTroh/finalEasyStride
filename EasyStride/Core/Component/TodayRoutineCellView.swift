@@ -13,9 +13,6 @@ struct TodayRoutineCellView: View {
     let currentDay: EasyStride?
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.modelContext) private  var modelContext: ModelContext
-    
-    
-    
     @State private var isExpanded: Bool = false
     @State private var checkBoxSize: CGSize = .zero
     let date: Date?
@@ -24,9 +21,9 @@ struct TodayRoutineCellView: View {
         VStack {
             HStack(spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: .green)
-//                RoutineDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  getTextColor(for: resolvedColor))
-//
-                CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime)
+                RoutineDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  getTextColor(for: resolvedColor))
+
+//                CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime)
                 conditionalCheckBox(for: activity, on: date)
                     .onTapGesture {
                         toggleCompletion()

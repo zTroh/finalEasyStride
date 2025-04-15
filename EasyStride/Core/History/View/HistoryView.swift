@@ -413,7 +413,7 @@ fileprivate struct MonthlyActivityTextList: View {
     var body: some View {
         LazyVGrid(columns: textGridItem) {
             ForEach(currentActivities) { activity in
-                ActivityCellView(activity: activity, modelContext: modelContext, showCheckbox: false)
+                CalendarComplatedActivityCellView(activity: activity)
             }
         }
         .frame(maxWidth: .infinity)
@@ -422,12 +422,14 @@ fileprivate struct MonthlyActivityTextList: View {
 fileprivate struct MonthlyActivityOnly: View {
     let currentActivities: [ActivityTaskModel]
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     let date: Date?
+    let navPage: CalendarNagivationPage
     private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1)
     var body: some View {
         LazyVGrid(columns: textGridItem) {
             ForEach(currentActivities) { activity in
-                TodayActivityItemView(activity: activity, currentDay: mainVModel.dayStatus, date: date)
+                CalendarTodayActivityCellView(activity: activity, currentDay: mainVModel.dayStatus, navPage: navPage, mainVModel: mainVModel, settingVModel: settingVModel)
             }
             
         }
@@ -535,11 +537,11 @@ fileprivate struct MonthViewActivitySheet: View {
                                     activities: reminders,
                                     type: .reminder,
                                     date: selectedDay?.date,
-                                    color: settingVModel.selectedAccentColor
+                                    color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month
                                 )
                                 VStack(spacing: 0) {
                                     if !routines.isEmpty {
-                                        ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor)
+                                        ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month)
                                         
                                     }
                                     if !defaultRoutines.isEmpty {
@@ -551,7 +553,7 @@ fileprivate struct MonthViewActivitySheet: View {
                                     activities: activitiesWithNoTask,
                                     type: .today,
                                     date: selectedDay?.date,
-                                    color: settingVModel.selectedAccentColor
+                                    color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month
                                 )
                             }
                         }
@@ -686,7 +688,8 @@ fileprivate struct ActivitySectionView: View {
     let type: TaskType
     let date: Date?
     var color: Color
-    var calendarNagivationPage: CalendarNagivationPage?
+    var selectedDay: EasyStride?
+    var calendarNagivationPage: CalendarNagivationPage
     @Environment(\.modelContext) private var modelContext // Inject ModelContext
     
     var body: some View {
@@ -694,7 +697,7 @@ fileprivate struct ActivitySectionView: View {
         
         return AnyView(
             HStack(alignment: .top, spacing: 15) {
-                if calendarNagivationPage == .month {
+                if calendarNagivationPage == .month && selectedDay == nil {
                     // 📍 Vertical timeline UI (circle + line)
                     VStack( spacing: 0) {
                         SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle", color: color)
@@ -716,7 +719,7 @@ fileprivate struct ActivitySectionView: View {
                             .padding(.bottom)
                             .transition(.opacity)
                     } else {
-                        MonthlyActivityOnly(currentActivities: activities, date: date)
+                        MonthlyActivityOnly(currentActivities: activities, date: date, navPage: calendarNagivationPage)
                             .padding(.bottom)
                             .transition(.opacity)
                     }
@@ -790,11 +793,11 @@ fileprivate struct WeeklyViewActivitySheet: View {
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(spacing: 10) {
                         if !reminders.isEmpty {
-                            ActivitySectionView(title: "Reminders", activities: reminders, type: .reminder, date: selectedDay?.date, color: settingVModel.selectedAccentColor)
+                            ActivitySectionView(title: "Reminders", activities: reminders, type: .reminder, date: selectedDay?.date, color: settingVModel.selectedAccentColor, calendarNagivationPage: .week)
                         }
                         VStack(spacing: 0) {
                             if !routines.isEmpty {
-                                ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor)
+                                ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor, calendarNagivationPage: .week)
                                 
                             }
                             if !defaultRoutines.isEmpty {
@@ -802,7 +805,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
                             }
                         }
                         if !regularActivities.isEmpty {
-                            ActivitySectionView(title: "Today activities", activities: regularActivities, type: .today, date: selectedDay?.date,color: settingVModel.selectedAccentColor)
+                            ActivitySectionView(title: "Today activities", activities: regularActivities, type: .today, date: selectedDay?.date,color: settingVModel.selectedAccentColor,calendarNagivationPage: .week)
                         }
                     }
                     .padding()

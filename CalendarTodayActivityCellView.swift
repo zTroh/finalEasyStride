@@ -20,12 +20,14 @@ struct CalendarTodayActivityCellView: View {
         VStack(alignment: .leading){
         VStack {
             HStack(spacing: AppConstants.Spacing.small) {
-                StatusIndicatorView(color: activity.taskType == .reminder ? AppConstants.Colors.reminder : AppConstants.Colors.routine)
-                CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime)
-                CheckBoxIconView(iconName: activity.isComplete)
-                    .onTapGesture {
-                            toggleCompletion()
-                    }
+                    StatusIndicatorView(color: activity.taskType == .reminder ? AppConstants.Colors.reminder : AppConstants.Colors.routine)
+                
+                CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime,color: noteMainItemColor(for: navPage))
+                    CheckBoxIconView(iconName: activity.isComplete)
+                        .onTapGesture {
+                                toggleCompletion()
+                        }
+                
             }
             if let category = activity.category, category.count > 0  {
                 CateroyListView(categoryList: category)
@@ -34,16 +36,15 @@ struct CalendarTodayActivityCellView: View {
         .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: backgroundOpacity(for: navPage))
             // Expanded Content
             if let notes = activity.notes, !notes.isEmpty, isExpanded {
-                SubTextView(title: notes, color: .black)
+                SubTextView(title: notes, color: noteColor(for: navPage))
                     .padding()
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
     }
-        .background(Color(AppConstants.Colors.notePadColor))
+        .background(FullBackgroundOpacity(for: navPage))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
             withAnimation {
-                
                 isExpanded.toggle()
             }
         }
@@ -52,11 +53,31 @@ struct CalendarTodayActivityCellView: View {
     // MARK: - Helper: Set opacity based on selected navigation page
        private func backgroundOpacity(for page: CalendarNagivationPage) -> Double {
            switch page {
-           case .week: return settingVModel.backgroundColor() == .dark ? AppConstants.OpacityTests.background : 9
+           case .week: return settingVModel.backgroundColor() == .dark ?  AppConstants.OpacityTests.background  : 9
            case .month: return 9    // Softer in month view
            }
        }
+    
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func FullBackgroundOpacity(for page: CalendarNagivationPage) -> Color {
+           switch page {
+           case .week: return settingVModel.backgroundColor() == .dark ? resolvedColor.opacity(AppConstants.OpacityTests.background) : Color(AppConstants.Colors.notePadColor)
+           case .month: return  Color(AppConstants.Colors.notePadColor)    // Softer in month view
+           }
+       }
 
+       private func noteColor(for page: CalendarNagivationPage) -> Color {
+           switch page {
+           case .week: return settingVModel.backgroundColor() == .dark ? .white : .black
+           case .month: return  .black   // Softer in month view
+           }
+       }
+    private func noteMainItemColor(for page: CalendarNagivationPage) -> Color {
+        switch page {
+        case .week: return settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
+        case .month: return  .black   // Softer in month view
+        }
+    }
 
     private var resolvedColor: Color {
         Color(hex: activity.colorHex) ?? .gray

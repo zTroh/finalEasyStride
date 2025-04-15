@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		DA40DF1D2DB4440900396A91 /* DefaultRoutineActivityCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA40DF1C2DB4440900396A91 /* DefaultRoutineActivityCellView.swift */; };
 		DA40DF1F2DB444CB00396A91 /* DefaultRoutineDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA40DF1E2DB444CB00396A91 /* DefaultRoutineDetailsView.swift */; };
+		DA452C922DAE657800CBB500 /* CalendarComplatedActivityCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA452C912DAE657800CBB500 /* CalendarComplatedActivityCellView.swift */; };
 		DA4FE12C2D838FF5007C97AA /* HomeScreenActivityReminderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA4FE12B2D838FF5007C97AA /* HomeScreenActivityReminderView.swift */; };
 		DA4FE12E2D87017F007C97AA /* HomeScreenActivityRoutineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA4FE12D2D87017F007C97AA /* HomeScreenActivityRoutineView.swift */; };
 		DA680E202DAC4AF600982F6E /* CategoryCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA680E1F2DAC4AF600982F6E /* CategoryCellView.swift */; };
@@ -43,6 +44,7 @@
 		8BC6AE7E2C9E6666004247AF /* EasyStrideUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DA40DF1C2DB4440900396A91 /* DefaultRoutineActivityCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultRoutineActivityCellView.swift; sourceTree = "<group>"; };
 		DA40DF1E2DB444CB00396A91 /* DefaultRoutineDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultRoutineDetailsView.swift; sourceTree = "<group>"; };
+		DA452C912DAE657800CBB500 /* CalendarComplatedActivityCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarComplatedActivityCellView.swift; sourceTree = "<group>"; };
 		DA4FE12B2D838FF5007C97AA /* HomeScreenActivityReminderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScreenActivityReminderView.swift; sourceTree = "<group>"; };
 		DA4FE12D2D87017F007C97AA /* HomeScreenActivityRoutineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScreenActivityRoutineView.swift; sourceTree = "<group>"; };
 		DA680E1F2DAC4AF600982F6E /* CategoryCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryCellView.swift; sourceTree = "<group>"; };
@@ -121,6 +123,7 @@
 				DA680E1F2DAC4AF600982F6E /* CategoryCellView.swift */,
 				DA680E252DAC555A00982F6E /* CalendarActivityDetailView.swift */,
 				DA680E212DAC4D7A00982F6E /* CalendarDefaultSectionView.swift */,
+				DA452C912DAE657800CBB500 /* CalendarComplatedActivityCellView.swift */,
 				8BC6AE662C9E6662004247AF /* EasyStride */,
 				8BC6AE772C9E6666004247AF /* EasyStrideTests */,
 				8BC6AE812C9E6666004247AF /* EasyStrideUITests */,
@@ -297,6 +300,7 @@
 				DA680E262DAC555A00982F6E /* CalendarActivityDetailView.swift in Sources */,
 				DA680E202DAC4AF600982F6E /* CategoryCellView.swift in Sources */,
 				DA40DF1F2DB444CB00396A91 /* DefaultRoutineDetailsView.swift in Sources */,
+				DA452C922DAE657800CBB500 /* CalendarComplatedActivityCellView.swift in Sources */,
 				DA4FE12C2D838FF5007C97AA /* HomeScreenActivityReminderView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
