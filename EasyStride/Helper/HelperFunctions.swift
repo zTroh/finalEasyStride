@@ -18,20 +18,6 @@ func getTextColor(for backgroundColor: Color) -> Color {
     return brightness > 0.5 ? Color.black : Color.white
 }
 
-// Function to adjust the font size based on the user's preferred font size
-//func fontForSizeCategory(_ sizeCategory: ContentSizeCategory) -> Font {
-//    switch sizeCategory {
-//    case .extraSmall, .small:
-//        return .body // Small font
-//    case .medium:
-//        return .title3 // Medium size
-//    case .large, .extraLarge:
-//        return .title2 // Larger size
-//    default:
-//        return .title // Default size for other cases
-//    }
-//}
-
 // Get the current day of the week from a date
 func getDayOfWeek(from date: Date) -> String {
     let calendar = Calendar.current
@@ -43,6 +29,7 @@ func getDayOfWeek(from date: Date) -> String {
     // Get the day name from the date
     return dateFormatter.string(from: date)
 }
+
 // Function to get time in 12-hour format with AM/PM
 func getTime(from date: Date) -> String {
     let dateFormatter = DateFormatter()
@@ -79,6 +66,7 @@ func cleanUpSpacing(from text: String) -> String {
     
     return cleaned
 }
+
 /// Compares two dates by month and year.
 /// - Returns `true` if `firstDate` comes before `secondDate` in terms of month and year.
 func isFirstMonthBeforeSecondMonth(_ firstDate: Date, _ secondDate: Date) -> Bool {
@@ -105,22 +93,24 @@ func isFirstMonthBeforeSecondMonth(_ firstDate: Date, _ secondDate: Date) -> Boo
     
     return false // 🔴 Fallback: either same date, same month, or failed to unwrap
 }
+
 /// Checks if the first date is older (earlier) than the second date.
 /// - Returns `true` if `firstDate` comes before `secondDate`.
 func isDateOlder(_ firstDate: Date, than secondDate: Date) -> Bool {
     return firstDate < secondDate
 }
+
 // MARK: - Date Range Check
-   /// Checks if the date falls between (or on) the start and end date (inclusive).
-   /// - Returns `true` if date is valid and within range; otherwise `false`.
-   func checkDatePosition(date: Date, start: Date, end: Date) -> Bool {
-       let calendar = Calendar.current
-       let test = calendar.startOfDay(for: date)
-       let startDay = calendar.startOfDay(for: start)
-       let endDay = calendar.startOfDay(for: end)
-       
-       return test >= startDay && test <= endDay
-   }
+/// Checks if the date falls between (or on) the start and end date (inclusive).
+/// - Returns `true` if date is valid and within range; otherwise `false`.
+func checkDatePosition(date: Date, start: Date, end: Date) -> Bool {
+    let calendar = Calendar.current
+    let test = calendar.startOfDay(for: date)
+    let startDay = calendar.startOfDay(for: start)
+    let endDay = calendar.startOfDay(for: end)
+    
+    return test >= startDay && test <= endDay
+}
 
 /// Checks if the first date is older than the current date.
 /// - Parameters:
@@ -139,7 +129,7 @@ func isDateOder(firstDate: Date) -> Bool {
 func isSameDate(firstDate: Date) -> Bool {
     let calendar = Calendar.current
     let today = calendar.startOfDay(for: Date())
-   return Calendar.current.isDate(firstDate, inSameDayAs: today)
+    return Calendar.current.isDate(firstDate, inSameDayAs: today)
 }
 func isCurrentWeekDay(weeks: String) -> Bool {
     // Get the current day of the week as an integer (Sunday = 1, ..., Saturday = 7).
@@ -193,57 +183,57 @@ func sortedAndFormattedSelectedDays(_ selectedDays: String) -> String {
 /// Checks if today's weekday is included in the selectedDays string.
 /// If so, returns the full name of the weekday (e.g., "Monday").
 /// Otherwise, returns an empty string.
-//func currentWeekdayFullNameIfSelected(_ selectedDays: String) -> String {
-//    let calendar = Calendar.current
-//    let today = calendar.component(.weekday, from: Date()) // Sunday = 1, Monday = 2, ..., Saturday = 7
-//    let todayString = String(today)
-//    
-//    // 🔹 Convert the string of selected days into an array of strings (e.g., ["1", "2", "3"])
-//    let selectedDayArray = selectedDays
-//        .split(separator: ",")
-//        .map { $0.trimmingCharacters(in: .whitespaces) }
-//    
-//    // 🔹 Check if today's weekday is in the selected list
-//    guard selectedDayArray.contains(todayString) else {
-//        return "" // ❌ Today's weekday is not selected
-//    }
-//
-//    // ✅ Return the full name of today's weekday (e.g., "Wednesday")
-//    let dateFormatter = DateFormatter()
-//    dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-//    return dateFormatter.weekdaySymbols[today - 1] // Index is 0-based, weekday starts at 1
-//}
+func currentWeekdayFullNameIfSelected(_ selectedDays: String) -> String {
+    let calendar = Calendar.current
+    let today = calendar.component(.weekday, from: Date()) // Sunday = 1, Monday = 2, ..., Saturday = 7
+    let todayString = String(today)
+    
+    // 🔹 Convert the string of selected days into an array of strings (e.g., ["1", "2", "3"])
+    let selectedDayArray = selectedDays
+        .split(separator: ",")
+        .map { $0.trimmingCharacters(in: .whitespaces) }
+    
+    // 🔹 Check if today's weekday is in the selected list
+    guard selectedDayArray.contains(todayString) else {
+        return "" // ❌ Today's weekday is not selected
+    }
+    
+    // ✅ Return the full name of today's weekday (e.g., "Wednesday")
+    let dateFormatter = DateFormatter()
+    dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+    return dateFormatter.weekdaySymbols[today - 1] // Index is 0-based, weekday starts at 1
+}
 /// Returns a string of weekday names based on selectedDays:
 /// - If today's weekday is in the list, only return today's name.
 /// - Otherwise, return all selected days as full weekday names.
 func formattedSelectedWeekdays(_ selectedDays: String) -> String {
     let calendar = Calendar.current
     let todayWeekday = calendar.component(.weekday, from: Date()) // 1 = Sunday
-
+    
     // Convert string to sorted array of weekday integers
     let selected = selectedDays
         .split(separator: ",")
         .compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
         .sorted()
-
+    
     // Get full weekday names, ensuring they exist
     guard let weekdaySymbols = DateFormatter().weekdaySymbols else {
         return ""
     }
-
+    
     // If today is part of selected days, return just today
     if selected.contains(todayWeekday) {
         return weekdaySymbols[todayWeekday - 1]
     }
-
+    
     // Convert each valid weekday number (1-7) to its full name (e.g., 1 -> "Sunday").
     // Invalid values are safely ignored using compactMap.
     let names: [String] = selected.compactMap { weekday in
         guard weekday >= 1 && weekday <= 7 else { return nil }
         return DateFormatter().weekdaySymbols[weekday - 1]
     }
-
-
+    
+    
     return names.joined(separator: ", ")
 }
 
@@ -268,22 +258,22 @@ func formatSelectedDays(_ selectedDays: [String]) -> String {
 func nextValidWeekday(from validDays: Set<DayOfWeek>, weekStart: WeekStart) -> Date {
     let calendar = Calendar.current
     let today = calendar.startOfDay(for: Date())
-
+    
     for offset in 0..<7 {
         guard let checkDate = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
-
+        
         var weekday = calendar.component(.weekday, from: checkDate) // Sunday = 1, Monday = 2, ..., Saturday = 7
-
+        
         // Adjust weekday if the week starts on Monday
         if weekStart == .monday {
             weekday = weekday == 1 ? 7 : weekday - 1
         }
-
+        
         if validDays.contains(where: { $0.rawValue == weekday }) {
             return checkDate
         }
     }
-
+    
     return today // fallback (should never happen if validDays has values)
 }
 
@@ -317,12 +307,12 @@ func filterTodayFromValidDays(_ validDays: Set<DayOfWeek>, weekStart: WeekStart)
     let today = calendar.startOfDay(for: Date())
     
     var weekday = calendar.component(.weekday, from: today) // Sunday = 1, Monday = 2...
-
+    
     // Adjust if the week starts on Monday
     if weekStart == .monday {
         weekday = (weekday == 1) ? 7 : weekday - 1
     }
-
+    
     if let todayEnum = DayOfWeek(rawValue: weekday), validDays.contains(todayEnum) {
         return [todayEnum]
     } else {

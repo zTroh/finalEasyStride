@@ -283,7 +283,7 @@ struct AppConstants {
         static let edit: String = "square.and.pencil"
         static let chevronCompactLeft: String = "chevron.compact.left"
         static let chevronLeft: String = "chevron.left"
-//        static let chevronRight: String = "chevron.compact.right"
+        //        static let chevronRight: String = "chevron.compact.right"
         static let check: String = "checkmark.rectangle.fill"
         static let xmark: String = "xmark.seal.fill"
         static let neutral: String = "equal.square.fill"
