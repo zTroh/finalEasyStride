@@ -13,21 +13,21 @@ struct EasyStrideApp: App {
         }
     }()
     
-    @State private var viewVisible = true
+    @State private var isAppLaunchScreenAnimationLoading = true
     private let migrationManager = MigrationManager()
     @State private var settingsViewModel = SettingViewModel()
     @State private var historyVModel = HistoryViewModel()
     @State var mainVModel: MainViewModel = MainViewModel()
-    @AppStorage(AppConstants.UserDefault.AppStorage.hasSeenOnboarding) var hasSeenOnboarding: Bool = false
+    @AppStorage(AppConstants.UserDefault.AppStorage.hasSeenOnboarding) var showOnboarding: Bool = false
     @State private var testing = false
     
     var body: some Scene {
         WindowGroup {
             Group {
-                if viewVisible {
-                    LaunchScreenAnimationView(viewVisible: $viewVisible)
+                if isAppLaunchScreenAnimationLoading {
+                    LaunchScreenAnimationView(viewVisible: $isAppLaunchScreenAnimationLoading)
                 } else {
-                    if hasSeenOnboarding {
+                    if showOnboarding {
                         MainView()
                             .environment(mainVModel)
                             .environment(historyVModel)
@@ -40,7 +40,6 @@ struct EasyStrideApp: App {
             .environment(\.modelContext, modelContainer.mainContext)
             .preferredColorScheme(settingsViewModel.backgroundColor())
             .onAppear {
-                print(">>> AppDelegate.applicationDidFinishLaunching() <<<\n")
                 performMigrations()
             }
             // Application lifecycle event handlers
@@ -49,7 +48,7 @@ struct EasyStrideApp: App {
                 mainVModel.saveNumberOfActivity()
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-                    synchronizeDataOnAppLaunch()
+                synchronizeDataOnAppLaunch()
             }
         }
     }

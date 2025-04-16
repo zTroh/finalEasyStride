@@ -50,12 +50,7 @@ extension ActivityTaskModel {
         let calendar = Calendar.current
         let currentWeekday = calendar.component(.weekday, from: date)
         let currentWeekdayString = "\(currentWeekday)" // Convert to string for comparison
-        
-        //        let startOfDay = Calendar.current.startOfDay(for: date)
-        //        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
         return #Predicate<ActivityTaskModel> { routine in
-            //            routine.startTime >= startOfMonth && routine.startTime < endOfMonth && !routine.isDeleted && routine.routine != nil
-            // Include routines where the current weekday is in `selectedDays` and the routine is not deleted.
             (routine.daysOfWeek?.contains(currentWeekdayString) == true)  && !routine.isDeleted && routine.routine != nil
         }
         
@@ -80,6 +75,7 @@ extension ActivityTaskModel {
             reminder.startDate >= startOfDay && reminder.startDate < endOfDay && !reminder.isDeleted && reminder.reminder != nil
         }
     }
+    
     static func returnAllReminders() -> Predicate<ActivityTaskModel> {
         return #Predicate<ActivityTaskModel> { reminder in
            reminder.reminder != nil && reminder.regular == false

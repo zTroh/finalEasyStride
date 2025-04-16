@@ -72,7 +72,7 @@ struct ReminderView: View {
                 .presentationDetents([.medium, .large])
             })
             .onAppear {
-               
+                
             }
             .onDisappear {
                 resetInputItem()
@@ -82,10 +82,10 @@ struct ReminderView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor)
-                        
+                    
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                  
+                    
                 }
             }
         }
@@ -110,12 +110,12 @@ struct ReminderView: View {
     }
     
     private func showRedoButtonWithTimer() {
-          viewState = .showRedoButton
-          timer?.invalidate()
-          timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { _ in
-              withAnimation { dismissRedoButton() }
-          }
-      }
+        viewState = .showRedoButton
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { _ in
+            withAnimation { dismissRedoButton() }
+        }
+    }
     
     /// Dismisses the redo button and clears redo-related state.
     private func dismissRedoButton() {
@@ -124,7 +124,7 @@ struct ReminderView: View {
         addVModal.redoActivity = nil
         addVModal.redoActivityIndex = nil
     }
-
+    
     private var filteredIncompleteActivitiesSection: some View {
         Group {
             if !reminders.isEmpty {
@@ -146,11 +146,11 @@ struct ReminderView: View {
                                 Button {withAnimation{
                                     triggerVibration(for: .impactOccurred)
                                     editActivity(activity)} } label: {
-                                    VStack(spacing: AppConstants.Spacing.small){
-                                        SettingSectionIconView(iconName: AppConstants.IconNames.edit)
-                                        Text("Edit")
+                                        VStack(spacing: AppConstants.Spacing.small){
+                                            SettingSectionIconView(iconName: AppConstants.IconNames.edit)
+                                            Text("Edit")
+                                        }
                                     }
-                                }
                             }
                     }
                 }
@@ -206,7 +206,7 @@ struct ReminderView: View {
             if !isDateOder(firstDate: addVModal.selectedDate) && activity.isComplete != .complete {
                 editTodayActivity()
             }
-        
+            
         case .routine:
             // Ensure the activity has associated days of the week; otherwise, proceed with editing.
             guard let daysOfWeek = activity.daysOfWeek else {
@@ -226,14 +226,14 @@ struct ReminderView: View {
             if activity.isComplete == .complete && isCurrentWeekDay(weeks: selectedDaysString) {
                 editTodayActivity()
             }
-        
+            
         default:
             // Handle all other activity types with default editing behavior.
             editTodayActivity()
         }
     }
-
-
+    
+    
     
     
     
@@ -282,7 +282,7 @@ struct ReminderView: View {
             category: addVModal.allSeletedCategories
         )
         newActivityTask.reminder = newReminder
-
+        
         modelContext.insert(newReminder)
         modelContext.insert(newActivityTask)
         updateDayStatusForCreatedReminderAndRoutine()
@@ -305,7 +305,7 @@ struct ReminderView: View {
     private func updateDayStatusForCreatedReminderAndRoutine() {
         let startOfDay = Calendar.current.startOfDay(for: Date.now)
         let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
-            // Include items with a date between the start and end of the current day.
+        // Include items with a date between the start and end of the current day.
         if (addVModal.selectedDate >= startOfDay && addVModal.selectedDate <= endOfDay) {
             mainVModel.incrementNumberOfActivity()
             if mainVModel.dayStatus != nil {
@@ -319,9 +319,9 @@ struct ReminderView: View {
     // MARK: - Delete Activity
     func deleteActivity(_ activity: ActivityTaskModel) {
         addVModal.redoActivity = activity
-            if let reminder = activity.reminder {
-                modelContext.delete(reminder)
-            }
+        if let reminder = activity.reminder {
+            modelContext.delete(reminder)
+        }
         modelContext.delete(activity)
         mainVModel.decrementNumberOfActivity()
         if mainVModel.dayStatus == nil {
@@ -329,7 +329,7 @@ struct ReminderView: View {
         } else {
             mainVModel.dayStatus?.status = updateCurrentDayIfNeededForDeletion(with: activity.isComplete)
         }
-//        // **🔹 Show Redo Button when deleting**
+        //        // **🔹 Show Redo Button when deleting**
         viewState = .showRedoButton
         // Start auto-dismiss timer
         showRedoButtonWithTimer()
@@ -382,14 +382,14 @@ struct ReminderView: View {
         addVModal.redoActivity?.notes = cleanUpSpacing(from: addVModal.notes)
         
         if let activity = addVModal.redoActivity {
-                activity.reminder?.activityText = cleanUpSpacing(from: addVModal.activityString)
-                activity.reminder?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
-                activity.startTime = addVModal.selectedDate
-                activity.reminder?.startDate = addVModal.selectedDate
-                activity.reminder?.time = addVModal.selectedTime
-                activity.reminder?.category?.removeAll()
-                activity.reminder?.category = addVModal.allSeletedCategories
-                activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes)
+            activity.reminder?.activityText = cleanUpSpacing(from: addVModal.activityString)
+            activity.reminder?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
+            activity.startTime = addVModal.selectedDate
+            activity.reminder?.startDate = addVModal.selectedDate
+            activity.reminder?.time = addVModal.selectedTime
+            activity.reminder?.category?.removeAll()
+            activity.reminder?.category = addVModal.allSeletedCategories
+            activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes)
         }
         saveContext(modelContext: modelContext)
     }
@@ -464,7 +464,7 @@ struct ReminderView: View {
     ///   - `.none`: No activities remain or all are pending.
     private func updateCurrentDayIfNeededForDeletion(with status: CompletionStatus) -> Status {
         // Decrement the total number of live activities
-
+        
         switch status {
         case .complete:
             // Decrement the count of completed activities
