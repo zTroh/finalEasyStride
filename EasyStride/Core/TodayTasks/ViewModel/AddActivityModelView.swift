@@ -16,7 +16,6 @@ class AddActivityModelView {
     var selectedDays: Set<DayOfWeek> = [] // Holds
     var endDate: Date = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
     var color: Color = Color.green
-    var selectedRepeatOption:RecurrenceType = .none
     var isEditing: Bool = false
     var categoryName: String = ""
     var categoryNote: String = ""

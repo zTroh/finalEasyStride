@@ -268,10 +268,8 @@ struct ReminderView: View {
             text: cleanUpSpacing(from: addVModal.activityString),
             status: .pending,
             colorHex: addVModal.color.toHex() ?? "#FFFFFF", icon: "", category: addVModal.allSeletedCategories,
-            notes: cleanUpSpacing(from: addVModal.notes),
-            recurrence: addVModal.selectedRepeatOption
+            notes: cleanUpSpacing(from: addVModal.notes)
         )
-        newReminder.recurrenceDays = generateRecurrenceDays(from: newReminder)
         let newActivityTask = ActivityTaskModel(
             id: newReminder.id,
             name: cleanUpSpacing(from: addVModal.activityString),

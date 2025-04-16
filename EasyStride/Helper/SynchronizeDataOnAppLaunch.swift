@@ -28,16 +28,7 @@ func fetchActivityTasksForToday(using modelContext: ModelContext) async -> [Acti
         return []
     }
 }
-// MARK: - Fetch Activity Tasks for Today
-@MainActor
-func fetchComplatedActivityForToday(using modelContext: ModelContext) async -> [ActivityTaskModel] {
-    
-    do {
-        return try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.complatedActivity()))
-    } catch {
-        return []
-    }
-}
+
 // MARK: - Fetch Activity Tasks for Today
 @MainActor
 func fetchEasyStrideModelForToday(using modelContext: ModelContext) async -> [EasyStride] {
@@ -50,46 +41,6 @@ func fetchEasyStrideModelForToday(using modelContext: ModelContext) async -> [Ea
 }
 
 
-@MainActor
-func fetchRemindersForToday(using modelContext: ModelContext) async -> [ReminderDataModel] {
-    do {
-        return try modelContext.fetch(FetchDescriptor<ReminderDataModel>(predicate: ReminderDataModel.currentPredicate()))
-    } catch {
-        return []
-    }
-}
-
-//@MainActor
-//func fetchRoutineAndRemindersForToday(using modelContext: ModelContext) async -> [ActivityTaskModel] {
-//    do {
-//        // 🔹 Fetch all ActivityTaskModel items that are either routines or reminders
-//        let result: [ActivityTaskModel] = try modelContext.fetch(
-//            FetchDescriptor<ActivityTaskModel>(
-//                predicate: ActivityTaskModel.returnReminderAndRoutines()
-//            )
-//        )
-//        
-//        // 🔹 Filter all reminders
-//        let reminders = result.filter { $0.reminder != nil }
-//        
-//        // 🔹 Filter all routines that match today’s date
-//        let routines = result.filter {
-//            $0.routine != nil &&
-//            Calendar.current.isDateInToday($0.routine!.startDate)
-//        }
-//
-//        // 🔹 Combine both arrays into one result
-//        return reminders + routines
-//        
-//    } catch {
-//        // 🔴 If fetching fails, return an empty list
-//        return []
-//    }
-//}
-//
-
-
-
 // MARK: - Synchronize Activity Tasks with Routines
 @MainActor
 func synchronizeActivityTasks(
@@ -97,8 +48,8 @@ func synchronizeActivityTasks(
     activityTasks: [ActivityTaskModel],
     modelContext: ModelContext
 ) {
-//    let fakeNow = Calendar.current.date(from: DateComponents(year: 2025, month: 4, day: 13))!
-
+    //    let fakeNow = Calendar.current.date(from: DateComponents(year: 2025, month: 4, day: 13))!
+    
     for routine in routines {
         // Check if an ActivityTaskModel with the same routine ID already exists
         if !activityTasks.contains(where: { $0.routine?.id == routine.id  }) {
