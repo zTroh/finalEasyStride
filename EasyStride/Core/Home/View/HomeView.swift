@@ -50,18 +50,9 @@ struct HomeView: View {
                     }
                 }
                 .overlay(
-                    HStack {
-                        if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
-                            EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, animationStates: $animationStates, color: settingVModel.selectedAccentColor)
-                                .padding()
-                        }
-                        Spacer()
                         CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
-                            .padding()
-                        
-                    },
+                            .padding(),
                     alignment: .bottomTrailing
-                    
                 )
                 .sheet(isPresented: $showTaskViewSheet) {
                     //            SectionTaskView()
@@ -71,8 +62,6 @@ struct HomeView: View {
                 .preferredColorScheme(.light)
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-                // this function will make user current home activities change if they reopen the app without close it
-                getCurrentActivities()
                 getUserDefaultMessages()
             }
             .toolbar {
@@ -90,19 +79,7 @@ struct HomeView: View {
 
 /// Extension for `HomeView` to organize subviews and helper methods.
 extension HomeView {
-    private func getCurrentActivities() {
-        // Handle actions when the app enters the background
-        let userDefaults = UserDefaults.standard
-        let currentDate = Date()
-        if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentActivities) as? Date,
-           Calendar.current.isDate(lastSavedDate, inSameDayAs: currentDate) {
-            mainVModel.complatedActivity = userDefaults.integer(forKey: AppConstants.UserDefault.AppStorage.complatedActivity)
-            mainVModel.numberOfActivity = userDefaults.integer(forKey: AppConstants.UserDefault.AppStorage.numberOfActivity)
-            
-            print("complated activity: \(mainVModel.complatedActivity)")
-            print("number of activity: \(mainVModel.numberOfActivity)")
-        }
-    }
+    
     // MARK: - Fetch User Default Messages in Background
     /// Fetches or generates default messages for the current date.
     /// Runs in the background and updates the UI on the main thread.
@@ -234,7 +211,6 @@ fileprivate struct EditStatusToggle: View {
     /// Changes the status of the current day to `.none`.
     private func changeStatus() {
         withAnimation {
-            autoDeselecteAllCurrentActivities()
             mainVModel.dayStatus?.status = Status.none
         }
         saveContext(modelContext: modelContext)
@@ -243,11 +219,7 @@ fileprivate struct EditStatusToggle: View {
     private func resetAnimationStates() {
         animationStates = Array(repeating: (3.0, -300, false), count: 3)
     }
-    /// Automatically deselects all current activities for the given day status.
-    private func autoDeselecteAllCurrentActivities() {
-        
-        
-    }
+
 }
 
 

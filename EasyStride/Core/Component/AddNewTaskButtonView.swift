@@ -12,18 +12,27 @@ struct AddNewTaskButtonView: View {
     let iconName: String          // Name of the system or custom icon to display
     var color: Color?             // Optional foreground color for the icon
 
+    // MARK: - Animation State
+    @State private var isAnimating: Bool = false
+
     // MARK: - Body
     var body: some View {
         ScalableImageView(
-            imageName: iconName,   // Name of the icon to render
-            baseSize: 40,         // Default size for the icon
-            sizeMultiplier: 1.0,  // Multiplier to adjust the icon's size
-            maxSize: 45           // Maximum allowable size for the icon
+            imageName: iconName,    // Icon name
+            baseSize: 40,           // Base size
+            sizeMultiplier: 1.0,    // Multiplier
+            maxSize: 45             // Max size
         )
-        .foregroundStyle(color ?? Color.white) // Use the provided color or default to white
+        .scaleEffect(isAnimating ? 1.1 : 1.0) // 🔄 Scale up/down
+        .animation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true), value: isAnimating)
+        .foregroundStyle(color ?? Color.white) // Icon color
+        .shadow(color: (color ?? .white).opacity(0.4), radius: 4, x: 2, y: 2) // Drop shadow
+        .onAppear {
+            isAnimating = true // Start animation
+        }
     }
 }
 
 #Preview {
-    AddNewTaskButtonView(iconName: "testing")
+    AddNewTaskButtonView(iconName: "plus.circle.fill", color: .blue)
 }
