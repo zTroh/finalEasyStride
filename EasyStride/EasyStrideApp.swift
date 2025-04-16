@@ -79,10 +79,8 @@ struct EasyStrideApp: App {
         
         // Fetch routines, reminders, and activity tasks sequentially
         let routines = await fetchRoutinesForToday(using: modelContext)
-        let reminders = await fetchRemindersForToday(using: modelContext)
         let activityTasks = await fetchActivityTasksForToday(using: modelContext)
         let easyStride = await fetchEasyStrideModelForToday(using: modelContext)
-        
         
         // Ensure modelContext is used safely inside the main actor context
         await withTaskGroup(of: Void.self) { group in
