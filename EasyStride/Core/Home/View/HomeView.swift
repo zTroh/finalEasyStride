@@ -38,62 +38,59 @@ struct HomeView: View {
     /// - Combines a background, main content, and navigation to the inspector sheet.
     /// - Monitors application lifecycle events such as entering the background or becoming active.
     var body: some View {
-        ZStack {
-            // Background gradient or animation
-//            BackgroundColor()
-            // Main content stack
-            VStack(spacing: AppConstants.Spacing.small) {
-                mainContent
-                HomescreenMainContentView(activities: mainVModel.routineAndReminder ?? [], homeVModel: homeVModel,
-                                          showingInspector: $showingInspector, animationStates: $animationStates
+        NavigationStack {
+            ZStack {
+                // Background gradient or animation
+               if settingVModel.backgroundColor() == .dark {
+                   BackgroundColor()
+                }
+                // Main content stack
+                VStack(spacing: AppConstants.Spacing.small) {
+                    mainContent
+                    HomescreenMainContentView(animationStates: $animationStates
+                    )
+                }
+                .padding(.bottom)
+                .onChange(of: mainVModel.dayStatus) { oldValue, newValue in
+                    if let newValue = newValue {
+                        animationDirection = getAnimationDirection(for: newValue.status ?? Status.none)
+                    } else {
+                        animationDirection = .leading
+                    }
+                }
+                .overlay(
+                    HStack {
+                        if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
+                            EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, animationStates: $animationStates, color: settingVModel.selectedAccentColor)
+                                .padding()
+                        }
+                        Spacer()
+                            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+                                .padding()
+                        
+                    },
+                    alignment: .bottomTrailing
+                    
                 )
-                /// Displays a button to create all activities if no current day exists or if the current day's status is `.none`.
-                if mainVModel.dayStatus == nil || mainVModel.dayStatus?.status == Status.none {
-                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
-                        .frame(maxWidth: .infinity, alignment: .bottomTrailing)
-                        .padding()
+                .sheet(isPresented: $showTaskViewSheet) {
+                    //            SectionTaskView()
+                    TodayTasksView()
+                }
+                // Enforce dark mode for the view
+                .preferredColorScheme(.light)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                // this function will make user current home activities change if they reopen the app without close it
+                getCurrentActivities()
+                getUserDefaultMessages()
+            }
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                        NavigationLink(destination: SettingsView()) {
+                            HeaderIconView(iconName: AppConstants.IconNames.settings, color: settingVModel.selectedAccentColor)
+                        }
                 }
             }
-            .onChange(of: mainVModel.dayStatus) { oldValue, newValue in
-                if let newValue = newValue {
-                    animationDirection = getAnimationDirection(for: newValue.status ?? Status.none)
-                } else {
-                    animationDirection = .leading
-                }
-            }
-            .overlay(
-                HStack {
-                    if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
-                        EditStatusToggle(modelContext: modelContext,mainVModel: mainVModel, activities: mainVModel.routineAndReminder, animationStates: $animationStates)
-                            .padding()
-                    }
-                    Spacer()
-                    if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
-                        CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
-                            .padding()
-                    }
-                },
-                alignment: .bottomTrailing
-                
-            )
-            // Sheet for InspectorView
-            .sheet(isPresented: $showingInspector, onDismiss: homeVModel.resetSelection) {
-                HomescreenInspectorSheetView(homeVModel: homeVModel,mainVModel: mainVModel)
-                    .presentationDetents([.medium, .large]) // Customizable detents for sheet size
-                    .presentationBackgroundInteraction(.automatic) // Allows interactions with background content
-                    .presentationCompactAdaptation(.sheet) // Adapts to sheet presentation
-                    .presentationDragIndicator(.visible) // Displays drag indicator at the top
-            }
-            .sheet(isPresented: $showTaskViewSheet) {
-                //            SectionTaskView()
-                TodayTasksView(passingEditActivity: nil)
-            }
-            // Enforce dark mode for the view
-            .preferredColorScheme(.light)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            // this function will make user current home activities change if they reopen the app without close it
-            getCurrentActivities()
         }
     }
 }
@@ -115,6 +112,46 @@ extension HomeView {
             print("number of activity: \(mainVModel.numberOfActivity)")
         }
     }
+    // MARK: - Fetch User Default Messages in Background
+    /// Fetches or generates default messages for the current date.
+    /// Runs in the background and updates the UI on the main thread.
+    private func getUserDefaultMessages() {
+        DispatchQueue.global(qos: .background).async {
+            let userDefaults = UserDefaults.standard
+            let currentDate = Date()
+            let calendar = Calendar.current
+
+            // Fetch the last saved date from UserDefaults
+            if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+               calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
+                return // ✅ Skip re-generating messages if already set for today
+            }
+            // ✅ Generate new messages with a default fallback to prevent crashes
+            let newAccomplishedGoalMessages = AppConstants.AppMessage.accomplishedGoalMessages.randomElement() ?? "Keep pushing towards your goals!"
+            let newIncompleteGoalMessages = AppConstants.AppMessage.incompleteGoalMessages.randomElement() ?? "Don't give up, tomorrow is another chance!"
+            let newPartiallyAccomplishedMessages = AppConstants.AppMessage.partiallyAccomplishedMessages.randomElement() ?? "You're making progress, keep it up!"
+            let newHeaderMessage = AppConstants.AppMessage.headerMessage.randomElement() ?? "Stay focused and keep striving!"
+
+            // ✅ Move UI updates to the main thread safely
+            DispatchQueue.main.async {
+                self.mainVModel.accomplishedGoalMessages = newAccomplishedGoalMessages
+                self.mainVModel.incompleteGoalMessages = newIncompleteGoalMessages
+                self.mainVModel.partiallyAccomplishedMessages = newPartiallyAccomplishedMessages
+                self.mainVModel.headerMessage = newHeaderMessage
+            }
+
+            // ✅ Store messages in UserDefaults efficiently
+            userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
+            userDefaults.set(newAccomplishedGoalMessages, forKey: AppConstants.UserDefault.AppStorage.accomplishedGoalMessages)
+            userDefaults.set(newIncompleteGoalMessages, forKey: AppConstants.UserDefault.AppStorage.incompleteGoalMessages)
+            userDefaults.set(newPartiallyAccomplishedMessages, forKey: AppConstants.UserDefault.AppStorage.partiallyAccomplishedMessages)
+            userDefaults.set(newHeaderMessage, forKey: AppConstants.UserDefault.AppStorage.headerMessage)
+
+            // ✅ Ensure data is saved immediately
+            userDefaults.synchronize()
+        }
+    }
+
     /// The main content of the `HomeView`.
     ///
     /// - Retrieves a dynamic message based on the current day's status using the `homeVModel`.
@@ -142,7 +179,7 @@ extension HomeView {
             message = mainVModel.headerMessage
         }
         
-        return HeaderMessage(message: message)
+        return HeaderMessage(message: message, color: settingVModel.backgroundColor() == .dark ? .white : .black)
             .transition(transition)
             .id(mainVModel.dayStatus?.status) // Force a new view instance.
             .animation(.easeInOut, value: mainVModel.dayStatus?.status)
@@ -178,9 +215,9 @@ extension HomeView {
 fileprivate struct HeaderMessage: View {
     /// The message text to display in the header.
     let message: String
-    
+    var color: Color
     var body: some View {
-        HeaderMessageView(message: message, color: Color.black) // Styled message view.
+        HeaderMessageView(message: message, color: color) // Styled message view.
             .padding(.horizontal) // Add horizontal padding.
     }
 }
@@ -188,8 +225,8 @@ fileprivate struct HeaderMessage: View {
 fileprivate struct EditStatusToggle: View {
     var modelContext: ModelContext
     var mainVModel: MainViewModel
-    let activities: [ActivityTaskModel]?
     @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
+    var color: Color
     var body: some View {
         Button {
             withAnimation {
@@ -199,7 +236,7 @@ fileprivate struct EditStatusToggle: View {
                 changeStatus()
             }
         }label: {
-            HeaderIconView(iconName: AppConstants.IconNames.edit, color: Color.black)
+            HeaderIconView(iconName: AppConstants.IconNames.edit, color: color)
         }
     }
     
@@ -217,10 +254,8 @@ fileprivate struct EditStatusToggle: View {
     }
     /// Automatically deselects all current activities for the given day status.
     private func autoDeselecteAllCurrentActivities() {
-        activities?.forEach { activity in
-            activity.isComplete = .pending
-            activity.isCompleteString = false
-        }
+
+        
     }
 }
 

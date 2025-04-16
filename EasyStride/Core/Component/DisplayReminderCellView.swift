@@ -21,16 +21,12 @@ struct DisplayReminderCellView: View {
         VStack {
         HStack(spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: AppConstants.Colors.reminder)
-            ReminderDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, date: activity.startTime, time: activity.reminder?.time,color: opacity ? .white : getTextColor(for: resolvedColor), lineLimit: true)
+            DisplayTodayActivityDetailView(title: activity.activityText, note: activity.notes, status: activity.isComplete, date: activity.startTime, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,color: opacity ? .white : getTextColor(for: resolvedColor))
             CheckBoxIconView(iconName: activity.isComplete)
-                .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
                 .onTapGesture {
                     toggleCompletion()
                 }
         }
-            if let category = activity.category, category.count > 0  {
-                CateroyListView(categoryList: category)
-            }
     }
         .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: opacity ? AppConstants.OpacityTests.background : 9)
         
@@ -44,7 +40,12 @@ struct DisplayReminderCellView: View {
         withAnimation {
             triggerVibration(for: .impactOccurred)
             activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
-            activity.isCompleteString = activity.isComplete == .complete ? true : false 
+            activity.isCompleteString = activity.isComplete == .complete ? true : false
+            if activity.isComplete == .complete {
+                activity.complationTime = Date()
+            }else {
+                activity.complationTime = nil
+            }
             updateOrCreateCurrentDay()
             saveContext(modelContext: modelContext)
         }

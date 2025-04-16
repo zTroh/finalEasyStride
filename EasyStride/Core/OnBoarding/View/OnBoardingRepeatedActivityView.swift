@@ -14,6 +14,7 @@ struct OnBoardingRepeatedActivityView: View {
     @State private var selectedDays = Set<DayOfWeek>() // Store selected days of the week
     @State private var alertOptions: [AlertTime] = AlertTime.allCases
     @State private var selectedAlert: AlertTime = .none
+    var color: Color
     var onCompletion: (() -> Void)? = nil
     var body: some View {
             ZStack(alignment: .bottom) {
@@ -27,7 +28,7 @@ struct OnBoardingRepeatedActivityView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     GroupBox {
-                        SelectDaysOfTheWeekView(selectedDays: $selectedDays)
+                        SelectDaysOfTheWeekView(selectedDays: $selectedDays, colorTheBox: color)
                         Divider()
 //                        SelectActivityView(vModel: CreateReminderViewModel, title: $title, emoji: $emoji)
                         Divider()
@@ -54,5 +55,5 @@ struct OnBoardingRepeatedActivityView: View {
 }
 
 #Preview {
-    OnBoardingRepeatedActivityView()
+    OnBoardingRepeatedActivityView(color: .red)
 }

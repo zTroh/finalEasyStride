@@ -31,3 +31,13 @@ struct CustomNavigationBarModifier: ViewModifier {
         content
     }
 }
+
+
+struct EnableSwipeBackModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .background(
+                SwipeBackEnabler()
+            )
+    }
+}

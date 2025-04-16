@@ -16,19 +16,6 @@ import Observation
     /// Stores the currently selected reminder (if any).
     var selectedActivity: ActivityTaskModel?
 
-    // MARK: - Convert Day Status to Icon Name
-    /// Converts a day status into the corresponding icon name.
-    /// - Parameter status: The status to convert (e.g., checked, xmark, or neutral).
-    /// - Returns: A string representing the name of the corresponding icon.
-    func convert(dayStatus status: Status) -> String {
-        switch status {
-        case .none: return ""
-        case .checked: return AppConstants.IconNames.check
-        case .neutral: return AppConstants.IconNames.neutral
-        case .xmark: return AppConstants.IconNames.xmark
-        }
-    }
-    
     // MARK: - Reset Selections
     /// Resets the selected reminder and routine to nil.
     func resetSelection() {

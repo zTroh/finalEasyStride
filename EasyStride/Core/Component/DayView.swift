@@ -2,12 +2,16 @@ import SwiftUI
 import SwiftData
 
 // MARK: - MonthlyDayView
+/// Displays a day inside the month grid with support for:
+/// - Status indicator (image background)
+/// - Selected-day highlighting
+/// - Markers for reminders and routines (with logic tied to their valid ranges)
 struct MonthlyDayView: View {
     var day: EasyStride
     @Binding var selectedDay: EasyStride?
 
     @Environment(\.modelContext) private var modelContext
-
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Query private var activities: [ActivityTaskModel]
     @Query private var routines: [ActivityTaskModel]
     
@@ -36,16 +40,20 @@ struct MonthlyDayView: View {
 
 // MARK: - Computed Properties & Subviews
 extension MonthlyDayView {
+    
+    /// Main layout for the day cell, includes the background, text, and marker
     private var dayContent: some View {
         VStack {
             if let dayNum = day.dayOfMonth {
                 ZStack {
                     if selected && hasStatus {
+                        // Show background image when status is set
                         background
                             .foregroundStyle(day.status?.color ?? .clear)
                     } else {
+                        // Regular text display with accent circle on selected
                         Circle()
-                            .fill(Color(AppConstants.Colors.appMain).opacity(isSelected ? 1 : 0))
+                            .fill(settingVModel.selectedAccentColor.opacity(isSelected ? 0.3 : 0))
                         ScalableTextView(
                             bold: isToday,
                             text: "\(dayNum)",
@@ -57,6 +65,7 @@ extension MonthlyDayView {
                         .foregroundStyle(textColor)
                     }
                 }
+                // Small capsule below to indicate a reminder or routine on that day
                 Circle()
                     .fill(getCapsuleColor)
                     .frame(height: 10)
@@ -65,6 +74,7 @@ extension MonthlyDayView {
         .frame(maxWidth: .infinity, maxHeight: 60)
     }
 
+    /// Returns a gradient capsule color for both routine and reminder presence
     private var getCapsuleColor: LinearGradient {
         switch (hasRecurringReminders, hasRoutines) {
         case (true, true):
@@ -78,14 +88,17 @@ extension MonthlyDayView {
         }
     }
 
+    /// Returns `true` if the user has selected this specific day
     private var isSelected: Bool {
         selectedDay?.id == day.id
     }
 
+    /// Checks if the day has a status and the view is selected
     private var hasStatus: Bool {
         selected && (day.status != nil && day.status != Status.none)
     }
 
+    /// Dynamic text color depending on the theme, weekend, or today
     private var textColor: Color {
         if isToday {
             return .red
@@ -96,33 +109,57 @@ extension MonthlyDayView {
         } else if day.isWeekend {
             return .red
         }
-        return .black
+        return settingVModel.backgroundColor() == .dark ? .white : .black
     }
 
+    /// Returns `true` if this day is today
     private var isToday: Bool {
         day.isToday
     }
 
-//    private var hasRecurringReminders: Bool {
-//        activities.contains { reminder in
-//            guard let reminder = reminder.reminder else { return false }
-//            return generateRecurringDates(for: reminder).contains { calendar.isDate($0, inSameDayAs: day.date) }
-//        }
-//    }
+    /// Determines if any reminder should be shown on this day
     private var hasRecurringReminders: Bool {
         activities.contains { reminder in
-                guard let reminder = reminder.reminder else { return false }
+            guard let reminder = reminder.reminder else { return false }
             return shouldDisplayReminder(reminder, for: day.date)
-            }
         }
-    private var hasRoutines: Bool {
-        !routines.isEmpty
     }
 
+    /// ✅ Determines if a routine marker should appear for this day (past, present, or future).
+    /// A marker is shown if:
+    /// 1. The weekday matches the routine's selected days.
+    /// 2. The day falls within the routine's start and end dates (inclusive).
+    /// ✅ This allows the marker to be shown for both active and completed routines.
+    private var hasRoutines: Bool {
+        routines.contains { activity in
+            // Unwrap the associated routine model
+            guard let routine = activity.routine else { return false }
+
+            // Extract values
+            let selectedDays = routine.selectedDays               // e.g., "1,7" for Sunday and Saturday
+            let startDate = calendar.startOfDay(for: routine.startDate)
+            let endDate = calendar.startOfDay(for: routine.endDate ?? Date()) // Defaults to today if missing
+
+            // The day being rendered
+            let currentDay = calendar.startOfDay(for: day.date)
+            let currentWeekday = String(calendar.component(.weekday, from: currentDay)) // Get weekday as string
+
+            // Check if this date is in the selectedDays string (e.g., "1,3,7" contains "7")
+            let isMatchingWeekday = selectedDays.contains(currentWeekday)
+
+            // Check if the current day is within the range of the routine's duration
+            let isWithinRange = currentDay >= startDate && currentDay <= endDate
+
+            // ✅ Only show marker if both conditions are met
+            return isMatchingWeekday && isWithinRange
+        }
+    }
+    /// Returns the background image for a day's status
     private var background: some View {
         ScalableImageView(imageName: day.status?.getStatusIconName ?? "", baseSize: 40, sizeMultiplier: 1.0, maxSize: 40)
     }
 
+    /// Returns `true` if this date is earlier than today
     private var isDateOlderThanToday: Bool {
         let today = calendar.startOfDay(for: Date())
         let inputDate = calendar.startOfDay(for: day.date)
@@ -132,12 +169,15 @@ extension MonthlyDayView {
 
 
 
+
+
 // MARK: - WeekDayView
 struct WeekDayView: View {
     var day: EasyStride
     @Binding var selectedDay: EasyStride?
+    private let calendar = Calendar.current
     var onDayTapped: () -> Void
-
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Query private var activities: [ActivityTaskModel]
     @Query private var routines: [ActivityTaskModel]
     @State private var selected: Bool  = true
@@ -157,7 +197,7 @@ struct WeekDayView: View {
             ZStack {
                 if selectedDay == day {
                     RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                        .foregroundColor(Color(AppConstants.Colors.appMain))
+                        .foregroundColor(settingVModel.selectedAccentColor.opacity(0.3))
                 }
                 VStack {
                     dayOfWeekShort
@@ -179,7 +219,7 @@ extension WeekDayView {
             sizeMultiplier: 1.0,
             maxFontSize: 21
         )
-        .foregroundStyle(day.isWeekend ? .red : .black)
+        .foregroundStyle(day.isWeekend ? .red : settingVModel.backgroundColor() == .dark ? .white : .black)
     }
 
     /// ✅ Show the **icon first** if available, then switch to the day number when clicked
@@ -198,7 +238,7 @@ extension WeekDayView {
                         sizeMultiplier: 1.0,
                         maxFontSize: 28
                     )
-                    .foregroundStyle(day.isToday ? .red : isDateOlderThanToday(day.date) ? .gray : day.isWeekend ? .red : .black )
+                    .foregroundStyle(day.isToday ? .red : isDateOlderThanToday(day.date) ? .gray : day.isWeekend ? .red : settingVModel.backgroundColor() == .dark ? .white : .black )
                     .frame(maxWidth: .infinity, minHeight: 120)
                 
             }
@@ -237,9 +277,35 @@ extension WeekDayView {
         !activities.isEmpty && routines.isEmpty
     }
 
-    /// ✅ Determines if **only routines exist**
+    /// ✅ Determines if a routine marker should appear for this day (past, present, or future).
+    /// A marker is shown if:
+    /// 1. The weekday matches the routine's selected days.
+    /// 2. The day falls within the routine's start and end dates (inclusive).
+    /// ✅ This allows the marker to be shown for both active and completed routines.
     private var hasRoutines: Bool {
-        activities.isEmpty && !routines.isEmpty
+        routines.contains { activity in
+            // Unwrap the associated routine model
+            guard let routine = activity.routine else { return false }
+
+            // Extract values
+            let selectedDays = routine.selectedDays               // e.g., "1,7" for Sunday and Saturday
+            let startDate = calendar.startOfDay(for: routine.startDate)
+            let endDate = calendar.startOfDay(for: routine.endDate ?? Date()) // Defaults to today if missing
+
+            // The day being rendered
+            let currentDay = calendar.startOfDay(for: day.date)
+            let currentWeekday = String(calendar.component(.weekday, from: currentDay)) // Get weekday as string
+
+            // Check if this date is in the selectedDays string (e.g., "1,3,7" contains "7")
+            let isMatchingWeekday = selectedDays.contains(currentWeekday)
+
+            // Check if the current day is within the range of the routine's duration
+            let isWithinRange = currentDay >= startDate && currentDay <= endDate
+
+            // ✅ Only show marker if both conditions are met
+            return isMatchingWeekday && isWithinRange
+        }
     }
+
     
 }

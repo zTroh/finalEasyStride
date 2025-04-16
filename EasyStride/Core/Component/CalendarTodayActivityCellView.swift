@@ -1,66 +1,125 @@
 //
-//  DisplayRoutineCellView.swift
+//  CalendarTodayActivityItemView.swift
 //  EasyStride
 //
-//  Created by Zlanny on 1/17/25.
+//  Created by Zlanny on 4/13/25.
 //
 
 import SwiftUI
 import SwiftData
 
-struct DisplayRoutineCellView: View {
+struct CalendarTodayActivityCellView: View {
     let activity: ActivityTaskModel
     let currentDay: EasyStride?
-    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
+    let navPage: CalendarNagivationPage
+    @State var mainVModel: MainViewModel
+    @State var settingVModel: SettingViewModel
     @Environment(\.modelContext) private  var modelContext: ModelContext
-    @State private var checkBoxSize: CGSize = .zero
-    let opacity: Bool
+    @State private var isExpanded: Bool = false
     var body: some View {
+        VStack(alignment: .leading){
         VStack {
-        HStack {
-            StatusIndicatorView(color: .green)
-            RoutineDetailsView(title: activity.text, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, lineLimit: true, color: opacity ? .white : getTextColor(for: resolvedColor))
-            CheckBoxIconView(iconName: activity.isComplete)
-                .checkBoxWithLottie(status: activity.isComplete, checkBoxSize: $checkBoxSize)
-                .onTapGesture {
-                    toggleCompletion()
-                }
-        }
+            HStack(spacing: AppConstants.Spacing.small) {
+                    StatusIndicatorView(color: activity.taskType == .reminder ? AppConstants.Colors.reminder : AppConstants.Colors.routine)
+                
+                CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime,color: noteMainItemColor(for: navPage))
+                    CheckBoxIconView(iconName: activity.isComplete)
+                        .onTapGesture {
+                                toggleCompletion()
+                        }
+                
+            }
             if let category = activity.category, category.count > 0  {
                 CateroyListView(categoryList: category)
             }
+        }
+        .activityBackgroundWithOverlay(resolvedColor: clearBackground(for: navPage), strokeColor: resolvedColor, opacity: backgroundOpacity(for: navPage))
+            // Expanded Content
+            if let notes = activity.notes, !notes.isEmpty, isExpanded {
+                SubTextView(title: notes, color: noteColor(for: navPage))
+                    .padding()
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
     }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: opacity ? AppConstants.OpacityTests.background : 9)
+        .background(FullBackgroundOpacity(for: navPage))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
+        .onTapGesture {
+            withAnimation {
+                isExpanded.toggle()
+            }
+        }
+        
     }
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func backgroundOpacity(for page: CalendarNagivationPage) -> Double {
+           switch page {
+           case .week: return settingVModel.backgroundColor() == .dark ?  AppConstants.OpacityTests.background  : 9
+           case .month: return 9    // Softer in month view
+           }
+       }
+    
+    
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func FullBackgroundOpacity(for page: CalendarNagivationPage) -> Color {
+           switch page {
+           case .week: return settingVModel.backgroundColor() == .dark ? resolvedColor.opacity(AppConstants.OpacityTests.background) : Color(AppConstants.Colors.notePadColor)
+           case .month: return  Color(AppConstants.Colors.notePadColor)    // Softer in month view
+           }
+       }
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func clearBackground(for page: CalendarNagivationPage) -> Color {
+           switch page {
+           case .week: return settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
+           case .month: return  resolvedColor    // Softer in month view
+           }
+       }
+
+       private func noteColor(for page: CalendarNagivationPage) -> Color {
+           switch page {
+           case .week: return settingVModel.backgroundColor() == .dark ? .white : .black
+           case .month: return  .black   // Softer in month view
+           }
+       }
+    private func noteMainItemColor(for page: CalendarNagivationPage) -> Color {
+        switch page {
+        case .week: return settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
+        case .month: return  .black   // Softer in month view
+        }
+    }
+
     private var resolvedColor: Color {
         Color(hex: activity.colorHex) ?? .gray
     }
-    
+
     private func toggleCompletion() {
         withAnimation {
             triggerVibration(for: .impactOccurred)
             activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
             activity.isCompleteString = activity.isComplete == .complete ? true : false
+            if activity.isComplete == .complete {
+                activity.complationTime = Date()
+            } else {
+                activity.complationTime = nil
+            }
             updateOrCreateCurrentDay()
             saveContext(modelContext: modelContext)
         }
     }
-    
-    /// Updates the `currentDay` with the specified repeated activity.
-    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+
     private func updateOrCreateCurrentDay() {
-        // Ensure the current day exists
         guard let _ = currentDay else {
             createNewCurrentDay(with: activity.isComplete)
             return
         }
+       
         if activity.isComplete == .pending {
             mainVModel.dayStatus?.status = updateCurrentDayIfNeeded(with: .pending)
         } else {
             mainVModel.dayStatus?.status = updateCurrentDayIfNeeded(with: .complete)
         }
+        
     }
+
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
     private func createNewCurrentDay(with status: CompletionStatus) {
@@ -86,12 +145,11 @@ struct DisplayRoutineCellView: View {
     ///   - `.neutral`: Some activities are complete, but not all.
     ///   - `.none`: No activities are completed.
     private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
-        
         switch status {
         case .complete:
             // Decrement the count of completed activities
-            
             mainVModel.incrementComplatedActivity()
+            
             // If all activities are complete and there are still live activities
             if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
                 return .checked
@@ -102,7 +160,7 @@ struct DisplayRoutineCellView: View {
             }
             // No completed or live activities remaining
             return .none
-             
+            
         case .pending:
             mainVModel.decrementComplatedActivity()
             // Check if all activities are complete or there are no live activities
@@ -127,3 +185,6 @@ struct DisplayRoutineCellView: View {
     }
 }
 
+//#Preview {
+//    CalendarTodayActivityItemView()
+//}

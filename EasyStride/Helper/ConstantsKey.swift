@@ -36,6 +36,7 @@ struct AppConstants {
             static let checkMarkColorKey = "selectedCheckMarkColor"
             static let xmarkColorKey = "selectedXmarkColor"
             static let equalColorKey = "selectedEqualColor"
+            
         }
         // MARK: - Colors
         struct AppStorage {
@@ -50,6 +51,12 @@ struct AppConstants {
             static let statusActivityDictionary =  "statusActivityDictionary"
             static let complatedActivity =  "complatedActivity"
             static let numberOfActivity =  "numberOfActivity"
+            
+            static let accentColorKey = "selectedAccentColor"
+            static let inAppSoundKey = "inAppSound"
+            static let inAppHapticsKey = "inAppHaptics"
+            static let selectedLayoutKey = "selectedLayout"
+            static let selectedBackgroundColorKey = "selectedBackgroundColor"
             
         }
         
@@ -274,12 +281,14 @@ struct AppConstants {
         static let home: String = "heart.text.clipboard.fill"
         static let settings: String = "gear.circle"
         static let edit: String = "square.and.pencil"
-        static let chevronLeft: String = "chevron.compact.left"
-        static let chevronRight: String = "chevron.compact.right"
+        static let chevronCompactLeft: String = "chevron.compact.left"
+        static let chevronLeft: String = "chevron.left"
+        //        static let chevronRight: String = "chevron.compact.right"
         static let check: String = "checkmark.rectangle.fill"
         static let xmark: String = "xmark.seal.fill"
         static let neutral: String = "equal.square.fill"
         static let exitXmark: String = "xmark"
+        static let handThumbsup: String = "hand.thumbsup.fill"
         static let currentMonth: String = "arrowshape.turn.up.left"
         static let onBoardingHome: String = "house"
         static let insights: String = "cellularbars"
@@ -290,10 +299,13 @@ struct AppConstants {
         static let CheckBoxCheckmark: String = "checkmark.circle.fill"
         static let CheckBoxXmardown: String = "x.circle.fill"
         static let CheckBoxPending: String = "circle.fill"
-        static let star: String = "star.fill"
+        static let starFill: String = "star.fill"
+        static let star: String = "star"
+        static let heart: String = "heart"
         static let calendar: String = "calendar"
         static let clipboard: String = "arrow.triangle.2.circlepath.doc.on.clipboard"
         static let taskComplatedTask: String = "checkmark.rectangle.stack.fill"
+        static let allTasks: String = "list.clipboard"
         static let taskIncomplatedTask: String = "xmark.bin.fill"
         static let taskAllComplatedTask: String = "trophy.fill"
         static let tray: String = "tray.full"
@@ -303,8 +315,17 @@ struct AppConstants {
         static let eraser: String = "eraser.line.dashed"
         static let pluscircle: String = "plus.circle"
         static let chevronDown: String = "chevron.down"
+        static let chevronRight: String = "chevron.right"
         static let chevronUpn: String = "chevron.up"
         static let textAppend: String = "text.append"
+        static let bell: String = "bell"
+        static let message: String = "message"
+        static let musicNote: String = "music.note"
+        static let questionmark: String = "questionmark.circle"
+        static let iphoneRadiowaves: String = "iphone.radiowaves.left.and.right"
+        static let squarAarrowUp: String = "square.and.arrow.up"
+        static let bubbleExclamationmark: String = "bubble.left.and.exclamationmark.bubble.right"
+        static let advanceGearshape: String = "gearshape.arrow.triangle.2.circlepath"
         // List of SF Symbols for categories
         static  let sfSymbols = [
             "airplane", "alarm", "apps.iphone", "bag", "australsign.bank.building", "banknote", "barcode", "barcode.viewfinder",

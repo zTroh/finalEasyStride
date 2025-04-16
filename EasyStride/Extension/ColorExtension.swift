@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+
 extension Color {
     static var random: Color {
         let red = Double.random(in: 0...1)
@@ -13,9 +14,6 @@ extension Color {
         let blue = Double.random(in: 0...1)
         return Color(red: red, green: green, blue: blue)
     }
-    
-}
-extension Color {
     // Convert Color to Hex String
     func toHex() -> String? {
         let uiColor = UIColor(self)
@@ -29,7 +27,7 @@ extension Color {
         let b = Int(blue * 255.0)
         return String(format: "#%02lX%02lX%02lX", r, g, b)
     }
-
+    
     // Convert Hex String to Color
     init?(hex: String) {
         let r, g, b: CGFloat

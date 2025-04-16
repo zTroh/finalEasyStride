@@ -9,8 +9,9 @@ import SwiftUI
 import SwiftData
 
 /// A reusable view representing a single activity (reminder or routine) with its details.
-struct ActivityCellView: View {
+struct ToDayComplatedActivityCellView: View {
     // MARK: - Properties
+    @State var settingVModel: SettingViewModel
     @State private var isExpanded: Bool = false
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     let activity: ActivityTaskModel
@@ -21,8 +22,8 @@ struct ActivityCellView: View {
     // MARK: - Body
     var body: some View {
         VStack(alignment: .leading){
-            VStack {
-                HStack {
+            VStack (alignment: .leading){
+                HStack(alignment: .top) {
                     // Status Indicator for non-today tasks
                     if activity.taskType != .today {
                         StatusIndicatorView(color: indicatorColor)
@@ -31,41 +32,46 @@ struct ActivityCellView: View {
                     VStack(alignment: .leading) {
                         // Main title text
                         VStack(alignment: .leading, spacing: 0){
-                            MainTextView(title: activity.text, color: getTextColor(for: resolvedColor))
+                            MainTextView(title: activity.activityText, color: noteMainItemColor())
+                            
                             if let notes = activity.notes, !notes.isEmpty {
-                                SmallImageView(iconName: AppConstants.IconNames.textAppend, color: getTextColor(for: resolvedColor))
+                                SmallImageView(iconName: AppConstants.IconNames.textAppend, color: noteMainItemColor())
                             }
                         }
                         .padding(.bottom, AppConstants.Spacing.small)
                         
-                        // Date and time for reminders
-                        if activity.taskType == .reminder {
-                            SubTextView(
-                                title: "Start: \(getMonthAndYear(from: activity.startTime))",
-                                color: getTextColor(for: resolvedColor)
-                            )
+                        VStack(alignment: .leading,spacing: AppConstants.Spacing.small) {
+                            // Date and time for reminders
+                            if activity.taskType == .reminder {
+                                SubTextView(
+                                    title: "Ending: Today -  \(getMonthAndYear(from: activity.startDate))",
+                                    color: noteMainItemColor()
+                                )
+                            }
+                            
+                            // Selected days for routines
+                            if activity.taskType == .routine, let daysOfWeek = activity.daysOfWeek {
+                                SubTextView(
+                                    title: sortedAndFormattedSelectedDays(daysOfWeek),
+                                    color: noteMainItemColor()
+                                )
+                            }
+
+                               if let endDate = activity.endDate {
+                                   SubTextView(
+                                       title: "Ending: \(dayOfWeek(from: activity.startDate)) -  \(getMonthAndYear(from: endDate))",
+                                       color: noteMainItemColor()
+                                   )
+                                }
                         }
                         
-                        // Selected days for routines
-                        if activity.taskType == .routine, let daysOfWeek = activity.daysOfWeek {
-                            SubTextView(
-                                title: sortedAndFormattedSelectedDays(daysOfWeek),
-                                color: getTextColor(for: resolvedColor)
-                            )
-                        }
-                        
-                        // Completion time
-                        SubTextView(
-                            title: "Completed: \(getMonthAndYear(from: activity.complationTime ?? Date())) - \(getTime(from: activity.complationTime ?? Date()))",
-                            color: getTextColor(for: resolvedColor)
-                        )
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     
                     // Completion Checkbox for non-today tasks
                     if activity.taskType != .today && showCheckbox {
                         CheckBoxIconView(iconName: .complete)
-                            .checkBoxWithLottie(status: .complete, checkBoxSize: $checkBoxSize)
+                            .frame(maxHeight: .infinity)
                             .onTapGesture {
                                 toggleCompletion()
                             }
@@ -76,18 +82,18 @@ struct ActivityCellView: View {
                 }
             }
             .activityBackgroundWithOverlay(
-                resolvedColor: resolvedColor,
+                resolvedColor: clearBackground(),
                 strokeColor: resolvedColor,
-                opacity: 9
+                opacity:  backgroundOpacity()
             )
             // Expanded Content
             if let notes = activity.notes, !notes.isEmpty, isExpanded {
-                SubTextView(title: notes, color: .black)
+                SubTextView(title: notes, color: noteColor())
                     .padding()
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .background(Color(AppConstants.Colors.notePadColor))
+        .background(FullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
             withAnimation {
@@ -96,6 +102,25 @@ struct ActivityCellView: View {
         }
         
     }
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func FullBackgroundOpacity() -> Color {
+           return  settingVModel.backgroundColor() == .dark ? resolvedColor.opacity(AppConstants.OpacityTests.background) : Color(AppConstants.Colors.notePadColor)
+       }
+    private func backgroundOpacity() -> Double {
+        return  settingVModel.backgroundColor() == .dark ?  AppConstants.OpacityTests.background  : 9
+    }
+    private func noteColor() -> Color {
+        settingVModel.backgroundColor() == .dark ? .white : .black
+    }
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func clearBackground() -> Color {
+           settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
+       }
+ private func noteMainItemColor() -> Color {
+     settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
+     
+ }
+
     private func toggleCompletion() {
         withAnimation {
             triggerVibration(for: .impactOccurred)

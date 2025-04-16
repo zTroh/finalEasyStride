@@ -19,24 +19,20 @@ struct ReminderDetailsView: View {
     /// Flag to determine whether to display the text in a larger size.
     var bigSize: Bool = false
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
             VStack(alignment: .leading, spacing: 0){
             // Reminder Title with completion status
             MainTextView(title: title,bigSize: bigSize, color: color)
-                .lineLimit(lineLimit ? 2 : nil)
+                .lineLimit(nil)
                 .strikethrough( status == .complete)
                 if let notes = note, !notes.isEmpty {
                     SmallImageView(iconName: AppConstants.IconNames.textAppend, color: color)
                 }
         }
-                .padding(.bottom, AppConstants.Spacing.small)
-
-            // Reminder Date and Time
-            SubTextView(title: getMonthAndYear(from: date),bigZise: bigSize, color: color)
             if let time = time {
-                SubTextView(title: getTime(from: time),bigZise: bigSize, color: color)
+                SubTextView(title: "Starting: \(dayOfWeek(from: date)) - \(getTime(from: time)) ",bigZise: bigSize, color: color)
+                SubTextView(title: "Ending: \(dayOfWeek(from: date)) - \(getMonthAndYear(from: time))",bigZise: bigSize, color: color)
             }
-           
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

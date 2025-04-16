@@ -25,7 +25,7 @@ struct AddTaskNoteView: View {
                     HStack {
                         SettingSectionIconView(iconName: AppConstants.IconNames.pluscircle, color: getTextColor(for: color ?? .white))
                             .fontWeight(.bold)
-                        MidStringView(title: isExpanded ? "Add Note" : "Any details?", color: getTextColor(for: color ?? .white))
+                        MidStringView(title: "Any details?", color: getTextColor(for: color ?? .white))
                         Spacer()
                         SettingSectionIconView(iconName: isExpanded ? AppConstants.IconNames.chevronUpn: AppConstants.IconNames.chevronDown, color: getTextColor(for: color ?? .white))
                             .font(.system(size: 16, weight: .semibold))
@@ -40,7 +40,8 @@ struct AddTaskNoteView: View {
                         .padding()
                         .transition(.move(edge: .top).combined(with: .opacity))
                         .onChange(of: notes) { oldValue, newValue in
-                            vModel.enforceTextFieldLimits(prefix: vModel.maxCharacterLimit)           // Enforces text field input limits
+                            
+                            vModel.enforceTextFieldLimits(prefix: vModel.maxCharacterLimit, textField: .notesLimit)           // Enforces text field input limits
                         }
                 }
             }

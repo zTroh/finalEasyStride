@@ -15,10 +15,10 @@ struct StatusIndicatorView: View {
     var body: some View {
           RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
               .fill(color)
-              .frame(width: 5)
+              .frame(width: 4)
               .overlay(
                 RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                    .stroke(style: StrokeStyle(lineWidth: 1))
+                    .stroke(style: StrokeStyle(lineWidth: 0.4))
               )
       }
 }

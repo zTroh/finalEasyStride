@@ -15,24 +15,15 @@ import Lottie
 /// It manages the display of reminders and repeated tasks, along with animations and gestures.
 struct HomescreenMainContentView: View {
     // MARK: - Properties
-    var activities: [ActivityTaskModel]
-    /// All curent day activities
-    //    let currentActivities: [ActivityTaskModel]
     /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel
     @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
-    /// Access to the SwiftData context.
     @Environment(\.modelContext) private var modelContext
-    
-    /// Home view model for managing application state.
-    @Bindable var homeVModel: HomeViewModel
-    
-    /// Binding to control the display of the inspector sheet.
-    @Binding var showingInspector: Bool
-    
     /// Array to track animation states for scaling, offsetting, and visibility.
     @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
     @State private var playConfitte:LottiePlaybackMode = .paused
+    @Query(filter: ActivityTaskModel.currentPredicate()) private var activities: [ActivityTaskModel]
+    
     
     var isCurrrentActivitySizeZeo: Bool {
         return activities.count > 0 ? true : false
@@ -41,12 +32,10 @@ struct HomescreenMainContentView: View {
     var body: some View {
         ZStack {
             VStack(spacing: AppConstants.Spacing.small) {
-                if isCurrrentActivitySizeZeo {
+                if activities.count > 0 {
                     // Display reminders and repeated tasks.
                     DisplayBothRepeatAndReminderActivityView(
-                        activity: activities, currentDay: mainVModel.dayStatus,selectedActivity: $homeVModel.selectedActivity,
-                        showingInspector: $showingInspector
-                    )
+                        activity: activities, currentDay: mainVModel.dayStatus)
                 } else {
                     Spacer()
                 }
@@ -54,8 +43,8 @@ struct HomescreenMainContentView: View {
                 if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
                     //                    ZStack {
                     AnswerStatus(
-                        image: homeVModel.convert(dayStatus: status),
-                        color: settingVModel.returnStatusColor(dayStatus: status), isCurrrentActivitySizeZeo: isCurrrentActivitySizeZeo
+                        image: mainVModel.convert(dayStatus: status),
+                        color: settingVModel.returnStatusColor(dayStatus: status), isCurrrentActivitySizeZeo: activities.count > 0 ? true : false
                     )
                     Spacer()
                 } else {
@@ -98,8 +87,8 @@ struct HomescreenMainContentView: View {
     }
     
     
-    // MARK: - Subviews
     
+    // MARK: - Subviews
     /// A row of icons with animated appearance.
     private var iconRowView: some View {
         HStack {
@@ -144,7 +133,7 @@ struct HomescreenMainContentView: View {
                     
                 } label: {
                     ScalableImageView(
-                        imageName: homeVModel.convert(dayStatus: status),
+                        imageName: mainVModel.convert(dayStatus: status),
                         baseSize: UIDevice.current.userInterfaceIdiom == .phone ? 80 : 120,
                         sizeMultiplier: 1.5,
                         maxSize: UIDevice.current.userInterfaceIdiom == .phone ? 100 : 200
@@ -218,6 +207,7 @@ struct HomescreenMainContentView: View {
             activities.filter { $0.isComplete != .complete }.forEach { activity in
                 activity.isComplete = .complete
                 activity.isCompleteString = true
+                activity.complationTime = Date()
                 count = count + 1
             }
             mainVModel.complatedActivity += count
@@ -231,7 +221,8 @@ struct HomescreenMainContentView: View {
         if dayStatus == .xmark {
             activities.forEach { activity in
                 activity.isComplete = .xmardown
-                activity.isCompleteString = false 
+                activity.isCompleteString = false
+                activity.complationTime = nil
             }
             mainVModel.complatedActivity = 0
             // Save the updated context

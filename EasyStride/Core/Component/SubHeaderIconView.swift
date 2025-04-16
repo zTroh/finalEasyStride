@@ -20,9 +20,9 @@ struct SubHeaderIconView: View {
         // A scalable image view to ensure accessibility compliance.
         ScalableImageView(
             imageName: iconName, // The system name of the icon.
-            baseSize: 30, // The default base size of the icon.
+            baseSize: 25, // The default base size of the icon.
             sizeMultiplier: 0.8, // Multiplier for scaling the icon size.
-            maxSize: 35 // The maximum allowed size of the icon.
+            maxSize: 30 // The maximum allowed size of the icon.
         )
         .foregroundStyle(color ?? Color.white) // Sets the icon color, defaulting to white.
     }

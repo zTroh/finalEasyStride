@@ -2,26 +2,31 @@ import SwiftUI
 
 // MARK: - NavigationPage Enum
 /// Enum representing navigation options for the view.
-enum CalendarNagivationPage: String, CaseIterable {
+enum CalendarNagivationPage: String, CaseIterable , Identifiable, Hashable {
     case week = "week"  // Navigation to the "week" view.
     case month = "month" // Navigation to the "month" view.
+    var id: String { rawValue }
 }
 
 // MARK: - CalendarNavePageView
 /// A custom navigation view that lets the user switch between "week" and "month" pages.
 struct CalendarNavePageView: View {
-    @Binding var navPage: CalendarNagivationPage // Binding to the currently selected navigation page.
+    let currentPage: CalendarNagivationPage
+    
     @Namespace private var nameSpace // Namespace for matched geometry animations.
     @State private var selectedWidth: CGFloat = 50 // Tracks the width of the selected title
-    
+    var color: Color
+    var lineStyle: Color
+    var onSelect: (CalendarNagivationPage) -> Void
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) { // Horizontal layout with spacing.
             ForEach(CalendarNagivationPage.allCases, id: \ .rawValue) { page in
+                
                 Button {
                     // Animate the transition when a navigation button is selected.
                     withAnimation {
                         triggerVibration(for: .impactOccurred)
-                        navPage = page
+                        onSelect(page)
                     }
                 } label: {
                     VStack(spacing: 0) { // Vertical layout for button and underline.
@@ -30,15 +35,15 @@ struct CalendarNavePageView: View {
                                 Color.clear.preference(key: WidthPreferenceKey.self, value: geo.size.width)
                             })
                             .onPreferenceChange(WidthPreferenceKey.self) { width in
-                                if page == navPage {
+                                if page == currentPage {
                                     selectedWidth = width
                                 }
                             }
 
                         // Highlight underline for the selected page.
-                        if page == navPage {
+                        if page == currentPage {
                             RoundedRectangle(cornerRadius: 20)
-                                .fill(Color(AppConstants.Colors.appMain)) // Active color for the underline.
+                                .fill(lineStyle) // Active color for the underline.
                                 .frame(width: selectedWidth, height: 2) // Dynamically adjust width.
                                 .matchedGeometryEffect(id: "navPage", in: nameSpace)
                         } else {
@@ -50,6 +55,7 @@ struct CalendarNavePageView: View {
                 }
             }
         }
+        .animation(.easeInOut(duration: 0.3), value: currentPage)
     }
     
     // MARK: - Create Button
@@ -59,7 +65,7 @@ struct CalendarNavePageView: View {
     ///   - page: The associated navigation page.
     /// - Returns: A view representing the navigation button.
     func createButton(title: String, page: CalendarNagivationPage) -> some View {
-        HeaderTitleView(title: title, color: page == navPage ? Color(AppConstants.Colors.appMain) : Color.black, bold: true)
+        HeaderTitleView(title: title, color: page == currentPage ? lineStyle : color, bold: true)
     }
 }
 
@@ -74,5 +80,5 @@ struct WidthPreferenceKey: PreferenceKey {
 // MARK: - Preview
 /// Preview for the `CalendarNavePageView`.
 #Preview {
-    CalendarNavePageView(navPage: .constant(.week)) // Preview with the initial selection as "week".
+    CalendarNavePageView(currentPage: .week, color: .white, lineStyle: .red, onSelect: {_ in }) // Preview with the initial selection as "week".
 }

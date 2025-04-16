@@ -12,6 +12,7 @@ struct CategoryIconsView: View {
     var filteredSymbols: [String]
     @Binding var image: String
     var color: Color
+    var backgroundColor: Color
     let columns = Array(repeating:  GridItem(.flexible()), count: 4)
     var tapAction: (String) -> Void
     
@@ -26,7 +27,7 @@ struct CategoryIconsView: View {
                     VStack {
                         HeaderIconView(
                             iconName: item,
-                            color: image == item ? color : Color.white
+                            color: image == item ? color : backgroundColor
                         )
                         .onTapGesture {
                             triggerVibration(for: .impactOccurred)
@@ -41,7 +42,7 @@ struct CategoryIconsView: View {
 
 
 #Preview {
-    CategoryIconsView(filteredSymbols: [], image: .constant(""), color: .green,tapAction: {_ in
+    CategoryIconsView(filteredSymbols: [], image: .constant(""), color: .green, backgroundColor: .red,tapAction: {_ in
         
     })
 }

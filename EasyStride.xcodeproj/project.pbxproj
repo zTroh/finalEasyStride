@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		DA9150932D424F1A0011D972 /* ActivityItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA9150922D424F1A0011D972 /* ActivityItemView.swift */; };
+		DAA7741D2D8F0BE600F1348F /* NavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DAA7741C2D8F0BE600F1348F /* NavigationTransitions */; };
 		DAC7B33B2D1D530300548C54 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = DAC7B33A2D1D530300548C54 /* Lottie */; };
 		DAC7B33E2D1D53FB00548C54 /* MCEmojiPicker in Frameworks */ = {isa = PBXBuildFile; productRef = DAC7B33D2D1D53FB00548C54 /* MCEmojiPicker */; };
 /* End PBXBuildFile section */
@@ -33,7 +33,6 @@
 		8BC6AE642C9E6662004247AF /* EasyStride.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EasyStride.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC6AE742C9E6666004247AF /* EasyStrideTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC6AE7E2C9E6666004247AF /* EasyStrideUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		DA9150922D424F1A0011D972 /* ActivityItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityItemView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -73,6 +72,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DAC7B33B2D1D530300548C54 /* Lottie in Frameworks */,
+				DAA7741D2D8F0BE600F1348F /* NavigationTransitions in Frameworks */,
 				DAC7B33E2D1D53FB00548C54 /* MCEmojiPicker in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -97,7 +97,6 @@
 		8BC6AE5B2C9E6662004247AF = {
 			isa = PBXGroup;
 			children = (
-				DA9150922D424F1A0011D972 /* ActivityItemView.swift */,
 				8BC6AE662C9E6662004247AF /* EasyStride */,
 				8BC6AE772C9E6666004247AF /* EasyStrideTests */,
 				8BC6AE812C9E6666004247AF /* EasyStrideUITests */,
@@ -137,6 +136,7 @@
 			packageProductDependencies = (
 				DAC7B33A2D1D530300548C54 /* Lottie */,
 				DAC7B33D2D1D53FB00548C54 /* MCEmojiPicker */,
+				DAA7741C2D8F0BE600F1348F /* NavigationTransitions */,
 			);
 			productName = EasyStride;
 			productReference = 8BC6AE642C9E6662004247AF /* EasyStride.app */;
@@ -196,7 +196,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
-				LastUpgradeCheck = 1600;
+				LastUpgradeCheck = 1630;
 				TargetAttributes = {
 					8BC6AE632C9E6662004247AF = {
 						CreatedOnToolsVersion = 16.0;
@@ -266,7 +266,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DA9150932D424F1A0011D972 /* ActivityItemView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -335,6 +334,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 62Q6S8998L;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -398,6 +398,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 62Q6S8998L;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -430,7 +431,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EasyStride/Preview Content\"";
-				DEVELOPMENT_TEAM = 62Q6S8998L;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = EasyStride/Info.plist;
@@ -464,7 +464,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EasyStride/Preview Content\"";
-				DEVELOPMENT_TEAM = 62Q6S8998L;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = EasyStride/Info.plist;
@@ -493,7 +492,6 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 62Q6S8998L;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
@@ -512,7 +510,6 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 62Q6S8998L;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
@@ -530,7 +527,6 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 62Q6S8998L;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = comEasyStride.EasyStrideUITests;
@@ -547,7 +543,6 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 62Q6S8998L;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = comEasyStride.EasyStrideUITests;
@@ -628,6 +623,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		DAA7741C2D8F0BE600F1348F /* NavigationTransitions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8BC6AF102C9EAED0004247AF /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */;
+			productName = NavigationTransitions;
+		};
 		DAC7B33A2D1D530300548C54 /* Lottie */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = DAC7B3392D1D530300548C54 /* XCRemoteSwiftPackageReference "lottie-ios" */;

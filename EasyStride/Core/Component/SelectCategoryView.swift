@@ -15,6 +15,7 @@ struct SelectCategoryView: View {
     @Query var categories: [CategoryModel]
     @State private var lastSelectedSymbol: UUID? // Tracks the last selected symbol for scrolling
     @State private var edit: Bool = false
+    var color: Color
     var body: some View {
         VStack(spacing: AppConstants.Spacing.medium) {
             if !addVModal.allSeletedCategories.isEmpty {
@@ -50,9 +51,10 @@ struct SelectCategoryView: View {
         }
         .padding()
         .navigationTitle("Select Categories")
+        
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                AddButton(editItem: $edit)
+                AddButton(editItem: $edit, color: color)
                     
             }
         }
@@ -148,6 +150,7 @@ struct CategorysIconView: View {
 }
 fileprivate struct AddButton: View {
     @Binding var editItem: Bool
+    var color: Color
     var body: some View {
         Button {
             withAnimation {
@@ -155,7 +158,7 @@ fileprivate struct AddButton: View {
                 editItem.toggle()
             }
         } label: {
-                SubHeaderTitleView(title: editItem ? "Done" : "Edit")
+            SubHeaderTitleView(title: editItem ? "Done" : "Edit", color: color)
         }
     }
 }

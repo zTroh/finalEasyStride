@@ -10,10 +10,12 @@ import SwiftData
 @Model
 class ActivityTaskModel: Identifiable {
     var id: UUID = UUID()
-    var text: String = ""
+    var activityText: String = ""
     var colorHex: String = ""
+    var startDate: Date = Date()
     var startTime: Date = Date()
     var complationTime: Date? = nil
+    var endDate: Date? = nil
     var daysOfWeek: String? = nil
     var taskType: TaskType? = nil
     var notes: String? = ""
@@ -23,18 +25,20 @@ class ActivityTaskModel: Identifiable {
     var routine: RoutineDataModel? = nil
     var reminder: ReminderDataModel? = nil
     var isDeleted: Bool = false
-    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.activityTask)  var category: [CategoryModel]?
+    var category: [CategoryModel]?
     
-    init(id: UUID, name: String, colorHex: String, startTime: Date = Date(), complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "",isComplete: CompletionStatus = .pending,isCompleteString: Bool = false, regular: Bool = false,category: [CategoryModel]?) {
+    init(id: UUID, name: String, colorHex: String,startDate: Date = Date(), startTime: Date = Date(), complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "",isComplete: CompletionStatus = .pending,isCompleteString: Bool = false, regular: Bool = false,endDate: Date? = nil, category: [CategoryModel]?) {
         self.id = id
-        self.text = name
+        self.activityText = name
         self.colorHex = colorHex
+        self.startDate = startDate
         self.startTime = startTime
         self.complationTime = complationTime
         self.daysOfWeek = daysOfWeek
         self.taskType = taskType
         self.notes = notes
         self.isComplete = isComplete
+        self.endDate = endDate
         self.category = category
         self.isCompleteString = isCompleteString
         self.regular = regular

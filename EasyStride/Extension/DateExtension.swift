@@ -10,20 +10,6 @@ import Foundation
 // MARK: - Date Extensions
 /// Extension to enhance the functionality of `Date` with custom date formatting and component extraction methods.
 extension Date {
-    // Date Formatter for displaying selected date
-     var dateFormatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        return formatter
-    }
-
-    // Time Formatter for displaying selected time
-     var timeFormatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        return formatter
-    }
-
     // MARK: - Formatting Date to Month and Year
     /// Formats the date to display the full month name.
     ///
@@ -63,7 +49,7 @@ extension Date {
     func formatMonthDay() -> String {
         let dateFormatter = DateFormatter()
         dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-        dateFormatter.dateFormat = "MMM d"
+        dateFormatter.dateFormat = "MMMM d"
         return dateFormatter.string(from: self)
     }
     // MARK: - Formatting Date to Month and Day
@@ -76,12 +62,6 @@ extension Date {
         dateFormatter.dateFormat = "d"
         return dateFormatter.string(from: self)
     }
-    // Function to return the month and day as a string
-        func monthDayString() -> String {
-            let dateFormatter = DateFormatter()
-            dateFormatter.dateFormat = "MMMM d" // Format to get full month name and day number
-            return dateFormatter.string(from: self)
-        }
     
     // MARK: - Formatting Date to Month, Day, and Year
     /// Formats the date to display the month, day, and year.
@@ -98,7 +78,7 @@ extension Date {
     /// Formats the date to a custom date string in "yyyyMM" format.
     ///
     /// - Returns: A `String` representing the date in "yyyyMM" format.
-    func formatDateString() -> String {
+    func formatDateToYearMonth() -> String {
         let dateFormatter = DateFormatter()
         dateFormatter.locale = Locale(identifier: "en_US_POSIX")
         dateFormatter.dateFormat = "yyyyMM"
@@ -115,16 +95,5 @@ extension Date {
         dateFormatter.dateFormat = "hh:mm"
         return dateFormatter.string(from: self)
     }
-    // Check if two dates are in the same month and year
-    func isSameMonthAndYear(as otherDate: Date) -> Bool {
-        let calendar = Calendar.current
-        return calendar.component(.month, from: self) == calendar.component(.month, from: otherDate) &&
-        calendar.component(.year, from: self) == calendar.component(.year, from: otherDate)
-    }
     
-    // Check if two dates are the same day
-    func isSameDay(as otherDate: Date) -> Bool {
-        let calendar = Calendar.current
-        return calendar.isDate(self, inSameDayAs: otherDate)
-    }
 }

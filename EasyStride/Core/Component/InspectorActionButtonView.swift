@@ -26,7 +26,7 @@ struct InspectorActionButtonView: View {
     
     /// The action type (e.g., `.edit` or `.delete`) which determines the button's style.
     let text: IntrospectionActionButton
-    
+    var color: Color
     /// The closure to execute when the button is tapped.
     let action: () -> Void
     
@@ -37,7 +37,7 @@ struct InspectorActionButtonView: View {
         } label: {
             HStack {
                 // Icon displayed on the left side of the button.
-                SettingSectionIconView(iconName: iconName)
+                SettingSectionIconView(iconName: iconName, color: getTextColor(for: color))
                 
                 // Label displayed next to the icon, derived from the action type.
                 MidStringView(
@@ -49,12 +49,12 @@ struct InspectorActionButtonView: View {
         }
         .padding() // Add padding around the button.
         .customButtonStyle(
-            color: .white,
-            backGroundColor: text == .edit ? Color(AppConstants.Colors.checkStatusColor) : Color.red
+            color: getTextColor(for: color),
+            backGroundColor: text == .edit ? color : Color.red
         ) // Custom styling based on the action type.
     }
 }
 
 #Preview {
-    InspectorActionButtonView(iconName: "Delete", text: .delete, action: {})
+    InspectorActionButtonView(iconName: "Delete", text: .delete, color: .green, action: {})
 }

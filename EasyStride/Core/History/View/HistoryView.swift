@@ -7,69 +7,96 @@
 
 import SwiftUI
 import SwiftData
+import NavigationTransitions
+
+
 struct HistoryView: View {
     @State private var historyVModel = HistoryViewModel()
-    @State private var navPage: CalendarNagivationPage = .week
+    @State private var path: [CalendarNagivationPage] = []
     @State private var showTaskViewSheet = false
-    
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @Namespace private var namespace
     var body: some View {
-        ZStack {
-            VStack(spacing: AppConstants.Spacing.medium) {
-                CalendarNavePageView(navPage: $navPage)
-                    
-                if navPage == .week {
+        NavigationStack(path: $path) {
+            ZStack {
+                // Background gradient or animation
+                if settingVModel.backgroundColor() == .dark {
+                    BackgroundColor()
+                }
+                VStack(spacing: AppConstants.Spacing.small) {
+                    CalendarNavePageView(currentPage: .week, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black, lineStyle: settingVModel.selectedAccentColor){ selected in
+                        if selected == .month {
+                            withAnimation {
+                                path.append(.month)
+                            }
+                        }
+                    }
                     InfiniteWeeklyView(
                         weekStart: $historyVModel.weekStart,
                         selectedDay: $historyVModel.selectedDay
                     )
-                    .transition(.opacity.combined(with: .scale(scale: 0.95)))
-                } else {
-                    VStack(spacing: AppConstants.Spacing.small) {
-                        headerView()
-                        dayHeaderView()
-                        InfiniteMonthlyView(
-                            weekStart: $historyVModel.weekStart,
-                            currentMonthOffset: $historyVModel.currentMonthOffset
-                        )
+                    
+                }
+                .sheet(isPresented: $showTaskViewSheet) {
+                    TodayTasksView()
+                }
+                .overlay(
+                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+                        .padding()
+                    ,
+                    alignment: .bottomTrailing
+                )
+            }
+            .navigationDestination(for: CalendarNagivationPage.self) { page in
+                if page == .month {
+                    VStack(spacing: AppConstants.Spacing.medium) {
+                        CalendarNavePageView(currentPage: .month, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black, lineStyle: settingVModel.selectedAccentColor){ selected in
+                            if selected == .week {
+                                withAnimation {
+                                    path.removeAll()
+                                }
+                            }
+                        }
+                        VStack(spacing: AppConstants.Spacing.small) {
+                            headerView()
+                            dayHeaderView()
+                            InfiniteMonthlyView(
+                                weekStart: $historyVModel.weekStart,
+                                currentMonthOffset: $historyVModel.currentMonthOffset
+                            )
+                        }
                     }
-                    .transition(.opacity.combined(with: .scale(scale: 1)))
+                    .navigationBarBackButtonHidden(true)
                 }
             }
-        }
-        .overlay(
-            CreateAllActivitiesView(displayReminder: $showTaskViewSheet)
-                .padding(),
-            alignment: .bottomTrailing
-        )
-        .animation(.easeInOut, value: historyVModel.isWeeklyView)
-        .toolbar(.hidden)
-        .sheet(isPresented: $showTaskViewSheet) {
-            TodayTasksView(passingEditActivity: nil)
-        }
+        } .navigationTransition(.fade(.in))
+        //        .animation(.easeInOut, value: historyVModel.isWeeklyView)
+        //        .toolbar(.hidden)
+        
     }
     
     @ViewBuilder
     private func headerView() -> some View {
         HStack {
-            HeaderTitleView(title: historyVModel.headerTitle(navPage: navPage), bold: true)
+            HeaderTitleView(title: historyVModel.headerTitle(navPage: .month), bold: true)
             Spacer()
             
             if historyVModel.currentMonthOffset != 0 {
                 Button(action: resetOffsets) {
                     HStack(spacing: AppConstants.Spacing.small) {
                         if historyVModel.currentMonthOffset < 0 {
-                            MidStringView(title: "Back")
+                            MidStringView(title: "Back", color: getTextColor(for: settingVModel.selectedAccentColor))
                                 .padding(.leading)
-                            HeaderIconView(iconName: "arrow.uturn.right.circle.fill", color: .black)
+                            HeaderIconView(iconName: "arrow.uturn.right.circle.fill", color: getTextColor(for: settingVModel.selectedAccentColor))
                         } else {
-                            HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: .black)
-                            MidStringView(title: "Back")
+                            HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: getTextColor(for: settingVModel.selectedAccentColor))
+                            MidStringView(title: "Back", color: getTextColor(for: settingVModel.selectedAccentColor))
                                 .padding(.trailing)
                         }
                     }
                     .padding(.horizontal, 4)
                     .padding(.vertical, 4)
-                    .background(Color.green)
+                    .background(settingVModel.selectedAccentColor)
                     .clipShape(Capsule())
                 }
                 .transition(.move(edge: .trailing).combined(with: .opacity))
@@ -91,7 +118,7 @@ struct HistoryView: View {
                     maxFontSize: 20
                 )
                 .frame(maxWidth: .infinity, maxHeight: 20)
-                .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : .black)
+                .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
             }
         }
         .padding([.horizontal])
@@ -109,22 +136,22 @@ struct InfiniteWeeklyView: View {
     @Binding var weekStart: WeekStart
     @Binding var selectedDay: EasyStride?
     @Query var days: [EasyStride]
-
+    @State private var showSheet: Bool = false
     @State private var currentDaySetIndex: Int = 0
     @State private var autoScrollManager = AutoScrollManager()
     @State private var cachedDaySets: [[EasyStride]] = []
-
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     init(weekStart: Binding<WeekStart>, selectedDay: Binding<EasyStride?>) {
         self._weekStart = weekStart
         self._selectedDay = selectedDay
     }
-
+    
     var body: some View {
         GeometryReader { geometry in
             VStack {
                 TabView(selection: $currentDaySetIndex) {
                     ForEach(cachedDaySets.indices, id: \.self) { index in
-                        WeekView(selectedDay: $selectedDay, days: cachedDaySets[index], onDayTapped: autoScrollManager.pause)
+                        WeekView(showSheet: $showSheet, selectedDay: $selectedDay, days: cachedDaySets[index], onDayTapped: autoScrollManager.pause)
                             .tag(index)
                     }
                 }
@@ -132,14 +159,26 @@ struct InfiniteWeeklyView: View {
                 .frame(height: geometry.size.height * 0.26)
                 .offset(y: selectedDay == nil ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0)
                 .animation(.easeInOut, value: selectedDay)
-
+                
                 if selectedDay != nil {
+                    Divider()
                     WeeklyViewActivitySheet(selectedDay: $selectedDay) {
                         autoScrollManager.toggle()
                     }
+                    .overlay(alignment: .topTrailing, content: {
+                        Button {
+                            selectedDay = nil
+                            triggerVibration(for: .impactOccurred)
+                        } label: {
+                            SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
+                        }
+                        .padding()
+                        
+                    })
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
+            
             .onAppear {
                 cachedDaySets = generateDaySets()
                 autoScrollManager.start { updateDaySetIndex() }
@@ -149,7 +188,7 @@ struct InfiniteWeeklyView: View {
             }
         }
     }
-
+    
     /// Caches weekly day sets to prevent recomputation on every render
     private func generateDaySets() -> [[EasyStride]] {
         let currentWeek = getCurrentWeekDays()
@@ -157,25 +196,25 @@ struct InfiniteWeeklyView: View {
             Array(currentWeek[$0..<min($0 + 3, currentWeek.count)])
         }
     }
-
+    
     /// Retrieves the current week’s days, ensuring only necessary date lookups occur
     private func getCurrentWeekDays() -> [EasyStride] {
         let startOfWeek = getStartOfWeek()
         let weekDays = (0..<7).compactMap { offset -> EasyStride? in
-        let date = Calendar.current.date(byAdding: .day, value: offset, to: startOfWeek)!
+            let date = Calendar.current.date(byAdding: .day, value: offset, to: startOfWeek)!
             return days.first { $0.date.formatMonthDayYear() == date.formatMonthDayYear() } ??
             EasyStride(date: date, dayOfMonth: Calendar.current.component(.day, from: date), status: Status.none, dateMarked: date)
         }
         return weekDays
     }
-
+    
     /// Returns the start of the current week based on user settings
     private func getStartOfWeek() -> Date {
         var calendar = Calendar.current
         calendar.firstWeekday = (weekStart == .sunday) ? 1 : 2
         return calendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
     }
-
+    
     /// Updates the `currentDaySetIndex` safely
     private func updateDaySetIndex() {
         withAnimation {
@@ -191,7 +230,8 @@ struct InfiniteMonthlyView: View {
     @Binding var weekStart: WeekStart
     @Binding var currentMonthOffset: Int
     @State private var monthManager = MonthManager()
-
+    @State private var showTaskViewSheet = false
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     var body: some View {
         TabView(selection: $currentMonthOffset) {
             ForEach(monthManager.months, id: \.self) { offset in
@@ -201,14 +241,25 @@ struct InfiniteMonthlyView: View {
                     }
             }
         }
+        .overlay(
+            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+                .padding()
+            ,
+            alignment: .bottomTrailing
+        )
         .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+        .sheet(isPresented: $showTaskViewSheet) {
+            TodayTasksView()
+        }
     }
 }
 
 
 // MARK: - WeekView
 struct WeekView: View {
+    @Binding var showSheet: Bool
     @Binding var selectedDay: EasyStride?
+    
     let days: [EasyStride]
     var onDayTapped: () -> Void // Callback when a day is tapped
     
@@ -228,6 +279,7 @@ struct WeekView: View {
         guard selectedDay != day else { return } // Prevents unnecessary updates
         triggerVibration(for: .impactOccurred)
         selectedDay = day
+        showSheet.toggle()
         onDayTapped()
     }
 }
@@ -326,10 +378,10 @@ struct MonthView: View {
             Spacer()
         }
         .customBottomSheet(isPresented: $showSheet, content: {
-                        MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
+            MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
         })
         .zIndex(999)
-    
+        
     }
     
     // MARK: - Helper Functions
@@ -352,36 +404,6 @@ struct MonthView: View {
     }
 }
 
-
-fileprivate struct MonthlyActivityTextList: View {
-    let currentActivities: [ActivityTaskModel]
-    var modelContext: ModelContext
-    
-    private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1)
-    var body: some View {
-        LazyVGrid(columns: textGridItem) {
-            ForEach(currentActivities) { activity in
-                ActivityCellView(activity: activity, modelContext: modelContext, showCheckbox: false)
-            }
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-fileprivate struct MonthlyActivityOnly: View {
-    let currentActivities: [ActivityTaskModel]
-    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
-    
-    private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1)
-    var body: some View {
-        LazyVGrid(columns: textGridItem) {
-            ForEach(currentActivities) { activity in
-                TodayActivityItemView(activity: activity, currentDay: mainVModel.dayStatus)
-            }
-            
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
 
 fileprivate struct HomeIcon: View {
     @Environment(\.dismiss) var dismiss
@@ -412,23 +434,25 @@ struct RoundedCorner: Shape {
         return Path(path.cgPath)
     }
 }
+
 // MARK: - MonthViewActivitySheet
 fileprivate struct MonthViewActivitySheet: View {
     // MARK: Environment & Dependencies
     @Environment(\.modelContext) private var modelContext
-    
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     // MARK: Input Parameters
     let monthOffset: Int
     @Binding var selectedDay: EasyStride?
     
     // MARK: Live Query
-    @Query private var allActivities: [ActivityTaskModel] // ✅ Keep this for live updates
-    
+    @Query(sort: \ActivityTaskModel.complationTime) private var allActivities: [ActivityTaskModel] // ✅ Keep this for live updates
+    @Query private var allDefaultRoutines: [RoutineDataModel]
     // MARK: Local State
     @State private var displayedActivities: [ActivityTaskModel] = [] // ✅ Holds fetched activities
     @State private var reminders: [ActivityTaskModel] = []
     @State private var routines: [ActivityTaskModel] = []
     @State private var activitiesWithNoTask: [ActivityTaskModel] = []
+    @State private var defaultRoutines: [RoutineDataModel] = []
     @State private var isLoading: Bool = true
     
     // MARK: Computed Properties
@@ -437,7 +461,7 @@ fileprivate struct MonthViewActivitySheet: View {
     }
     
     private var tasksCount: Int {
-        reminders.count + routines.count + activitiesWithNoTask.count
+        reminders.count + routines.count + activitiesWithNoTask.count + defaultRoutines.count
     }
     
     
@@ -450,7 +474,7 @@ fileprivate struct MonthViewActivitySheet: View {
             } else {
                 if selectedDay == nil {
                     if groupedActivities.isEmpty {
-                            EmptyStateView(selectedDay: $selectedDay) {}
+                        EmptyStateView(selectedDay: $selectedDay, color: settingVModel.selectedAccentColor) {}
                         
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
@@ -460,7 +484,9 @@ fileprivate struct MonthViewActivitySheet: View {
                                         title: date.formatDay(),
                                         activities: activities,
                                         type: .today,
-                                        date: nil
+                                        date: nil,
+                                        color: settingVModel.selectedAccentColor,
+                                        calendarNagivationPage: .month
                                     )
                                 }
                             }
@@ -469,31 +495,35 @@ fileprivate struct MonthViewActivitySheet: View {
                     }
                 } else {
                     if tasksCount == 0 {
-                        EmptyStateView(selectedDay: $selectedDay) {}
+                        EmptyStateView(selectedDay: $selectedDay, color: settingVModel.selectedAccentColor) {}
                         Spacer()
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
                             LazyVStack(spacing: 0) {
                                 ActivitySectionView(
-                                    title: "Reminders",
+                                    title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Reminders",
                                     activities: reminders,
                                     type: .reminder,
-                                    date: selectedDay?.date
+                                    date: selectedDay?.date,
+                                    color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month
                                 )
+                                VStack(spacing: 0) {
+                                    if !routines.isEmpty {
+                                        ActivitySectionView(title: " \(selectedDay?.date.formatMonthDay() ?? "Date()") Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month)
+                                        
+                                    }
+                                    if !defaultRoutines.isEmpty {
+                                        CalendarDefaultSectionView(title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty, navPage: .month)
+                                    }
+                                }
                                 ActivitySectionView(
-                                    title: "Routines",
-                                    activities: routines,
-                                    type: .routine,
-                                    date: selectedDay?.date
-                                )
-                                ActivitySectionView(
-                                    title: "Completed Activities",
+                                    title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Spontaneous Activities",
                                     activities: activitiesWithNoTask,
                                     type: .today,
-                                    date: selectedDay?.date
+                                    date: selectedDay?.date,
+                                    color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month
                                 )
                             }
-                            .padding(.top)
                         }
                     }
                 }
@@ -506,20 +536,21 @@ fileprivate struct MonthViewActivitySheet: View {
         .onChange(of: allActivities) { _, _ in handleModelChange() } // ✅ Updates when SwiftData changes
     }
     
-    // MARK: - Fetch Data Function
     @MainActor
     private func fetchAllActivities() {
         Task {
             DispatchQueue.main.async { self.isLoading = true }
             
+            let referenceDate = Calendar.current.date(byAdding: .month, value: monthOffset, to: Calendar.current.startOfMonth(for: Date())) ?? Date()
+            
             let descriptor = FetchDescriptor<ActivityTaskModel>(
-                predicate: ActivityTaskModel.allComplatedActivitiesList(monthOffset: monthOffset)
+                predicate: ActivityTaskModel.allComplatedActivitiesList(referenceDate: referenceDate)
             )
-
+            
             do {
                 let fetchedActivities = try modelContext.fetch(descriptor)
                 await MainActor.run {
-                    self.displayedActivities = fetchedActivities // ✅ Assign fetched activities
+                    self.displayedActivities = fetchedActivities
                     self.isLoading = false
                     filterActivities()
                 }
@@ -530,6 +561,7 @@ fileprivate struct MonthViewActivitySheet: View {
         }
     }
     
+    
     // MARK: - Handle Changes in SwiftData
     private func handleModelChange() {
         DispatchQueue.main.async {
@@ -537,7 +569,7 @@ fileprivate struct MonthViewActivitySheet: View {
             fetchAllActivities() // ✅ **Reload when any activity changes**
         }
     }
-
+    
     // MARK: - Filtering Activities
     private func filterActivities() {
         guard let selectedDate = selectedDay?.date else {
@@ -546,42 +578,75 @@ fileprivate struct MonthViewActivitySheet: View {
             self.activitiesWithNoTask = []
             return
         }
-
+        
         let calendar = Calendar.current
         let weekdayString = "\(calendar.component(.weekday, from: selectedDate))"
-
+        
         DispatchQueue.main.async {
             self.reminders = displayedActivities.filter { activity in
                 !activity.isDeleted && activity.taskType == .reminder &&
-                calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
+                calendar.isDate(activity.startDate, inSameDayAs: selectedDate)
             }
-            
+            let selectedDay = calendar.startOfDay(for: selectedDate)
             self.routines = displayedActivities.filter { activity in
-                !activity.isDeleted && activity.taskType == .routine &&
-                (activity.daysOfWeek?.contains(weekdayString) == true)
+                guard
+                    !activity.isDeleted,
+                    activity.taskType == .routine
+                else { return false }
+                
+                // ✅ Only match routines that *start* on the selected day (ignores weekday match)
+                let routineStartDay = calendar.startOfDay(for: activity.startDate)
+                return selectedDay == routineStartDay
+            }
+            let newDefaultRoutines = allDefaultRoutines.filter { activity in
+                // ✅ Check if selected weekday (as string) is part of routine days
+                let weekdayMatches = activity.selectedDays.contains(weekdayString)
+                
+                // ✅ Normalize selected date and routine's start/end dates (remove time)
+                let calendar = Calendar.current
+                let selectedDay = calendar.startOfDay(for: selectedDate)
+                let start = calendar.startOfDay(for: activity.startDate)
+                let end = calendar.startOfDay(for: activity.endDate ?? Date.distantFuture) // Use distantFuture if no end date
+                // Get the start and end of the current day.
+                
+                // ✅ Check if selected date is within the valid range (inclusive)
+                let isInRange = selectedDay >= start && selectedDay <= end
+                
+                return weekdayMatches && isInRange
+                
+            }
+            // ✅ Step 2: Build a set of activityText values from routines
+            let routineTexts = Set(routines.map { $0.activityText })
+            // ✅ Step 3: Keep only default routines whose activityText is NOT already in routines
+            defaultRoutines = newDefaultRoutines.filter { defaultItem in
+                !routineTexts.contains(defaultItem.activityText)
             }
             
             self.activitiesWithNoTask = displayedActivities.filter { activity in
                 !activity.isDeleted && activity.regular == true &&
                 calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
             }
+            .sorted { ($0.complationTime ?? .distantPast) < ($1.complationTime ?? .distantPast) }
         }
     }
     
-    // MARK: - Grouping Function
+    /// Groups completed activities by day using their `complationTime`.
+    /// Ensures only activities completed within the target month are included.
     private func groupActivitiesByDay(_ activities: [ActivityTaskModel]) -> [(key: Date, value: [ActivityTaskModel])] {
         let calendar = Calendar.current
+        // 🔹 Group by `complationTime`'s day
+        let grouped = Dictionary(grouping: activities) { activity in
+            calendar.startOfDay(for: activity.complationTime ?? activity.startDate)
+        }
+            .mapValues { group in
+                group.sorted { ($0.complationTime ?? .distantPast) > ($1.complationTime ?? .distantPast) }
+            }
         
-        let currentMonthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
-        let date =  Calendar.current.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
-        let endOfMonth =  Calendar.current.dateInterval(of: .month, for: date)?.end ?? date
-        
-        let grouped = Dictionary(
-            grouping: activities.filter {item in  !item.isDeleted && item.isCompleteString == true &&  (item.complationTime ?? Date() >= date  && item
-                .complationTime ?? Date() <= endOfMonth) }
-        ) { calendar.startOfDay(for: $0.startTime) }
+        // 🔹 Sort the groups by date (descending)
         return grouped.sorted { $0.key > $1.key }
     }
+    
+    
 }
 
 // 📌 **Reusable Section for Activity Types**
@@ -590,7 +655,9 @@ fileprivate struct ActivitySectionView: View {
     let activities: [ActivityTaskModel]
     let type: TaskType
     let date: Date?
-    
+    var color: Color
+    var selectedDay: EasyStride?
+    var calendarNagivationPage: CalendarNagivationPage
     @Environment(\.modelContext) private var modelContext // Inject ModelContext
     
     var body: some View {
@@ -598,32 +665,35 @@ fileprivate struct ActivitySectionView: View {
         
         return AnyView(
             HStack(alignment: .top, spacing: 15) {
-                
-                // 📍 Vertical timeline UI (circle + line)
-                VStack( spacing: 0) {
-                    SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle", color: Color(AppConstants.Colors.appMain))
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(Color(AppConstants.Colors.appMain))
-                        .frame(width: 2) // Adjusted height for better spacing
+                if calendarNagivationPage == .month && selectedDay == nil {
+                    // 📍 Vertical timeline UI (circle + line)
+                    VStack( spacing: 0) {
+                        SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle", color: color)
+                        RoundedRectangle(cornerRadius: 20)
+                            .fill(color)
+                            .frame(width: 2) // Adjusted height for better spacing
+                        RoundedRectangle(cornerRadius: 22)
+                            .fill(.clear)
+                            .frame(width: 2, height: 25)
+                    }
                 }
-                
                 // 📍 Activity List Content
                 VStack(alignment: .leading, spacing: 15) {
-                    SubHeaderTitleView(title: date != nil ? title : "",color: Color(AppConstants.Colors.appMain))
+                    SubHeaderTitleView(title: date != nil ? title : "\(activities.first?.startDate.formatMonthDay() ?? "")",color: color)
                     
                     // 🔹 Uses `LazyVStack` for better performance with large lists
                     if type == .today {
-                        MonthlyActivityTextList(currentActivities: activities, modelContext: modelContext)
+                        CalendarComplatedActivityListView(currentActivities: activities, navPage: calendarNagivationPage)
                             .padding(.bottom)
                             .transition(.opacity)
                     } else {
-                        MonthlyActivityOnly(currentActivities: activities)
+                        CalendarSelectedListView(currentActivities: activities, date: date, navPage: calendarNagivationPage)
                             .padding(.bottom)
                             .transition(.opacity)
                     }
                 }
             }
-            .animation(.easeInOut, value: activities.count) // Smooth animation when items change
+                .animation(.easeInOut, value: activities.count) // Smooth animation when items change
         )
     }
 }
@@ -631,6 +701,7 @@ fileprivate struct ActivitySectionView: View {
 /// 📌 **Empty State View**
 fileprivate struct EmptyStateView: View {
     @Binding var selectedDay: EasyStride?
+    var color: Color
     var callback: () -> Void
     var body: some View {
         Button {
@@ -639,11 +710,11 @@ fileprivate struct EmptyStateView: View {
             callback()
         } label: {
             ContentUnavailableView(
-                "No complated activities \(selectedDay?.date.monthDayString() ?? "")",
+                "No complated activities \(selectedDay?.date.formatMonthDay() ?? "")",
                 systemImage: "tray.and.arrow.down.fill",
                 description: Text("Tap here to view all activities")
             )
-            .foregroundStyle(.red)
+            .foregroundStyle(color)
         }
     }
 }
@@ -656,15 +727,16 @@ enum ActivityViewState {
 fileprivate struct WeeklyViewActivitySheet: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var allActivities: [ActivityTaskModel] // ✅ Directly uses @Query for real-time updates
-    
+    @Query private var allDefaultRoutines: [RoutineDataModel]
     @Binding var selectedDay: EasyStride?
     
     @State private var reminders: [ActivityTaskModel] = []
     @State private var routines: [ActivityTaskModel] = []
     @State private var regularActivities: [ActivityTaskModel] = []
-    
+    @State private var defaultRoutines: [RoutineDataModel] = []
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @State private var viewState: ActivityViewState = .loading
-
+    
     var callback: () -> Void
     
     var body: some View {
@@ -680,23 +752,28 @@ fileprivate struct WeeklyViewActivitySheet: View {
                     selectedDay = nil
                     callback()
                 } label: {
-                    ContentUnavailableView("No activities \(selectedDay?.date.monthDayString() ?? "")",
-                                          systemImage: "tray.and.arrow.down.fill",
-                                          description: Text("Tap to hide sheet"))
+                    ContentUnavailableView("No activities \(selectedDay?.date.formatMonthDay() ?? "")",
+                                           systemImage: "tray.and.arrow.down.fill",
+                                           description: Text("Tap to hide sheet"))
                 }
-                .foregroundStyle(Color(AppConstants.Colors.appMain))
+                .foregroundStyle(settingVModel.selectedAccentColor)
             case .loaded:
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(spacing: 10) {
                         if !reminders.isEmpty {
-                            ActivitySectionView(title: "Reminders", activities: reminders, type: .reminder, date: selectedDay?.date)
+                            ActivitySectionView(title: "Reminders", activities: reminders, type: .reminder, date: selectedDay?.date, color: settingVModel.selectedAccentColor, calendarNagivationPage: .week)
                         }
-                        if !routines.isEmpty {
-                            ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date)
+                        VStack(spacing: 0) {
+                            if !routines.isEmpty {
+                                ActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor, calendarNagivationPage: .week)
+                                
+                            }
+                            if !defaultRoutines.isEmpty {
+                                CalendarDefaultSectionView(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty, navPage: .week)
+                            }
                         }
-                        
                         if !regularActivities.isEmpty {
-                            ActivitySectionView(title: "Completed activities", activities: regularActivities, type: .today, date: selectedDay?.date)
+                            ActivitySectionView(title: "Spontaneous activities", activities: regularActivities, type: .today, date: selectedDay?.date,color: settingVModel.selectedAccentColor,calendarNagivationPage: .week)
                         }
                     }
                     .padding()
@@ -704,24 +781,11 @@ fileprivate struct WeeklyViewActivitySheet: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.white)
-        .cornerRadius(22, corners: [.topLeft, .topRight])
-        .shadow(radius: 5)
-        .overlay(alignment: .topTrailing, content: {
-            Button {
-                triggerVibration(for: .impactOccurred)
-                selectedDay = nil
-                callback()
-            } label: {
-                SubHeaderIconView(iconName: "arrow.turn.left.down", color: .black)
-            }
-            .padding()
-        })
         .onAppear(perform: fetchData)
         .onChange(of: selectedDay) { _, _ in fetchData() }  // ✅ Reload when selectedDay changes
         .onChange(of: allActivities) { _, _ in fetchData() } // ✅ Reload when new items are added instantly
     }
-
+    
     // MARK: - Fetch Data with Live Updates
     @MainActor
     private func fetchData() {
@@ -729,7 +793,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
             clearActivities()
             return
         }
-
+        
         viewState = .loading
         Task(priority: .userInitiated) {
             let calendar = Calendar.current
@@ -737,39 +801,108 @@ fileprivate struct WeeklyViewActivitySheet: View {
             
             // ✅ **Directly filter @Query to ensure real-time updates**
             let newReminders = allActivities.filter { activity in
-                calendar.isDate(activity.startTime, inSameDayAs: selectedDate) &&
+                calendar.isDate(activity.startDate, inSameDayAs: selectedDate) &&
                 !activity.isDeleted &&
                 activity.taskType == .reminder
             }
-
+            
+            let selectedDay = calendar.startOfDay(for: selectedDate)
+            
             let newRoutines = allActivities.filter { activity in
-                !activity.isDeleted &&
-                activity.taskType == .routine &&
-                (activity.daysOfWeek?.contains(weekdayString) ?? false)
+                guard
+                    !activity.isDeleted,
+                    activity.taskType == .routine
+                else { return false }
+                
+                // ✅ Only match routines that *start* on the selected day (ignores weekday match)
+                let routineStartDay = calendar.startOfDay(for: activity.startDate)
+                return selectedDay == routineStartDay
             }
-
+            
+            let newDefaultRoutines = allDefaultRoutines.filter { activity in
+                // ✅ Check if selected weekday (as string) is part of routine days
+                let weekdayMatches = activity.selectedDays.contains(weekdayString)
+                
+                // ✅ Normalize selected date and routine's start/end dates (remove time)
+                let calendar = Calendar.current
+                let selectedDay = calendar.startOfDay(for: selectedDate)
+                let start = calendar.startOfDay(for: activity.startDate)
+                let end = calendar.startOfDay(for: activity.endDate ?? Date.distantFuture) // Use distantFuture if no end date
+                // Get the start and end of the current day.
+                
+                // ✅ Check if selected date is within the valid range (inclusive)
+                let isInRange = selectedDay >= start && selectedDay <= end
+                
+                return weekdayMatches && isInRange
+            }
+            
+            
             let newRegular = allActivities.filter { activity in
                 !activity.isDeleted &&
                 activity.regular == true &&
-                calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
+                calendar.isDate(activity.startDate, inSameDayAs: selectedDate)
             }
-
+            
             await MainActor.run {
-                // ✅ **Update UI instantly**
+                // ✅ Step 1: Assign fresh values to these
                 reminders = newReminders
                 routines = newRoutines
                 regularActivities = newRegular
                 
-                viewState = (reminders.isEmpty && routines.isEmpty && regularActivities.isEmpty) ? .empty : .loaded
+                // ✅ Step 2: Build a set of activityText values from routines
+                let routineTexts = Set(newRoutines.map { $0.activityText })
+                
+                // ✅ Step 3: Keep only default routines whose activityText is NOT already in routines
+                defaultRoutines = newDefaultRoutines.filter { defaultItem in
+                    !routineTexts.contains(defaultItem.activityText)
+                }
+                
+                // ✅ Step 4: Set the view state
+                viewState = (
+                    reminders.isEmpty &&
+                    routines.isEmpty &&
+                    regularActivities.isEmpty &&
+                    defaultRoutines.isEmpty
+                ) ? .empty : .loaded
             }
+            
+            
         }
     }
-
+    
     // MARK: - Clears Activities and Resets View State
     private func clearActivities() {
         reminders.removeAll()
         routines.removeAll()
         regularActivities.removeAll()
         viewState = .empty
+    }
+}
+
+// MARK: - Transition Extension
+extension View {
+    @ViewBuilder
+    func applyTransition(for page: CalendarNagivationPage, current: CalendarNagivationPage, namespace: Namespace.ID) -> some View {
+        if #available(iOS 18.0, *) {
+            self
+                .matchedTransitionSource(id: "world", in: namespace)
+        } else {
+            self
+                .transition(current == page
+                            ? .scale(scale: 0.95).combined(with: .opacity)
+                            : .identity)
+        }
+    }
+    @ViewBuilder
+    func transitionView(for page: CalendarNagivationPage, current: CalendarNagivationPage, namespace: Namespace.ID) -> some View {
+        if #available(iOS 18.0, *) {
+            self
+                .navigationTransition(.zoom(sourceID: "world", in: namespace))
+        } else {
+            self
+                .transition(current == page
+                            ? .scale(scale: 0.95).combined(with: .opacity)
+                            : .identity)
+        }
     }
 }

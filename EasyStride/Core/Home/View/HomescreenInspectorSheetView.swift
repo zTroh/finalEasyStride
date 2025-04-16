@@ -26,7 +26,7 @@ struct HomescreenInspectorSheetView: View {
     /// Tracks whether the edit activity sheet is being presented.
     @State private var editeActivity = false
     @State private var showActionSheet = false
-    
+    var color: Color
     // MARK: - Body
     var body: some View {
         NavigationView {
@@ -43,7 +43,7 @@ struct HomescreenInspectorSheetView: View {
                                 status: reminder.status
                             )
                             Divider()
-                            InspectorStatusToggleView(status: homeVModel.selectedActivity!.isComplete, color: Color(AppConstants.Colors.checkStatusColor)) {
+                            InspectorStatusToggleView(status: homeVModel.selectedActivity!.isComplete, color: color) {
                                 toggleCompletion()
                             }
                         }
@@ -55,7 +55,7 @@ struct HomescreenInspectorSheetView: View {
                                 status: routine.status
                             )
                             Divider()
-                            InspectorStatusToggleView(status: homeVModel.selectedActivity!.isComplete, color: Color(AppConstants.Colors.checkStatusColor)) {
+                            InspectorStatusToggleView(status: homeVModel.selectedActivity!.isComplete, color: color) {
                                 toggleCompletion()
                             }
                             
@@ -71,11 +71,11 @@ struct HomescreenInspectorSheetView: View {
                     )
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
-                            SubNavigationCloseButtonView(presentationMode: presentationMode)
+                            SubNavigationCloseButtonView(presentationMode: presentationMode, color: color)
                         }
                     }
                     .sheet(isPresented: $editeActivity) {
-                        TodayTasksView(passingEditActivity: homeVModel.selectedActivity)
+                        TodayTasksView()
                     }
                     CreateLottieView(playConfitte: $playConfitte)
 
@@ -112,7 +112,7 @@ fileprivate struct ReminderDetailView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-            MainTextView(title: reminder.text, bigSize: true)
+            MainTextView(title: reminder.activityText, bigSize: true)
             VStack(alignment: .leading) {
                 Divider()
                 VStack(alignment: .leading){
@@ -145,7 +145,7 @@ fileprivate struct RoutineDetailView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-            MainTextView(title: routine.text,bigSize: true)
+            MainTextView(title: routine.activityText,bigSize: true)
             SubTextView(
                 title: formatSelectedDays(routine.daysOfWeek!.split(separator: ",").map { String($0)}.sorted()) ,
                 bigZise: true)
@@ -191,7 +191,7 @@ extension HomescreenInspectorSheetView {
         HStack(spacing: AppConstants.Spacing.medium) {
             InspectorActionButtonView(
                 iconName: AppConstants.IconNames.edit,
-                text: .edit
+                text: .edit, color: color
             ) {
                 triggerVibration(for: .impactOccurred)
                 editeActivity.toggle()
@@ -199,7 +199,7 @@ extension HomescreenInspectorSheetView {
             
             InspectorActionButtonView(
                 iconName: AppConstants.IconNames.trashCan,
-                text: .delete
+                text: .delete, color: color
             ) {
                 triggerVibration(for: .impactOccurred)
                 showActionSheet.toggle()
@@ -211,11 +211,12 @@ extension HomescreenInspectorSheetView {
     /// Background color based on the selected reminder or routine
     private var selectedItemBackground: some View {
         Group {
-            if let reminder = homeVModel.selectedActivity {
-                Color(hex: reminder.colorHex)?.opacity(0.9)
-            } else {
-                Color.clear
-            }
+//            if let reminder = homeVModel.selectedActivity {
+//                Color(hex: reminder.colorHex)?.opacity(0.9)
+//            } else {
+//                Color.clear
+//            }
+            Color.black 
         }
         .ignoresSafeArea() // Ensures the background fills the entire screen
     }

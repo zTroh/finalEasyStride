@@ -13,30 +13,33 @@ struct RoutineDetailsView: View {
     let status: CompletionStatus
     let selectedDays: String
     let time: Date?
+    let endDate: Date?
     var lineLimit: Bool = false
     var color = Color.white
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
             // Routine Title with completion status
             VStack(alignment: .leading, spacing: 0){
-            MainTextView(title: title, color: color)
-                .lineLimit(lineLimit ? 2 : nil)
-                .strikethrough(status == .complete) // Strikethrough if completed
+                MainTextView(title: title, color: color)
+                    .lineLimit(nil)
                 if let notes = note, !notes.isEmpty {
                     SmallImageView(iconName: AppConstants.IconNames.textAppend, color: color)
                 }
+            }
             
-        }
-                .padding(.bottom, AppConstants.Spacing.small)
-
-            // Selected Days for the routine
-            SubTextView(
-                title: sortedAndFormattedSelectedDays(selectedDays),
-                color: color
-            )
-
-            // Routine Time
-            SubTextView(title: getTime(from: time ?? Date()), color: color)
+            VStack(alignment: .leading, spacing: AppConstants.Spacing.small){
+                // Selected Days for the routine
+                SubTextView(
+                    title: sortedAndFormattedSelectedDays(selectedDays),
+                    color: color
+                )
+                if let endDate = endDate {
+                    SubTextView(
+                        title: "Ending: \(dayOfWeek(from: endDate)) - \(getMonthAndYear(from: endDate))",
+                        color: color
+                    )
+                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -47,8 +50,7 @@ struct RoutineDetailsView: View {
         title: "Morning Exercise", note: "",                   // Example title
         status: .pending,                            // Example status
         selectedDays: "1,3,5",                       // Example selected days (e.g., Monday, Wednesday, Friday)
-        time: Date()                                 // Example time (current date/time)
+        time: Date(), endDate: Date()                                 // Example time (current date/time)
     )
     .background(Color.black)                        // Background to contrast text
-    
 }

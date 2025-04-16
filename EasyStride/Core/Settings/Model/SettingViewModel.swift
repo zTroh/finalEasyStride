@@ -15,25 +15,18 @@ import UIKit
     var inAppSound: Bool
     var inAppHaptics: Bool
     var selectedLayout: String
-    var selectedBackgroundColor: String
-    var colorScheme: ColorSchemeOption = .dark
+    var selectedBackgroundColor: ColorSchemeOption
     
-    // MARK: - UserDefaults Keys
-    // These keys are used to save and load values from UserDefaults.
-    private let accentColorKey = "selectedAccentColor"
-    private let inAppSoundKey = "inAppSound"
-    private let inAppHapticsKey = "inAppHaptics"
-    private let selectedLayoutKey = "selectedLayout"
-    private let selectedBackgroundColorKey = "selectedBackgroundColor"
-
     // MARK: - Initializer
     init() {
         // Load the saved values from UserDefaults or use default values.
-        self.selectedAccentColor = SettingViewModel.loadColor(forKey: accentColorKey) ?? AppConstants.Colors.defaultAccentColors.randomElement()!
-        self.inAppSound = UserDefaults.standard.bool(forKey: inAppSoundKey)
-        self.inAppHaptics = UserDefaults.standard.bool(forKey: inAppHapticsKey)
-        self.selectedLayout = UserDefaults.standard.string(forKey: selectedLayoutKey) ?? "Minimal"
-        self.selectedBackgroundColor = UserDefaults.standard.string(forKey: selectedBackgroundColorKey) ?? "Dark"
+        self.selectedAccentColor = SettingViewModel.loadColor(forKey: AppConstants.UserDefault.AppStorage.accentColorKey) ?? AppConstants.Colors.defaultAccentColors.randomElement()!
+        self.inAppSound = UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.inAppSoundKey)
+        self.inAppHaptics = UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.inAppHapticsKey)
+        self.selectedLayout = UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.selectedLayoutKey) ?? "Minimal"
+        self.selectedBackgroundColor = ColorSchemeOption(rawValue:
+            UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey) ?? ""
+        ) ?? .light
     }
 
     // MARK: - Save Colors
@@ -69,7 +62,7 @@ import UIKit
         self.inAppSound = true
         self.inAppHaptics = true
         self.selectedLayout = "Minimal"
-        self.selectedBackgroundColor = "Dark"
+        self.selectedBackgroundColor = .light
 
         // Optionally, delete saved settings from UserDefaults.
         deleteAllUserDefaults()
@@ -88,75 +81,97 @@ import UIKit
     // MARK: - Save Other Settings
     /// Saves the in-app sound setting to UserDefaults.
     func saveInAppSound() {
-        UserDefaults.standard.set(inAppSound, forKey: inAppSoundKey)
+        UserDefaults.standard.set(inAppSound, forKey: AppConstants.UserDefault.AppStorage.inAppSoundKey)
     }
 
     /// Saves the in-app haptics setting to UserDefaults.
     func saveInAppHaptics() {
-        UserDefaults.standard.set(inAppHaptics, forKey: inAppHapticsKey)
+        UserDefaults.standard.set(inAppHaptics, forKey: AppConstants.UserDefault.AppStorage.inAppHapticsKey)
     }
 
     /// Saves the selected layout setting to UserDefaults.
     func saveSelectedLayout() {
-        UserDefaults.standard.set(selectedLayout, forKey: selectedLayoutKey)
+        UserDefaults.standard.set(selectedLayout, forKey: AppConstants.UserDefault.AppStorage.selectedLayoutKey)
     }
 
     /// Saves the selected background color setting to UserDefaults.
     func saveSelectedBackgroundColor() {
-        UserDefaults.standard.set(selectedBackgroundColor, forKey: selectedBackgroundColorKey)
+        UserDefaults.standard.set(selectedBackgroundColor.rawValue, forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey)
     }
+
 
     // MARK: - Save Color Settings
     /// Saves the selected accent color to UserDefaults.
     func saveAccentColor() {
-        saveColor(selectedAccentColor, forKey: accentColorKey)
+        saveColor(selectedAccentColor, forKey: AppConstants.UserDefault.AppStorage.accentColorKey)
     }
 
-    // MARK: - Share the app
-    func shareApp() {
-        guard let url = URL(string: "https://yourappurl.com") else { return }
-        let activityViewController = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-
-        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-           let window = windowScene.windows.first {
-            window.rootViewController?.present(activityViewController, animated: true, completion: nil)
-        }
-    }
+    // MARK: - Share the App
+      /// Presents a share sheet to allow users to share the app link.
+      /// - The function ensures the share sheet is presented using the top-most view controller.
+      func shareApp() {
+          // Define the app's URL
+          guard let url = URL(string: "https://yourappurl.com") else {
+              print("Error: Invalid app URL")
+              return
+          }
+          
+          let activityViewController = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+          
+          // Ensure UIActivityViewController is presented on the top-most view controller
+          if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+             let window = windowScene.windows.first,
+             let rootViewController = window.rootViewController {
+              
+              DispatchQueue.main.async {
+                  // Find the top-most view controller
+                  var topController = rootViewController
+                  while let presentedViewController = topController.presentedViewController {
+                      topController = presentedViewController
+                  }
+                  
+                  // Present the share sheet
+                  topController.present(activityViewController, animated: true, completion: nil)
+              }
+          } else {
+              print("Error: Unable to find active window scene")
+          }
+      }
     // MARK: - Delete Color Settings
     /// Deletes the stored accent color from UserDefaults.
     func deleteAccentColor() {
-        UserDefaults.standard.removeObject(forKey: accentColorKey)
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.accentColorKey)
     }
 
     // MARK: - Delete Other Settings
     /// Deletes the stored in-app sound setting from UserDefaults.
     func deleteInAppSound() {
-        UserDefaults.standard.removeObject(forKey: inAppSoundKey)
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.inAppSoundKey)
     }
 
-    /// Deletes the stored in-app haptics setting from UserDefaults.
+    /// Deletes the stored in-app haptics sņtting from UserDefaults.
     func deleteInAppHaptics() {
-        UserDefaults.standard.removeObject(forKey: inAppHapticsKey)
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.inAppHapticsKey)
     }
 
     /// Deletes the stored layout setting from UserDefaults.
     func deleteSelectedLayout() {
-        UserDefaults.standard.removeObject(forKey: selectedLayoutKey)
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.selectedLayoutKey)
     }
 
     /// Deletes the stored background color setting from UserDefaults.
     func deleteSelectedBackgroundColor() {
-        UserDefaults.standard.removeObject(forKey: selectedBackgroundColorKey)
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey)
     }
     
-    func backgroundColor(colorScheme: ColorScheme) -> Color {
+    func backgroundColor() -> ColorScheme? {
         switch selectedBackgroundColor {
-        case "System":
-            return (colorScheme == .dark) ? Color.black : Color.white
-        case "Light":
-            return Color.white
-        default:
-            return Color.black
+        case .system:
+            return nil
+        case .light:
+            return .light
+        case .dark:
+            return .dark
             
         }
     }

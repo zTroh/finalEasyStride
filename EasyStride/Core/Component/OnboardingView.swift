@@ -83,7 +83,7 @@ struct OnboardingView: View {
             .tag(3)
 
             // Final Onboarding Page (Repeated Activity)
-            OnBoardingRepeatedActivityView(onCompletion: {
+            OnBoardingRepeatedActivityView(color: .red, onCompletion: {
                 hasSeenOnboarding = true // Mark onboarding as seen
                 testing.toggle() // Exit onboarding
             })
