@@ -21,8 +21,6 @@ extension View {
         self.modifier(CustomButtonModifier(color: color, backGroundColor: backGroundColor))
     }
     
-    
-    
     // MARK: - View Extension
     /// Adds a `.backgroundWithOverlay` modifier to `View`.
     func activityBackgroundWithOverlay(

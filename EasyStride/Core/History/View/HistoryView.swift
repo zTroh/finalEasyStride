@@ -710,7 +710,7 @@ fileprivate struct EmptyStateView: View {
             callback()
         } label: {
             ContentUnavailableView(
-                "No complated activities \(selectedDay?.date.monthDayString() ?? "")",
+                "No complated activities \(selectedDay?.date.formatMonthDay() ?? "")",
                 systemImage: "tray.and.arrow.down.fill",
                 description: Text("Tap here to view all activities")
             )
@@ -752,7 +752,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
                     selectedDay = nil
                     callback()
                 } label: {
-                    ContentUnavailableView("No activities \(selectedDay?.date.monthDayString() ?? "")",
+                    ContentUnavailableView("No activities \(selectedDay?.date.formatMonthDay() ?? "")",
                                            systemImage: "tray.and.arrow.down.fill",
                                            description: Text("Tap to hide sheet"))
                 }
