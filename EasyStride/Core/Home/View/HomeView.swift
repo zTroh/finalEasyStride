@@ -10,25 +10,16 @@ import SwiftData
 /// - Manages navigation to other views such as the `InspectorView`.
 struct HomeView: View {
     // MARK: - State Objects
-    
-    /// The ViewModel responsible for managing the state of the `HomeView`.
     @State private var homeVModel = HomeViewModel()
-    /// SwiftData context for saving or modifying data.
     @Environment(\.modelContext) private var modelContext
-    /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
-    /// All curent day activities
-//    @Query(filter: ActivityTaskModel.currentPredicate()) private var currentActivities: [ActivityTaskModel]
-//    @Query(filter: ActivityTaskModel.returnReminderAndRoutines()) private var activities: [ActivityTaskModel]
+    
     /// Indicates whether the settings view is currently being shown.
     @State private var showSettingsView = false
     @State private var sidePosition: CGFloat = 0
-    /// Indicates whether the inspector sheet is currently being shown.
-    @State private var showingInspector: Bool = false
     @State private var animationDirection: Edge = .leading
     @State private var showTaskViewSheet = false
-    @State private var refranchItem: Bool = false
     /// Array to track animation states for scaling, offsetting, and visibility.
     @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
     // MARK: - Body
@@ -41,8 +32,8 @@ struct HomeView: View {
         NavigationStack {
             ZStack {
                 // Background gradient or animation
-               if settingVModel.backgroundColor() == .dark {
-                   BackgroundColor()
+                if settingVModel.backgroundColor() == .dark {
+                    BackgroundColor()
                 }
                 // Main content stack
                 VStack(spacing: AppConstants.Spacing.small) {
@@ -65,8 +56,8 @@ struct HomeView: View {
                                 .padding()
                         }
                         Spacer()
-                            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
-                                .padding()
+                        CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+                            .padding()
                         
                     },
                     alignment: .bottomTrailing
@@ -86,9 +77,9 @@ struct HomeView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                        NavigationLink(destination: SettingsView()) {
-                            HeaderIconView(iconName: AppConstants.IconNames.settings, color: settingVModel.selectedAccentColor)
-                        }
+                    NavigationLink(destination: SettingsView()) {
+                        HeaderIconView(iconName: AppConstants.IconNames.settings, color: settingVModel.selectedAccentColor)
+                    }
                 }
             }
         }
@@ -120,7 +111,7 @@ extension HomeView {
             let userDefaults = UserDefaults.standard
             let currentDate = Date()
             let calendar = Calendar.current
-
+            
             // Fetch the last saved date from UserDefaults
             if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
                calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
@@ -131,7 +122,7 @@ extension HomeView {
             let newIncompleteGoalMessages = AppConstants.AppMessage.incompleteGoalMessages.randomElement() ?? "Don't give up, tomorrow is another chance!"
             let newPartiallyAccomplishedMessages = AppConstants.AppMessage.partiallyAccomplishedMessages.randomElement() ?? "You're making progress, keep it up!"
             let newHeaderMessage = AppConstants.AppMessage.headerMessage.randomElement() ?? "Stay focused and keep striving!"
-
+            
             // ✅ Move UI updates to the main thread safely
             DispatchQueue.main.async {
                 self.mainVModel.accomplishedGoalMessages = newAccomplishedGoalMessages
@@ -139,19 +130,19 @@ extension HomeView {
                 self.mainVModel.partiallyAccomplishedMessages = newPartiallyAccomplishedMessages
                 self.mainVModel.headerMessage = newHeaderMessage
             }
-
+            
             // ✅ Store messages in UserDefaults efficiently
             userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
             userDefaults.set(newAccomplishedGoalMessages, forKey: AppConstants.UserDefault.AppStorage.accomplishedGoalMessages)
             userDefaults.set(newIncompleteGoalMessages, forKey: AppConstants.UserDefault.AppStorage.incompleteGoalMessages)
             userDefaults.set(newPartiallyAccomplishedMessages, forKey: AppConstants.UserDefault.AppStorage.partiallyAccomplishedMessages)
             userDefaults.set(newHeaderMessage, forKey: AppConstants.UserDefault.AppStorage.headerMessage)
-
+            
             // ✅ Ensure data is saved immediately
             userDefaults.synchronize()
         }
     }
-
+    
     /// The main content of the `HomeView`.
     ///
     /// - Retrieves a dynamic message based on the current day's status using the `homeVModel`.
@@ -254,7 +245,7 @@ fileprivate struct EditStatusToggle: View {
     }
     /// Automatically deselects all current activities for the given day status.
     private func autoDeselecteAllCurrentActivities() {
-
+        
         
     }
 }

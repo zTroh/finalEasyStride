@@ -26,7 +26,7 @@ import UIKit
         self.selectedLayout = UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.selectedLayoutKey) ?? "Minimal"
         self.selectedBackgroundColor = ColorSchemeOption(rawValue:
             UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey) ?? ""
-        ) ?? .light
+        ) ?? .dark
     }
 
     // MARK: - Save Colors
