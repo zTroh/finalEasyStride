@@ -82,7 +82,7 @@ struct ToDayComplatedActivityCellView: View {
                 }
             }
             .activityBackgroundWithOverlay(
-                resolvedColor: resolvedColor,
+                resolvedColor: clearBackground(),
                 strokeColor: resolvedColor,
                 opacity:  backgroundOpacity()
             )
@@ -111,9 +111,11 @@ struct ToDayComplatedActivityCellView: View {
     }
     private func noteColor() -> Color {
         settingVModel.backgroundColor() == .dark ? .white : .black
-
-        
     }
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func clearBackground() -> Color {
+           settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
+       }
  private func noteMainItemColor() -> Color {
      settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
      

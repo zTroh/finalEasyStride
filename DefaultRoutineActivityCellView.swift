@@ -18,14 +18,14 @@ struct DefaultRoutineActivityCellView: View {
         VStack {
             HStack(spacing: AppConstants.Spacing.small) {
                 StatusIndicatorView(color: AppConstants.Colors.routine)
-                DefaultRoutineDetailsView(title: activity.activityText, note: activity.notes, time: activity.time, selectedDate: selectedDate, color:  getTextColor(for: resolvedColor))
+                DefaultRoutineDetailsView(title: activity.activityText, note: activity.notes, time: activity.time, selectedDate: selectedDate, color:  noteMainItemColor(for: navPage))
                 CheckBoxIconView(iconName: .pending)
         }
             if let category = activity.category, category.count > 0  {
                 CateroyListView(categoryList: category)
             }
     }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: backgroundOpacity(for: navPage))
+        .activityBackgroundWithOverlay(resolvedColor: clearBackground(for: navPage), strokeColor: resolvedColor, opacity: backgroundOpacity(for: navPage))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         // Expanded Content
         if let notes = activity.notes, !notes.isEmpty, isExpanded {
@@ -57,6 +57,13 @@ struct DefaultRoutineActivityCellView: View {
            switch page {
            case .week: return settingVModel.backgroundColor() == .dark ? resolvedColor.opacity(AppConstants.OpacityTests.background) : Color(AppConstants.Colors.notePadColor)
            case .month: return  Color(AppConstants.Colors.notePadColor)    // Softer in month view
+           }
+       }
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func clearBackground(for page: CalendarNagivationPage) -> Color {
+           switch page {
+           case .week: return settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
+           case .month: return  resolvedColor    // Softer in month view
            }
        }
 

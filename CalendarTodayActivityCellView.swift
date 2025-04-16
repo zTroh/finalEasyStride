@@ -33,7 +33,7 @@ struct CalendarTodayActivityCellView: View {
                 CateroyListView(categoryList: category)
             }
         }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: backgroundOpacity(for: navPage))
+        .activityBackgroundWithOverlay(resolvedColor: clearBackground(for: navPage), strokeColor: resolvedColor, opacity: backgroundOpacity(for: navPage))
             // Expanded Content
             if let notes = activity.notes, !notes.isEmpty, isExpanded {
                 SubTextView(title: notes, color: noteColor(for: navPage))
@@ -58,11 +58,19 @@ struct CalendarTodayActivityCellView: View {
            }
        }
     
+    
     // MARK: - Helper: Set opacity based on selected navigation page
        private func FullBackgroundOpacity(for page: CalendarNagivationPage) -> Color {
            switch page {
            case .week: return settingVModel.backgroundColor() == .dark ? resolvedColor.opacity(AppConstants.OpacityTests.background) : Color(AppConstants.Colors.notePadColor)
            case .month: return  Color(AppConstants.Colors.notePadColor)    // Softer in month view
+           }
+       }
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func clearBackground(for page: CalendarNagivationPage) -> Color {
+           switch page {
+           case .week: return settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
+           case .month: return  resolvedColor    // Softer in month view
            }
        }
 

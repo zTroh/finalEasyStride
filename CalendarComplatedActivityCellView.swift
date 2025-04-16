@@ -15,13 +15,13 @@ struct CalendarComplatedActivityCellView: View {
     var body: some View {
         VStack(alignment: .leading){
         VStack {
-            CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime, color: getTextColor(for: resolvedColor))
+            CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime, color: noteMainItemColor(for: navPage))
                 
             if let category = activity.category, category.count > 0  {
                 CateroyListView(categoryList: category)
             }
         }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: backgroundOpacity(for: navPage))
+        .activityBackgroundWithOverlay(resolvedColor: clearBackground(for: navPage), strokeColor: resolvedColor, opacity: backgroundOpacity(for: navPage))
             // Expanded Content
             if let notes = activity.notes, !notes.isEmpty, isExpanded {
                 SubTextView(title: notes, color: noteColor(for: navPage))
@@ -55,6 +55,13 @@ struct CalendarComplatedActivityCellView: View {
            switch page {
            case .week: return settingVModel.backgroundColor() == .dark ? resolvedColor.opacity(AppConstants.OpacityTests.background) : Color(AppConstants.Colors.notePadColor)
            case .month: return  Color(AppConstants.Colors.notePadColor)    // Softer in month view
+           }
+       }
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func clearBackground(for page: CalendarNagivationPage) -> Color {
+           switch page {
+           case .week: return settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
+           case .month: return  resolvedColor    // Softer in month view
            }
        }
 

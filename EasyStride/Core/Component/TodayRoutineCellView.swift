@@ -34,7 +34,7 @@ struct TodayRoutineCellView: View {
                 CateroyListView(categoryList: category)
             }
     }
-        .activityBackgroundWithOverlay(resolvedColor: resolvedColor, strokeColor: resolvedColor, opacity: backgroundOpacity())
+        .activityBackgroundWithOverlay(resolvedColor: clearBackground(), strokeColor: resolvedColor, opacity: backgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         // Expanded Content
         if let notes = activity.notes, !notes.isEmpty, isExpanded {
@@ -60,9 +60,11 @@ struct TodayRoutineCellView: View {
     }
     private func noteColor() -> Color {
         settingVModel.backgroundColor() == .dark ? .white : .black
-
-        
     }
+    // MARK: - Helper: Set opacity based on selected navigation page
+       private func clearBackground() -> Color {
+           settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
+       }
  private func noteMainItemColor() -> Color {
      settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
      
