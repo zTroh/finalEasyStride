@@ -15,7 +15,6 @@ import Lottie
 /// It manages the display of reminders and repeated tasks, along with animations and gestures.
 struct HomescreenMainContentView: View {
     // MARK: - Properties
-    /// Environment object for accessing application settings.
     @Environment(SettingViewModel.self) private var settingVModel
     @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
     @Environment(\.modelContext) private var modelContext
@@ -41,11 +40,23 @@ struct HomescreenMainContentView: View {
                 }
                 // Show the answer status or icon row.
                 if let firstDay = mainVModel.dayStatus, let status = firstDay.status, status != .none {
-                    //                    ZStack {
                     AnswerStatus(
                         image: mainVModel.convert(dayStatus: status),
                         color: settingVModel.returnStatusColor(dayStatus: status), isCurrrentActivitySizeZeo: activities.count > 0 ? true : false
                     )
+                    
+                    .contextMenu {
+                        Button {
+                            withAnimation {
+                                triggerVibration(for: .impactOccurred)
+                                setStatusToDefault()
+                                changeStatus()
+                                resetAnimationStates()
+                            }
+                        } label: {
+                            Label("Change", systemImage: "pencil")
+                        }
+                    }
                     Spacer()
                 } else {
                     iconRowView
@@ -57,8 +68,6 @@ struct HomescreenMainContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             // Safely unwrap the current day's status
             guard let status = mainVModel.dayStatus?.status else { return }
-            
-            
             DispatchQueue.main.async {
                 // Play confetti animation for specific statuses
                 if (status == .checked || status == .neutral) && (activities.isEmpty){
@@ -75,7 +84,6 @@ struct HomescreenMainContentView: View {
                     triggerVibration(for: .success)
                     playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                 }
-                animationStates = Array(repeating: (3.0, -300, false), count: 3)
             }
         }
         .onDisappear{
@@ -85,7 +93,17 @@ struct HomescreenMainContentView: View {
         }
         
     }
-    
+    /// Changes the status of the current day to `.none`.
+    private func changeStatus() {
+        withAnimation {
+            mainVModel.dayStatus?.status = Status.none
+        }
+        saveContext(modelContext: modelContext)
+    }
+    /// Resets the animation states for the icon row view.
+    private func resetAnimationStates() {
+        animationStates = Array(repeating: (3.0, -300, false), count: 3)
+    }
     
     
     // MARK: - Subviews
@@ -130,7 +148,6 @@ struct HomescreenMainContentView: View {
                     }
                     
                     
-                    
                 } label: {
                     ScalableImageView(
                         imageName: mainVModel.convert(dayStatus: status),
@@ -172,25 +189,6 @@ struct HomescreenMainContentView: View {
             status: dayStatus,
             dateMarked: currentDate
         )
-        var count: Int = 0
-        switch dayStatus {
-        case .checked:
-            activities.filter { $0.isComplete != .complete }.forEach { activity in
-                activity.isComplete = .complete
-                activity.isCompleteString = true
-                count = count + 1
-            }
-            mainVModel.complatedActivity += count
-        case .xmark:
-            activities.forEach { activity in
-                activity.isComplete = .xmardown
-                activity.isCompleteString = false
-                count = count + 1
-            }
-            mainVModel.complatedActivity -= count
-        default:
-            print("Unhandled status: \(dayStatus)")
-        }
         mainVModel.dayStatus = newItem
         modelContext.insert(newItem)
     }
@@ -202,15 +200,12 @@ struct HomescreenMainContentView: View {
     }
     /// Automatically completes all current activities for the given day status.
     private func autoComplateAllCurrentActivities(dayStatus: Status) {
-        var count: Int = 0
         if dayStatus == .checked {
             activities.filter { $0.isComplete != .complete }.forEach { activity in
                 activity.isComplete = .complete
                 activity.isCompleteString = true
                 activity.complationTime = Date()
-                count = count + 1
             }
-            mainVModel.complatedActivity += count
             // Save the updated context
             saveContext(modelContext: modelContext)
         }
@@ -224,29 +219,39 @@ struct HomescreenMainContentView: View {
                 activity.isCompleteString = false
                 activity.complationTime = nil
             }
-            mainVModel.complatedActivity = 0
             // Save the updated context
             saveContext(modelContext: modelContext)
         }
     }
+    /// Automatically Xmark all current activities for the given day status.
+    private func setStatusToDefault() {
+        activities.forEach { activity in
+            activity.isComplete = .pending
+            activity.isCompleteString = false
+            activity.complationTime = nil
+        }
+        // Save the updated context
+        saveContext(modelContext: modelContext)
+        
+    }
     
     /// Starts the animation sequence for the icon row.
     private func startAnimationSequence() {
-        let delays: [Double] = [0.2, 0.4, 0.6]
+        let delays: [Double] = [0.1, 0.2, 0.3]
         
         for index in delays.indices {
             DispatchQueue.main.asyncAfter(deadline: .now() + delays[index]) {
                 withAnimation {
                     animationStates[index].visible = true
                 }
-                withAnimation(.easeIn(duration: 0.5)) {
+                withAnimation(.easeIn(duration: 0.3)) {
                     animationStates[index].scale = 1.0
                     animationStates[index].offset = 0
                 }
             }
         }
     }
-
+    
 }
 
 /// A scalable image view for displaying the current status.
@@ -289,6 +294,8 @@ fileprivate struct AnswerStatus: View {
 }
 
 
-//#Preview {
-//    HomescreenMainContentView(currentDay: [EasyStride], reminders: <#[ReminderDataModel]#>, routines: <#[RoutineDataModel]#>, homeVModel: <#HomeViewModel#>, showingInspector: <#Binding<Bool>#>, sidePosition: <#Binding<CGFloat>#>)
-//}
+#Preview {
+    HomescreenMainContentView(
+        animationStates: .constant([(scale: 0, offset: 0, visible: true)])
+    )
+}

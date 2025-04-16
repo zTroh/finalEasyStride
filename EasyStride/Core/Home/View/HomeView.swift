@@ -50,8 +50,8 @@ struct HomeView: View {
                     }
                 }
                 .overlay(
-                        CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
-                            .padding(),
+                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+                        .padding(),
                     alignment: .bottomTrailing
                 )
                 .sheet(isPresented: $showTaskViewSheet) {
@@ -188,38 +188,6 @@ fileprivate struct HeaderMessage: View {
         HeaderMessageView(message: message, color: color) // Styled message view.
             .padding(.horizontal) // Add horizontal padding.
     }
-}
-
-fileprivate struct EditStatusToggle: View {
-    var modelContext: ModelContext
-    var mainVModel: MainViewModel
-    @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
-    var color: Color
-    var body: some View {
-        Button {
-            withAnimation {
-                triggerVibration(for: .impactOccurred)
-                mainVModel.complatedActivity = 0
-                resetAnimationStates()
-                changeStatus()
-            }
-        }label: {
-            HeaderIconView(iconName: AppConstants.IconNames.edit, color: color)
-        }
-    }
-    
-    /// Changes the status of the current day to `.none`.
-    private func changeStatus() {
-        withAnimation {
-            mainVModel.dayStatus?.status = Status.none
-        }
-        saveContext(modelContext: modelContext)
-    }
-    /// Resets the animation states for the icon row view.
-    private func resetAnimationStates() {
-        animationStates = Array(repeating: (3.0, -300, false), count: 3)
-    }
-
 }
 
 
