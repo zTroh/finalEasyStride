@@ -172,20 +172,12 @@ struct TodayTasksView: View {
                                     triggerVibration(for: .impactOccurred)
                                     deleteActivity(activity)
                                 }} label: {
-                                    VStack(spacing: AppConstants.Spacing.small) {
                                         SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
-                                        Image(systemName: "square.and.arrow.up")
-                                        Text("Delete")
-                                    }
-                                    
                                 }
                                 Button {withAnimation{
                                     triggerVibration(for: .impactOccurred)
                                     editActivity(activity)} } label: {
-                                        VStack(spacing: AppConstants.Spacing.small){
                                             SettingSectionIconView(iconName: AppConstants.IconNames.edit)
-                                            Text("Edit")
-                                        }
                                     }
                             }
                     }
@@ -411,23 +403,8 @@ struct TodayTasksView: View {
     // MARK: - Delete Activity
     func deleteActivity(_ activity: ActivityTaskModel) {
         addVModal.redoActivity = activity
-        if activity.taskType == .reminder {
-            if let reminder = activity.reminder {
-                modelContext.delete(reminder)
-            }
-        } else if activity.taskType == .routine {
-            if let routine = activity.routine {
-                modelContext.delete(routine)
-            }
-        }
-        modelContext.delete(activity)
-        mainVModel.decrementNumberOfActivity()
-        if mainVModel.dayStatus == nil {
-            createNewCurrentDayDelete(with: activity.isComplete)
-        } else {
-            mainVModel.dayStatus?.status = updateCurrentDayIfNeededForDeletion(with: activity.isComplete)
-        }
-        //        // **🔹 Show Redo Button when deleting**
+        activity.isDeleted = true
+        // **🔹 Show Redo Button when deleting**
         viewState = .showRedoButton
         // Start auto-dismiss timer
         showRedoButtonWithTimer()
