@@ -10,7 +10,6 @@ import SwiftData
 /// - Manages navigation to other views such as the `InspectorView`.
 struct HomeView: View {
     // MARK: - State Objects
-    @State private var homeVModel = HomeViewModel()
     @Environment(\.modelContext) private var modelContext
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
@@ -189,13 +188,19 @@ fileprivate struct HeaderMessage: View {
             .padding(.horizontal) // Add horizontal padding.
     }
 }
-
-
-///// Preview for the HomeView, showcasing the integration of dependent environments.
-//#Preview {
-//    HomeView()
-//        .environment(SettingViewModel()) // Inject the settings environment.
-//        .environment(HistoryViewModel()) // Inject the history environment.
-//        .environment(AddActivityModelView()) // Inject the activity model environment.
-//}
+/// Preview for the HomeView, showcasing the integration of dependent environments.
+#Preview {
+//    let container = PreviewContainer.withSampleData()
+//    let context = container.mainContext
 //
+//    // Sample fetch from in-memory context
+//    let reminders = (try? context.fetch(FetchDescriptor<ReminderDataModel>())) ?? []
+//    let routines = (try? context.fetch(FetchDescriptor<RoutineDataModel>())) ?? []
+//    let currentDay = (try? context.fetch(FetchDescriptor<EasyStride>())) ?? []
+
+    HomeView()
+        .environment(SettingViewModel()) // Inject the settings environment.
+        .environment(HistoryViewModel()) // Inject the history environment.
+//        .modelContainer(container)
+}
+

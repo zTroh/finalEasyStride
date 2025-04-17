@@ -11,7 +11,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     var activity: [ActivityTaskModel]
     let currentDay: EasyStride?
 //    var mainVModel: MainViewModel
-    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @State var settingVModel: SettingViewModel
 
     // MARK: - Body
     var body: some View {
