@@ -99,7 +99,7 @@ extension ActivityTaskModel {
     }
     
     /// Predicate to fetch all deleted `EasyStride` items.
-    static func returnInComplatedActivityTaskModel() -> Predicate<ActivityTaskModel> {
+    static func allTodayincomplatedActivities() -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: .now)
         let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay

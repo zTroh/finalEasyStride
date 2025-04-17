@@ -23,11 +23,10 @@ struct DisplayTodayActivityCellView: View {
     @State private var checkBoxSize: CGSize = .zero
     
     var body: some View {
-        VStack {
+        VStack(alignment: .leading) {
             HStack(spacing: AppConstants.Spacing.small) {
                 // Leading indicator to show whether this is a reminder or routine
                 StatusIndicatorView(color: taskTypeColor)
-                
                 // Activity title, note, and timing
                 DisplayTodayActivityDetailView(
                     title: activity.activityText,
@@ -43,7 +42,6 @@ struct DisplayTodayActivityCellView: View {
                     .onTapGesture { toggleCompletion() }
             }
         }
-        .padding(.horizontal)
         .activityBackgroundWithOverlay(
             resolvedColor: resolvedColor,
             strokeColor: resolvedColor,

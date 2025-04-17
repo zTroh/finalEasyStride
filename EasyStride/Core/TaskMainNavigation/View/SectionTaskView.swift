@@ -25,7 +25,7 @@ struct SectionTaskView: View {
                         spacing: 20 // Vertical spacing between rows.
                     ) {
                         // Navigation Link to Today's Tasks
-                        NavigationLink(destination: TodayTasksView(showEditButton: false)) {
+                        NavigationLink(destination: TodayTasksView()) {
                             TaskButtonView(icon: AppConstants.IconNames.star, iconColor: .yellow, title: "Today")
                         }
                         // Navigation Link to Reminders
