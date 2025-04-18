@@ -42,7 +42,7 @@ extension ActivityTaskModel {
         
         return #Predicate<ActivityTaskModel> { item in
             // Include items with a date between the start and end of the current day.
-            item.startDate >= startOfDay && item.startDate <= endOfDay && !item.isDeleted && item.regular == false
+            item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeleted == false && item.regular == false
         }
     }
     
@@ -78,7 +78,7 @@ extension ActivityTaskModel {
     
     static func returnAllReminders() -> Predicate<ActivityTaskModel> {
         return #Predicate<ActivityTaskModel> { reminder in
-           reminder.reminder != nil && reminder.regular == false
+            reminder.reminder != nil && reminder.regular == false
         }
     }
     static func returnAllRoutines() -> Predicate<ActivityTaskModel> {
@@ -118,31 +118,31 @@ extension ActivityTaskModel {
         }
     }
     
-//    /// Predicate to fetch all deleted `EasyStride` items.
-//    static func allComplatedActivitiesList(monthOffset: Int) -> Predicate<ActivityTaskModel> {
-//        let currentMonthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
-//        let date =  Calendar.current.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
-//        let endOfMonth =  Calendar.current.dateInterval(of: .month, for: date)?.end ?? date
-//        
-//        return #Predicate<ActivityTaskModel> { activity in
-//            activity.startTime >= date && activity
-//                .startTime <= endOfMonth && activity.isCompleteString == true && !activity.isDeleted
-//        }
-//    }
-
-
+    //    /// Predicate to fetch all deleted `EasyStride` items.
+    //    static func allComplatedActivitiesList(monthOffset: Int) -> Predicate<ActivityTaskModel> {
+    //        let currentMonthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
+    //        let date =  Calendar.current.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
+    //        let endOfMonth =  Calendar.current.dateInterval(of: .month, for: date)?.end ?? date
+    //
+    //        return #Predicate<ActivityTaskModel> { activity in
+    //            activity.startTime >= date && activity
+    //                .startTime <= endOfMonth && activity.isCompleteString == true && !activity.isDeleted
+    //        }
+    //    }
+    
+    
     /// Returns a predicate to fetch all completed and non-deleted activities for a given month.
     /// - Parameter referenceDate: Any date within the target month (e.g., April 1st or April 20th).
     /// - Returns: A predicate used to fetch activities from SwiftData.
     static func allComplatedActivitiesList(referenceDate: Date) -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
-
+        
         // Start of the month (e.g., April 1)
         let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: referenceDate)) ?? referenceDate
-
+        
         // End of the month (e.g., May 1, but treated as non-inclusive upper bound)
         let endOfMonth = calendar.date(byAdding: DateComponents(month: 1, day: 0), to: startOfMonth) ?? referenceDate
-
+        
         return #Predicate<ActivityTaskModel> { activity in
             activity.isCompleteString == true &&
             activity.isDeleted == false &&
@@ -150,7 +150,7 @@ extension ActivityTaskModel {
             activity.startDate < endOfMonth
         }
     }
-
+    
 }
 
 // MARK: - ReminderDataModel Predicates
@@ -194,44 +194,40 @@ extension ReminderDataModel {
 }
 // MARK: - RoutineDataModel Predicates
 extension RoutineDataModel {
-
-//    /// ✅ Filters routines where:
-//    /// - The current weekday is in `selectedDays`
-//    /// - The routine is not deleted
-//    /// - The routine's endDate is today or later (or distantFuture if nil)
-//    static func currentDayPredicate() -> Predicate<RoutineDataModel> {
-//        let calendar = Calendar.current
-//        let currentWeekday = calendar.component(.weekday, from: Date())
-//        let currentWeekdayString = "\(currentWeekday)"
-//        let today = Date()
-//        let fallbackEndDate = Date(timeIntervalSince1970: 4102444800) // Equivalent to Date.distantFuture (~2100)
-//
-//        return #Predicate<RoutineDataModel> { routine in
-//            routine.selectedDays.contains(currentWeekdayString) &&
-//            routine.isDeleted == false &&
-//            (routine.endDate ?? fallbackEndDate) >= today
-//        }
-//    }
+    
+    //    /// ✅ Filters routines where:
+    //    /// - The current weekday is in `selectedDays`
+    //    /// - The routine is not deleted
+    //    /// - The routine's endDate is today or later (or distantFuture if nil)
+    //    static func currentDayPredicate() -> Predicate<RoutineDataModel> {
+    //        let calendar = Calendar.current
+    //        let currentWeekday = calendar.component(.weekday, from: Date())
+    //        let currentWeekdayString = "\(currentWeekday)"
+    //        let today = Date()
+    //        let fallbackEndDate = Date(timeIntervalSince1970: 4102444800) // Equivalent to Date.distantFuture (~2100)
+    //
+    //        return #Predicate<RoutineDataModel> { routine in
+    //            routine.selectedDays.contains(currentWeekdayString) &&
+    //            routine.isDeleted == false &&
+    //            (routine.endDate ?? fallbackEndDate) >= today
+    //        }
+    //    }
     static func currentDayPredicate() -> Predicate<RoutineDataModel> {
         let calendar = Calendar.current
-
+        
         // Normalize the current date before building the predicate
         let today = calendar.startOfDay(for: Date())
         let fallbackEndDate = Date(timeIntervalSince1970: 4102444800) // ~2100
-
+        
         let currentWeekdayString = "\(calendar.component(.weekday, from: today))"
-
+        
         return #Predicate<RoutineDataModel> { routine in
             routine.selectedDays.contains(currentWeekdayString) &&
             routine.isDeleted == false &&
             (routine.endDate ?? fallbackEndDate) >= today
         }
     }
-
-
-
-
-
+    
     /// Predicate to fetch all deleted `RoutineDataModel` items.
     static func deletedItemsPredicate() -> Predicate<RoutineDataModel> {
         return #Predicate<RoutineDataModel> { routine in

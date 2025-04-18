@@ -27,6 +27,7 @@ class AddActivityModelView {
     var editReminderID: UUID?
     var editActivityID: UUID?
     var redoActivity: ActivityTaskModel?
+    var redoActivityCopy: ActivityTaskModel?
     var redoActivityIndex: Int?
     var redoRoutine: RoutineDataModel?
     var redoReminder: ReminderDataModel?
