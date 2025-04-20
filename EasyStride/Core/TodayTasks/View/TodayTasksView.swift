@@ -1,7 +1,15 @@
 
 import SwiftUI
 import SwiftData
-enum TodayTasksViewState {
+
+
+// MARK: - Navigation Routes
+enum TaskFlowRoute: Hashable {
+    case selectCategory
+    case createNewCategory
+}
+
+ enum TodayTasksViewState {
     case idle
     case showAlert
     case showRequiredText
@@ -59,6 +67,7 @@ struct TodayTasksView: View {
     @Query(filter: ActivityTaskModel.complatedActivity()) private var currentActivities: [ActivityTaskModel]
     @Query(filter: ActivityTaskModel.allTodayincomplatedActivities()) private var incomplatedActivities: [ActivityTaskModel]
     
+    @State private var path: [TaskFlowRoute] = []
     @State private var addVModal = AddActivityModelView()
     @State private var historyVModel = HistoryViewModel()
     @State private var viewState: TodayTasksViewState = .idle
@@ -71,7 +80,6 @@ struct TodayTasksView: View {
     @State private var timer:Timer?
     var showEditButton: Bool = true
     @State private var alert: AppAlert?
-    @State private var saveRedoItem: ActivityTaskModel?
     // MARK: - Body
     var body: some View {
         NavigationStack {
@@ -102,17 +110,25 @@ struct TodayTasksView: View {
                     resetInputItem()
                 }
             }, content: {
-                NavigationStack {
+                NavigationStack(path: $path) {
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack {
-                            CreateNewTaskFieldView(addVModal: addVModal, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
+                            CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
+                                .navigationDestination(for: TaskFlowRoute.self) { route in
+                                    switch route {
+                                    case .selectCategory:
+                                        SelectCategoryView(addVModal: addVModal,path: $path, color: settingVModel.selectedAccentColor)
+                                    case .createNewCategory:
+                                        SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                                    }
+                                }
                             Divider()
                             SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
                                 .reusableAlert($alert)
-                               
                         }
                     }
                     .padding()
+                   
                 }
                 
                 .presentationDetents([.medium, .large])

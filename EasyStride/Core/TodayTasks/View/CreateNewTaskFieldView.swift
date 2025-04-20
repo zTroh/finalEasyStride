@@ -11,6 +11,7 @@ import SwiftData
 
 struct CreateNewTaskFieldView: View {
     @Bindable var addVModal: AddActivityModelView
+    @Binding var path: [TaskFlowRoute]
     var settingVModel: SettingViewModel
     var showRequiredText: Bool
     var showRoutineRequiredText: Bool
@@ -25,7 +26,7 @@ struct CreateNewTaskFieldView: View {
                     .background(RoundedRectangle(cornerRadius: 10).stroke(showRequiredText ? Color.red : Color.clear, lineWidth: 2))
                 if showRequiredText {
                     MidStringView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
-                    Divider()
+                   Divider()
                 }
             }
             
@@ -48,14 +49,14 @@ struct CreateNewTaskFieldView: View {
             if addVModal.taskType == .reminder {
                 Divider()
                 SelectDateView(selectedDate: $addVModal.selectedDate, color: addVModal.color)
-//                Divider()
-//                RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption,color: addVModal.color)
+                //                Divider()
+                //                RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption,color: addVModal.color)
             }
             if addVModal.taskType == .routine {
                 Divider()
                 SelectDateView(startDate: "Ends", selectedDate: $addVModal.endDate, color: addVModal.color)
-//                Divider()
-//                RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption,color: addVModal.color)
+                //                Divider()
+                //                RepeatSelectionView(selectedRepeatOption: $addVModal.selectedRepeatOption,color: addVModal.color)
             }
             if addVModal.taskType == .reminder || addVModal.taskType == .routine {
                 Divider()
@@ -68,17 +69,20 @@ struct CreateNewTaskFieldView: View {
                 TaskTypePickerView(selectedTaskType: $addVModal.taskType)
             }
             Divider()
+            // 🔁 Replaced NavigationLinks with buttons that push to path
             HStack(spacing: AppConstants.Spacing.medium) {
-                
-                NavigationLink(destination: SelectCategoryView(addVModal: addVModal, color: settingVModel.selectedAccentColor)) {
-                    HStack  {
-                        //                                SettingSectionIconView(iconName: AppConstants.IconNames.tray, color: addVModal.color)
+                Button {
+                    path.append(TaskFlowRoute.selectCategory)
+                } label: {
+                    HStack {
                         MidStringView(title: "Category", color: addVModal.color)
                     }
                     CategoryShowingView(addVModal: addVModal)
                 }
-                NavigationLink {
-                    SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                
+                Button {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    path.append(TaskFlowRoute.createNewCategory)
                 } label: {
                     SettingSectionIconView(iconName: AppConstants.IconNames.pluscircle, color: addVModal.color)
                 }
@@ -86,7 +90,7 @@ struct CreateNewTaskFieldView: View {
             Divider()
             HStack(spacing: AppConstants.Spacing.medium) {
                 ColorPicker(selection: $addVModal.color) {
-                        MidStringView(title: "Background", color: addVModal.color)
+                    MidStringView(title: "Background", color: addVModal.color)
                 }
                 SelectColorView(color: $addVModal.color)
             }

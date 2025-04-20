@@ -1,14 +1,19 @@
 import SwiftUI
 import SwiftData
 
+// MARK: - Symbol + Category Creation Screen
 struct SFCategorySelectionView: View {
-    // State to track selected symbols
-    @Bindable var addVModal:AddActivityModelView
+    @Bindable var addVModal: AddActivityModelView
+    
     @State private var searchText: String = ""
-    @Environment(\.presentationMode) var presentationMode
     @State private var showRequiredText = false
-    var modelContext: ModelContext
+    
+    @Environment(\.presentationMode) var presentationMode
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    
+    var modelContext: ModelContext
+    
+    // Computed property to filter SF Symbols based on search
     var filteredSymbols: [String] {
         if searchText.isEmpty {
             return AppConstants.IconNames.sfSymbols
@@ -18,126 +23,210 @@ struct SFCategorySelectionView: View {
     }
     
     var body: some View {
-        NavigationStack {
-            VStack {
-                //            // Search Bar and Clear Button
-                GroupBox {
-                    SearchFiledView(searchText: $searchText)
-                }
-                GroupBox {
-                    CreateCatgoryView(addVModal: addVModal, image: addVModal.categoryImage, showRequiredText: showRequiredText, name: $addVModal.categoryName, note: $addVModal.categoryNote, color: addVModal.categoryColor)
-                }
-                GroupBox {
-                    HStack {
-                        ColorPicker(selection: $addVModal.categoryColor) {
-                            HStack {
-                                MidStringView(title: "Background", color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
-                            }
-                        }
-                        SelectColorView(color: $addVModal.categoryColor)
-                    }
-                }
-                GroupBox {
-                    CategoryIconsView(filteredSymbols: filteredSymbols, image: $addVModal.categoryImage, color: addVModal.categoryColor, backgroundColor: settingVModel.backgroundColor() == .dark ? Color.white : Color.black){ name in
-                        addVModal.categoryImage = name
-                    }
-                }
-                .navigationTitle("Create Categories")
+        VStack(spacing: AppConstants.Spacing.medium) {
+            
+            // MARK: - Search Bar
+            GroupBox {
+                SearchFiledView(searchText: $searchText)
             }
-            .padding()
-            .navigationTitle("Today Tasks")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    AddButton(color: settingVModel.selectedAccentColor){
-                        if addVModal.categoryName.isEmpty {
-                            showRequiredText.toggle()
-                        } else {
-                            let newCategory = CategoryModel(id: UUID(),icon: addVModal.categoryImage, name: cleanUpSpacing(from: addVModal.categoryName), colorHex: addVModal.categoryColor.toHex() ?? "#FFFFFF",notes:   cleanUpSpacing(from: addVModal.categoryNote))
-                            modelContext.insert(newCategory)
-                            showRequiredText.toggle()
-                            addVModal.categoryName = ""
-                            addVModal.categoryNote = ""
-                            addVModal.categoryImage = "house"
-                            addVModal.categoryColor = .blue
-                            addVModal.allSeletedCategories.append(newCategory)
-                            presentationMode.wrappedValue.dismiss()
-                        }
+            
+            // MARK: - Category Fields (name, note, image preview)
+            GroupBox {
+                CreateCatgoryView(
+                    addVModal: addVModal,
+                    image: addVModal.categoryImage,
+                    showRequiredText: showRequiredText,
+                    name: $addVModal.categoryName,
+                    note: $addVModal.categoryNote,
+                    color: addVModal.categoryColor
+                )
+            }
+            
+            // MARK: - Color Picker
+            GroupBox {
+                HStack {
+                    ColorPicker(selection: $addVModal.categoryColor) {
+                        MidStringView(title: "Background", color: settingVModel.backgroundColor() == .dark ? .white : .black)
                     }
-                    
+                    SelectColorView(color: $addVModal.categoryColor)
+                }
+            }
+            
+            // MARK: - Icon Grid
+            GroupBox {
+                CategoryIconsView(
+                    filteredSymbols: filteredSymbols,
+                    image: $addVModal.categoryImage,
+                    color: addVModal.categoryColor,
+                    backgroundColor: settingVModel.backgroundColor() == .dark ? .white : .black
+                ) { name in
+                    addVModal.categoryImage = name
+                }
+            }
+        }
+        .padding()
+        .navigationTitle("Create Categories")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            // If editing an existing category, preload its data
+            if let editCat = addVModal.editCategorie {
+                addVModal.categoryColor = Color(hex: editCat.colorHex) ?? .gray
+                addVModal.categoryNote = editCat.notes ?? ""
+                addVModal.categoryName = editCat.name
+                addVModal.categoryImage = editCat.icon
+            }
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                AddButton(color: settingVModel.selectedAccentColor) {
+                    handleCreateCategory()
                 }
             }
         }
     }
+    
+    // MARK: - Handle Category Creation or Edit
+    private func handleCreateCategory() {
+        // Validate required name
+        guard !addVModal.categoryName.isEmpty else {
+            showRequiredText = true
+            return
+        }
+        
+        // Editing existing category
+        if let editCat = addVModal.editCategorie {
+            // Update the existing instance instead of creating a new one
+            editCat.icon = addVModal.categoryImage
+            editCat.name = cleanUpSpacing(from: addVModal.categoryName)
+            editCat.colorHex = addVModal.categoryColor.toHex() ?? "#FFFFFF"
+            editCat.notes = cleanUpSpacing(from: addVModal.categoryNote)
+            
+            // Update the selected categories list if it contains this item
+            if let index = addVModal.allSeletedCategories.firstIndex(where: { $0.id == editCat.id }) {
+                addVModal.allSeletedCategories[index] = editCat
+            }
+            
+        } else {
+            // Create a new category instance
+            let newCategory = CategoryModel(
+                id: UUID(),
+                icon: addVModal.categoryImage,
+                name: cleanUpSpacing(from: addVModal.categoryName),
+                colorHex: addVModal.categoryColor.toHex() ?? "#FFFFFF",
+                notes: cleanUpSpacing(from: addVModal.categoryNote)
+            )
+            
+            // Insert into SwiftData
+            modelContext.insert(newCategory)
+            saveContext(modelContext: modelContext)
+            
+            // Add to UI selection
+            addVModal.allSeletedCategories.append(newCategory)
+        }
+        
+        // Reset state
+        showRequiredText = false
+        addVModal.editCategorie = nil
+        addVModal.categoryName = ""
+        addVModal.categoryNote = ""
+        addVModal.categoryImage = "house"
+        addVModal.categoryColor = .blue
+        addVModal.editCategorie = nil
+        
+        // Close the view
+        presentationMode.wrappedValue.dismiss()
+    }
 }
 
-struct SearchFiledView: View {
+
+fileprivate struct SearchFiledView: View {
     @Binding var searchText: String
+
     var body: some View {
         HStack {
             TextField("Search icon", text: $searchText)
                 .textFieldStyle(RoundedBorderTextFieldStyle())
                 .padding(.leading)
+
             if !searchText.isEmpty {
-                SettingSectionIconView(iconName:"eraser.line.dashed")
-                    .onTapGesture { searchText = "" }
+                SettingSectionIconView(iconName: "eraser.line.dashed")
+                    .onTapGesture {
+                        searchText = ""
+                    }
             }
         }
         .padding(.vertical, 8)
     }
 }
-struct CreateCatgoryView: View {
-    @Bindable var addVModal:AddActivityModelView
+
+
+fileprivate struct CreateCatgoryView: View {
+    @Bindable var addVModal: AddActivityModelView
+
     let image: String
     var showRequiredText: Bool
+
     @Binding var name: String
     @Binding var note: String
     var color: Color
+
     var body: some View {
-        // Selected Categories
         HStack(spacing: AppConstants.Spacing.small) {
-            LargeImageView(iconName: image,  color: getTextColor(for: color))
+            // Icon preview
+            LargeImageView(iconName: image, color: getTextColor(for: color))
                 .padding()
                 .background(color)
                 .cornerRadius(AppConstants.Sizes.cornerRadius)
-            VStack(alignment: .leading) {
+
+            VStack(alignment: .leading, spacing: 6) {
+                // Category name field
                 TextField("Category name", text: $name)
-                    .onChange(of: name) { oldValue, newValue in
-                        addVModal.enforceTextFieldLimits(prefix: addVModal.categoryMaxCharacterLimit, textField: .categoryNameLimit)           // Enforces text field input limits
+                    .onChange(of: name) { _, _ in
+                        addVModal.enforceTextFieldLimits(prefix: addVModal.categoryMaxCharacterLimit, textField: .categoryNameLimit)
                     }
                     .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .background(RoundedRectangle(cornerRadius: 10).stroke(showRequiredText ? Color.red : Color.clear, lineWidth: 2))
-                    
+                    .background(RoundedRectangle(cornerRadius: 10)
+                        .stroke(showRequiredText ? Color.red : Color.clear, lineWidth: 2)
+                    )
+
                 if showRequiredText {
                     MidStringView(title: "Field is required", color: .red)
                 }
+
+                // Optional notes field
                 TextField("Note (optional)", text: $note)
-                    .onChange(of: name) { oldValue, newValue in
-                        addVModal.enforceTextFieldLimits(prefix: addVModal.maxCharacterLimit, textField: .categoryNoteLimit)           // Enforces text field input limits
+                    .onChange(of: note) { _, _ in
+                        addVModal.enforceTextFieldLimits(prefix: addVModal.maxCharacterLimit, textField: .categoryNoteLimit)
                     }
                     .textFieldStyle(RoundedBorderTextFieldStyle())
-                
             }
+
+            // Reset name field
             if !name.isEmpty {
-                SettingSectionIconView(iconName:"eraser.line.dashed", color: .red)
-                    .onTapGesture { name = "" }
+                SettingSectionIconView(iconName: "eraser.line.dashed", color: .red)
+                    .onTapGesture {
+                        name = ""
+                    }
             }
         }
     }
 }
+
+
 fileprivate struct AddButton: View {
     var color: Color
     let action: () -> Void
+
     var body: some View {
         Button {
             triggerVibration(for: .impactOccurred)
             action()
         } label: {
-            
             SubHeaderTitleView(title: "Add", color: color)
         }
     }
 }
+
 
 //struct SFCategorySelectionView_Previews: PreviewProvider {
 //    static var previews: some View {

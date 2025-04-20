@@ -21,7 +21,7 @@ struct ReminderView: View {
     @Environment(\.modelContext) private var modelContext: ModelContext
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     
-    
+    @State private var path: [TaskFlowRoute] = []
     @Environment(\.presentationMode) var presentationMode
     @State private var viewState: TodayTasksViewState = .idle
     @State private var addActivity = false
@@ -61,12 +61,20 @@ struct ReminderView: View {
                 NavigationStack {
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack {
-                            CreateNewTaskFieldView(addVModal: addVModal, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
+                            CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
                             Divider()
                             SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
                         }
                     }
                     .padding()
+                    .navigationDestination(for: TaskFlowRoute.self) { route in
+                        switch route {
+                        case .selectCategory:
+                            SelectCategoryView(addVModal: addVModal, path: $path, color: settingVModel.selectedAccentColor)
+                        case .createNewCategory:
+                            SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                        }
+                    }
                 }
                 
                 .presentationDetents([.medium, .large])
