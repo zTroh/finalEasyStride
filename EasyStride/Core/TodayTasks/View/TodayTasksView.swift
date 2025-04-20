@@ -8,7 +8,45 @@ enum TodayTasksViewState {
     case showRoutineRequiredText
     case showRedoButton
 }
+/// Represents the structure and behavior of a reusable alert.
+struct AppAlert: Identifiable {
+    var id = UUID()
+    var title: String
+    var message: String
+    var cancelText: String = "Cancel"
+    var actionText: String? = nil
+    var action: (() -> Void)? = nil
+}
 
+struct ReusableAlertModifier: ViewModifier {
+    @Binding var alert: AppAlert?
+
+    func body(content: Content) -> some View {
+        content
+            .alert(item: $alert) { current in
+                if let actionText = current.actionText {
+                    return Alert(
+                        title: Text(current.title),
+                        message: Text(current.message),
+                        primaryButton: .default(Text(actionText), action: current.action ?? {}),
+                        secondaryButton: .cancel(Text(current.cancelText))
+                    )
+                } else {
+                    return Alert(
+                        title: Text(current.title),
+                        message: Text(current.message),
+                        dismissButton: .cancel(Text(current.cancelText))
+                    )
+                }
+            }
+    }
+}
+extension View {
+    /// Presents a customizable alert with optional action button.
+    func reusableAlert(_ alert: Binding<AppAlert?>) -> some View {
+        self.modifier(ReusableAlertModifier(alert: alert))
+    }
+}
 /// A view to display today's tasks, divided into completed and incomplete sections based on the task type.
 struct TodayTasksView: View {
     // MARK: - Properties
@@ -32,10 +70,13 @@ struct TodayTasksView: View {
     @State private var showRedoButton = false
     @State private var timer:Timer?
     var showEditButton: Bool = true
+    @State private var alert: AppAlert?
+    @State private var saveRedoItem: ActivityTaskModel?
     // MARK: - Body
     var body: some View {
         NavigationStack {
             ZStack(alignment: .bottom) {
+               
                 if !incomplatedActivities.isEmpty || !currentActivities.isEmpty {
                     List {
                         completedActivitiesSection
@@ -55,6 +96,7 @@ struct TodayTasksView: View {
                     redoLastAction()
                 }
             }
+            .reusableAlert($alert)
             .sheet(isPresented: $addActivity, onDismiss: {
                 if addVModal.isEditing {
                     resetInputItem()
@@ -66,6 +108,8 @@ struct TodayTasksView: View {
                             CreateNewTaskFieldView(addVModal: addVModal, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
                             Divider()
                             SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
+                                .reusableAlert($alert)
+                               
                         }
                     }
                     .padding()
@@ -228,7 +272,6 @@ struct TodayTasksView: View {
         // ✅ 2. Validate routine-specific requirement: at least one day selected
         if addVModal.taskType == .routine,
            addVModal.selectedDays.isEmpty {
-            showRequiredText = false
             showRoutineRequiredText = true
             return
         }
@@ -249,71 +292,119 @@ struct TodayTasksView: View {
                 addTodayActivity()
             }
         }
-        
-        // ✅ 5. Reset form and state after add or update
-        resetInputItem()
     }
     
     // MARK: - Handle Edit Activity
     /// Determines if the activity is eligible for editing based on its type, status, and selected date values.
     /// Ensures routines can only be edited under valid conditions, and prevents editing past-due reminders.
     private func handleEditActivity() {
-        // Ensure there's an activity selected for editing
-        guard let activity = addVModal.redoActivity else { return }
-        
+        // ✅ Make sure there's an activity selected for editing
+        guard let activity = addVModal.redoActivity else {
+            alert = AppAlert(
+                title: "No Activity Found",
+                message: "Something went wrong while loading the task. Please try again.",
+                cancelText: "Okay"
+            )
+            return
+        }
+
         switch activity.taskType {
         case .reminder:
-            // Allow editing if the selected date is today or later and the task isn't already completed
-            if !isDateOder(firstDate: addVModal.selectedDate),
-               activity.isComplete != .complete {
-                editTodayActivity()
+            // ✅ Block editing if the reminder is already completed or the selected date is in the past
+            guard !isDateOder(firstDate: addVModal.selectedDate),
+                  activity.isComplete != .complete else {
+                alert = AppAlert(
+                    title: "Edit Not Allowed",
+                    message: "You can only edit reminders that are not completed and scheduled for today or later.",
+                    cancelText: "Okay"
+                )
+                return
             }
-            
+
+            // ✅ If selected date is today, ensure selected time hasn't already passed
+            if Calendar.current.isDateInToday(addVModal.selectedDate) {
+                let now = Date()
+                let calendar = Calendar.current
+
+                // Combine selected date and selected time into a full Date object
+                let selectedDateTime = calendar.date(
+                    bySettingHour: calendar.component(.hour, from: addVModal.selectedTime),
+                    minute: calendar.component(.minute, from: addVModal.selectedTime),
+                    second: 0,
+                    of: addVModal.selectedDate
+                ) ?? addVModal.selectedDate
+
+                // If combined datetime is before now, block the edit
+                guard selectedDateTime >= now else {
+                    alert = AppAlert(
+                        title: "Invalid Time",
+                        message: "You can't set a reminder for a time that has already passed today.",
+                        cancelText: "Understood"
+                    )
+                    return
+                }
+            }
+
+            // ✅ All checks passed — allow editing
+            editTodayActivity()
+
+
+
         case .routine:
-            // Ensure the routine has days assigned; if not, allow fallback editing
+            // ✅ Ensure the routine has days assigned
             guard let daysOfWeek = activity.daysOfWeek else {
-                print("No days of the week associated with this routine.")
-                editTodayActivity()
+                alert = AppAlert(
+                    title: "Missing Days",
+                    message: "This routine has no assigned days. Please reselect the days before editing.",
+                    cancelText: "Got it"
+                )
                 return
             }
-            
-            // Convert the selectedDays into a comma-separated string
+
+            // ✅ Build a comparable selected days string and check the end date
             let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-            
-            // Determine the earliest possible start date for the edited routine
             let computedStartDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
-            
-            // Disallow editing if endDate is before the routine's new computed startDate
+
             guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: computedStartDate) else {
-                print("End date cannot be earlier than the routine's start date.")
+                alert = AppAlert(
+                    title: "Invalid End Date",
+                    message: "The end date must be the same as or later than the routine’s start date.",
+                    cancelText: "Okay"
+                )
                 return
             }
-            
-            // Condition A: Allow editing if routine days match or task is not completed, and the endDate is valid
+
+            // ✅ Condition A: Allow editing if same days or incomplete
             let isEligibleDueToMatchOrPending =
-            (daysOfWeek == selectedDaysString || activity.isComplete != .complete)
-            
+                (daysOfWeek == selectedDaysString || activity.isComplete != .complete)
+
             if isEligibleDueToMatchOrPending {
-                print("Editing today's routine.")
                 editTodayActivity()
                 return
             }
-            
-            // Condition B: Allow editing if routine is completed AND today matches one of its selected days
+
+            // ✅ Condition B: Allow editing if today is a selected day for a completed routine
             let isTodaySelected = isCurrentWeekDay(weeks: selectedDaysString)
-            
+
             if activity.isComplete == .complete,
                isTodaySelected {
-                print("Activity is complete and today matches one of the selected days.")
                 editTodayActivity()
                 return
             }
-            
+
+            // ❌ Otherwise, editing is blocked
+            alert = AppAlert(
+                title: "Edit Not Allowed",
+                message: "This routine can’t be edited because its settings don’t match today or it’s already completed.",
+                cancelText: "Okay"
+            )
+
         default:
-            // For any other task type (.today or unknown), allow editing by default
+            // ✅ For any other task type, editing is allowed
             editTodayActivity()
         }
     }
+
     
     
     
@@ -340,6 +431,7 @@ struct TodayTasksView: View {
         addVModal.notes = ""
         addVModal.endDate = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
         addVModal.allSeletedCategories = []
+        showRequiredText = false
         
         // Reset validation flags
         showRoutineRequiredText = false
@@ -351,21 +443,46 @@ struct TodayTasksView: View {
     
     // MARK: - Add or Update Reminder
     /// Creates and inserts a one-time reminder task along with its linked `ReminderDataModel`.
-    /// Ensures the title is not empty and the selected date is not in the past.
-    func addReminder() {
-        // Validate inputs: title must not be empty, and date must not be in the past
-        guard !addVModal.activityString.isEmpty,
-              !isDateOder(firstDate: addVModal.selectedDate) else {
+    /// Ensures the title is not empty, the selected date is not in the past,
+    /// and the selected time is not in the past if the date is today.
+    private func addReminder() {
+        // ✅ 1. Validate that the selected date is today or in the future
+        guard !isDateOder(firstDate: addVModal.selectedDate) else {
+            alert = AppAlert(
+                title: "Invalid Date",
+                message: "You can't schedule a reminder for a date that's already passed. Please pick today or a future date.",
+                cancelText: "Got it"
+            )
             return
         }
-        
-        // Format common fields
+
+        // ✅ 2. If date is today, validate that the selected time is not in the past
+        if Calendar.current.isDateInToday(addVModal.selectedDate) {
+            let now = Date()
+            let selectedDateTime = Calendar.current.date(
+                bySettingHour: Calendar.current.component(.hour, from: addVModal.selectedTime),
+                minute: Calendar.current.component(.minute, from: addVModal.selectedTime),
+                second: 0,
+                of: addVModal.selectedDate
+            ) ?? addVModal.selectedDate
+
+            guard selectedDateTime >= now else {
+                alert = AppAlert(
+                    title: "Invalid Time",
+                    message: "Please choose a time that hasn’t already passed.",
+                    cancelText: "Okay"
+                )
+                return
+            }
+        }
+
+        // ✅ 3. Prepare shared values
         let cleanedTitle = cleanUpSpacing(from: addVModal.activityString)
         let cleanedNotes = cleanUpSpacing(from: addVModal.notes)
         let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
         let generatedID = UUID()
-        
-        // Create the linked ReminderDataModel
+
+        // ✅ 4. Create ReminderDataModel
         let newReminder = ReminderDataModel(
             id: generatedID,
             startDate: addVModal.selectedDate,
@@ -378,8 +495,8 @@ struct TodayTasksView: View {
             category: addVModal.allSeletedCategories,
             notes: cleanedNotes
         )
-        
-        // Create the main task entry that references the reminder
+
+        // ✅ 5. Create associated ActivityTaskModel
         let newActivityTask = ActivityTaskModel(
             id: generatedID,
             name: cleanedTitle,
@@ -392,35 +509,36 @@ struct TodayTasksView: View {
             notes: cleanedNotes,
             category: addVModal.allSeletedCategories
         )
-        
         newActivityTask.reminder = newReminder
-        
-        // Insert both models into SwiftData and persist
+
+        // ✅ 6. Insert into model context and save
         modelContext.insert(newReminder)
         modelContext.insert(newActivityTask)
         saveContext(modelContext: modelContext)
+
+        // ✅ 7. Reset state
+        resetInputItem()
     }
-    
+
     
     // MARK: - Add or Update Routine
     /// Creates and inserts a recurring routine task along with its linked `RoutineDataModel`.
     /// Validates required fields and ensures the end date is appropriate before saving.
-    func addRoutine() {
-        // Ensure activity string is not empty
-        guard !addVModal.activityString.isEmpty else {
-            print("Please enter a task name.")
-            return
-        }
-        
+    private func addRoutine() {
         // Compute the next valid weekday date from the selected days
         let firstValidStart = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
         
         // Ensure end date is not before the next valid start
         guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: firstValidStart) else {
-            print("End date must be on or after the routine's first valid day.")
+            alert = AppAlert(
+                title: "Invalid End Date",
+                message: "Please choose an end date that comes on or after the current date.",
+                cancelText: "Okay"
+            )
             return
         }
-        
+
+
         // Format selected days into a string
         let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
         
@@ -465,13 +583,15 @@ struct TodayTasksView: View {
         modelContext.insert(newRoutine)
         modelContext.insert(newActivityTask)
         saveContext(modelContext: modelContext)
+        // ✅ 5. Reset form and state after add or update
+        resetInputItem()
     }
     
     
     // MARK: - Add or Update Today Activity
     /// Creates and inserts a one-time task marked as completed for today.
     /// This is typically used for quick, spontaneous entries that are already done.
-    func addTodayActivity() {
+    private func addTodayActivity() {
         // Prevent adding a task with an empty title
         guard !addVModal.activityString.isEmpty else { return }
         
@@ -479,11 +599,13 @@ struct TodayTasksView: View {
         
         modelContext.insert(newActivity)
         saveContext(modelContext: modelContext)
+        // ✅ 5. Reset form and state after add or update
+        resetInputItem()
     }
     // MARK: - Delete Activity
     /// Soft-deletes the provided `ActivityTaskModel` and its linked routine or reminder if applicable.
     /// Triggers the redo system and saves the deletion to SwiftData.
-    func deleteActivity(_ activity: ActivityTaskModel) {
+    private func deleteActivity(_ activity: ActivityTaskModel) {
         // Store the activity so it can be restored by the redo button
         addVModal.redoActivity = activity
         
@@ -511,7 +633,7 @@ struct TodayTasksView: View {
     
     
     // MARK: - Edit Today Activity
-    func editTodayActivity() {
+    private func editTodayActivity() {
         guard let activity = addVModal.redoActivity else { return }
         
         if activity.taskType == .routine {
@@ -544,19 +666,20 @@ struct TodayTasksView: View {
         // **🔹 Show Redo Button when deleting**
         //        viewState = .showRedoButton
         // Start auto-dismiss timer
-        showRedoButtonWithTimer()
+//        showRedoButtonWithTimer()
         saveContext(modelContext: modelContext)
+        // ✅ 5. Reset form and state after add or update
+        resetInputItem()
         
     }
     
     // MARK: - Edit Activity
     /// Prepares the UI to edit the selected `ActivityTaskModel`.
     /// Populates the `addVModal` state with the task's current details.
-    func editActivity(_ activity: ActivityTaskModel) {
+    private func editActivity(_ activity: ActivityTaskModel) {
         // Begin editing mode and present the add/edit sheet.
         addVModal.isEditing = true
         addActivity = true
-        
         // Assign basic fields from the selected activity.
         addVModal.activityString = activity.activityText
         addVModal.color = Color(hex: activity.colorHex) ?? .gray
@@ -600,6 +723,7 @@ fileprivate struct SubmitButton: View {
             .frame(maxWidth: .infinity)
         }
         .customButtonStyle(color: nil, backGroundColor: color)
+       
     }
 }
 
