@@ -273,20 +273,20 @@ struct ReminderView: View {
             id: UUID(),
             startDate: addVModal.selectedDate,
             time: addVModal.selectedTime,
-            text: cleanUpSpacing(from: addVModal.activityString),
+            text: cleanUpSpacing(from: addVModal.activityString,maxLength: addVModal.maxCharacterLimit),
             status: .pending,
             colorHex: addVModal.color.toHex() ?? "#FFFFFF", icon: "", category: addVModal.allSeletedCategories,
-            notes: cleanUpSpacing(from: addVModal.notes)
+            notes: cleanUpSpacing(from: addVModal.notes,maxLength: addVModal.maxCharacterLimit)
         )
         let newActivityTask = ActivityTaskModel(
             id: newReminder.id,
-            name: cleanUpSpacing(from: addVModal.activityString),
+            name: cleanUpSpacing(from: addVModal.activityString,maxLength: addVModal.maxCharacterLimit),
             colorHex: addVModal.color.toHex() ?? "#FFFFFF",
             startTime: newReminder.startDate,
             complationTime: nil,
             daysOfWeek: nil,
             taskType: .reminder,
-            notes: cleanUpSpacing(from: addVModal.notes),
+            notes: cleanUpSpacing(from: addVModal.notes,maxLength: addVModal.maxCharacterLimit),
             category: addVModal.allSeletedCategories
         )
         newActivityTask.reminder = newReminder
@@ -301,7 +301,7 @@ struct ReminderView: View {
         
         guard !addVModal.activityString.isEmpty else { return }
         mainVModel.incrementNumberOfActivity()
-        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startTime:Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
+        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString,maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startTime:Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes,maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         if mainVModel.dayStatus == nil {
             createNewCurrentDay(with: .complete)
         } else {
@@ -381,23 +381,23 @@ struct ReminderView: View {
     
     // MARK: - Edit Today Activity
     func editTodayActivity() {
-        addVModal.redoActivity?.activityText = cleanUpSpacing(from: addVModal.activityString)
+        addVModal.redoActivity?.activityText = cleanUpSpacing(from: addVModal.activityString,maxLength: addVModal.maxCharacterLimit)
         addVModal.redoActivity?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
         addVModal.redoActivity?.complationTime = Date()
         addVModal.redoActivity?.startTime = addVModal.selectedTime
         addVModal.redoActivity?.category?.removeAll()
         addVModal.redoActivity?.category = addVModal.allSeletedCategories
-        addVModal.redoActivity?.notes = cleanUpSpacing(from: addVModal.notes)
+        addVModal.redoActivity?.notes = cleanUpSpacing(from: addVModal.notes,maxLength: addVModal.maxCharacterLimit)
         
         if let activity = addVModal.redoActivity {
-            activity.reminder?.activityText = cleanUpSpacing(from: addVModal.activityString)
+            activity.reminder?.activityText = cleanUpSpacing(from: addVModal.activityString,maxLength: addVModal.maxCharacterLimit)
             activity.reminder?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
             activity.startTime = addVModal.selectedDate
             activity.reminder?.startDate = addVModal.selectedDate
             activity.reminder?.time = addVModal.selectedTime
             activity.reminder?.category?.removeAll()
             activity.reminder?.category = addVModal.allSeletedCategories
-            activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes)
+            activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes,maxLength: addVModal.maxCharacterLimit)
         }
         saveContext(modelContext: modelContext)
     }

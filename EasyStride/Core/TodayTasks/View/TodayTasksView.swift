@@ -4,7 +4,7 @@ import SwiftData
 
 
 // MARK: - Navigation Routes
-enum TaskFlowRoute: Hashable {
+ enum TaskFlowRoute: Hashable {
     case selectCategory
     case createNewCategory
 }
@@ -16,45 +16,7 @@ enum TaskFlowRoute: Hashable {
     case showRoutineRequiredText
     case showRedoButton
 }
-/// Represents the structure and behavior of a reusable alert.
-struct AppAlert: Identifiable {
-    var id = UUID()
-    var title: String
-    var message: String
-    var cancelText: String = "Cancel"
-    var actionText: String? = nil
-    var action: (() -> Void)? = nil
-}
 
-struct ReusableAlertModifier: ViewModifier {
-    @Binding var alert: AppAlert?
-
-    func body(content: Content) -> some View {
-        content
-            .alert(item: $alert) { current in
-                if let actionText = current.actionText {
-                    return Alert(
-                        title: Text(current.title),
-                        message: Text(current.message),
-                        primaryButton: .default(Text(actionText), action: current.action ?? {}),
-                        secondaryButton: .cancel(Text(current.cancelText))
-                    )
-                } else {
-                    return Alert(
-                        title: Text(current.title),
-                        message: Text(current.message),
-                        dismissButton: .cancel(Text(current.cancelText))
-                    )
-                }
-            }
-    }
-}
-extension View {
-    /// Presents a customizable alert with optional action button.
-    func reusableAlert(_ alert: Binding<AppAlert?>) -> some View {
-        self.modifier(ReusableAlertModifier(alert: alert))
-    }
-}
 /// A view to display today's tasks, divided into completed and incomplete sections based on the task type.
 struct TodayTasksView: View {
     // MARK: - Properties
@@ -122,12 +84,11 @@ struct TodayTasksView: View {
                                         SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                                     }
                                 }
-                            Divider()
                             SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
                                 .reusableAlert($alert)
                         }
                     }
-                    .padding()
+                    .padding(.horizontal)
                    
                 }
                 
@@ -493,8 +454,8 @@ struct TodayTasksView: View {
         }
 
         // ✅ 3. Prepare shared values
-        let cleanedTitle = cleanUpSpacing(from: addVModal.activityString)
-        let cleanedNotes = cleanUpSpacing(from: addVModal.notes)
+        let cleanedTitle = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+        let cleanedNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
         let generatedID = UUID()
 
@@ -559,8 +520,8 @@ struct TodayTasksView: View {
         let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
         
         // Prepare common formatted data
-        let cleanedTitle = cleanUpSpacing(from: addVModal.activityString)
-        let cleanedNotes = cleanUpSpacing(from: addVModal.notes)
+        let cleanedTitle = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+        let cleanedNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
         let generatedID = UUID()
         
@@ -611,7 +572,7 @@ struct TodayTasksView: View {
         // Prevent adding a task with an empty title
         guard !addVModal.activityString.isEmpty else { return }
         
-        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
+        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         
         modelContext.insert(newActivity)
         saveContext(modelContext: modelContext)
@@ -658,26 +619,26 @@ struct TodayTasksView: View {
             activity.daysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
             activity.routine?.endDate = addVModal.endDate
             activity.routine?.category = addVModal.allSeletedCategories
-            activity.routine?.notes = cleanUpSpacing(from: addVModal.notes)
+            activity.routine?.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
             activity.routine?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
             activity.routine?.selectedDays = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
             activity.routine?.time = addVModal.selectedTime
             activity.routine?.startDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
-            activity.routine?.activityText = cleanUpSpacing(from: addVModal.activityString)
+            activity.routine?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
         }else if  activity.taskType  == .reminder {
             activity.reminder?.category = addVModal.allSeletedCategories
-            activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes)
+            activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
             activity.reminder?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
-            activity.reminder?.activityText = cleanUpSpacing(from: addVModal.activityString)
+            activity.reminder?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
             activity.reminder?.time = addVModal.selectedTime
             activity.reminder?.startDate = addVModal.selectedDate
             activity.startDate = addVModal.selectedDate
         }
         
-        activity.activityText = cleanUpSpacing(from: addVModal.activityString)
+        activity.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
         activity.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
         activity.startTime = addVModal.selectedTime
-        activity.notes = cleanUpSpacing(from: addVModal.notes)
+        activity.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         activity.category = addVModal.allSeletedCategories
         // **🔹 Show Redo Button when deleting**
         //        viewState = .showRedoButton

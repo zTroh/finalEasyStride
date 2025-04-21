@@ -97,9 +97,9 @@ struct SFCategorySelectionView: View {
         if let editCat = addVModal.editCategorie {
             // Update the existing instance instead of creating a new one
             editCat.icon = addVModal.categoryImage
-            editCat.name = cleanUpSpacing(from: addVModal.categoryName)
+            editCat.name = cleanUpSpacing(from: addVModal.categoryName, maxLength: addVModal.categoryMaxCharacterLimit)
             editCat.colorHex = addVModal.categoryColor.toHex() ?? "#FFFFFF"
-            editCat.notes = cleanUpSpacing(from: addVModal.categoryNote)
+            editCat.notes = cleanUpSpacing(from: addVModal.categoryNote, maxLength: addVModal.maxCharacterLimit)
             
             // Update the selected categories list if it contains this item
             if let index = addVModal.allSeletedCategories.firstIndex(where: { $0.id == editCat.id }) {
@@ -111,9 +111,9 @@ struct SFCategorySelectionView: View {
             let newCategory = CategoryModel(
                 id: UUID(),
                 icon: addVModal.categoryImage,
-                name: cleanUpSpacing(from: addVModal.categoryName),
+                name: cleanUpSpacing(from: addVModal.categoryName, maxLength: addVModal.categoryMaxCharacterLimit),
                 colorHex: addVModal.categoryColor.toHex() ?? "#FFFFFF",
-                notes: cleanUpSpacing(from: addVModal.categoryNote)
+                notes: cleanUpSpacing(from: addVModal.categoryNote, maxLength: addVModal.maxCharacterLimit)
             )
             
             // Insert into SwiftData

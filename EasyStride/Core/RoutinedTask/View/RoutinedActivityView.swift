@@ -278,17 +278,17 @@ struct RoutinedActivityView: View {
     func addRoutine() {
         guard !addVModal.activityString.isEmpty else { return }
         let newRoutine =
-        RoutineDataModel(id: UUID(), startDate: Date(), time: addVModal.selectedTime, statusString: "pending" , title: cleanUpSpacing(from: addVModal.activityString), selectedDays: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: addVModal.color.toHex() ?? "#FFFFFF", category: addVModal.allSeletedCategories, notes: cleanUpSpacing(from: addVModal.notes))
+        RoutineDataModel(id: UUID(), startDate: Date(), time: addVModal.selectedTime, statusString: "pending" , title: cleanUpSpacing(from: addVModal.activityString,maxLength: addVModal.maxCharacterLimit), selectedDays: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","), colorHex: addVModal.color.toHex() ?? "#FFFFFF", category: addVModal.allSeletedCategories, notes: cleanUpSpacing(from: addVModal.notes,maxLength: addVModal.maxCharacterLimit))
         
         let newActivityTask = ActivityTaskModel(
             id: newRoutine.id,
-            name: cleanUpSpacing(from: addVModal.activityString),
+            name: cleanUpSpacing(from: addVModal.activityString,maxLength: addVModal.maxCharacterLimit),
             colorHex: addVModal.color.toHex() ?? "#FFFFFF",
             startTime: addVModal.selectedTime, // Current date
             complationTime: nil,
             daysOfWeek: addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ","),
             taskType: .routine,
-            notes: cleanUpSpacing(from: addVModal.notes),
+            notes: cleanUpSpacing(from: addVModal.notes,maxLength: addVModal.maxCharacterLimit),
             category: addVModal.allSeletedCategories
         )
         newActivityTask.routine = newRoutine
@@ -320,7 +320,7 @@ struct RoutinedActivityView: View {
         
         guard !addVModal.activityString.isEmpty else { return }
         mainVModel.incrementNumberOfActivity()
-        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startTime:Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
+        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startTime:Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         if mainVModel.dayStatus == nil {
             createNewCurrentDay(with: .complete)
         } else {
@@ -387,22 +387,22 @@ struct RoutinedActivityView: View {
     
     // MARK: - Edit Today Activity
     func editTodayActivity() {
-        addVModal.redoActivity?.activityText = cleanUpSpacing(from: addVModal.activityString)
+        addVModal.redoActivity?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
         addVModal.redoActivity?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
         addVModal.redoActivity?.complationTime = Date()
         addVModal.redoActivity?.startTime = addVModal.selectedTime
         addVModal.redoActivity?.category?.removeAll()
         addVModal.redoActivity?.category = addVModal.allSeletedCategories
-        addVModal.redoActivity?.notes = cleanUpSpacing(from: addVModal.notes)
+        addVModal.redoActivity?.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         
         if let activity = addVModal.redoActivity {
                 activity.daysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-                activity.routine?.activityText = cleanUpSpacing(from: addVModal.activityString)
+                activity.routine?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
                 activity.routine?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
                 activity.routine?.time = addVModal.selectedTime
                 activity.routine?.category?.removeAll()
                 activity.routine?.category = addVModal.allSeletedCategories
-                activity.routine?.notes = cleanUpSpacing(from: addVModal.notes)
+                activity.routine?.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
 
         }
         

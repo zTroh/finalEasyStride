@@ -54,18 +54,20 @@ func triggerVibration(for type: VibrationType) {
     }
 }
 
-/// Cleans up a string by trimming leading and trailing spaces and reducing multiple spaces between words to a single space.
-/// - Parameter text: The input string to be cleaned.
-/// - Returns: A new string with no extra spaces.
-func cleanUpSpacing(from text: String) -> String {
-    // Trim leading and trailing spaces
+/// Cleans up a string by trimming leading/trailing spaces and reducing internal whitespace.
+/// - Parameters:
+///   - text: The input string to clean.
+///   - maxLength: The maximum allowed length of the result.
+/// - Returns: A cleaned string with trimmed and limited characters.
+func cleanUpSpacing(from text: String, maxLength: Int) -> String {
+    // Trim leading/trailing and reduce multiple spaces to single space
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    
-    // Replace multiple spaces between words with a single space
     let cleaned = trimmed.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
     
-    return cleaned
+    // Convert Substring to String explicitly
+    return String(cleaned.prefix(maxLength))
 }
+
 
 /// Compares two dates by month and year.
 /// - Returns `true` if `firstDate` comes before `secondDate` in terms of month and year.
