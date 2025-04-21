@@ -4,78 +4,117 @@
 //
 //  Created by Dennis Lurlay on 12/3/24.
 //
+fileprivate enum SectionTaskRoute: Hashable {
+    case today
+    case reminder
+    case routine
+    case deleted
+    case category(CategoryModel)
+}
+
 import SwiftUI
 import SwiftData
 
 // MARK: - SectionTaskView
-/// The main view displaying a sectioned task interface with navigation links to various task-related views.
 struct SectionTaskView: View {
-    @Environment(\.presentationMode) var presentationMode // Access the environment variable for dismissing the view.
+    @Environment(\.presentationMode) var presentationMode
     @Environment(SettingViewModel.self) private var settingsViewModel
-    let gridItem:[GridItem] = Array(repeating: GridItem(.flexible(), spacing: 20), count: 2)
     @Query var categories: [CategoryModel]
-    var body: some View {
-        NavigationStack { // Provides navigation capabilities for managing navigation links.
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 20) {
-                    // Title of the Task Section
-                    // Grid of Navigation Links
-                    LazyVGrid(
-                        columns: gridItem, // Two columns with flexible spacing.
-                        spacing: 20 // Vertical spacing between rows.
-                    ) {
-                        // Navigation Link to Today's Tasks
-                        NavigationLink(destination: TodayTasksView(showEditButton: false)) {
-                            TaskButtonView(icon: AppConstants.IconNames.star, iconColor: .yellow, title: "Today")
-                        }
-                        // Navigation Link to Reminders
-                        NavigationLink(destination: ReminderView()) {
-                            TaskButtonView(icon: AppConstants.IconNames.calendar, iconColor: .purple, title: "Reminder")
-                        }
-                        // Navigation Link to Routine Activities
-                        NavigationLink(destination: RoutinedActivityView()) {
-                            TaskButtonView(icon: AppConstants.IconNames.clipboard, iconColor: .green, title: "Routine")
-                        }
-                        // Navigation Link to Deleted Tasks
-                        NavigationLink(destination: DeletedTasksView()) {
-                            TaskButtonView(icon: AppConstants.IconNames.trashCan, iconColor: .red, title: "Deleted")
-                        }
 
-                    }
-                     // Pushes content to the top of the screen.
+    @State private var path: [SectionTaskRoute] = []
+
+    let gridItem: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: 20), count: 2)
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
+                    quickAccess
                     Divider()
+                    // MARK: - Category List
                     ForEach(categories) { category in
-                        HStack(spacing: AppConstants.Spacing.medium) {
-                            // Icon View
-                            CategoryIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .white))
-                            CategoryTitleView(title: category.name, color: getTextColor(for: Color(hex: category.colorHex) ?? .white))
-                            Spacer()
-                            SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight, color: getTextColor(for: Color(hex: category.colorHex) ?? .white))
-                            // Title View
-                        }
-                        .padding()
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .background(Color(hex: category.colorHex) ?? .gray)
-                        .cornerRadius(AppConstants.Sizes.cornerRadius)
-                        .shadow(color: .white, radius: 2, x: 0, y: 0)
+                        CategoryCellsView(category: category, path: $path)
                     }
-                    
-                    Spacer()
+
                 }
                 .padding()
             }
             .navigationTitle("Tasks")
             .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
-            .toolbar {
-//                ToolbarItem(placement: .topBarTrailing) { // Toolbar button on the top-right corner.
-//                    SubNavigationCloseButtonView(presentationMode: presentationMode, color: settingsViewModel.selectedAccentColor)
-//                }
-                
+            .navigationDestination(for: SectionTaskRoute.self) { route in
+                switch route {
+                case .today:
+                    TodayTasksView(showEditButton: false)
+                case .reminder:
+                    ReminderView()
+                case .routine:
+                    RoutinedActivityView()
+                case .deleted:
+                    DeletedTasksView()
+                case .category(let category):
+                    CategoriesMainView(category: category)
+                }
             }
         }
     }
 }
 
-#Preview {
-    SectionTaskView() // Preview of the main view in the Xcode canvas.
+extension SectionTaskView {
+    var quickAccess: some View {
+        // MARK: - Quick Access Grid
+        LazyVGrid(columns: gridItem, spacing: 20) {
+            TaskShortcutButton(icon: AppConstants.IconNames.star, title: "Today", color: .yellow) {
+                path.append(.today)
+            }
+            TaskShortcutButton(icon: AppConstants.IconNames.calendar, title: "Reminder", color: .purple) {
+                path.append(.reminder)
+            }
+            TaskShortcutButton(icon: AppConstants.IconNames.clipboard, title: "Routine", color: .green) {
+                path.append(.routine)
+            }
+            TaskShortcutButton(icon: AppConstants.IconNames.trashCan, title: "Deleted", color: .red) {
+                path.append(.deleted)
+            }
+        }
+    }
+}
+
+fileprivate struct CategoryCellsView: View {
+    let category: CategoryModel
+    @Binding var path: [SectionTaskRoute]
+    
+    var body: some View {
+        Button {
+            path.append(.category(category))
+        } label: {
+            HStack(spacing: AppConstants.Spacing.medium) {
+                SettingSectionIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .white))
+                CategoryTitleView(title: category.name, color: getTextColor(for: Color(hex: category.colorHex) ?? .white))
+                Spacer()
+                Image(systemName: AppConstants.IconNames.chevronRight)
+                    .foregroundStyle(getTextColor(for: Color(hex: category.colorHex) ?? .white))
+            }
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .background(Color(hex: category.colorHex) ?? .gray)
+            .cornerRadius(AppConstants.Sizes.cornerRadius)
+        }
+        }
+
+}
+
+fileprivate struct TaskShortcutButton: View {
+    let icon: String
+    let title: String
+    let color: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: {
+            triggerVibration(for: .impactOccurred)
+            action()
+        }) {
+            TaskButtonView(icon: icon, iconColor: color, title: title)
+        }
+    }
 }

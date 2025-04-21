@@ -150,4 +150,14 @@ extension RoutineDataModel {
         }
     }
     
+    static func allCategory(categoryId: UUID) -> Predicate<RoutineDataModel> {
+        #Predicate<RoutineDataModel> { routine in
+            routine.isDeleted == false &&
+            routine.category?.contains { $0.id == categoryId } == true
+        }
+    }
+
+
+
+    
 }

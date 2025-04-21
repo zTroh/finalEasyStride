@@ -44,75 +44,147 @@ struct TodayTasksView: View {
     @State private var alert: AppAlert?
     // MARK: - Body
     var body: some View {
-        NavigationStack {
-            ZStack(alignment: .bottom) {
-               
-                if !incomplatedActivities.isEmpty || !currentActivities.isEmpty {
-                    List {
-                        completedActivitiesSection
-                        filteredIncompleteActivitiesSection
+        if showEditButton {
+            NavigationStack {
+                ZStack(alignment: .bottom) {
+                   
+                    if !incomplatedActivities.isEmpty || !currentActivities.isEmpty {
+                        List {
+                            completedActivitiesSection
+                            filteredIncompleteActivitiesSection
+                        }
+                        .listStyle(.grouped)
+                    } else {
+                        ContentUnavailableView(AppConstants.AppMessage.noActivity,
+                                               systemImage: AppConstants.IconNames.taskComplatedTask,
+                                               description: Text("You don't have any activities yet. Click the add button!")
+                        )
                     }
-                    .listStyle(.grouped)
-                } else {
-                    ContentUnavailableView(AppConstants.AppMessage.noActivity,
-                                           systemImage: AppConstants.IconNames.taskComplatedTask,
-                                           description: Text("You don't have any activities yet. Click the add button!")
-                    )
+                    // Integrate the RedoButtonView
+                    RedoButtonView(viewState: $viewState, timer: $timer) {
+                        // Define what happens when the redo button is tapped
+                        triggerVibration(for: .impactOccurred)
+                        redoLastAction()
+                    }
                 }
-                // Integrate the RedoButtonView
-                RedoButtonView(viewState: $viewState, timer: $timer) {
-                    // Define what happens when the redo button is tapped
-                    triggerVibration(for: .impactOccurred)
-                    redoLastAction()
-                }
-            }
-            .reusableAlert($alert)
-            .sheet(isPresented: $addActivity, onDismiss: {
-                if addVModal.isEditing {
+                .reusableAlert($alert)
+                .sheet(isPresented: $addActivity, onDismiss: {
+                    if addVModal.isEditing {
+                        resetInputItem()
+                    }
+                }, content: {
+                    NavigationStack(path: $path) {
+                        ScrollView(.vertical, showsIndicators: false) {
+                            VStack {
+                                CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
+                                    .navigationDestination(for: TaskFlowRoute.self) { route in
+                                        switch route {
+                                        case .selectCategory:
+                                            SelectCategoryView(addVModal: addVModal,path: $path, color: settingVModel.selectedAccentColor)
+                                        case .createNewCategory:
+                                            SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                                        }
+                                    }
+                                SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
+                                    .reusableAlert($alert)
+                            }
+                        }
+                        .padding(.horizontal)
+                       
+                    }
+                    
+                    .presentationDetents([.medium, .large])
+                })
+                .onDisappear {
                     resetInputItem()
                 }
-            }, content: {
-                NavigationStack(path: $path) {
-                    ScrollView(.vertical, showsIndicators: false) {
-                        VStack {
-                            CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
-                                .navigationDestination(for: TaskFlowRoute.self) { route in
-                                    switch route {
-                                    case .selectCategory:
-                                        SelectCategoryView(addVModal: addVModal,path: $path, color: settingVModel.selectedAccentColor)
-                                    case .createNewCategory:
-                                        SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
-                                    }
-                                }
-                            SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
-                                .reusableAlert($alert)
+                .navigationTitle("Today Tasks")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor)
+                            .onAppear { addActivity = true }
+                    }
+                    if showEditButton {
+                        ToolbarItem(placement: .topBarLeading) {
+                            SubNavigationCloseButtonView(presentationMode: presentationMode, color: settingVModel.selectedAccentColor)
+                            
                         }
                     }
-                    .padding(.horizontal)
-                   
+                    
                 }
-                
-                .presentationDetents([.medium, .large])
-            })
-            .onDisappear {
-                resetInputItem()
             }
-            .navigationTitle("Today Tasks")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor)
-                        .onAppear { addActivity = true }
-                }
-                if showEditButton {
-                    ToolbarItem(placement: .topBarLeading) {
-                        SubNavigationCloseButtonView(presentationMode: presentationMode, color: settingVModel.selectedAccentColor)
-                        
+        } else {
+                ZStack(alignment: .bottom) {
+                   
+                    if !incomplatedActivities.isEmpty || !currentActivities.isEmpty {
+                        List {
+                            completedActivitiesSection
+                            filteredIncompleteActivitiesSection
+                        }
+                        .listStyle(.grouped)
+                    } else {
+                        ContentUnavailableView(AppConstants.AppMessage.noActivity,
+                                               systemImage: AppConstants.IconNames.taskComplatedTask,
+                                               description: Text("You don't have any activities yet. Click the add button!")
+                        )
+                    }
+                    // Integrate the RedoButtonView
+                    RedoButtonView(viewState: $viewState, timer: $timer) {
+                        // Define what happens when the redo button is tapped
+                        triggerVibration(for: .impactOccurred)
+                        redoLastAction()
                     }
                 }
-                
-            }
+                .reusableAlert($alert)
+                .sheet(isPresented: $addActivity, onDismiss: {
+                    if addVModal.isEditing {
+                        resetInputItem()
+                    }
+                }, content: {
+                    NavigationStack(path: $path) {
+                        ScrollView(.vertical, showsIndicators: false) {
+                            VStack {
+                                CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
+                                    .navigationDestination(for: TaskFlowRoute.self) { route in
+                                        switch route {
+                                        case .selectCategory:
+                                            SelectCategoryView(addVModal: addVModal,path: $path, color: settingVModel.selectedAccentColor)
+                                        case .createNewCategory:
+                                            SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                                        }
+                                    }
+                                SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
+                                    .reusableAlert($alert)
+                            }
+                        }
+                        .padding(.horizontal)
+                       
+                    }
+                    
+                    .presentationDetents([.medium, .large])
+                })
+                .onDisappear {
+                    resetInputItem()
+                }
+                .navigationTitle("Today Tasks")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor)
+                            .onAppear { addActivity = true }
+                    }
+                    if showEditButton {
+                        ToolbarItem(placement: .topBarLeading) {
+                            SubNavigationCloseButtonView(presentationMode: presentationMode, color: settingVModel.selectedAccentColor)
+                            
+                        }
+                    }
+                    
+                }
+            
         }
+
     }
     // MARK: - Redo Action
     /// Restores the most recently deleted activity and its linked model (routine or reminder), if available.

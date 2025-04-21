@@ -33,7 +33,6 @@ struct RoutinedActivityView: View {
 
     // MARK: - Body
     var body: some View {
-        NavigationStack {
             ZStack(alignment: .bottom) {
                 if !routines.isEmpty {
                     List {
@@ -92,7 +91,7 @@ struct RoutinedActivityView: View {
 
                 }
             }
-        }
+        
     }
     // MARK: - Redo Action
     

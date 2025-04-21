@@ -33,7 +33,6 @@ struct ReminderView: View {
     @State private var timer:Timer?
     // MARK: - Body
     var body: some View {
-        NavigationStack {
             ZStack(alignment: .bottom) {
                 if reminders.isEmpty == false {
                     List {
@@ -96,7 +95,7 @@ struct ReminderView: View {
                     
                 }
             }
-        }
+        
     }
     // MARK: - Redo Action
     
