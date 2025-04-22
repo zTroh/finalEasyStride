@@ -13,6 +13,8 @@ struct CreateNewTaskFieldView: View {
     // MARK: - Dependencies
     @Bindable var addVModal: AddActivityModelView
     @Binding var path: [TaskFlowRoute]
+    
+    var visibleTypes: [TaskType] = TaskType.allCases
     var settingVModel: SettingViewModel
     var showRequiredText: Bool
     var showRoutineRequiredText: Bool
@@ -83,7 +85,7 @@ struct CreateNewTaskFieldView: View {
             // MARK: - Task Type Picker
             HStack(spacing: AppConstants.Spacing.medium) {
                 MidStringView(title: "Task Type", color: addVModal.color)
-                TaskTypePickerView(selectedTaskType: $addVModal.taskType)
+                TaskTypePickerView(selectedTaskType: $addVModal.taskType, visibleTypes: visibleTypes)
             }
 
             Divider()

@@ -7,22 +7,25 @@
 
 import SwiftUI
 
-// Segmented Picker View
+/// Segmented picker view for selecting a task type, with optional filtering and automatic fallback.
 struct TaskTypePickerView: View {
-    // Binding to the currently selected task type
     @Binding var selectedTaskType: TaskType
+    var visibleTypes: [TaskType]
 
     var body: some View {
         Picker("Task Type", selection: $selectedTaskType) {
-            ForEach(TaskType.allCases, id: \.self) { taskType in
-                Text(taskType.rawValue.capitalized) // Display each case capitalized
+            ForEach(visibleTypes, id: \.self) { taskType in
+                Text(taskType.rawValue.capitalized)
                     .tag(taskType)
             }
         }
-        .pickerStyle(SegmentedPickerStyle()) // Use segmented picker style
+        .pickerStyle(SegmentedPickerStyle())
+        .onAppear {
+            // Auto-select the first visible type if the current selection is not allowed
+            if !visibleTypes.contains(selectedTaskType), let first = visibleTypes.first {
+                selectedTaskType = first
+            }
+        }
     }
 }
 
-#Preview {
-    TaskTypePickerView(selectedTaskType: .constant(.today))
-}
