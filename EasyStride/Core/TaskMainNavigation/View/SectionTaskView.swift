@@ -4,6 +4,11 @@
 //
 //  Created by Dennis Lurlay on 12/3/24.
 //
+import SwiftUI
+import SwiftData
+
+// MARK: - Enum for Routing
+/// Enum to define all possible destinations within the SectionTaskView navigation stack.
 fileprivate enum SectionTaskRoute: Hashable {
     case today
     case reminder
@@ -12,34 +17,36 @@ fileprivate enum SectionTaskRoute: Hashable {
     case category(CategoryModel)
 }
 
-import SwiftUI
-import SwiftData
-
-// MARK: - SectionTaskView
+// MARK: - Main Section Task View
 struct SectionTaskView: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(SettingViewModel.self) private var settingsViewModel
-    @Query var categories: [CategoryModel]
+    @Query private var categories: [CategoryModel]
 
-    @State private var path: [SectionTaskRoute] = []
+    @State private var path: [SectionTaskRoute] = [] // Used to programmatically control navigation path
 
-    let gridItem: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: 20), count: 2)
+    private let gridItems: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 2)
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-                    quickAccess
-                    Divider()
-                    // MARK: - Category List
+                    
+                    // Quick access buttons for major task types
+                    quickAccessSection
+
+                    // Section Header
+                    HeaderTitleView(title: "Categories", bold: true)
+
+                    // Dynamic list of categories
                     ForEach(categories) { category in
                         CategoryCellsView(category: category, path: $path)
                     }
-
                 }
                 .padding()
             }
             .navigationTitle("Tasks")
+            .navigationBarTitleDisplayMode(.inline)
             .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
             .navigationDestination(for: SectionTaskRoute.self) { route in
                 switch route {
@@ -57,12 +64,10 @@ struct SectionTaskView: View {
             }
         }
     }
-}
 
-extension SectionTaskView {
-    var quickAccess: some View {
-        // MARK: - Quick Access Grid
-        LazyVGrid(columns: gridItem, spacing: 20) {
+    // MARK: - Quick Access Grid Section
+    private var quickAccessSection: some View {
+        LazyVGrid(columns: gridItems, spacing: AppConstants.Spacing.medium) {
             TaskShortcutButton(icon: AppConstants.IconNames.star, title: "Today", color: .yellow) {
                 path.append(.today)
             }
@@ -79,30 +84,40 @@ extension SectionTaskView {
     }
 }
 
+// MARK: - Category Cell View
 fileprivate struct CategoryCellsView: View {
     let category: CategoryModel
     @Binding var path: [SectionTaskRoute]
-    
+
     var body: some View {
         Button {
+            triggerVibration(for: .impactOccurred)
             path.append(.category(category))
         } label: {
             HStack(spacing: AppConstants.Spacing.medium) {
-                SettingSectionIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .white))
-                CategoryTitleView(title: category.name, color: getTextColor(for: Color(hex: category.colorHex) ?? .white))
+                SettingSectionIconView(
+                    iconName: category.icon,
+                    color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
+                )
+                CategoryTitleView(
+                    title: category.name,
+                    color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
+                )
                 Spacer()
                 Image(systemName: AppConstants.IconNames.chevronRight)
                     .foregroundStyle(getTextColor(for: Color(hex: category.colorHex) ?? .white))
             }
             .padding()
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(hex: category.colorHex) ?? .gray)
             .cornerRadius(AppConstants.Sizes.cornerRadius)
+            .contentShape(Rectangle()) // Improves tap target
         }
-        }
-
+        .buttonStyle(.plain) // Prevents default button tap animation
+    }
 }
 
+// MARK: - Shortcut Grid Buttons
 fileprivate struct TaskShortcutButton: View {
     let icon: String
     let title: String
@@ -110,11 +125,12 @@ fileprivate struct TaskShortcutButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: {
+        Button {
             triggerVibration(for: .impactOccurred)
             action()
-        }) {
+        } label: {
             TaskButtonView(icon: icon, iconColor: color, title: title)
         }
+        .buttonStyle(.plain)
     }
 }

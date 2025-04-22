@@ -22,7 +22,7 @@ struct CategoryRoutineView: View {
                 HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
                     StatusIndicatorView(color: AppConstants.Colors.routine)
                     // Reminder title + notes + time
-                    CategoryRoutineDetailsView(title: routine.activityText, note: routine.notes, selectedDays: routine.selectedDays, endingTime: routine.endDate)
+                    CategoryRoutineDetailsView(title: routine.activityText, note: routine.notes, selectedDays: routine.selectedDays,endingTime: routine.endDate, color: getTextColor(for: resolvedColor))
                 }
                 // Category pills
                 if let category = routine.category, !category.isEmpty {
@@ -30,18 +30,18 @@ struct CategoryRoutineView: View {
                 }
                 
             }.activityBackgroundWithOverlay(
-                resolvedColor: clearBackground(),
+                resolvedColor: resolvedColor,
                 strokeColor: resolvedColor,
-                opacity: backgroundOpacity()
+                opacity:  9
             ).cornerRadius(AppConstants.Sizes.cornerRadius)
             // Expanded Content
             if let notes = routine.notes, !notes.isEmpty, isExpanded {
-                SubTextView(title: notes, color: noteColor())
+                SubTextView(title: notes, color: .black)
                     .padding()
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .background(fullBackgroundOpacity())
+        .background(Color(AppConstants.Colors.notePadColor))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
             withAnimation { isExpanded.toggle() }
@@ -50,24 +50,6 @@ struct CategoryRoutineView: View {
     }
 }
 extension CategoryRoutineView {
-    // MARK: - Helper: Set opacity based on selected navigation page
-    private func fullBackgroundOpacity() -> Color {
-        return  settingVModel.backgroundColor() == .dark ? resolvedColor.opacity(AppConstants.OpacityTests.background) : Color(AppConstants.Colors.notePadColor)
-    }
-    private func backgroundOpacity() -> Double {
-        return  settingVModel.backgroundColor() == .dark ?  AppConstants.OpacityTests.background  : 9
-    }
-    private func noteColor() -> Color {
-        settingVModel.backgroundColor() == .dark ? .white : .black
-    }
-    // MARK: - Helper: Set opacity based on selected navigation page
-    private func clearBackground() -> Color {
-        settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
-    }
-    private func noteMainItemColor() -> Color {
-        settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
-        
-    }
     private var resolvedColor: Color {
         Color(hex: routine.colorHex) ?? .gray
     }

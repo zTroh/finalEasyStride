@@ -15,7 +15,7 @@ struct CategoryComplatedCellView: View {
     var body: some View {
         VStack(alignment: .leading) {
             VStack(alignment: .leading) {
-                MainTextView(title: activity.activityText, color: textColor())
+                MainTextView(title: activity.activityText,color: getTextColor(for: resolvedColor))
                     .lineLimit(nil)
                 // Category list if available
                 if let category = activity.category, !category.isEmpty {
@@ -23,9 +23,9 @@ struct CategoryComplatedCellView: View {
                 }
             }
             .activityBackgroundWithOverlay(
-                resolvedColor: clearOverlayBackground(),
+                resolvedColor: resolvedColor,
                 strokeColor: resolvedColor,
-                opacity: backgroundOpacity())
+                opacity: 9)
             // Expanded notes
             if let notes = activity.notes, !notes.isEmpty, isExpanded {
                 SubTextView(title: notes, color: textColor())
@@ -33,7 +33,7 @@ struct CategoryComplatedCellView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .background(containerBackgroundColor())
+        .background(Color(AppConstants.Colors.notePadColor))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
             withAnimation { isExpanded.toggle() }
@@ -44,25 +44,6 @@ extension CategoryComplatedCellView {
     /// Returns the resolved main activity color.
     private var resolvedColor: Color {
         Color(hex: activity.colorHex) ?? .gray
-    }
-
-    /// Chooses the correct background container color.
-    private func containerBackgroundColor() -> Color {
-        settingVModel.backgroundColor() == .dark
-            ? resolvedColor.opacity(AppConstants.OpacityTests.background)
-            : Color(AppConstants.Colors.notePadColor)
-    }
-
-    /// Calculates background overlay opacity.
-    private func backgroundOpacity() -> Double {
-        settingVModel.backgroundColor() == .dark
-            ? AppConstants.OpacityTests.background
-            : 9
-    }
-
-    /// Background overlay fallback color.
-    private func clearOverlayBackground() -> Color {
-        settingVModel.backgroundColor() == .dark ? .clear : resolvedColor
     }
     /// Color for subtext and labels.
     private func textColor() -> Color {

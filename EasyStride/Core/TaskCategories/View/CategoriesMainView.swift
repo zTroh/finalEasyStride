@@ -43,7 +43,8 @@ struct CategoriesMainView: View {
                 emptyState
             }
             .listStyle(.grouped)
-
+            .background(resolvedColor)
+            .scrollContentBackground(.hidden)
             RedoButtonView(viewState: $viewState, timer: $redoTimer) {
                 triggerVibration(for: .impactOccurred)
                 undoDelete()
@@ -58,7 +59,7 @@ extension CategoriesMainView {
     private var spontaneous: some View {
         Group {
             if !validRegularTasks.isEmpty {
-                HeaderTitleView(title: "Spontaneous", bold: true)
+                HeaderTitleView(title: "Spontaneous",color: getTextColor(for: resolvedColor), bold: true)
 
                 ForEach(validRegularTasks, id: \.self) { task in
                     CategoryComplatedCellView(settingVModel: settingVModel, activity: task)
@@ -80,7 +81,7 @@ extension CategoriesMainView {
     private var reminders: some View {
         Group {
             if !validReminders.isEmpty {
-                HeaderTitleView(title: "Reminders", bold: true)
+                HeaderTitleView(title: "Reminders",color: getTextColor(for: resolvedColor), bold: true)
 
                 ForEach(validReminders, id: \.self) { reminder in
                     CategoryReminderView(
@@ -107,7 +108,7 @@ extension CategoriesMainView {
     private var routine: some View {
         Group {
             if !validRoutines.isEmpty {
-                HeaderTitleView(title: "Routines", bold: true)
+                HeaderTitleView(title: "Routines",color: getTextColor(for: resolvedColor), bold: true)
 
                 ForEach(validRoutines, id: \.self) { routine in
                     CategoryRoutineView(
@@ -148,6 +149,9 @@ extension CategoriesMainView {
 }
 
 extension CategoriesMainView {
+    private var resolvedColor: Color {
+        Color(hex: category.colorHex) ?? .gray
+    }
     private func deleteReminder(_ reminder: ReminderDataModel) {
         guard let task = category.activityTask?.first(where: { $0.id == reminder.id }) else { return }
         reminder.isDeleted = true
