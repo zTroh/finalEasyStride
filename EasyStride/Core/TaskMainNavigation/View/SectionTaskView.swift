@@ -21,7 +21,7 @@ fileprivate enum SectionTaskRoute: Hashable {
 struct SectionTaskView: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(SettingViewModel.self) private var settingsViewModel
-    @Query private var categories: [CategoryModel]
+    @Query var categories: [CategoryModel]
 
     @State private var path: [SectionTaskRoute] = [] // Used to programmatically control navigation path
 
@@ -46,12 +46,11 @@ struct SectionTaskView: View {
                 .padding()
             }
             .navigationTitle("Tasks")
-            .navigationBarTitleDisplayMode(.inline)
             .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
             .navigationDestination(for: SectionTaskRoute.self) { route in
                 switch route {
                 case .today:
-                    TodayTasksView(showEditButton: false)
+                    TodayTasksView(showExitButton: false)
                 case .reminder:
                     ReminderView()
                 case .routine:
