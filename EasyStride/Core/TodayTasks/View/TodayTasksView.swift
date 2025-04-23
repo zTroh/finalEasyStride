@@ -237,6 +237,7 @@ struct TodayTasksView: View {
         addVModal.redoActivity = nil
         addVModal.redoActivityIndex = nil
     }
+    
     // MARK: - Sections
     private var completedActivitiesSection: some View {
         Group {

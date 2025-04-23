@@ -34,7 +34,6 @@ extension EasyStride {
 }
 
 extension ActivityTaskModel {
-    /// Predicate to filter `EasyStride` items for the current day.
     static func currentPredicate() -> Predicate<ActivityTaskModel> {
         // Get the start and end of the current day.
         let startOfDay = Calendar.current.startOfDay(for: Date.now)
@@ -70,6 +69,7 @@ extension ActivityTaskModel {
             reminder.reminder != nil && reminder.regular == false
         }
     }
+    
     static func returnAllRoutines() -> Predicate<ActivityTaskModel> {
         return #Predicate<ActivityTaskModel> { reminder in
             reminder.routine != nil && reminder.regular == false
@@ -123,11 +123,27 @@ extension ActivityTaskModel {
             } == true
         }
     }
+    static func returnCurrenDayReminder() -> Predicate<ActivityTaskModel> {
+        // Get the start and end of the current day.
+        let startOfDay = Calendar.current.startOfDay(for: Date.now)
+        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+        
+        return #Predicate<ActivityTaskModel> { item in
+            // Include items with a date between the start and end of the current day.
+            item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeleted == false && item.regular == false && item.reminder != nil
+        }
+    }
     
 }
 
 // MARK: - ReminderDataModel Predicates
 extension ReminderDataModel {
+    /// Predicate to filter `ReminderDataModel` items for past days.
+    static func returnAllReminders() -> Predicate<ReminderDataModel> {
+        return #Predicate<ReminderDataModel> { reminder in
+            reminder.isDeleted == false
+        }
+    }
     
     /// Predicate to filter `ReminderDataModel` items for past days.
     static func pastPredicate() -> Predicate<ReminderDataModel> {
