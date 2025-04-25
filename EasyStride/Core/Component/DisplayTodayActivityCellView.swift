@@ -89,8 +89,6 @@ struct DisplayTodayActivityCellView: View {
             createNewCurrentDay(with: activity.isComplete)
             return
         }
-        
-        mainVModel.dayStatus?.status = (activity.isComplete == .pending) ? Status.none : Status.neutral
     }
     
     /// Creates and inserts a new `EasyStride` object for the current day.
@@ -100,7 +98,7 @@ struct DisplayTodayActivityCellView: View {
         let newDay = EasyStride(
             date: currentDate,
             dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: .neutral,
+            status: Status.none,
             dateMarked: currentDate
         )
         

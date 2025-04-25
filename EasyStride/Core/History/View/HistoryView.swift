@@ -583,12 +583,13 @@ fileprivate struct MonthViewActivitySheet: View {
         let weekdayString = "\(calendar.component(.weekday, from: selectedDate))"
         
         DispatchQueue.main.async {
-            self.reminders = displayedActivities.filter { activity in
-                !activity.isDeleted && activity.taskType == .reminder &&
-                calendar.isDate(activity.startDate, inSameDayAs: selectedDate)
+            self.reminders = allActivities.filter { activity in
+                calendar.isDate(activity.startDate, inSameDayAs: selectedDate) &&
+                !activity.isDeleted &&
+                activity.taskType == .reminder
             }
             let selectedDay = calendar.startOfDay(for: selectedDate)
-            self.routines = displayedActivities.filter { activity in
+            self.routines = allActivities.filter { activity in
                 guard
                     !activity.isDeleted,
                     activity.taskType == .routine
@@ -622,7 +623,7 @@ fileprivate struct MonthViewActivitySheet: View {
                 !routineTexts.contains(defaultItem.activityText)
             }
             
-            self.activitiesWithNoTask = displayedActivities.filter { activity in
+            self.activitiesWithNoTask = allActivities.filter { activity in
                 !activity.isDeleted && activity.regular == true &&
                 calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
             }
@@ -842,6 +843,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
                 activity.regular == true &&
                 calendar.isDate(activity.startDate, inSameDayAs: selectedDate)
             }
+                .sorted { ($0.complationTime ?? .distantPast) < ($1.complationTime ?? .distantPast) }
             
             await MainActor.run {
                 // ✅ Step 1: Assign fresh values to these
