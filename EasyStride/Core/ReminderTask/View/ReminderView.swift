@@ -69,14 +69,6 @@ struct ReminderView: View {
                             showRoutineRequiredText: showRoutineRequiredText,
                             modelContext: modelContext
                         )
-                        .navigationDestination(for: TaskFlowRoute.self) { route in
-                            switch route {
-                            case .selectCategory:
-                                SelectCategoryView(addVModal: addVModal,path: $path, color: settingVModel.selectedAccentColor)
-                            case .createNewCategory:
-                                SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
-                            }
-                        }
                         Divider()
                         SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
                             .reusableAlert($alert)

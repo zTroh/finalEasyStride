@@ -64,15 +64,14 @@ extension ActivityTaskModel {
         }
     }
     
-    static func returnAllReminders() -> Predicate<ActivityTaskModel> {
-        return #Predicate<ActivityTaskModel> { reminder in
-            reminder.reminder != nil && reminder.regular == false
-        }
-    }
-    
     static func returnAllRoutines() -> Predicate<ActivityTaskModel> {
-        return #Predicate<ActivityTaskModel> { reminder in
-            reminder.routine != nil && reminder.regular == false
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        
+        return #Predicate<ActivityTaskModel> { task in
+            task.startDate >= today &&
+            !task.isDeleted && task.regular == false &&
+            task.routine != nil
         }
     }
     
@@ -123,16 +122,18 @@ extension ActivityTaskModel {
             } == true
         }
     }
+
     static func returnCurrenDayReminder() -> Predicate<ActivityTaskModel> {
-        // Get the start and end of the current day.
-        let startOfDay = Calendar.current.startOfDay(for: Date.now)
-        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
         
-        return #Predicate<ActivityTaskModel> { item in
-            // Include items with a date between the start and end of the current day.
-            item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeleted == false && item.regular == false && item.reminder != nil
+        return #Predicate<ActivityTaskModel> { task in
+            task.startDate >= today &&
+            !task.isDeleted && task.regular == false &&
+            task.reminder != nil
         }
     }
+
     
 }
 
@@ -144,7 +145,6 @@ extension ReminderDataModel {
             reminder.isDeleted == false
         }
     }
-    
     /// Predicate to filter `ReminderDataModel` items for past days.
     static func pastPredicate() -> Predicate<ReminderDataModel> {
         let startOfDay = Calendar.current.startOfDay(for: Date())
@@ -182,6 +182,12 @@ extension RoutineDataModel {
             routine.selectedDays.contains(currentWeekdayString) &&
             routine.isDeleted == false &&
             (routine.endDate ?? fallbackEndDate) >= today
+        }
+    }
+    /// Predicate to filter `RoutineDataModel` items for past days.
+    static func returnAllRoutines() -> Predicate<RoutineDataModel> {
+        return #Predicate<RoutineDataModel> { reminder in
+            reminder.isDeleted == false
         }
     }
     
