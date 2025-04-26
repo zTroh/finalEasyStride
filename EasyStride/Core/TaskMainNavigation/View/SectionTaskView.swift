@@ -7,74 +7,52 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - Enum for Routing
-/// Enum to define all possible destinations within the SectionTaskView navigation stack.
+// MARK: - Enum for Navigation Destinations
+/// Defines all possible navigation routes within the SectionTaskView.
 fileprivate enum SectionTaskRoute: Hashable {
     case today
     case reminder
     case routine
     case deleted
-    case category(CategoryModel)
+    case category(CategoryModel) // Navigate into a specific category
 }
 
-// MARK: - Main Section Task View
+// MARK: - SectionTaskView
+/// The main view displaying quick access shortcuts and a list of categories.
 struct SectionTaskView: View {
+    // MARK: - Environment & Data
     @Environment(\.presentationMode) var presentationMode
     @Environment(SettingViewModel.self) private var settingsViewModel
-    @Query var categories: [CategoryModel]
+    @Environment(\.modelContext) private var modelContext: ModelContext
+    @Query var categories: [CategoryModel] // Fetches all categories
+    
+    // MARK: - State
+    @State private var path: [SectionTaskRoute] = [] // Navigation stack path
+    @State private var redoCategory: CategoryModel? // Temporarily holds a deleted category for undo
+    @State private var redoTimer: Timer? // Timer to auto-dismiss redo option
+    @State private var viewState: TodayTasksViewState = .idle // View state for redo UI
 
-    @State private var path: [SectionTaskRoute] = [] // Used to programmatically control navigation path
+    private let gridItems = Array(repeating: GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 2)
 
-    private let gridItems: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 2)
-
+    // MARK: - Body
     var body: some View {
         NavigationStack(path: $path) {
-            List {
-                // Quick access buttons
-                Section {
+            ZStack(alignment: .bottom) {
+                List {
                     quickAccessSection
-                }                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-
-                // Dynamic list of categories
-                Section(header: HeaderTitleView(title: "Categories", bold: true)) {
-                    if categories.isEmpty {
-                        ContentUnavailableView(
-                            "No Categories Available",
-                            systemImage: "square.stack.3d.up.slash",
-                            description: Text("You haven't added any categories yet. Start by creating your first one!")
-                        )
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
-                    } else {
-                        ForEach(categories) { category in
-                            CategoryCellsView(category: category, path: $path)
-                                .swipeActions {
-                                    Button(role: .destructive) {
-                                        withAnimation {
-                                            triggerVibration(for: .impactOccurred)
-                                            // deleteCategory(category)
-                                        }
-                                    } label: {
-                                        SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
-                                    }
-                                    
-                                    Button {
-                                        withAnimation {
-                                            triggerVibration(for: .impactOccurred)
-                                            // editCategory(category)
-                                        }
-                                    } label: {
-                                        SettingSectionIconView(iconName: AppConstants.IconNames.edit)
-                                    }
-                                }
-                        }
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)                    }
+                    
+                    categoriesSection
+                }
+                .listStyle(.grouped)
+                .scrollContentBackground(.hidden)
+                
+                // Floating Redo Button at bottom
+                RedoButtonView(viewState: $viewState, timer: $redoTimer) {
+                    undoDeleteCategory()
                 }
             }
-            .listStyle(.grouped)
-            .scrollContentBackground(.hidden)
             .navigationTitle("Tasks")
             .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
             .navigationDestination(for: SectionTaskRoute.self) { route in
@@ -92,28 +70,111 @@ struct SectionTaskView: View {
                 }
             }
         }
+        .onDisappear {
+            viewState = .idle
+            redoTimer?.invalidate()
+        }
     }
+}
 
-    // MARK: - Quick Access Grid Section
+// MARK: - Quick Access Section (Today / Reminder / Routine / Deleted)
+extension SectionTaskView {
     private var quickAccessSection: some View {
-        LazyVGrid(columns: gridItems, spacing: AppConstants.Spacing.medium) {
-            TaskShortcutButton(icon: AppConstants.IconNames.star, title: "Today", color: .yellow) {
-                path.append(.today)
+        Section {
+            LazyVGrid(columns: gridItems, spacing: AppConstants.Spacing.medium) {
+                TaskShortcutButton(icon: AppConstants.IconNames.star, title: "Today", color: .yellow) {
+                    path.append(.today)
+                }
+                TaskShortcutButton(icon: AppConstants.IconNames.calendar, title: "Reminder", color: .purple) {
+                    path.append(.reminder)
+                }
+                TaskShortcutButton(icon: AppConstants.IconNames.clipboard, title: "Routine", color: .green) {
+                    path.append(.routine)
+                }
+                TaskShortcutButton(icon: AppConstants.IconNames.trashCan, title: "Deleted", color: .red) {
+                    path.append(.deleted)
+                }
             }
-            TaskShortcutButton(icon: AppConstants.IconNames.calendar, title: "Reminder", color: .purple) {
-                path.append(.reminder)
+        }
+    }
+}
+
+// MARK: - Dynamic Categories Section
+extension SectionTaskView {
+    private var categoriesSection: some View {
+        Section(header: HeaderTitleView(title: "Categories", bold: true)) {
+            if categories.isEmpty {
+                // Display when no categories exist
+                ContentUnavailableView(
+                    "No Categories Available",
+                    systemImage: "square.stack.3d.up.slash",
+                    description: Text("You haven't added any categories yet. Start by creating your first one!")
+                )
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            } else {
+                // List each category with swipe-to-delete
+                ForEach(categories) { category in
+                    CategoryCellsView(category: category, path: $path)
+                        .swipeActions {
+                            Button(role: .destructive) {
+                                withAnimation {
+                                    triggerVibration(for: .impactOccurred)
+                                    deleteCategory(category)
+                                }
+                            } label: {
+                                SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
+                            }
+                        }
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
             }
-            TaskShortcutButton(icon: AppConstants.IconNames.clipboard, title: "Routine", color: .green) {
-                path.append(.routine)
+        }
+    }
+}
+
+// MARK: - Redo Logic for Undoing Category Deletion
+extension SectionTaskView {
+    /// Deletes the selected category and prepares for undo.
+    private func deleteCategory(_ category: CategoryModel) {
+        withAnimation {
+            triggerVibration(for: .impactOccurred)
+            redoCategory = category
+            modelContext.delete(category)
+            saveContext(modelContext: modelContext)
+            showRedoButtonWithTimer()
+        }
+    }
+    
+    /// Restores a previously deleted category if undo is triggered.
+    private func undoDeleteCategory() {
+        withAnimation(.spring()) {
+            if let category = redoCategory {
+                modelContext.insert(category)
+                saveContext(modelContext: modelContext)
+                redoCategory = nil
+                viewState = .idle
+                redoTimer?.invalidate()
             }
-            TaskShortcutButton(icon: AppConstants.IconNames.trashCan, title: "Deleted", color: .red) {
-                path.append(.deleted)
+        }
+    }
+    
+    /// Shows the redo button and dismisses it automatically after 5 seconds.
+    private func showRedoButtonWithTimer() {
+        viewState = .showRedoButton
+        redoTimer?.invalidate()
+        redoTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { _ in
+            withAnimation {
+                viewState = .idle
+                redoCategory = nil
             }
         }
     }
 }
 
 // MARK: - Category Cell View
+/// A button styled as a colorful rounded rectangle representing a category.
 fileprivate struct CategoryCellsView: View {
     let category: CategoryModel
     @Binding var path: [SectionTaskRoute]
@@ -140,13 +201,14 @@ fileprivate struct CategoryCellsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(hex: category.colorHex) ?? .gray)
             .cornerRadius(AppConstants.Sizes.cornerRadius)
-            .contentShape(Rectangle()) // Improves tap target
+            .contentShape(Rectangle()) // Expands the tap area
         }
-        .buttonStyle(.plain) // Prevents default button tap animation
+        .buttonStyle(.plain) // Prevents default blue flash on tap
     }
 }
 
-// MARK: - Shortcut Grid Buttons
+// MARK: - Shortcut Quick Access Button
+/// Reusable button for quick navigation shortcuts (Today, Reminder, etc).
 fileprivate struct TaskShortcutButton: View {
     let icon: String
     let title: String
