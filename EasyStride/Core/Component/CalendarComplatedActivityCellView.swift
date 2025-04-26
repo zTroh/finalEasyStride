@@ -76,7 +76,7 @@ struct CalendarComplatedActivityCellView: View {
     private func noteMainItemColor(for page: CalendarNagivationPage) -> Color {
         switch page {
         case .week: return settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
-        case .month: return  .black   // Softer in month view
+        case .month: return getTextColor(for: resolvedColor)
         }
     }
 

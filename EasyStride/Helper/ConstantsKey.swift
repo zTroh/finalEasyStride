@@ -327,6 +327,7 @@ struct AppConstants {
         static let squarAarrowUp: String = "square.and.arrow.up"
         static let bubbleExclamationmark: String = "bubble.left.and.exclamationmark.bubble.right"
         static let advanceGearshape: String = "gearshape.arrow.triangle.2.circlepath"
+        static let hourglass: String = "hourglass.circle"
         // List of SF Symbols for categories
         static  let sfSymbols = [
             "airplane", "alarm", "apps.iphone", "bag", "australsign.bank.building", "banknote", "barcode", "barcode.viewfinder",

@@ -11,9 +11,9 @@ import SwiftData
 
 struct DeletedTasksView: View {
     var body: some View {
-        ContentUnavailableView(AppConstants.AppMessage.noActivity,
-                               systemImage: AppConstants.IconNames.trashCan,
-                               description: Text("Take your ass back! This screen is comimg soon!")
+        ContentUnavailableView("Exciting Updates!",
+                               systemImage: AppConstants.IconNames.hourglass,
+                               description: Text("This feature is currently under development. Stay tuned!")
         )
     }
    

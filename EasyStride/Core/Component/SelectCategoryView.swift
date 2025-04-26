@@ -163,7 +163,7 @@ struct CategorysIconView: View {
                 ContentUnavailableView(
                     "No category found",
                     systemImage: AppConstants.IconNames.taskIncomplatedTask,
-                    description: Text("Click to add a new category")
+                    description: Text("Tap here to create a new category")
                 )
             }
         }

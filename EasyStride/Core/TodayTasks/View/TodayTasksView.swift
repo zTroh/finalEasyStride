@@ -176,7 +176,11 @@ struct TodayTasksView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor)
-                        .onAppear { addActivity = true }
+                        .onAppear {
+                            if showExitButton {
+                                addActivity = true
+                            }
+                        }
                 }
                 if showExitButton {
                     ToolbarItem(placement: .topBarLeading) {

@@ -44,6 +44,10 @@ struct SectionTaskView: View {
                         .listRowSeparator(.hidden)
                     
                     categoriesSection
+                        .onDisappear {
+                            viewState = .idle
+                            redoTimer?.invalidate()
+                        }
                 }
                 .listStyle(.grouped)
                 .scrollContentBackground(.hidden)
@@ -70,10 +74,7 @@ struct SectionTaskView: View {
                 }
             }
         }
-        .onDisappear {
-            viewState = .idle
-            redoTimer?.invalidate()
-        }
+        
     }
 }
 
@@ -91,7 +92,7 @@ extension SectionTaskView {
                 TaskShortcutButton(icon: AppConstants.IconNames.clipboard, title: "Routine", color: .green) {
                     path.append(.routine)
                 }
-                TaskShortcutButton(icon: AppConstants.IconNames.trashCan, title: "Deleted", color: .red) {
+                TaskShortcutButton(icon: AppConstants.IconNames.hourglass, title: "Stay Tuned", color: .red) {
                     path.append(.deleted)
                 }
             }
