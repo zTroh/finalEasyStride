@@ -14,7 +14,7 @@ struct CalendarDefaultSectionView: View {
     let date: Date?
     var color: Color
     var showTitle: Bool = false
-    let navPage: CalendarNagivationPage
+    let navPage: CalendarNavigationPage
     var body: some View {
         if activities.isEmpty { return AnyView(EmptyView()) } // Avoid unnecessary rendering
         

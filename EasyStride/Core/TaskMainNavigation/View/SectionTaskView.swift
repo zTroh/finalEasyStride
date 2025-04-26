@@ -83,16 +83,16 @@ extension SectionTaskView {
     private var quickAccessSection: some View {
         Section {
             LazyVGrid(columns: gridItems, spacing: AppConstants.Spacing.medium) {
-                TaskShortcutButton(icon: AppConstants.IconNames.star, title: "Today", color: .yellow) {
+                TaskShortcutButton(icon: AppConstants.IconNames.star, title: "Today", color: .yellow, backgroundColor: .yellow) {
                     path.append(.today)
                 }
-                TaskShortcutButton(icon: AppConstants.IconNames.calendar, title: "Reminder", color: .purple) {
+                TaskShortcutButton(icon: AppConstants.IconNames.calendar, title: "Reminder", color: .purple, backgroundColor: AppConstants.Colors.reminder) {
                     path.append(.reminder)
                 }
-                TaskShortcutButton(icon: AppConstants.IconNames.clipboard, title: "Routine", color: .green) {
+                TaskShortcutButton(icon: AppConstants.IconNames.clipboard, title: "Routine", color: .green, backgroundColor: AppConstants.Colors.routine) {
                     path.append(.routine)
                 }
-                TaskShortcutButton(icon: AppConstants.IconNames.hourglass, title: "Stay Tuned", color: .red) {
+                TaskShortcutButton(icon: AppConstants.IconNames.hourglass, title: "Stay Tuned", color: .red, backgroundColor: .gray) {
                     path.append(.deleted)
                 }
             }
@@ -214,6 +214,7 @@ fileprivate struct TaskShortcutButton: View {
     let icon: String
     let title: String
     let color: Color
+    let backgroundColor: Color
     let action: () -> Void
 
     var body: some View {
@@ -221,7 +222,7 @@ fileprivate struct TaskShortcutButton: View {
             triggerVibration(for: .impactOccurred)
             action()
         } label: {
-            TaskButtonView(icon: icon, iconColor: color, title: title)
+            TaskButtonView(icon: icon, iconColor: color, backgroundColor: backgroundColor, title: title)
         }
         .buttonStyle(.plain)
     }

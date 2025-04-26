@@ -11,7 +11,7 @@ struct DefaultRoutineActivityCellView: View {
     @State var settingVModel: SettingViewModel
     let activity: RoutineDataModel
     let selectedDate: Date
-    let navPage: CalendarNagivationPage
+    let navPage: CalendarNavigationPage
     @State private var isExpanded: Bool = false
     var body: some View {
         VStack(alignment: .leading){
@@ -46,34 +46,34 @@ struct DefaultRoutineActivityCellView: View {
         Color(hex: activity.colorHex) ?? .gray
     }
     // MARK: - Helper: Set opacity based on selected navigation page
-       private func backgroundOpacity(for page: CalendarNagivationPage) -> Double {
+       private func backgroundOpacity(for page: CalendarNavigationPage) -> Double {
            switch page {
            case .week: return settingVModel.backgroundColor() == .dark ?  AppConstants.OpacityTests.background  : 9
            case .month: return 9    // Softer in month view
            }
        }
     // MARK: - Helper: Set opacity based on selected navigation page
-       private func FullBackgroundOpacity(for page: CalendarNagivationPage) -> Color {
+       private func FullBackgroundOpacity(for page: CalendarNavigationPage) -> Color {
            switch page {
            case .week: return settingVModel.backgroundColor() == .dark ? resolvedColor.opacity(AppConstants.OpacityTests.background) : Color(AppConstants.Colors.notePadColor)
            case .month: return  Color(AppConstants.Colors.notePadColor)    // Softer in month view
            }
        }
     // MARK: - Helper: Set opacity based on selected navigation page
-       private func clearBackground(for page: CalendarNagivationPage) -> Color {
+       private func clearBackground(for page: CalendarNavigationPage) -> Color {
            switch page {
            case .week: return settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
            case .month: return  resolvedColor    // Softer in month view
            }
        }
 
-       private func noteColor(for page: CalendarNagivationPage) -> Color {
+       private func noteColor(for page: CalendarNavigationPage) -> Color {
            switch page {
            case .week: return settingVModel.backgroundColor() == .dark ? .white : .black
            case .month: return  .black   // Softer in month view
            }
        }
-    private func noteMainItemColor(for page: CalendarNagivationPage) -> Color {
+    private func noteMainItemColor(for page: CalendarNavigationPage) -> Color {
         switch page {
         case .week: return settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
         case .month: return  .black   // Softer in month view

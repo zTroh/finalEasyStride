@@ -69,7 +69,7 @@ import SwiftData
     var currentMonthOffset: Int = 0
     let calendar = Calendar.current
 
-    func headerTitle(navPage: CalendarNagivationPage) -> String {
+    func headerTitle(navPage: CalendarNavigationPage) -> String {
         let dateFormatter = DateFormatter()
         dateFormatter.dateStyle = .medium
 

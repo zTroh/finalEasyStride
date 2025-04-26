@@ -12,7 +12,7 @@ struct CalendarSelectedListView: View {
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     let date: Date?
-    let navPage: CalendarNagivationPage
+    let navPage: CalendarNavigationPage
     private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1)
     var body: some View {
         LazyVGrid(columns: textGridItem) {

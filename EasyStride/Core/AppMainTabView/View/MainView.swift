@@ -33,7 +33,7 @@ struct MainView: View {
                 }
                 .tag(0)
             
-            HistoryView()
+            CalendarMainView()
                 .tabItem {
                     Label("Calendar", systemImage: AppConstants.IconNames.insights)
                 }

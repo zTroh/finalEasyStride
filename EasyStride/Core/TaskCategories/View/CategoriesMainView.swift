@@ -48,7 +48,18 @@ struct CategoriesMainView: View {
                 undoDelete()
             }
         }
-        .navigationTitle(category.name)
+        .toolbar {
+                ToolbarItem(placement: .principal) { // 👈 Replaces the center title
+                    HStack(spacing: AppConstants.Spacing.small) {
+                        Image(systemName: category.icon)
+                            .resizable()
+                            .frame(width: 20, height: 20)
+                        Text(category.name)
+                            .font(.headline)
+                    }
+                }
+            }
+        .navigationBarTitleDisplayMode(.inline)
         .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
     }
 }
