@@ -29,29 +29,52 @@ struct SectionTaskView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-                    
-                    // Quick access buttons for major task types
+            List {
+                // Quick access buttons
+                Section {
                     quickAccessSection
+                }                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
 
-                    // Dynamic list of categories
-                    HeaderTitleView(title: "Categories", bold: true)
+                // Dynamic list of categories
+                Section(header: HeaderTitleView(title: "Categories", bold: true)) {
                     if categories.isEmpty {
                         ContentUnavailableView(
                             "No Categories Available",
                             systemImage: "square.stack.3d.up.slash",
                             description: Text("You haven't added any categories yet. Start by creating your first one!")
                         )
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                     } else {
-                        // Section Header
                         ForEach(categories) { category in
                             CategoryCellsView(category: category, path: $path)
+                                .swipeActions {
+                                    Button(role: .destructive) {
+                                        withAnimation {
+                                            triggerVibration(for: .impactOccurred)
+                                            // deleteCategory(category)
+                                        }
+                                    } label: {
+                                        SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
+                                    }
+                                    
+                                    Button {
+                                        withAnimation {
+                                            triggerVibration(for: .impactOccurred)
+                                            // editCategory(category)
+                                        }
+                                    } label: {
+                                        SettingSectionIconView(iconName: AppConstants.IconNames.edit)
+                                    }
+                                }
                         }
-                    }
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)                    }
                 }
-                .padding()
             }
+            .listStyle(.grouped)
+            .scrollContentBackground(.hidden)
             .navigationTitle("Tasks")
             .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
             .navigationDestination(for: SectionTaskRoute.self) { route in
