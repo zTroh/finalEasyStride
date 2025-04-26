@@ -49,24 +49,29 @@ struct HistoryView: View {
             }
             .navigationDestination(for: CalendarNagivationPage.self) { page in
                 if page == .month {
-                    VStack(spacing: AppConstants.Spacing.medium) {
-                        CalendarNavePageView(currentPage: .month, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black, lineStyle: settingVModel.selectedAccentColor){ selected in
-                            if selected == .week {
-                                withAnimation {
-                                    path.removeAll()
+                    ZStack {
+                        if settingVModel.backgroundColor() == .dark {
+                            BackgroundColor()
+                        }
+                        VStack(spacing: AppConstants.Spacing.medium) {
+                            CalendarNavePageView(currentPage: .month, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black, lineStyle: settingVModel.selectedAccentColor){ selected in
+                                if selected == .week {
+                                    withAnimation {
+                                        path.removeAll()
+                                    }
                                 }
                             }
+                            VStack(spacing: AppConstants.Spacing.small) {
+                                headerView()
+                                dayHeaderView()
+                                InfiniteMonthlyView(
+                                    weekStart: $historyVModel.weekStart,
+                                    currentMonthOffset: $historyVModel.currentMonthOffset
+                                )
+                            }
                         }
-                        VStack(spacing: AppConstants.Spacing.small) {
-                            headerView()
-                            dayHeaderView()
-                            InfiniteMonthlyView(
-                                weekStart: $historyVModel.weekStart,
-                                currentMonthOffset: $historyVModel.currentMonthOffset
-                            )
-                        }
+                        .navigationBarBackButtonHidden(true)
                     }
-                    .navigationBarBackButtonHidden(true)
                 }
             }
         } .navigationTransition(.fade(.in))
@@ -583,52 +588,54 @@ fileprivate struct MonthViewActivitySheet: View {
         let weekdayString = "\(calendar.component(.weekday, from: selectedDate))"
         
         DispatchQueue.main.async {
-            self.reminders = allActivities.filter { activity in
-                calendar.isDate(activity.startDate, inSameDayAs: selectedDate) &&
-                !activity.isDeleted &&
-                activity.taskType == .reminder
-            }
-            let selectedDay = calendar.startOfDay(for: selectedDate)
-            self.routines = allActivities.filter { activity in
-                guard
-                    !activity.isDeleted,
-                    activity.taskType == .routine
-                else { return false }
-                
-                // ✅ Only match routines that *start* on the selected day (ignores weekday match)
-                let routineStartDay = calendar.startOfDay(for: activity.startDate)
-                return selectedDay == routineStartDay
-            }
-            let newDefaultRoutines = allDefaultRoutines.filter { activity in
-                // ✅ Check if selected weekday (as string) is part of routine days
-                let weekdayMatches = activity.selectedDays.contains(weekdayString)
-                
-                // ✅ Normalize selected date and routine's start/end dates (remove time)
-                let calendar = Calendar.current
+            withAnimation {
+                self.reminders = allActivities.filter { activity in
+                    calendar.isDate(activity.startDate, inSameDayAs: selectedDate) &&
+                    !activity.isDeleted &&
+                    activity.taskType == .reminder
+                }
                 let selectedDay = calendar.startOfDay(for: selectedDate)
-                let start = calendar.startOfDay(for: activity.startDate)
-                let end = calendar.startOfDay(for: activity.endDate ?? Date.distantFuture) // Use distantFuture if no end date
-                // Get the start and end of the current day.
+                self.routines = allActivities.filter { activity in
+                    guard
+                        !activity.isDeleted,
+                        activity.taskType == .routine
+                    else { return false }
+                    
+                    // ✅ Only match routines that *start* on the selected day (ignores weekday match)
+                    let routineStartDay = calendar.startOfDay(for: activity.startDate)
+                    return selectedDay == routineStartDay
+                }
+                let newDefaultRoutines = allDefaultRoutines.filter { activity in
+                    // ✅ Check if selected weekday (as string) is part of routine days
+                    let weekdayMatches = activity.selectedDays.contains(weekdayString)
+                    
+                    // ✅ Normalize selected date and routine's start/end dates (remove time)
+                    let calendar = Calendar.current
+                    let selectedDay = calendar.startOfDay(for: selectedDate)
+                    let start = calendar.startOfDay(for: activity.startDate)
+                    let end = calendar.startOfDay(for: activity.endDate ?? Date.distantFuture) // Use distantFuture if no end date
+                    // Get the start and end of the current day.
+                    
+                    // ✅ Check if selected date is within the valid range (inclusive)
+                    let isInRange = selectedDay >= start && selectedDay <= end
+                    
+                    return weekdayMatches && isInRange
+                    
+                }
+                // ✅ Step 2: Build a set of activityText values from routines
+                let routineTexts = Set(routines.map { $0.activityText })
+                // ✅ Step 3: Keep only default routines whose activityText is NOT already in routines
+                defaultRoutines = newDefaultRoutines.filter { defaultItem in
+                    !routineTexts.contains(defaultItem.activityText)
+                }
                 
-                // ✅ Check if selected date is within the valid range (inclusive)
-                let isInRange = selectedDay >= start && selectedDay <= end
-                
-                return weekdayMatches && isInRange
-                
+                self.activitiesWithNoTask = allActivities.filter { activity in
+                    !activity.isDeleted && activity.regular == true &&
+                    calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
+                }
+                .sorted { ($0.complationTime ?? .distantPast) < ($1.complationTime ?? .distantPast) }
             }
-            // ✅ Step 2: Build a set of activityText values from routines
-            let routineTexts = Set(routines.map { $0.activityText })
-            // ✅ Step 3: Keep only default routines whose activityText is NOT already in routines
-            defaultRoutines = newDefaultRoutines.filter { defaultItem in
-                !routineTexts.contains(defaultItem.activityText)
             }
-            
-            self.activitiesWithNoTask = allActivities.filter { activity in
-                !activity.isDeleted && activity.regular == true &&
-                calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
-            }
-            .sorted { ($0.complationTime ?? .distantPast) < ($1.complationTime ?? .distantPast) }
-        }
     }
     
     /// Groups completed activities by day using their `complationTime`.

@@ -35,12 +35,19 @@ struct SectionTaskView: View {
                     // Quick access buttons for major task types
                     quickAccessSection
 
-                    // Section Header
-                    HeaderTitleView(title: "Categories", bold: true)
-
                     // Dynamic list of categories
-                    ForEach(categories) { category in
-                        CategoryCellsView(category: category, path: $path)
+                    HeaderTitleView(title: "Categories", bold: true)
+                    if categories.isEmpty {
+                        ContentUnavailableView(
+                            "No Categories Available",
+                            systemImage: "square.stack.3d.up.slash",
+                            description: Text("You haven't added any categories yet. Start by creating your first one!")
+                        )
+                    } else {
+                        // Section Header
+                        ForEach(categories) { category in
+                            CategoryCellsView(category: category, path: $path)
+                        }
                     }
                 }
                 .padding()

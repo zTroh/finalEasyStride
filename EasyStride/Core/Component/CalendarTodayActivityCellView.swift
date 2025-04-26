@@ -25,8 +25,8 @@ struct CalendarTodayActivityCellView: View {
                 CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime,color: noteMainItemColor(for: navPage))
                     CheckBoxIconView(iconName: activity.isComplete)
                         .onTapGesture {
-                            if isSameDate(firstDate: activity.startDate) {
-                                toggleCompletion()
+                                if isSameDate(firstDate: activity.startDate) {
+                                    toggleCompletion()
                             }
                         }
                 
