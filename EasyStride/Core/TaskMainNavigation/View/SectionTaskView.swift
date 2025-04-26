@@ -7,75 +7,222 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - SectionTaskView
-/// The main view displaying a sectioned task interface with navigation links to various task-related views.
-struct SectionTaskView: View {
-    @Environment(\.presentationMode) var presentationMode // Access the environment variable for dismissing the view.
-    @Environment(SettingViewModel.self) private var settingsViewModel
-    let gridItem:[GridItem] = Array(repeating: GridItem(.flexible(), spacing: 20), count: 2)
-    @Query var categories: [CategoryModel]
-    var body: some View {
-        NavigationStack { // Provides navigation capabilities for managing navigation links.
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 20) {
-                    // Title of the Task Section
-                    // Grid of Navigation Links
-                    LazyVGrid(
-                        columns: gridItem, // Two columns with flexible spacing.
-                        spacing: 20 // Vertical spacing between rows.
-                    ) {
-                        // Navigation Link to Today's Tasks
-                        NavigationLink(destination: TodayTasksView(showEditButton: false)) {
-                            TaskButtonView(icon: AppConstants.IconNames.star, iconColor: .yellow, title: "Today")
-                        }
-                        // Navigation Link to Reminders
-                        NavigationLink(destination: ReminderView()) {
-                            TaskButtonView(icon: AppConstants.IconNames.calendar, iconColor: .purple, title: "Reminder")
-                        }
-                        // Navigation Link to Routine Activities
-                        NavigationLink(destination: RoutinedActivityView()) {
-                            TaskButtonView(icon: AppConstants.IconNames.clipboard, iconColor: .green, title: "Routine")
-                        }
-                        // Navigation Link to Deleted Tasks
-                        NavigationLink(destination: DeletedTasksView()) {
-                            TaskButtonView(icon: AppConstants.IconNames.trashCan, iconColor: .red, title: "Deleted")
-                        }
+// MARK: - Enum for Navigation Destinations
+/// Defines all possible navigation routes within the SectionTaskView.
+fileprivate enum SectionTaskRoute: Hashable {
+    case today
+    case reminder
+    case routine
+    case deleted
+    case category(CategoryModel) // Navigate into a specific category
+}
 
-                    }
-                     // Pushes content to the top of the screen.
-                    Divider()
-                    ForEach(categories) { category in
-                        HStack(spacing: AppConstants.Spacing.medium) {
-                            // Icon View
-                            CategoryIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .white))
-                            CategoryTitleView(title: category.name, color: getTextColor(for: Color(hex: category.colorHex) ?? .white))
-                            Spacer()
-                            SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight, color: getTextColor(for: Color(hex: category.colorHex) ?? .white))
-                            // Title View
-                        }
-                        .padding()
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .background(Color(hex: category.colorHex) ?? .gray)
-                        .cornerRadius(AppConstants.Sizes.cornerRadius)
-                        .shadow(color: .white, radius: 2, x: 0, y: 0)
-                    }
+// MARK: - SectionTaskView
+/// The main view displaying quick access shortcuts and a list of categories.
+struct SectionTaskView: View {
+    // MARK: - Environment & Data
+    @Environment(\.presentationMode) var presentationMode
+    @Environment(SettingViewModel.self) private var settingsViewModel
+    @Environment(\.modelContext) private var modelContext: ModelContext
+    @Query var categories: [CategoryModel] // Fetches all categories
+    
+    // MARK: - State
+    @State private var path: [SectionTaskRoute] = [] // Navigation stack path
+    @State private var redoCategory: CategoryModel? // Temporarily holds a deleted category for undo
+    @State private var redoTimer: Timer? // Timer to auto-dismiss redo option
+    @State private var viewState: TodayTasksViewState = .idle // View state for redo UI
+
+    private let gridItems = Array(repeating: GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 2)
+
+    // MARK: - Body
+    var body: some View {
+        NavigationStack(path: $path) {
+            ZStack(alignment: .bottom) {
+                List {
+                    quickAccessSection
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                     
-                    Spacer()
+                    categoriesSection
+                        .onDisappear {
+                            viewState = .idle
+                            redoTimer?.invalidate()
+                        }
                 }
-                .padding()
+                .listStyle(.grouped)
+                .scrollContentBackground(.hidden)
+                
+                // Floating Redo Button at bottom
+                RedoButtonView(viewState: $viewState, timer: $redoTimer) {
+                    undoDeleteCategory()
+                }
             }
             .navigationTitle("Tasks")
             .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
-            .toolbar {
-//                ToolbarItem(placement: .topBarTrailing) { // Toolbar button on the top-right corner.
-//                    SubNavigationCloseButtonView(presentationMode: presentationMode, color: settingsViewModel.selectedAccentColor)
-//                }
-                
+            .navigationDestination(for: SectionTaskRoute.self) { route in
+                switch route {
+                case .today:
+                    TodayTasksView(showExitButton: false)
+                case .reminder:
+                    ReminderView()
+                case .routine:
+                    RoutinedActivityView()
+                case .deleted:
+                    DeletedTasksView()
+                case .category(let category):
+                    CategoriesMainView(category: category)
+                }
+            }
+        }
+        
+    }
+}
+
+// MARK: - Quick Access Section (Today / Reminder / Routine / Deleted)
+extension SectionTaskView {
+    private var quickAccessSection: some View {
+        Section {
+            LazyVGrid(columns: gridItems, spacing: AppConstants.Spacing.medium) {
+                TaskShortcutButton(icon: AppConstants.IconNames.star, title: "Today", color: .yellow) {
+                    path.append(.today)
+                }
+                TaskShortcutButton(icon: AppConstants.IconNames.calendar, title: "Reminder", color: .purple) {
+                    path.append(.reminder)
+                }
+                TaskShortcutButton(icon: AppConstants.IconNames.clipboard, title: "Routine", color: .green) {
+                    path.append(.routine)
+                }
+                TaskShortcutButton(icon: AppConstants.IconNames.hourglass, title: "Stay Tuned", color: .red) {
+                    path.append(.deleted)
+                }
             }
         }
     }
 }
 
-#Preview {
-    SectionTaskView() // Preview of the main view in the Xcode canvas.
+// MARK: - Dynamic Categories Section
+extension SectionTaskView {
+    private var categoriesSection: some View {
+        Section(header: HeaderTitleView(title: "Categories", bold: true)) {
+            if categories.isEmpty {
+                // Display when no categories exist
+                ContentUnavailableView(
+                    "No Categories Available",
+                    systemImage: "square.stack.3d.up.slash",
+                    description: Text("You haven't added any categories yet. Start by creating your first one!")
+                )
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            } else {
+                // List each category with swipe-to-delete
+                ForEach(categories) { category in
+                    CategoryCellsView(category: category, path: $path)
+                        .swipeActions {
+                            Button(role: .destructive) {
+                                withAnimation {
+                                    triggerVibration(for: .impactOccurred)
+                                    deleteCategory(category)
+                                }
+                            } label: {
+                                SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
+                            }
+                        }
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Redo Logic for Undoing Category Deletion
+extension SectionTaskView {
+    /// Deletes the selected category and prepares for undo.
+    private func deleteCategory(_ category: CategoryModel) {
+        withAnimation {
+            triggerVibration(for: .impactOccurred)
+            redoCategory = category
+            modelContext.delete(category)
+            saveContext(modelContext: modelContext)
+            showRedoButtonWithTimer()
+        }
+    }
+    
+    /// Restores a previously deleted category if undo is triggered.
+    private func undoDeleteCategory() {
+        withAnimation(.spring()) {
+            if let category = redoCategory {
+                modelContext.insert(category)
+                saveContext(modelContext: modelContext)
+                redoCategory = nil
+                viewState = .idle
+                redoTimer?.invalidate()
+            }
+        }
+    }
+    
+    /// Shows the redo button and dismisses it automatically after 5 seconds.
+    private func showRedoButtonWithTimer() {
+        viewState = .showRedoButton
+        redoTimer?.invalidate()
+        redoTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { _ in
+            withAnimation {
+                viewState = .idle
+                redoCategory = nil
+            }
+        }
+    }
+}
+
+// MARK: - Category Cell View
+/// A button styled as a colorful rounded rectangle representing a category.
+fileprivate struct CategoryCellsView: View {
+    let category: CategoryModel
+    @Binding var path: [SectionTaskRoute]
+
+    var body: some View {
+        Button {
+            triggerVibration(for: .impactOccurred)
+            path.append(.category(category))
+        } label: {
+            HStack(spacing: AppConstants.Spacing.medium) {
+                SettingSectionIconView(
+                    iconName: category.icon,
+                    color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
+                )
+                CategoryTitleView(
+                    title: category.name,
+                    color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
+                )
+                Spacer()
+                Image(systemName: AppConstants.IconNames.chevronRight)
+                    .foregroundStyle(getTextColor(for: Color(hex: category.colorHex) ?? .white))
+            }
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(hex: category.colorHex) ?? .gray)
+            .cornerRadius(AppConstants.Sizes.cornerRadius)
+            .contentShape(Rectangle()) // Expands the tap area
+        }
+        .buttonStyle(.plain) // Prevents default blue flash on tap
+    }
+}
+
+// MARK: - Shortcut Quick Access Button
+/// Reusable button for quick navigation shortcuts (Today, Reminder, etc).
+fileprivate struct TaskShortcutButton: View {
+    let icon: String
+    let title: String
+    let color: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            triggerVibration(for: .impactOccurred)
+            action()
+        } label: {
+            TaskButtonView(icon: icon, iconColor: color, title: title)
+        }
+        .buttonStyle(.plain)
+    }
 }

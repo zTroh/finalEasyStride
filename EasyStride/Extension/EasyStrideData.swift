@@ -34,7 +34,6 @@ extension EasyStride {
 }
 
 extension ActivityTaskModel {
-    /// Predicate to filter `EasyStride` items for the current day.
     static func currentPredicate() -> Predicate<ActivityTaskModel> {
         // Get the start and end of the current day.
         let startOfDay = Calendar.current.startOfDay(for: Date.now)
@@ -42,7 +41,7 @@ extension ActivityTaskModel {
         
         return #Predicate<ActivityTaskModel> { item in
             // Include items with a date between the start and end of the current day.
-            item.startDate >= startOfDay && item.startDate <= endOfDay && !item.isDeleted && item.regular == false
+            item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeleted == false && item.regular == false
         }
     }
     
@@ -55,17 +54,6 @@ extension ActivityTaskModel {
         }
         
     }
-    static func regular(date: Date) -> Predicate<ActivityTaskModel> {
-        let calendar = Calendar.current
-        let startOfDay = calendar.startOfDay(for: date)
-        let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
-        
-        return #Predicate<ActivityTaskModel> { activity in
-            activity.startTime >= startOfDay &&
-            activity.startTime < endOfDay &&
-            !activity.isDeleted && activity.regular == true
-        }
-    }
     
     static func returnReminders(date: Date) -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
@@ -76,30 +64,19 @@ extension ActivityTaskModel {
         }
     }
     
-    static func returnAllReminders() -> Predicate<ActivityTaskModel> {
-        return #Predicate<ActivityTaskModel> { reminder in
-           reminder.reminder != nil && reminder.regular == false
-        }
-    }
     static func returnAllRoutines() -> Predicate<ActivityTaskModel> {
-        return #Predicate<ActivityTaskModel> { reminder in
-            reminder.routine != nil && reminder.regular == false
-        }
-    }
-    
-    static func returnReminderAndRoutines() -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
-        let startOfDay = calendar.startOfDay(for: .now)
-        let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
-        let currentWeekdayString = "\(calendar.component(.weekday, from: .now))"
+        let today = calendar.startOfDay(for: Date())
         
-        return #Predicate<ActivityTaskModel> { item in
-            ((item.daysOfWeek?.contains(currentWeekdayString) == true) || (item.startTime >= startOfDay && item.startTime <= endOfDay && item.daysOfWeek == nil && item.reminder != nil))  && item.isDeleted == false && item.regular == false
+        return #Predicate<ActivityTaskModel> { task in
+            task.startDate >= today &&
+            !task.isDeleted && task.regular == false &&
+            task.routine != nil
         }
     }
     
     /// Predicate to fetch all deleted `EasyStride` items.
-    static func returnInComplatedActivityTaskModel() -> Predicate<ActivityTaskModel> {
+    static func allTodayincomplatedActivities() -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: .now)
         let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
@@ -118,31 +95,18 @@ extension ActivityTaskModel {
         }
     }
     
-//    /// Predicate to fetch all deleted `EasyStride` items.
-//    static func allComplatedActivitiesList(monthOffset: Int) -> Predicate<ActivityTaskModel> {
-//        let currentMonthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
-//        let date =  Calendar.current.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
-//        let endOfMonth =  Calendar.current.dateInterval(of: .month, for: date)?.end ?? date
-//        
-//        return #Predicate<ActivityTaskModel> { activity in
-//            activity.startTime >= date && activity
-//                .startTime <= endOfMonth && activity.isCompleteString == true && !activity.isDeleted
-//        }
-//    }
-
-
     /// Returns a predicate to fetch all completed and non-deleted activities for a given month.
     /// - Parameter referenceDate: Any date within the target month (e.g., April 1st or April 20th).
     /// - Returns: A predicate used to fetch activities from SwiftData.
     static func allComplatedActivitiesList(referenceDate: Date) -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
-
+        
         // Start of the month (e.g., April 1)
         let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: referenceDate)) ?? referenceDate
-
+        
         // End of the month (e.g., May 1, but treated as non-inclusive upper bound)
         let endOfMonth = calendar.date(byAdding: DateComponents(month: 1, day: 0), to: startOfMonth) ?? referenceDate
-
+        
         return #Predicate<ActivityTaskModel> { activity in
             activity.isCompleteString == true &&
             activity.isDeleted == false &&
@@ -150,23 +114,37 @@ extension ActivityTaskModel {
             activity.startDate < endOfMonth
         }
     }
+    static func allCategory(for categoryId: UUID) -> Predicate<ActivityTaskModel> {
+        #Predicate<ActivityTaskModel> { activity in
+            activity.isDeleted == false && activity.regular == true &&
+            activity.category.flatMap { categories in
+                categories.contains(where: { $0.id == categoryId })
+            } == true
+        }
+    }
 
+    static func returnCurrenDayReminder() -> Predicate<ActivityTaskModel> {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        
+        return #Predicate<ActivityTaskModel> { task in
+            task.startDate >= today &&
+            !task.isDeleted && task.regular == false &&
+            task.reminder != nil
+        }
+    }
+
+    
 }
 
 // MARK: - ReminderDataModel Predicates
 extension ReminderDataModel {
-    /// Predicate to filter `ReminderDataModel` items for the current day.
-    static func currentPredicate() -> Predicate<ReminderDataModel> {
-        // Get the start and end of the current day.
-        let startOfDay = Calendar.current.startOfDay(for: Date())
-        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
-        
-        return #Predicate<ReminderDataModel> { day in
-            // Include items with a date between the start and end of the current day and not marked as deleted.
-            day.startDate >= startOfDay && day.startDate <= endOfDay && !day.isDeleted
+    /// Predicate to filter `ReminderDataModel` items for past days.
+    static func returnAllReminders() -> Predicate<ReminderDataModel> {
+        return #Predicate<ReminderDataModel> { reminder in
+            reminder.isDeleted == false
         }
     }
-    
     /// Predicate to filter `ReminderDataModel` items for past days.
     static func pastPredicate() -> Predicate<ReminderDataModel> {
         let startOfDay = Calendar.current.startOfDay(for: Date())
@@ -176,74 +154,61 @@ extension ReminderDataModel {
             day.startDate < startOfDay && !day.isDeleted
         }
     }
-    /// Predicate to fetch all deleted `ReminderDataModel` items.
-    static func deletedItemsPredicate() -> Predicate<ReminderDataModel> {
-        return #Predicate<ReminderDataModel> { item in
-            // Include items marked as deleted.
-            item.isDeleted == true
+    static func allCategory(for categoryId: UUID) -> Predicate<ReminderDataModel> {
+        #Predicate { reminder in
+            reminder.isDeleted == false &&
+            reminder.category.flatMap { categories in
+                categories.contains(where: { $0.id == categoryId })
+            } == true
         }
     }
-    
-    /// Predicate to fetch all nun deleted `ReminderDataModel` items.
-    static func nunDeletedItemsPredicate() -> Predicate<ReminderDataModel> {
-        return #Predicate<ReminderDataModel> { item in
-            // Include items marked as deleted.
-            item.isDeleted != true
-        }
-    }
+
+
+
 }
 // MARK: - RoutineDataModel Predicates
 extension RoutineDataModel {
-
-//    /// ✅ Filters routines where:
-//    /// - The current weekday is in `selectedDays`
-//    /// - The routine is not deleted
-//    /// - The routine's endDate is today or later (or distantFuture if nil)
-//    static func currentDayPredicate() -> Predicate<RoutineDataModel> {
-//        let calendar = Calendar.current
-//        let currentWeekday = calendar.component(.weekday, from: Date())
-//        let currentWeekdayString = "\(currentWeekday)"
-//        let today = Date()
-//        let fallbackEndDate = Date(timeIntervalSince1970: 4102444800) // Equivalent to Date.distantFuture (~2100)
-//
-//        return #Predicate<RoutineDataModel> { routine in
-//            routine.selectedDays.contains(currentWeekdayString) &&
-//            routine.isDeleted == false &&
-//            (routine.endDate ?? fallbackEndDate) >= today
-//        }
-//    }
+    
     static func currentDayPredicate() -> Predicate<RoutineDataModel> {
         let calendar = Calendar.current
-
+        
         // Normalize the current date before building the predicate
         let today = calendar.startOfDay(for: Date())
         let fallbackEndDate = Date(timeIntervalSince1970: 4102444800) // ~2100
-
+        
         let currentWeekdayString = "\(calendar.component(.weekday, from: today))"
-
+        
         return #Predicate<RoutineDataModel> { routine in
             routine.selectedDays.contains(currentWeekdayString) &&
             routine.isDeleted == false &&
             (routine.endDate ?? fallbackEndDate) >= today
         }
     }
-
-
-
-
-
-    /// Predicate to fetch all deleted `RoutineDataModel` items.
-    static func deletedItemsPredicate() -> Predicate<RoutineDataModel> {
-        return #Predicate<RoutineDataModel> { routine in
-            // Include routines marked as deleted.
-            routine.isDeleted == true
+    /// Predicate to filter `RoutineDataModel` items for past days.
+    static func returnAllRoutines() -> Predicate<RoutineDataModel> {
+        return #Predicate<RoutineDataModel> { reminder in
+            reminder.isDeleted == false
         }
     }
-    /// Predicate to fetch all nun deleted `RoutineDataModel` items.
-    static func nunDeletedItemsPredicate() -> Predicate<RoutineDataModel> {
-        return #Predicate<RoutineDataModel> { routine in
-            // Include routines marked as deleted.
-            routine.isDeleted != true
+    
+    static func allCategory(for categoryId: UUID) -> Predicate<RoutineDataModel> {
+        #Predicate<RoutineDataModel> { routine in
+            routine.isDeleted == false &&
+            routine.category.flatMap { categories in
+                categories.contains(where: { $0.id == categoryId })
+            } == true
         }
     }
+    
+}
+
+extension CategoryModel {
+    /// Predicate to filter `ReminderDataModel` items for past days.
+    static func pastPredicate() -> Predicate<CategoryModel> {
+        return #Predicate<CategoryModel> { category in
+            // Include items with a date earlier than the start of the current day and not marked as deleted.
+            category.isDeleted
+        }
+    }
+    
 }

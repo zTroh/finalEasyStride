@@ -12,7 +12,6 @@ struct BackgroundColor: View {
     private let colorPhases = [
         Color(AppConstants.Colors.checkStatusColor),
         Color.blue,
-        Color.black,
         Color.red,
         Color.orange,
         Color.purple,
@@ -25,8 +24,6 @@ struct BackgroundColor: View {
     // MARK: - Body
     var body: some View {
         GeometryReader { _ in
-           
-                
             VStack {
                 RoundedRectangle(cornerRadius: 0) // Full-width rectangle
                     .fill(.clear)
@@ -52,17 +49,6 @@ struct BackgroundColor: View {
     /// Selects a random color index when the view appears.
     private func selectRandomColor() {
         selectedColorIndex = Int.random(in: 0..<colorPhases.count)
-    }
-}
-
-// MARK: - Safe Index Extension
-extension Array {
-    /// Safely retrieves the element at the specified index.
-    ///
-    /// - Parameter index: The index to access.
-    /// - Returns: The element at the specified index, or `nil` if the index is out of bounds.
-    subscript(safeIndex index: Index) -> Element? {
-        return indices.contains(index) ? self[index] : nil
     }
 }
 

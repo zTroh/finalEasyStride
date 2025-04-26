@@ -10,7 +10,7 @@ class AddActivityModelView {
     // Limits for characters (screens) and emojis
     var selectedEmoji:String = "⚽️"
     let maxCharacterLimit = 500 // Allow up to 10 characters per input
-    let categoryMaxCharacterLimit = 100 // Allow up to 10 characters per input
+    let categoryMaxCharacterLimit = 40 // Allow up to 10 characters per input
     var selectedDate: Date = Date() // Holds selected date
     var selectedTime: Date = Date() // Holds selected time
     var selectedDays: Set<DayOfWeek> = [] // Holds
@@ -22,11 +22,13 @@ class AddActivityModelView {
     var categoryColor: Color = Color.green
     var categoryImage: String = AppConstants.IconNames.sfSymbols.randomElement() ?? ""
     var allSeletedCategories: [CategoryModel] = []
+    var editCategorie: CategoryModel?
     var selectedSymbols: Set<String> = []
     var editRoutineID: UUID?
     var editReminderID: UUID?
     var editActivityID: UUID?
     var redoActivity: ActivityTaskModel?
+    var redoActivityCopy: ActivityTaskModel?
     var redoActivityIndex: Int?
     var redoRoutine: RoutineDataModel?
     var redoReminder: ReminderDataModel?

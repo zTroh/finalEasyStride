@@ -21,9 +21,9 @@ struct CategoryTitleView: View {
         ScalableTextView(
             bold: true, // Uses the provided bold value or defaults to `false`.
             text: title, // Displays the provided title text.
-            baseFontSize: 16, // Base font size for the text.
+            baseFontSize: 10, // Base font size for the text.
             sizeMultiplier: 2.0, // Scales the text size by this multiplier.
-            maxFontSize: 20 // Caps the maximum font size.
+            maxFontSize: 16 // Caps the maximum font size.
         )
         .foregroundStyle(color ?? Color.white)
     }

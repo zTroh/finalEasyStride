@@ -53,4 +53,9 @@ extension View {
         self.modifier(EnableSwipeBackModifier())
     }
     
+    /// Presents a customizable alert with optional action button.
+    func reusableAlert(_ alert: Binding<AppAlert?>) -> some View {
+        self.modifier(ReusableAlertModifier(alert: alert))
+    }
+    
 }

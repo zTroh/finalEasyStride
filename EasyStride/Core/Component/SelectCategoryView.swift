@@ -8,71 +8,80 @@
 import SwiftUI
 import SwiftData
 
+// MARK: - Main View to Select Categories
 struct SelectCategoryView: View {
     @Environment(\.modelContext) private var modelContext: ModelContext
-    // State to track selected symbols
-    @Bindable var addVModal:AddActivityModelView
+
+    @Bindable var addVModal: AddActivityModelView
+    @Binding var path: [TaskFlowRoute]
+
+    // Fetched categories via SwiftData
     @Query var categories: [CategoryModel]
-    @State private var lastSelectedSymbol: UUID? // Tracks the last selected symbol for scrolling
-    @State private var edit: Bool = false
+
+    // Tracks the last selected category for scroll focus
+    @State private var lastSelectedSymbol: UUID?
+
     var color: Color
+
     var body: some View {
         VStack(spacing: AppConstants.Spacing.medium) {
+
+            // Show selected categories in horizontal scroll
             if !addVModal.allSeletedCategories.isEmpty {
-                         // Horizontal ScrollView with ScrollViewReader for selected symbols
-                         ScrollViewReader { proxy in
-                             ScrollView(.horizontal, showsIndicators: false) {
-                                 HStack(spacing: 12) {
-                                     ForEach(addVModal.allSeletedCategories, id: \.self) { category in
-                                         SelectedCategoryView(category:category) {
-                                             triggerVibration(for: .impactOccurred)
-                                             addVModal.allSeletedCategories.removeAll { $0.id == category.id }
-                                         }
-                                         .id(category.id) // Assign unique IDs for scrolling
-                                     }
-                                 }
-                                 .padding(AppConstants.Spacing.small)
-                             }
-                             .background(Color.black.opacity(0.1))
-                             .cornerRadius(AppConstants.Sizes.cornerRadius)
-                             .onChange(of: lastSelectedSymbol) { newSymbol, oldSymbol in
-                                 // Scroll to the last selected symbol when it changes
-                                 if let symbol = newSymbol {
-                                     withAnimation {
-                                         proxy.scrollTo(symbol, anchor: .center)
-                                     }
-                                 }
-                             }
-                         }
-                     }
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: AppConstants.Spacing.small) {
+                            ForEach(addVModal.allSeletedCategories, id: \.self) { category in
+                                SelectedCategoryView(category: category) {
+                                    triggerVibration(for: .impactOccurred)
+                                    addVModal.allSeletedCategories.removeAll { $0.id == category.id }
+                                }
+                                .id(category.id)
+                            }
+                        }
+                        .padding(AppConstants.Spacing.small)
+                    }
+                    .background(Color.black.opacity(0.1))
+                    .cornerRadius(AppConstants.Sizes.cornerRadius)
+                    .onChange(of: lastSelectedSymbol) { newID, _ in
+                        if let id = newID {
+                            withAnimation {
+                                proxy.scrollTo(id, anchor: .center)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Grid of category icons (or empty state)
             GroupBox {
-                CategorysIconView(categories: categories, allSeletedCategories: $addVModal.allSeletedCategories, lastSelectedSymbol: $lastSelectedSymbol, isEditing: $edit, modelContext: modelContext)
+                CategorysIconView(
+                    addVModal: addVModal,
+                    categories: categories,
+                    lastSelectedSymbol: $lastSelectedSymbol,
+                    path: $path,
+                    modelContext: modelContext
+                )
             }
         }
         .padding()
         .navigationTitle("Select Categories")
-        
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                AddButton(editItem: $edit, color: color)
-                    
-            }
-        }
     }
-    
 }
+
+// MARK: - Selected Category Tag
 struct SelectedCategoryView: View {
     let category: CategoryModel
     let onRemove: () -> Void
-    
+
     var body: some View {
         HStack {
-            DisplayCategoryIconView(iconName: category.icon,color:  getTextColor(for: Color(hex: category.colorHex) ?? .gray))
-            MidStringView(title: category.name.capitalized,color:  getTextColor(for: Color(hex: category.colorHex) ?? .gray))
+            DisplayCategoryIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
+            MidStringView(title: category.name.capitalized, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
                 .frame(maxWidth: .infinity)
             Button(action: onRemove) {
-                DisplayCategoryIconView(iconName: AppConstants.IconNames.plus,color:  getTextColor(for: Color(hex: category.colorHex) ?? .gray))
-                    .rotationEffect(.degrees(45))
+                DisplayCategoryIconView(iconName: AppConstants.IconNames.plus, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
+                    .rotationEffect(.degrees(45)) // Rotated plus = remove
             }
         }
         .padding(AppConstants.Spacing.small)
@@ -82,86 +91,97 @@ struct SelectedCategoryView: View {
     }
 }
 
+// MARK: - Category Icon Grid
 struct CategorysIconView: View {
+    @Bindable var addVModal: AddActivityModelView
     var categories: [CategoryModel]
-    @Binding var allSeletedCategories: [CategoryModel]
     @Binding var lastSelectedSymbol: UUID?
-    @Binding var isEditing: Bool
+    @Binding var path: [TaskFlowRoute]
     var modelContext: ModelContext
-    let columns = Array(repeating:  GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 3)
+
+    let columns = Array(repeating: GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 3)
+
     var body: some View {
-        // Grid of Categories
         if !categories.isEmpty {
             ScrollView {
-                LazyVGrid(columns:columns, spacing: AppConstants.Spacing.medium) {
-                    ForEach(categories, id: \.self) { categorie in
-                        Button(action: {
+                LazyVGrid(columns: columns, spacing: AppConstants.Spacing.medium) {
+                    ForEach(categories, id: \.self) { category in
+                        Button {
                             withAnimation {
-                                if isEditing {
-                                    deleteSelectedCategories(for: categorie)
-                                } else {
-                                    triggerVibration(for: .impactOccurred)
-                                    toggleSelection(for: categorie)
-                                    lastSelectedSymbol = categorie.id
-                                }
+                                triggerVibration(for: .impactOccurred)
+                                toggleSelection(for: category)
+                                lastSelectedSymbol = category.id
                             }
-                        }) {
-                            ZStack {
-                                VStack(spacing: AppConstants.Spacing.small) {
-                                    HeaderIconView(iconName:isEditing ?  AppConstants.IconNames.trashCan : categorie.icon, color: getTextColor(for: Color(hex: categorie.colorHex) ?? .gray))
-                                    MidStringView(title: categorie.name, color: getTextColor(for: Color(hex: categorie.colorHex) ?? .gray))
-                                        .lineLimit(1)
-                                }
-     
+                        } label: {
+                            VStack(spacing: AppConstants.Spacing.small) {
+                                HeaderIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
+                                MidStringView(title: category.name, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
+                                    .lineLimit(1)
                             }
                         }
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color(hex: categorie.colorHex))
+                        .background(Color(hex: category.colorHex))
                         .overlay(
                             RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                                .stroke(allSeletedCategories.contains(categorie) ? Color.white.opacity(0.3) : Color.clear, lineWidth: AppConstants.Sizes.cornerRadius)
+                                .stroke(
+                                    addVModal.allSeletedCategories.contains(category)
+                                    ? Color.white.opacity(0.3)
+                                    : Color.clear,
+                                    lineWidth: AppConstants.Sizes.cornerRadius
+                                )
                         )
                         .cornerRadius(AppConstants.Sizes.cornerRadius)
+                        .contextMenu {
+                            // Edit Category
+                            Button {
+                                addVModal.editCategorie = category
+                                path.append(.createNewCategory)
+                            } label: {
+                                Label("Edit", systemImage: "pencil")
+                            }
+
+                            // Delete Category
+                            Button(role: .destructive) {
+                                withAnimation {
+                                    deleteSelectedCategories(for: category)
+                                }
+                            } label: {
+                                Label("Delete", systemImage: AppConstants.IconNames.trashCan)
+                            }
+                        }
                     }
                 }
             }
+
         } else {
-            ContentUnavailableView("No category found",
-                                   systemImage: AppConstants.IconNames.taskIncomplatedTask,
-                                   description: Text("head backwards and click on the plus (+) button to add a new category")
-            )
+            // Empty state fallback
+            Button {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                path.append(.createNewCategory)
+            } label: {
+                ContentUnavailableView(
+                    "No category found",
+                    systemImage: AppConstants.IconNames.taskIncomplatedTask,
+                    description: Text("Tap here to create a new category")
+                )
+            }
         }
     }
-    
-    // Function to toggle selection
-    private func toggleSelection(for categoryModel: CategoryModel) {
-        if allSeletedCategories.contains(categoryModel) {
-            allSeletedCategories.removeAll { $0.id == categoryModel.id }
+
+    /// Toggle category selection for add/edit task
+    private func toggleSelection(for category: CategoryModel) {
+        if addVModal.allSeletedCategories.contains(category) {
+            addVModal.allSeletedCategories.removeAll { $0.id == category.id }
         } else {
-            allSeletedCategories.append(categoryModel)
+            addVModal.allSeletedCategories.append(category)
         }
     }
-    private func deleteSelectedCategories(for categoryModel: CategoryModel) {
-        allSeletedCategories.removeAll { $0.id == categoryModel.id }
-        modelContext.delete(categoryModel)
+
+    /// Remove category from task and delete from storage
+    private func deleteSelectedCategories(for category: CategoryModel) {
+        addVModal.allSeletedCategories.removeAll { $0.id == category.id }
+        modelContext.delete(category)
         saveContext(modelContext: modelContext)
     }
 }
-fileprivate struct AddButton: View {
-    @Binding var editItem: Bool
-    var color: Color
-    var body: some View {
-        Button {
-            withAnimation {
-                triggerVibration(for: .impactOccurred)
-                editItem.toggle()
-            }
-        } label: {
-            SubHeaderTitleView(title: editItem ? "Done" : "Edit", color: color)
-        }
-    }
-}
-//#Preview {
-//    SelectCategoryView()
-//}

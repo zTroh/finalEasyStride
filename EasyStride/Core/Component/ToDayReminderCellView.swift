@@ -4,170 +4,136 @@
 //
 //  Created by Zlanny on 1/29/25.
 //
-
 import SwiftUI
 import SwiftData
+
+/// A view representing a single reminder task for today's date.
+/// This includes task title, notes, completion checkbox, and category tags.
 struct ToDayReminderCellView: View {
+    // MARK: - Environment & Dependencies
     @State var settingVModel: SettingViewModel
-    /// The activity data model being displayed.
     let activity: ActivityTaskModel
     let currentDay: EasyStride?
+    
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
-    @Environment(\.modelContext) private  var modelContext: ModelContext
+    @Environment(\.modelContext) private var modelContext: ModelContext
+    
+    // MARK: - View States
     @State private var isExpanded: Bool = false
-    @State private var checkBoxSize: CGSize = .zero // Tracks
+    
+    // MARK: - View Body
     var body: some View {
-        VStack(alignment: .leading){
-        VStack {
-            HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
-                StatusIndicatorView(color: AppConstants.Colors.reminder)
-                ReminderDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, date: activity.startDate, time: activity.reminder?.time,color: noteMainItemColor(), lineLimit: true)
-                CheckBoxIconView(iconName: activity.isComplete)
-                    .frame(maxHeight: .infinity)
-                    .onTapGesture {
-                            toggleCompletion()
-                        
-                    }
+        VStack(alignment: .leading) {
+            // MARK: Main Cell Layout
+            VStack {
+                HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
+                    StatusIndicatorView(color: AppConstants.Colors.reminder)
+                    
+                    // Reminder title + notes + time
+                    ReminderDetailsView(
+                        title: activity.activityText,
+                        note: activity.notes,
+                        status: activity.isComplete,
+                        date: activity.startDate,
+                        time: activity.reminder?.time,
+                        color: noteMainItemColor(),
+                        lineLimit: true
+                    )
+                    
+                    // Completion checkbox
+                    CheckBoxIconView(iconName: activity.isComplete)
+                        .frame(maxHeight: .infinity)
+                        .onTapGesture { toggleCompletion() }
+                }
+
+                // Category pills
+                if let category = activity.category, !category.isEmpty {
+                    CateroyListView(categoryList: category)
+                }
             }
-            if let category = activity.category, category.count > 0  {
-                CateroyListView(categoryList: category)
-            }
-        }
-        .activityBackgroundWithOverlay(resolvedColor: clearBackground(), strokeColor: resolvedColor, opacity: backgroundOpacity())
-            // Expanded Content
+            .activityBackgroundWithOverlay(
+                resolvedColor: clearBackground(),
+                strokeColor: resolvedColor,
+                opacity: backgroundOpacity()
+            )
+            
+            // MARK: Expandable Notes
             if let notes = activity.notes, !notes.isEmpty, isExpanded {
                 SubTextView(title: notes, color: noteColor())
                     .padding()
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
-    }
-        .background(FullBackgroundOpacity())
+        }
+        .background(fullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
-            withAnimation {
-                
-                isExpanded.toggle()
-            }
+            withAnimation { isExpanded.toggle() }
         }
-        
     }
-    // MARK: - Helper: Set opacity based on selected navigation page
-       private func FullBackgroundOpacity() -> Color {
-           return  settingVModel.backgroundColor() == .dark ? resolvedColor.opacity(AppConstants.OpacityTests.background) : Color(AppConstants.Colors.notePadColor)
-       }
+
+    // MARK: - Background Logic
+    private func fullBackgroundOpacity() -> Color {
+        settingVModel.backgroundColor() == .dark
+            ? resolvedColor.opacity(AppConstants.OpacityTests.background)
+            : Color(AppConstants.Colors.notePadColor)
+    }
+
     private func backgroundOpacity() -> Double {
-        return  settingVModel.backgroundColor() == .dark ?  AppConstants.OpacityTests.background  : 9
+        settingVModel.backgroundColor() == .dark ? AppConstants.OpacityTests.background : 9
     }
+
+    private func clearBackground() -> Color {
+        settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
+    }
+
     private func noteColor() -> Color {
         settingVModel.backgroundColor() == .dark ? .white : .black
-
     }
-    // MARK: - Helper: Set opacity based on selected navigation page
-       private func clearBackground() -> Color {
-           settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
-       }
- private func noteMainItemColor() -> Color {
-     settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
-     
- }
+
+    private func noteMainItemColor() -> Color {
+        settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
+    }
+
     private var resolvedColor: Color {
         Color(hex: activity.colorHex) ?? .gray
     }
 
+    // MARK: - Completion Logic
     private func toggleCompletion() {
         withAnimation {
             triggerVibration(for: .impactOccurred)
-            activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
-            activity.isCompleteString = activity.isComplete == .complete ? true : false
+            
+            // Toggle the completion status manually
             if activity.isComplete == .complete {
-                activity.complationTime = Date()
-            } else {
+                activity.isComplete = .pending
+                activity.isCompleteString = false
                 activity.complationTime = nil
+            } else {
+                activity.isComplete = .complete
+                activity.isCompleteString = true
+                activity.complationTime = Date()
             }
+
             updateOrCreateCurrentDay()
             saveContext(modelContext: modelContext)
         }
     }
 
+
     private func updateOrCreateCurrentDay() {
-        guard let _ = currentDay else {
-            createNewCurrentDay(with: activity.isComplete)
-            return
-        }
-       
-        if activity.isComplete == .pending {
-            mainVModel.dayStatus?.status = updateCurrentDayIfNeeded(with: .pending)
-        } else {
-            mainVModel.dayStatus?.status = updateCurrentDayIfNeeded(with: .complete)
-        }
-        
+        guard currentDay == nil else { return }
+        createNewCurrentDay(with: activity.isComplete)
     }
 
-    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
-    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
     private func createNewCurrentDay(with status: CompletionStatus) {
-        // Get the current date
-        let currentDate = Date()
-        
-        // Create a new `EasyStride` instance
+        let now = Date()
         let newDay = EasyStride(
-            date: currentDate,
-            dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: updateCurrentDayIfNeeded(with: status),
-            dateMarked: currentDate
+            date: now,
+            dayOfMonth: Calendar.current.component(.day, from: now),
+            status: status == .complete ? Status.neutral : Status.none,
+            dateMarked: now
         )
-        // Insert the new `EasyStride` into the model context
         mainVModel.dayStatus = newDay
         modelContext.insert(newDay)
     }
-    
-    /// Updates the status of the current day based on the completion status of an activity.
-    /// - Parameter status: The completion status of the activity, either `.complete`, `.pending`, or other.
-    /// - Returns: The updated `Status` for the current day:
-    ///   - `.checked`: All activities are complete.
-    ///   - `.neutral`: Some activities are complete, but not all.
-    ///   - `.none`: No activities are completed.
-    private func updateCurrentDayIfNeeded(with status: CompletionStatus) -> Status {
-        switch status {
-        case .complete:
-            // Decrement the count of completed activities
-            mainVModel.incrementComplatedActivity()
-            
-            // If all activities are complete and there are still live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
-                return .checked
-            }
-            // If there are still some completed activities but not all
-            else if mainVModel.complatedActivity > 0 {
-                return .neutral
-            }
-            // No completed or live activities remaining
-            return .none
-            
-        case .pending:
-            mainVModel.decrementComplatedActivity()
-            // Check if all activities are complete or there are no live activities
-            if mainVModel.isActivitiesCompleted() && mainVModel.complatedActivity > 0 && mainVModel.numberOfActivity > 0 {
-                return .checked
-            }
-            // If there are no live or completed activities
-            else if mainVModel.numberOfActivity == 0 && mainVModel.complatedActivity == 0 {
-                return .none
-            }
-            // If some activities are completed
-            else if mainVModel.complatedActivity > 0 {
-                return .neutral
-            }
-            // Default fallback
-            return .none
-            
-        default:
-            // Default to `.none` if the status doesn't match known cases
-            return .none
-        }
-    }
 }
-
-//#Preview {
-//    ToDayReminderCellView(activity: <#ActivityTaskModel#>, currentDay: <#EasyStride?#>)
-//}

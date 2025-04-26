@@ -15,8 +15,10 @@ struct CalendarComplatedActivityCellView: View {
     var body: some View {
         VStack(alignment: .leading){
         VStack {
-            CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime, color: noteMainItemColor(for: navPage))
-                
+         HStack(spacing: AppConstants.Spacing.small) {
+             CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime, color: noteMainItemColor(for: navPage))
+//             CheckBoxIconView(iconName: .complete)
+            }
             if let category = activity.category, category.count > 0  {
                 CateroyListView(categoryList: category)
             }
@@ -74,7 +76,7 @@ struct CalendarComplatedActivityCellView: View {
     private func noteMainItemColor(for page: CalendarNagivationPage) -> Color {
         switch page {
         case .week: return settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
-        case .month: return  .black   // Softer in month view
+        case .month: return getTextColor(for: resolvedColor)
         }
     }
 
