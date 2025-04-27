@@ -26,7 +26,6 @@ struct CalendarWeeklyMainView: View {
                 weekStart: $historyVModel.weekStart,
                 selectedDay: $historyVModel.selectedDay
             )
-            
         }
         .sheet(isPresented: $showTaskViewSheet) {
             TodayTasksView()
@@ -44,97 +43,130 @@ struct CalendarWeeklyMainView: View {
 //    CalendarWeeklyMainView(path: [.week])
 //}
 
+
 // MARK: - InfiniteWeeklyView
 struct InfiniteWeeklyView: View {
+    // MARK: - Bindings
     @Binding var weekStart: WeekStart
     @Binding var selectedDay: EasyStride?
-    @Query var days: [EasyStride]
+
+    // MARK: - Stored Properties
+    private let currentWeekStart: WeekStart
+
+    // MARK: - SwiftData Query
+    @Query private var days: [EasyStride]
+
+    // MARK: - UI State
     @State private var showSheet: Bool = false
     @State private var currentDaySetIndex: Int = 0
     @State private var autoScrollManager = AutoScrollManager()
     @State private var cachedDaySets: [[EasyStride]] = []
+
+    // Access Environment for styling
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+
+    // MARK: - Init
     init(weekStart: Binding<WeekStart>, selectedDay: Binding<EasyStride?>) {
         self._weekStart = weekStart
         self._selectedDay = selectedDay
+        self.currentWeekStart = weekStart.wrappedValue
+        self._days = Query(filter: EasyStride.currentWeekPredicate(weekStart: weekStart.wrappedValue))
     }
-    
+
+    // MARK: - Body
     var body: some View {
         GeometryReader { geometry in
             VStack {
                 TabView(selection: $currentDaySetIndex) {
                     ForEach(cachedDaySets.indices, id: \.self) { index in
-                        WeekView(showSheet: $showSheet, selectedDay: $selectedDay, days: cachedDaySets[index], onDayTapped: autoScrollManager.pause)
-                            .tag(index)
+                        WeekView(
+                            showSheet: $showSheet,
+                            selectedDay: $selectedDay,
+                            days: cachedDaySets[index],
+                            onDayTapped: autoScrollManager.pause
+                        )
+                        .tag(index)
                     }
                 }
                 .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
                 .frame(height: geometry.size.height * 0.26)
                 .offset(y: selectedDay == nil ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0)
                 .animation(.easeInOut, value: selectedDay)
-                
+
                 if selectedDay != nil {
                     Divider()
                     WeeklyViewActivitySheet(selectedDay: $selectedDay) {
                         autoScrollManager.toggle()
                     }
-                    .overlay(alignment: .topTrailing, content: {
+                    .overlay(alignment: .topTrailing) {
                         Button {
                             selectedDay = nil
                             triggerVibration(for: .impactOccurred)
                         } label: {
-                            SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
+                            SubHeaderIconView(
+                                iconName: AppConstants.IconNames.exitXmark,
+                                color: settingVModel.selectedAccentColor
+                            )
                         }
                         .padding()
-                        
-                    })
+                    }
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
-            
             .onAppear {
                 cachedDaySets = generateDaySets()
-                autoScrollManager.start { updateDaySetIndex() }
+                autoScrollManager.start {
+                    updateDaySetIndex()
+                }
             }
             .onDisappear {
                 autoScrollManager.stop()
             }
         }
     }
-    
-    /// Caches weekly day sets to prevent recomputation on every render
+
+    // MARK: - Helper Methods
+
+    /// Generates weekly day sets by grouping 3 days at a time
     private func generateDaySets() -> [[EasyStride]] {
         let currentWeek = getCurrentWeekDays()
+        guard !currentWeek.isEmpty else { return [] }
         return stride(from: 0, to: currentWeek.count, by: 3).map {
             Array(currentWeek[$0..<min($0 + 3, currentWeek.count)])
         }
     }
-    
-    /// Retrieves the current week’s days, ensuring only necessary date lookups occur
+
+    /// Retrieves the current week's days
     private func getCurrentWeekDays() -> [EasyStride] {
         let startOfWeek = getStartOfWeek()
-        let weekDays = (0..<7).compactMap { offset -> EasyStride? in
+        return (0..<7).map { offset -> EasyStride in
             let date = Calendar.current.date(byAdding: .day, value: offset, to: startOfWeek)!
-            return days.first { $0.date.formatMonthDayYear() == date.formatMonthDayYear() } ??
-            EasyStride(date: date, dayOfMonth: Calendar.current.component(.day, from: date), status: Status.none, dateMarked: date)
+            return days.first(where: { $0.date.formatMonthDayYear() == date.formatMonthDayYear() }) ??
+                EasyStride(
+                    date: date,
+                    dayOfMonth: Calendar.current.component(.day, from: date),
+                    status: Status.none,
+                    dateMarked: date
+                )
         }
-        return weekDays
     }
-    
-    /// Returns the start of the current week based on user settings
+
+    /// Returns the start date of the current week
     private func getStartOfWeek() -> Date {
         var calendar = Calendar.current
-        calendar.firstWeekday = (weekStart == .sunday) ? 1 : 2
+        calendar.firstWeekday = (currentWeekStart == .sunday) ? 1 : 2
         return calendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
     }
-    
-    /// Updates the `currentDaySetIndex` safely
+
+    /// Updates the current day set index safely
     private func updateDaySetIndex() {
+        guard !cachedDaySets.isEmpty else { return }
         withAnimation {
             currentDaySetIndex = (currentDaySetIndex + 1) % cachedDaySets.count
         }
     }
 }
+
 
 // MARK: - WeekView
 struct WeekView: View {
@@ -142,10 +174,10 @@ struct WeekView: View {
     @Binding var selectedDay: EasyStride?
     
     let days: [EasyStride]
-    var onDayTapped: () -> Void // Callback when a day is tapped
+    var onDayTapped: (() -> Void)? = nil
     
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: AppConstants.Spacing.medium) {
             ForEach(days, id: \.self) { dayModel in
                 WeekDayView(day: dayModel, selectedDay: $selectedDay) {
                     selectDay(dayModel)
@@ -161,7 +193,7 @@ struct WeekView: View {
         triggerVibration(for: .impactOccurred)
         selectedDay = day
         showSheet.toggle()
-        onDayTapped()
+        onDayTapped?()
     }
 }
 
@@ -321,30 +353,3 @@ fileprivate struct WeeklyViewActivitySheet: View {
     }
 }
 
-// MARK: - Transition Extension
-extension View {
-    @ViewBuilder
-    func applyTransition(for page: CalendarNavigationPage, current: CalendarNavigationPage, namespace: Namespace.ID) -> some View {
-        if #available(iOS 18.0, *) {
-            self
-                .matchedTransitionSource(id: "world", in: namespace)
-        } else {
-            self
-                .transition(current == page
-                            ? .scale(scale: 0.95).combined(with: .opacity)
-                            : .identity)
-        }
-    }
-    @ViewBuilder
-    func transitionView(for page: CalendarNavigationPage, current: CalendarNavigationPage, namespace: Namespace.ID) -> some View {
-        if #available(iOS 18.0, *) {
-            self
-                .navigationTransition(.zoom(sourceID: "world", in: namespace))
-        } else {
-            self
-                .transition(current == page
-                            ? .scale(scale: 0.95).combined(with: .opacity)
-                            : .identity)
-        }
-    }
-}

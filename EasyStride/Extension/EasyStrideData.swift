@@ -31,6 +31,19 @@ extension EasyStride {
             item.date >= startOfMonth && item.date < endOfMonth
         }
     }
+    /// Returns a predicate that fetches EasyStride for the current week, respecting user's selected week start.
+    static func currentWeekPredicate(weekStart: WeekStart) -> Predicate<EasyStride> {
+        let calendar = Calendar.current
+        var calendarWithWeekStart = calendar
+        calendarWithWeekStart.firstWeekday = (weekStart == .sunday) ? 1 : 2 // Sunday = 1, Monday = 2
+
+        let startOfWeek = calendarWithWeekStart.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
+        let endOfWeek = calendarWithWeekStart.date(byAdding: .day, value: 7, to: startOfWeek)?.addingTimeInterval(-1) ?? startOfWeek
+
+        return #Predicate<EasyStride> { day in
+            day.date >= startOfWeek && day.date <= endOfWeek
+        }
+    }
 }
 
 extension ActivityTaskModel {
