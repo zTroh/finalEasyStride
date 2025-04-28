@@ -166,51 +166,57 @@ extension MonthlyDayView {
         return inputDate < today
     }
 }
-
-
-
-
+import SwiftUI
 
 // MARK: - WeekDayView
+/// Displays a single day inside the weekly calendar,
+/// showing the day number, optional status icons, and event markers (reminders, routines).
 struct WeekDayView: View {
-    var day: EasyStride
-    @Binding var selectedDay: EasyStride?
-    private let calendar = Calendar.current
-    var onDayTapped: () -> Void
-    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    @Query private var activities: [ActivityTaskModel]
-    @Query private var routines: [ActivityTaskModel]
-    @State private var selected: Bool  = true
-    init(day: EasyStride, selectedDay: Binding<EasyStride?>, onDayTapped: @escaping () -> Void) {
-        self.day = day
-        self._selectedDay = selectedDay
-        self.onDayTapped = onDayTapped
-        self._activities = Query(filter: ActivityTaskModel.returnReminders(date: day.date))
-        self._routines = Query(filter: ActivityTaskModel.returnRoutines(date: day.date))
-    }
+    // MARK: Properties
+    var day: EasyStride                  // The specific day this view represents
+    @Binding var selectedDay: EasyStride? // The currently selected day in the calendar
+    var activities: [ActivityTaskModel]   // All activities (reminders + routines) available for this week
+    var onDayTapped: () -> Void            // Callback triggered when user taps this day
 
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @State private var selected: Bool = true
+    private let calendar = Calendar.current
+
+    // MARK: - Body
     var body: some View {
         Button {
-            selected = !selected
+            selected.toggle()
             onDayTapped()
         } label: {
             ZStack {
-                if selectedDay == day {
+                // Highlight today's date or selected date with background
+                if selectedDay == day || day.isToday {
                     RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                        .foregroundColor(settingVModel.selectedAccentColor.opacity(0.3))
+                        .fill(
+                            day.isToday
+                            ? AnyShapeStyle(LinearGradient(
+                                gradient: Gradient(colors: [Color.blue, Color.purple]),
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            ))
+                            : AnyShapeStyle(settingVModel.selectedAccentColor.opacity(0.3))
+                        )
                 }
+
                 VStack {
-                    dayOfWeekShort
-                    createDayText
+                    dayOfWeekShort // Top: day of week (Mon, Tue, etc)
+                    createDayContent // Main content (date or status icon + bottom event marker)
                 }
                 .frame(maxWidth: .infinity)
             }
         }
+        .buttonStyle(.plain)
     }
 }
 
-// MARK: - Computed Properties & Subviews
+// MARK: - Components
 extension WeekDayView {
+    /// Displays the abbreviated day of the week ("Mon", "Tue", etc.)
     private var dayOfWeekShort: some View {
         ScalableTextView(
             bold: true,
@@ -219,93 +225,120 @@ extension WeekDayView {
             sizeMultiplier: 1.0,
             maxFontSize: 21
         )
-        .foregroundStyle(day.isWeekend ? .red : settingVModel.backgroundColor() == .dark ? .white : .black)
+        .foregroundStyle(
+            day.isWeekend
+            ? .xmarkStatus
+            : settingVModel.backgroundColor() == .dark ? .white : .black
+        )
     }
 
-    /// ✅ Show the **icon first** if available, then switch to the day number when clicked
+    /// Creates the main display: either the day number, or the special status icon.
     @ViewBuilder
-    private var createDayText: some View {
+    private var createDayContent: some View {
         VStack {
-            if selected && (day.status != nil && day.status != Status.none){
-                background
-                    .foregroundStyle(day.status?.color ?? .clear)
-                    .frame(height: 120)
+            if selected && (day.status != nil && day.status != Status.none) {
+                // Show special status icon if selected and has a custom status
+                ScalableImageView(
+                    imageName: day.status?.getStatusIconName ?? "",
+                    baseSize: 120,
+                    sizeMultiplier: 1.0,
+                    maxSize: 120
+                )
+                .foregroundStyle(day.status?.color ?? .clear)
+                .frame(height: 120)
             } else {
-                    ScalableTextView(
-                        bold: true,
-                        text: "\(day.dayOfMonth ?? 0)",
-                        baseFontSize: 25,
-                        sizeMultiplier: 1.0,
-                        maxFontSize: 28
-                    )
-                    .foregroundStyle(day.isToday ? .red : isDateOlderThanToday(day.date) ? .gray : day.isWeekend ? .red : settingVModel.backgroundColor() == .dark ? .white : .black )
-                    .frame(maxWidth: .infinity, minHeight: 120)
-                
+                // Otherwise, show the day number (1,2,3..)
+                ScalableTextView(
+                    bold: true,
+                    text: "\(day.dayOfMonth ?? 0)",
+                    baseFontSize: 25,
+                    sizeMultiplier: 1.0,
+                    maxFontSize: 28
+                )
+                .foregroundStyle(
+                    isDateOlderThanToday(day.date) ? .gray
+                    : day.isWeekend ? .xmarkStatus
+                    : settingVModel.backgroundColor() == .dark ? .white : .black
+                )
+                .frame(maxWidth: .infinity, minHeight: 120)
             }
-            // ✅ Show Different Colors for Events (Routines & Reminders)
+
+            // Bottom Event Markers (routine + reminder)
             if hasBothEvents {
-                Capsule().fill(LinearGradient(colors: [AppConstants.Colors.routine, AppConstants.Colors.reminder], startPoint: .leading, endPoint: .trailing)).frame(width: 50, height: 10) // Both
+                Capsule()
+                    .fill(LinearGradient(colors: [AppConstants.Colors.routine, AppConstants.Colors.reminder], startPoint: .leading, endPoint: .trailing))
+                    .frame(width: 50, height: 10)
             } else if hasReminders {
-                Capsule().fill(.purple).frame(width: 50, height: 10) // Reminders
+                Capsule().fill(.purple).frame(width: 50, height: 10)
             } else if hasRoutines {
-                Capsule().fill(.green).frame(width: 50, height: 10) // Routines
+                Capsule().fill(.green).frame(width: 50, height: 10)
             } else {
-                Capsule().fill(.clear).frame(width: 50, height: 10) // Routines
+                Capsule().fill(.clear).frame(width: 50, height: 10)
             }
         }
     }
-    /// Function to check if a date is older than the current date
-        private func isDateOlderThanToday(_ date: Date) -> Bool {
-            let calendar = Calendar.current
-            let today = calendar.startOfDay(for: Date()) // Current date without time components
-            let inputDate = calendar.startOfDay(for: date) // Input date without time components
-            return inputDate < today
-    }
 
-    /// ✅ Fix: Ensure a valid icon is always returned
-    private var background: some View {
-        return ScalableImageView(imageName: day.status?.getStatusIconName ?? "", baseSize: 120, sizeMultiplier: 1.0, maxSize: 120)
+    /// Checks if a given date is older than today
+    private func isDateOlderThanToday(_ date: Date) -> Bool {
+        let today = calendar.startOfDay(for: Date())
+        return calendar.startOfDay(for: date) < today
     }
+}
 
-    /// ✅ Determines if **both reminders & routines exist**
+// MARK: - Event Detection Logic
+extension WeekDayView {
+    /// True if the day has both reminders and routines
     private var hasBothEvents: Bool {
-        !activities.isEmpty && !routines.isEmpty
+        !remindersOnDay.isEmpty && !routinesForDay.isEmpty
     }
 
-    /// ✅ Determines if **only reminders exist**
+    /// True if only reminders exist for the day
     private var hasReminders: Bool {
-        !activities.isEmpty && routines.isEmpty
+        !remindersOnDay.isEmpty && routinesForDay.isEmpty
     }
 
-    /// ✅ Determines if a routine marker should appear for this day (past, present, or future).
-    /// A marker is shown if:
-    /// 1. The weekday matches the routine's selected days.
-    /// 2. The day falls within the routine's start and end dates (inclusive).
-    /// ✅ This allows the marker to be shown for both active and completed routines.
+    /// True if only routines exist for the day
     private var hasRoutines: Bool {
-        routines.contains { activity in
-            // Unwrap the associated routine model
-            guard let routine = activity.routine else { return false }
+        !routinesForDay.isEmpty
+    }
 
-            // Extract values
-            let selectedDays = routine.selectedDays               // e.g., "1,7" for Sunday and Saturday
-            let startDate = calendar.startOfDay(for: routine.startDate)
-            let endDate = calendar.startOfDay(for: routine.endDate ?? Date()) // Defaults to today if missing
-
-            // The day being rendered
-            let currentDay = calendar.startOfDay(for: day.date)
-            let currentWeekday = String(calendar.component(.weekday, from: currentDay)) // Get weekday as string
-
-            // Check if this date is in the selectedDays string (e.g., "1,3,7" contains "7")
-            let isMatchingWeekday = selectedDays.contains(currentWeekday)
-
-            // Check if the current day is within the range of the routine's duration
-            let isWithinRange = currentDay >= startDate && currentDay <= endDate
-
-            // ✅ Only show marker if both conditions are met
-            return isMatchingWeekday && isWithinRange
+    /// Filters activities to get only reminders for this day
+    private var remindersOnDay: [ActivityTaskModel] {
+        activities.filter {
+            $0.taskType == .reminder && calendar.isDate($0.startDate, inSameDayAs: day.date)
         }
     }
 
-    
+    /// Filters activities to get only routines
+    private var routinesOnDay: [ActivityTaskModel] {
+        activities.filter {
+            $0.taskType == .routine
+        }
+    }
+
+    /// Filters routines that are **valid and active for the current day**
+    private var routinesForDay: [ActivityTaskModel] {
+        routinesOnDay.filter { activity in
+            guard let routine = activity.routine else {
+                // Fallback: If routine was deleted, match startDate to day.date
+                return calendar.isDate(activity.startDate, inSameDayAs: day.date)
+            }
+
+            let selectedDaysSet = Set(routine.selectedDays.split(separator: ",").compactMap { Int($0) })
+            let currentDay = calendar.startOfDay(for: day.date)
+            let currentWeekday = calendar.component(.weekday, from: currentDay)
+            let startDate = calendar.startOfDay(for: routine.startDate)
+            let endDate = calendar.startOfDay(for: routine.endDate ?? Date())
+
+            return selectedDaysSet.contains(currentWeekday) && (currentDay >= startDate && currentDay <= endDate)
+        }
+    }
+}
+
+// MARK: - Date Extension
+extension Date {
+    /// Quickly check if two dates are on the same day
+    func isSameDay(as otherDate: Date) -> Bool {
+        Calendar.current.isDate(self, inSameDayAs: otherDate)
+    }
 }

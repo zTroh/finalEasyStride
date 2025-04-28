@@ -12,7 +12,7 @@ enum CalendarNavigationPage: String, CaseIterable , Identifiable, Hashable {
 /// A custom navigation view that lets the user switch between "week" and "month" pages.
 struct CalendarNavePageView: View {
     let currentPage: CalendarNavigationPage
-    
+    let color: Color
     @State private var selectedWidth: CGFloat = 50 // Tracks the width of the selected title
     var onSelect: (CalendarNavigationPage) -> Void
     var body: some View {
@@ -51,7 +51,7 @@ struct CalendarNavePageView: View {
     ///   - page: The associated navigation page.
     /// - Returns: A view representing the navigation button.
     func createButton(title: String, page: CalendarNavigationPage) -> some View {
-        HeaderTitleView(title: title, color: page == currentPage ? nil : .gray, bold: true)
+        HeaderTitleView(title: title, color: page == currentPage ? nil : color, bold: true)
     }
     // MARK: - Underline View
       /// Creates the animated underline for the selected tab.
@@ -87,5 +87,5 @@ fileprivate struct WidthPreferenceKey: PreferenceKey {
 // MARK: - Preview
 /// Preview for the `CalendarNavePageView`.
 #Preview {
-    CalendarNavePageView(currentPage: .week, onSelect: {_ in }) // Preview with the initial selection as "week".
+    CalendarNavePageView(currentPage: .week, color: .blue, onSelect: {_ in }) // Preview with the initial selection as "week".
 }

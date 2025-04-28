@@ -35,7 +35,7 @@ struct CalendarMainView: View {
                             BackgroundColor()
                         }
                         VStack(spacing: AppConstants.Spacing.medium) {
-                            CalendarNavePageView(currentPage: .month){ selected in
+                            CalendarNavePageView(currentPage: .month, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black){ selected in
                                 if selected == .week {
                                     withAnimation {
                                         path.removeAll()

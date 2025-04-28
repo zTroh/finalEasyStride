@@ -32,7 +32,7 @@ extension EasyStride {
         }
     }
     /// Returns a predicate that fetches EasyStride for the current week, respecting user's selected week start.
-    static func currentWeekPredicate(weekStart: WeekStart) -> Predicate<EasyStride> {
+    static func currentWeekPredicate(for weekStart: WeekStart) -> Predicate<EasyStride> {
         let calendar = Calendar.current
         var calendarWithWeekStart = calendar
         calendarWithWeekStart.firstWeekday = (weekStart == .sunday) ? 1 : 2 // Sunday = 1, Monday = 2
@@ -44,6 +44,19 @@ extension EasyStride {
             day.date >= startOfWeek && day.date <= endOfWeek
         }
     }
+//    /// Returns a SwiftData Predicate for fetching EasyStride entries within the current week, based on the weekStart setting (Sunday/Monday).
+//    static func currentWeekPredicate(for weekStart: WeekStart) -> Predicate<EasyStride> {
+//        let calendar = Calendar.current
+//        var modifiedCalendar = calendar
+//        modifiedCalendar.firstWeekday = (weekStart == .sunday) ? 1 : 2
+//        
+//        let startOfWeek = modifiedCalendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
+//        let endOfWeek = calendar.date(byAdding: .day, value: 7, to: startOfWeek) ?? Date()
+//        
+//        return #Predicate<EasyStride> { day in
+//            day.date >= startOfWeek && day.date < endOfWeek
+//        }
+//    }
 }
 
 extension ActivityTaskModel {
@@ -65,7 +78,6 @@ extension ActivityTaskModel {
         return #Predicate<ActivityTaskModel> { routine in
             (routine.daysOfWeek?.contains(currentWeekdayString) == true)  && !routine.isDeleted && routine.routine != nil
         }
-        
     }
     
     static func returnReminders(date: Date) -> Predicate<ActivityTaskModel> {
@@ -146,7 +158,25 @@ extension ActivityTaskModel {
             task.reminder != nil
         }
     }
+    /// Returns a predicate that fetches activities for the current week based on the user's preferred week start (Sunday or Monday).
+        static func returnWeekActivities(for weekStart: WeekStart) -> Predicate<ActivityTaskModel> {
+            let calendar = Calendar.current
 
+            // Adjust the calendar's first weekday
+            var adjustedCalendar = calendar
+            adjustedCalendar.firstWeekday = (weekStart == .sunday) ? 1 : 2
+
+            // Find the start and end dates of the current week
+            let now = Date()
+            let startOfWeek = adjustedCalendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+            let endOfWeek = adjustedCalendar.date(byAdding: .day, value: 7, to: startOfWeek) ?? now
+
+            return #Predicate<ActivityTaskModel> { activity in
+                activity.startDate >= startOfWeek &&
+                activity.startDate < endOfWeek &&
+                activity.isDeleted == false
+            }
+        }
     
 }
 
