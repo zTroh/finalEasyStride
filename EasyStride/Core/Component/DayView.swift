@@ -193,12 +193,8 @@ struct WeekDayView: View {
                 if selectedDay == day || day.isToday {
                     RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
                         .fill(
-                            day.isToday
-                            ? AnyShapeStyle(LinearGradient(
-                                gradient: Gradient(colors: [Color.blue, Color.purple]),
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            ))
+                            day.isToday && selectedDay != day
+                            ? AnyShapeStyle(.thickMaterial)
                             : AnyShapeStyle(settingVModel.selectedAccentColor.opacity(0.3))
                         )
                 }
@@ -211,6 +207,9 @@ struct WeekDayView: View {
             }
         }
         .buttonStyle(.plain)
+        .onDisappear{
+            selected = true
+        }
     }
 }
 
@@ -238,12 +237,7 @@ extension WeekDayView {
         VStack {
             if selected && (day.status != nil && day.status != Status.none) {
                 // Show special status icon if selected and has a custom status
-                ScalableImageView(
-                    imageName: day.status?.getStatusIconName ?? "",
-                    baseSize: 120,
-                    sizeMultiplier: 1.0,
-                    maxSize: 120
-                )
+                background
                 .foregroundStyle(day.status?.color ?? .clear)
                 .frame(height: 120)
             } else {
@@ -301,6 +295,10 @@ extension WeekDayView {
     private var hasRoutines: Bool {
         !routinesForDay.isEmpty
     }
+    /// ✅ Fix: Ensure a valid icon is always returned
+      private var background: some View {
+          return ScalableImageView(imageName: day.status?.getStatusIconName ?? "", baseSize: 120, sizeMultiplier: 1.0, maxSize: 120)
+      }
 
     /// Filters activities to get only reminders for this day
     private var remindersOnDay: [ActivityTaskModel] {

@@ -228,14 +228,13 @@ struct WeekView: View {
     var onDayTapped: (() -> Void)? = nil
     
     var body: some View {
-        HStack(spacing: AppConstants.Spacing.medium) {
+        HStack() {
             ForEach(days, id: \.self) { dayModel in
                 WeekDayView(day: dayModel, selectedDay: $selectedDay,activities: activities) {
                     selectDay(dayModel)
                 }
             }
         }
-        .padding(.horizontal)
     }
     
     /// Handles selection logic with optimized animations
