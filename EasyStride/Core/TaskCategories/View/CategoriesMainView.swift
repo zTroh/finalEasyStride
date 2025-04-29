@@ -12,7 +12,7 @@ struct CategoriesMainView: View {
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
-    @Query private var reminders: [ReminderDataModel]
+    @Query private var reminders: [ActivityTaskModel]
     @Query private var routines: [RoutineDataModel]
     @Query private var spontaneous: [ActivityTaskModel]
     var category: CategoryModel
@@ -26,7 +26,7 @@ struct CategoriesMainView: View {
     
     init( category: CategoryModel) {
         self.category = category
-        self._reminders = Query(filter: ReminderDataModel.allCategory(for: category.id))
+        self._reminders = Query(filter: ActivityTaskModel.allCategoryForReminders(for: category.id))
         self._routines = Query(filter: RoutineDataModel.allCategory(for: category.id))
         self._spontaneous = Query(filter: ActivityTaskModel.allCategory(for: category.id))
     }
@@ -102,7 +102,7 @@ extension CategoriesMainView {
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button(role: .destructive) {
                             triggerVibration(for: .impactOccurred)
-                            deleteReminder(reminder)
+                            deleteSpontaneous(reminder)
                         } label: {
                             SettingSectionIconView(iconName: AppConstants.IconNames.minus)
                             
@@ -162,27 +162,6 @@ extension CategoriesMainView {
     private var resolvedColor: Color {
         Color(hex: category.colorHex) ?? .gray
     }
-    private func deleteReminder(_ reminder: ReminderDataModel) {
-        guard let task = category.activityTask?.first(where: { $0.id == reminder.id }) else { return }
-
-        // Remove the current category from the reminder's category array
-        if var reminderCategories = reminder.category {
-            reminderCategories.removeAll { $0.id == category.id }
-            reminder.category = reminderCategories
-        }
-
-        // Remove the current category from the task's category array
-        if var taskCategories = task.category {
-            taskCategories.removeAll { $0.id == category.id }
-            task.category = taskCategories
-        }
-
-        // Store for undo
-        redoItem = task
-        showRedoTimer()
-        saveContext(modelContext: modelContext)
-    }
-
 
     private func deleteRoutine(_ routine: RoutineDataModel) {
         guard let task = category.activityTask?.first(where: { $0.id == routine.id }) else { return }
@@ -229,15 +208,6 @@ extension CategoriesMainView {
                     routine.category = [category]
                 } else if !(routine.category?.contains(where: { $0.id == category.id }) ?? false) {
                     routine.category?.append(category)
-                }
-            }
-
-            // Restore the category to the reminder if needed
-            if let reminder = redo.reminder {
-                if reminder.category == nil {
-                    reminder.category = [category]
-                } else if !(reminder.category?.contains(where: { $0.id == category.id }) ?? false) {
-                    reminder.category?.append(category)
                 }
             }
 

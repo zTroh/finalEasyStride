@@ -202,13 +202,8 @@ struct TodayTasksView: View {
             guard let activity = addVModal.redoActivity else { return }
             
             // Restore soft-deleted linked model based on task type
-            switch activity.taskType {
-            case .routine:
+            if activity.taskType == .routine {
                 activity.routine?.isDeleted = false
-            case .reminder:
-                activity.reminder?.isDeleted = false
-            default:
-                break
             }
             
             // Restore main activity
@@ -342,10 +337,8 @@ struct TodayTasksView: View {
             switch addVModal.taskType {
             case .reminder:
                 addReminder()
-                
             case .routine:
                 addRoutine()
-                
             case .today:
                 addTodayActivity()
             }
@@ -540,20 +533,6 @@ struct TodayTasksView: View {
         let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
         let generatedID = UUID()
         
-        // ✅ 4. Create ReminderDataModel
-        let newReminder = ReminderDataModel(
-            id: generatedID,
-            startDate: addVModal.selectedDate,
-            time: addVModal.selectedTime,
-            text: cleanedTitle,
-            status: .pending,
-            statusString: "pending",
-            colorHex: hexColor,
-            icon: "",
-            category: addVModal.allSeletedCategories,
-            notes: cleanedNotes
-        )
-        
         // ✅ 5. Create associated ActivityTaskModel
         let newActivityTask = ActivityTaskModel(
             id: generatedID,
@@ -567,10 +546,7 @@ struct TodayTasksView: View {
             notes: cleanedNotes,
             category: addVModal.allSeletedCategories
         )
-        newActivityTask.reminder = newReminder
-        
         // ✅ 6. Insert into model context and save
-        modelContext.insert(newReminder)
         modelContext.insert(newActivityTask)
         saveContext(modelContext: modelContext)
         
@@ -636,7 +612,7 @@ struct TodayTasksView: View {
         )
         
         newActivityTask.routine = newRoutine
-        
+        newRoutine.activityTaskModel?.append(newActivityTask)
         // Insert both models into SwiftData and persist
         modelContext.insert(newRoutine)
         modelContext.insert(newActivityTask)
@@ -668,15 +644,9 @@ struct TodayTasksView: View {
         addVModal.redoActivity = activity
         
         // Mark related models as deleted based on task type
-        switch activity.taskType {
-        case .routine:
+
+        if activity.taskType == .routine {
             activity.routine?.isDeleted = true
-            
-        case .reminder:
-            activity.reminder?.isDeleted = true
-            
-        default:
-            break // .today tasks have no child models
         }
         
         // Soft-delete the activity task itself
@@ -707,12 +677,6 @@ struct TodayTasksView: View {
             activity.routine?.startDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
             activity.routine?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
         }else if  activity.taskType  == .reminder {
-            activity.reminder?.category = addVModal.allSeletedCategories
-            activity.reminder?.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
-            activity.reminder?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
-            activity.reminder?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
-            activity.reminder?.time = addVModal.selectedTime
-            activity.reminder?.startDate = addVModal.selectedDate
             activity.startDate = addVModal.selectedDate
         }
         

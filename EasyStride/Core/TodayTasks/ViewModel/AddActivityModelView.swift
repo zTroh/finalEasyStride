@@ -31,12 +31,10 @@ class AddActivityModelView {
     var redoActivityCopy: ActivityTaskModel?
     var redoActivityIndex: Int?
     var redoRoutine: RoutineDataModel?
-    var redoReminder: ReminderDataModel?
     var redoDeleteCategory: CategoryModel?
     var redoEditActivity: ActivityTaskModel?
     var redoEditActivityIndex: Int?
     var redoEditRoutine: RoutineDataModel?
-    var redoEditReminder: ReminderDataModel?
     
    
     var alertMessage = ""

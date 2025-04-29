@@ -154,10 +154,6 @@ func seccesVibration(){
     generator.selectionChanged()
 }
 
-func shouldDisplayReminder(_ reminder: ReminderDataModel, for date: Date) -> Bool {
-    let calendar = Calendar.current
-    return calendar.isDate(date, inSameDayAs: reminder.startDate)
-}
 
 // MARK: - Save Context
 func saveContext(modelContext: ModelContext) {

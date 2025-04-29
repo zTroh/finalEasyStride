@@ -17,7 +17,6 @@ struct PreviewContainer {
                                                 ActivityTaskModel.self,
                                                CategoryModel.self,
                                                EasyStride.self,
-                                               ReminderDataModel.self,
                                                RoutineDataModel.self
                                                , configurations: config)
 
@@ -42,20 +41,6 @@ struct PreviewContainer {
             )
             context.insert(routine)
 
-            // MARK: - Create Sample Reminder
-            let reminder = ReminderDataModel(
-                id: UUID(),
-                startDate: Date(),
-                text: "Take vitamins",
-                status: .pending,
-                statusString: "pending",
-                colorHex: "#0000FF",
-                icon: "pills",
-                category: [category],
-                notes: "After breakfast"
-            )
-            context.insert(reminder)
-
             // MARK: - Create Sample Activity Task
             let activity = ActivityTaskModel(
                 id: UUID(),
@@ -72,7 +57,6 @@ struct PreviewContainer {
                 category: [category]
             )
             activity.routine = routine
-            activity.reminder = reminder
             context.insert(activity)
 
             // MARK: - Create Sample EasyStride Day

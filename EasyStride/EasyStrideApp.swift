@@ -44,8 +44,7 @@ struct EasyStrideApp: App {
             }
             // Application lifecycle event handlers
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
-                mainVModel.saveComplatedActivity()
-                mainVModel.saveNumberOfActivity()
+
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                 synchronizeDataOnAppLaunch()

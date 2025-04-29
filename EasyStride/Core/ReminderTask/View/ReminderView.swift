@@ -19,9 +19,8 @@ struct ReminderView: View {
     
     // MARK: - Query Data
     @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
-    @Query(filter: ReminderDataModel.returnAllReminders()) private var reminders: [ReminderDataModel]
-    @Query(filter: ActivityTaskModel.returnCurrenDayReminder()) private var currentDayActivity: [ActivityTaskModel]
-    
+    @Query(filter: ActivityTaskModel.returnCurrenDayReminder()) private var reminders: [ActivityTaskModel]
+     
     // MARK: - UI State
     @State private var addVModal = AddActivityModelView()
     @State private var path: [TaskFlowRoute] = []
@@ -141,7 +140,7 @@ struct ReminderView: View {
     }
     
     private func handleEditActivity() {
-        guard addVModal.redoReminder != nil else {
+        guard addVModal.redoActivity != nil else {
             alert = AppAlert(title: "No Activity Found", message: "Something went wrong. Try again.", cancelText: "Okay")
             return
         }
@@ -186,55 +185,40 @@ struct ReminderView: View {
             }
         }
         
-        let id = UUID()
-        let reminder = ReminderDataModel(
-            id: id,
-            startDate: addVModal.selectedDate,
-            time: addVModal.selectedTime,
-            text: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit),
-            status: .pending,
-            statusString: "pending",
-            colorHex: addVModal.color.toHex() ?? "#FFFFFF",
-            icon: "",
-            category: addVModal.allSeletedCategories,
-            notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
-        )
+        // ✅ 3. Prepare shared values
+        let cleanedTitle = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+        let cleanedNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
+        let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
+        let generatedID = UUID()
         
-        let task = ActivityTaskModel(
-            id: id,
-            name: reminder.activityText,
-            colorHex: reminder.colorHex,
-            startDate: reminder.startDate,
-            startTime: reminder.time ?? Date(),
+        // ✅ 5. Create associated ActivityTaskModel
+        let reminder = ActivityTaskModel(
+            id: generatedID,
+            name: cleanedTitle,
+            colorHex: hexColor,
+            startDate: addVModal.selectedDate,
+            startTime: addVModal.selectedTime,
             complationTime: nil,
             daysOfWeek: nil,
             taskType: .reminder,
-            notes: reminder.notes,
-            category: reminder.category
+            notes: cleanedNotes,
+            category: addVModal.allSeletedCategories
         )
-        task.reminder = reminder
+
         modelContext.insert(reminder)
-        modelContext.insert(task)
         saveContext(modelContext: modelContext)
         resetInputItem()
     }
     
-    private func deleteActivity(_ reminder: ReminderDataModel) {
-        addVModal.redoReminder = reminder
+    private func deleteActivity(_ reminder: ActivityTaskModel) {
+        addVModal.redoActivity = reminder
         reminder.isDeleted = true
-        if let activity = currentDayActivity.first(where: { $0.id == reminder.id }) {
-            activity.isDeleted = true
-            addVModal.redoActivity = activity
-        }
         showRedoButtonWithTimer()
         saveContext(modelContext: modelContext)
     }
     
     private func redoLastAction() {
         withAnimation(.spring()) {
-            if let reminder = addVModal.redoReminder {
-                reminder.isDeleted = false
-            }
             if let activity = addVModal.redoActivity {
                 activity.isDeleted = false
             }
@@ -262,29 +246,19 @@ struct ReminderView: View {
     private func dismissRedoButton() {
         viewState = .idle
         timer?.invalidate()
-        addVModal.redoReminder = nil
         addVModal.redoActivity = nil
     }
     
     private func editTodayActivity() {
-        guard let reminder = addVModal.redoReminder else { return }
+        guard let reminder = addVModal.redoActivity else { return }
         
         reminder.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
         reminder.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
-        reminder.time = addVModal.selectedTime
+        reminder.startTime = addVModal.selectedTime
         reminder.startDate = addVModal.selectedDate
         reminder.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         reminder.category = addVModal.allSeletedCategories
-        
-        if let activity = addVModal.redoActivity {
-            activity.activityText = reminder.activityText
-            activity.colorHex = reminder.colorHex
-            activity.startTime = reminder.time ?? Date()
-            activity.notes = reminder.notes
-            activity.category = reminder.category
-            activity.startDate = reminder.startDate
-        }
-        
+                
         saveContext(modelContext: modelContext)
         resetInputItem()
     }
@@ -298,26 +272,21 @@ struct ReminderView: View {
         addVModal.notes = ""
         addVModal.isEditing = false
         addVModal.redoActivity = nil
-        addVModal.redoReminder = nil
         addVModal.allSeletedCategories = []
         showAlert = false
         addActivity = false
     }
     
-    private func editActivity(_ reminder: ReminderDataModel) {
+    private func editActivity(_ reminder: ActivityTaskModel) {
         addVModal.isEditing = true
         addActivity = true
         addVModal.activityString = reminder.activityText
         addVModal.color = Color(hex: reminder.colorHex) ?? .gray
-        addVModal.selectedTime = reminder.time ?? Date()
+        addVModal.selectedTime = reminder.startTime
         addVModal.notes = reminder.notes ?? ""
         addVModal.selectedDate = reminder.startDate
         addVModal.allSeletedCategories = reminder.category ?? []
-        addVModal.redoReminder = reminder
-        if let activity = currentDayActivity.first(where: { $0.id == reminder.id }) {
-            addVModal.redoActivity = activity
-            
-        }
+        addVModal.redoActivity = reminder
     }
 }
 

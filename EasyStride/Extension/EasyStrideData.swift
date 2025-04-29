@@ -36,27 +36,27 @@ extension EasyStride {
         let calendar = Calendar.current
         var calendarWithWeekStart = calendar
         calendarWithWeekStart.firstWeekday = (weekStart == .sunday) ? 1 : 2 // Sunday = 1, Monday = 2
-
+        
         let startOfWeek = calendarWithWeekStart.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
         let endOfWeek = calendarWithWeekStart.date(byAdding: .day, value: 7, to: startOfWeek)?.addingTimeInterval(-1) ?? startOfWeek
-
+        
         return #Predicate<EasyStride> { day in
             day.date >= startOfWeek && day.date <= endOfWeek
         }
     }
-//    /// Returns a SwiftData Predicate for fetching EasyStride entries within the current week, based on the weekStart setting (Sunday/Monday).
-//    static func currentWeekPredicate(for weekStart: WeekStart) -> Predicate<EasyStride> {
-//        let calendar = Calendar.current
-//        var modifiedCalendar = calendar
-//        modifiedCalendar.firstWeekday = (weekStart == .sunday) ? 1 : 2
-//        
-//        let startOfWeek = modifiedCalendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
-//        let endOfWeek = calendar.date(byAdding: .day, value: 7, to: startOfWeek) ?? Date()
-//        
-//        return #Predicate<EasyStride> { day in
-//            day.date >= startOfWeek && day.date < endOfWeek
-//        }
-//    }
+    //    /// Returns a SwiftData Predicate for fetching EasyStride entries within the current week, based on the weekStart setting (Sunday/Monday).
+    //    static func currentWeekPredicate(for weekStart: WeekStart) -> Predicate<EasyStride> {
+    //        let calendar = Calendar.current
+    //        var modifiedCalendar = calendar
+    //        modifiedCalendar.firstWeekday = (weekStart == .sunday) ? 1 : 2
+    //        
+    //        let startOfWeek = modifiedCalendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
+    //        let endOfWeek = calendar.date(byAdding: .day, value: 7, to: startOfWeek) ?? Date()
+    //        
+    //        return #Predicate<EasyStride> { day in
+    //            day.date >= startOfWeek && day.date < endOfWeek
+    //        }
+    //    }
 }
 
 extension ActivityTaskModel {
@@ -85,7 +85,8 @@ extension ActivityTaskModel {
         let startOfDay = calendar.startOfDay(for: date)
         let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
         return #Predicate<ActivityTaskModel> { reminder in
-            reminder.startDate >= startOfDay && reminder.startDate < endOfDay && !reminder.isDeleted && reminder.reminder != nil
+            reminder.startDate >= startOfDay && reminder.startDate < endOfDay && !reminder.isDeleted && reminder.regular == false &&
+            reminder.routine == nil
         }
     }
     
@@ -147,7 +148,15 @@ extension ActivityTaskModel {
             } == true
         }
     }
-
+    static func allCategoryForReminders(for categoryId: UUID) -> Predicate<ActivityTaskModel> {
+        #Predicate<ActivityTaskModel> { activity in
+            activity.isDeleted == false && activity.regular == false && activity.routine == nil &&
+            activity.category.flatMap { categories in
+                categories.contains(where: { $0.id == categoryId })
+            } == true
+        }
+    }
+    
     static func returnCurrenDayReminder() -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
@@ -155,60 +164,60 @@ extension ActivityTaskModel {
         return #Predicate<ActivityTaskModel> { task in
             task.startDate >= today &&
             !task.isDeleted && task.regular == false &&
-            task.reminder != nil
+            task.routine == nil
         }
     }
     /// Returns a predicate that fetches activities for the current week based on the user's preferred week start (Sunday or Monday).
-        static func returnWeekActivities(for weekStart: WeekStart) -> Predicate<ActivityTaskModel> {
-            let calendar = Calendar.current
-
-            // Adjust the calendar's first weekday
-            var adjustedCalendar = calendar
-            adjustedCalendar.firstWeekday = (weekStart == .sunday) ? 1 : 2
-
-            // Find the start and end dates of the current week
-            let now = Date()
-            let startOfWeek = adjustedCalendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
-            let endOfWeek = adjustedCalendar.date(byAdding: .day, value: 7, to: startOfWeek) ?? now
-
-            return #Predicate<ActivityTaskModel> { activity in
-                activity.startDate >= startOfWeek &&
-                activity.startDate < endOfWeek &&
-                activity.isDeleted == false
-            }
+    static func returnWeekActivities(for weekStart: WeekStart) -> Predicate<ActivityTaskModel> {
+        let calendar = Calendar.current
+        
+        // Adjust the calendar's first weekday
+        var adjustedCalendar = calendar
+        adjustedCalendar.firstWeekday = (weekStart == .sunday) ? 1 : 2
+        
+        // Find the start and end dates of the current week
+        let now = Date()
+        let startOfWeek = adjustedCalendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        let endOfWeek = adjustedCalendar.date(byAdding: .day, value: 7, to: startOfWeek) ?? now
+        
+        return #Predicate<ActivityTaskModel> { activity in
+            activity.startDate >= startOfWeek &&
+            activity.startDate < endOfWeek &&
+            activity.isDeleted == false
         }
+    }
     
 }
 
-// MARK: - ReminderDataModel Predicates
-extension ReminderDataModel {
-    /// Predicate to filter `ReminderDataModel` items for past days.
-    static func returnAllReminders() -> Predicate<ReminderDataModel> {
-        return #Predicate<ReminderDataModel> { reminder in
-            reminder.isDeleted == false
-        }
-    }
-    /// Predicate to filter `ReminderDataModel` items for past days.
-    static func pastPredicate() -> Predicate<ReminderDataModel> {
-        let startOfDay = Calendar.current.startOfDay(for: Date())
-        
-        return #Predicate<ReminderDataModel> { day in
-            // Include items with a date earlier than the start of the current day and not marked as deleted.
-            day.startDate < startOfDay && !day.isDeleted
-        }
-    }
-    static func allCategory(for categoryId: UUID) -> Predicate<ReminderDataModel> {
-        #Predicate { reminder in
-            reminder.isDeleted == false &&
-            reminder.category.flatMap { categories in
-                categories.contains(where: { $0.id == categoryId })
-            } == true
-        }
-    }
-
-
-
-}
+//// MARK: - ReminderDataModel Predicates
+//extension ReminderDataModel {
+//    /// Predicate to filter `ReminderDataModel` items for past days.
+//    static func returnAllReminders() -> Predicate<ReminderDataModel> {
+//        return #Predicate<ReminderDataModel> { reminder in
+//            reminder.isDeleted == false
+//        }
+//    }
+//    /// Predicate to filter `ReminderDataModel` items for past days.
+//    static func pastPredicate() -> Predicate<ReminderDataModel> {
+//        let startOfDay = Calendar.current.startOfDay(for: Date())
+//        
+//        return #Predicate<ReminderDataModel> { day in
+//            // Include items with a date earlier than the start of the current day and not marked as deleted.
+//            day.startDate < startOfDay && !day.isDeleted
+//        }
+//    }
+//    static func allCategory(for categoryId: UUID) -> Predicate<ReminderDataModel> {
+//        #Predicate { reminder in
+//            reminder.isDeleted == false &&
+//            reminder.category.flatMap { categories in
+//                categories.contains(where: { $0.id == categoryId })
+//            } == true
+//        }
+//    }
+//
+//
+//
+//}
 // MARK: - RoutineDataModel Predicates
 extension RoutineDataModel {
     

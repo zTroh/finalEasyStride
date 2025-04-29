@@ -35,7 +35,7 @@ struct ToDayReminderCellView: View {
                         note: activity.notes,
                         status: activity.isComplete,
                         date: activity.startDate,
-                        time: activity.reminder?.time,
+                        time: activity.startTime,
                         color: noteMainItemColor(),
                         lineLimit: true
                     )

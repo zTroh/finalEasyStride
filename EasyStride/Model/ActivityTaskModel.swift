@@ -22,8 +22,7 @@ class ActivityTaskModel: Identifiable {
     var isComplete: CompletionStatus = CompletionStatus.pending
     var isCompleteString: Bool = false
     var regular: Bool = false
-    var routine: RoutineDataModel? = nil
-    var reminder: ReminderDataModel? = nil
+    @Relationship(deleteRule: .nullify, inverse: \RoutineDataModel.activityTaskModel) var routine: RoutineDataModel? = nil
     var isDeleted: Bool = false
     var category: [CategoryModel]?
     
@@ -57,4 +56,9 @@ extension ActivityTaskModel {
         
         daysOfWeek = sortedDays
     }
+}
+enum CompletionStatus: String, CaseIterable,Codable {
+    case complete = "complete"
+    case pending =  "pending"
+    case xmardown = "xmardown"
 }

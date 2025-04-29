@@ -24,6 +24,7 @@ class RoutineDataModel: Identifiable {
     var colorHex: String = ""
     var isDeleted: Bool = false
     var notes: String? = nil
+    var activityTaskModel: [ActivityTaskModel]?
     var category: [CategoryModel]?
     var endDate: Date? = nil
     init(id: UUID, startDate: Date, time: Date? = nil, status: CompletionStatus = .pending,statusString: String , title: String = "", selectedDays: String = "1",icon: String = "", colorHex: String = "", isDeleted: Bool = false,endDate: Date? = nil, category: [CategoryModel]? = nil, notes: String? = nil) {

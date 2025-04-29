@@ -9,7 +9,7 @@ import SwiftUI
 import SwiftData
 struct CategoryReminderView: View {
     @State var settingVModel: SettingViewModel
-    let reminder: ReminderDataModel
+    let reminder: ActivityTaskModel
     let modelController: ModelContext
     @State var mainVModel: MainViewModel
     @State private var isExpanded: Bool = false

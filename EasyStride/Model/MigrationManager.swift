@@ -18,7 +18,6 @@ struct MigrationManager {
     static func createModelContainer() throws -> ModelContainer {
         return try ModelContainer(for: 
                                     EasyStride.self,
-                                  ReminderDataModel.self,
                                   RoutineDataModel.self,
                                   CategoryModel.self
         )

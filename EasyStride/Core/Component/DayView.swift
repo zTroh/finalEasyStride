@@ -119,10 +119,11 @@ extension MonthlyDayView {
 
     /// Determines if any reminder should be shown on this day
     private var hasRecurringReminders: Bool {
-        activities.contains { reminder in
-            guard let reminder = reminder.reminder else { return false }
-            return shouldDisplayReminder(reminder, for: day.date)
-        }
+//        activities.contains { reminder in
+//            guard let reminder = reminder.reminder else { return false }
+//            return shouldDisplayReminder(reminder, for: day.date)
+//        }
+        return false
     }
 
     /// ✅ Determines if a routine marker should appear for this day (past, present, or future).
