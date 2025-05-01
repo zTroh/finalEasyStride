@@ -191,12 +191,10 @@ struct WeekDayView: View {
         } label: {
             ZStack {
                 // Highlight today's date or selected date with background
-                if selectedDay == day || day.isToday {
+                if selectedDay == day || (day.isToday && selectedDay == nil) {
                     RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
                         .fill(
-                            day.isToday && selectedDay != day
-                            ? AnyShapeStyle(.thickMaterial)
-                            : AnyShapeStyle(settingVModel.selectedAccentColor.opacity(0.3))
+                            settingVModel.selectedAccentColor.opacity(0.3)
                         )
                 }
 
@@ -204,7 +202,7 @@ struct WeekDayView: View {
                     dayOfWeekShort // Top: day of week (Mon, Tue, etc)
                     createDayContent // Main content (date or status icon + bottom event marker)
                 }
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: 200)
             }
         }
         .buttonStyle(.plain)
@@ -240,7 +238,7 @@ extension WeekDayView {
                 // Show special status icon if selected and has a custom status
                 background
                 .foregroundStyle(day.status?.color ?? .clear)
-                .frame(height: 120)
+//                .frame(height: 120)
             } else {
                 // Otherwise, show the day number (1,2,3..)
                 ScalableTextView(

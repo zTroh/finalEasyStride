@@ -157,12 +157,9 @@ extension ActivityTaskModel {
         }
     }
     
-    static func returnCurrenDayReminder() -> Predicate<ActivityTaskModel> {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        
+    static func returnReminders() -> Predicate<ActivityTaskModel> {
         return #Predicate<ActivityTaskModel> { task in
-            task.startDate >= today &&
+            
             !task.isDeleted && task.regular == false &&
             task.routine == nil
         }

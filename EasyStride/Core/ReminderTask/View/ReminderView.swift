@@ -19,7 +19,7 @@ struct ReminderView: View {
     
     // MARK: - Query Data
     @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
-    @Query(filter: ActivityTaskModel.returnCurrenDayReminder()) private var reminders: [ActivityTaskModel]
+    @Query(filter: ActivityTaskModel.returnReminders()) private var reminders: [ActivityTaskModel]
      
     // MARK: - UI State
     @State private var addVModal = AddActivityModelView()
@@ -144,27 +144,17 @@ struct ReminderView: View {
             alert = AppAlert(title: "No Activity Found", message: "Something went wrong. Try again.", cancelText: "Okay")
             return
         }
-        // ✅ Block editing if the reminder is already completed or the selected date is in the past
         guard !isDateOder(firstDate: addVModal.selectedDate) else {
             alert = AppAlert(
                 title: "Edit Not Allowed",
-                message: "You can only edit reminders that are not completed and scheduled for today or later.",
+                message: "You cant set date in the past",
                 cancelText: "Okay"
             )
             return
         }
-        
-        if Calendar.current.isDateInToday(addVModal.selectedDate) {
-            let now = Date()
-            let selectedTime = Calendar.current.date(bySettingHour: Calendar.current.component(.hour, from: addVModal.selectedTime),
-                                                     minute: Calendar.current.component(.minute, from: addVModal.selectedTime),
-                                                     second: 0, of: addVModal.selectedDate) ?? addVModal.selectedDate
-            if selectedTime < now {
-                alert = AppAlert(title: "Invalid Time", message: "Can't set reminder for past time.", cancelText: "Understood")
-                return
-            }
+        guard validateTodayTime(selectedDate: addVModal.selectedDate, selectedTime: addVModal.selectedTime) else {
+            return
         }
-        
         editTodayActivity()
     }
     
@@ -173,18 +163,10 @@ struct ReminderView: View {
             alert = AppAlert(title: "Invalid Date", message: "You can't schedule reminders for past dates.", cancelText: "Got it")
             return
         }
-        
-        if Calendar.current.isDateInToday(addVModal.selectedDate) {
-            let now = Date()
-            let selectedTime = Calendar.current.date(bySettingHour: Calendar.current.component(.hour, from: addVModal.selectedTime),
-                                                     minute: Calendar.current.component(.minute, from: addVModal.selectedTime),
-                                                     second: 0, of: addVModal.selectedDate) ?? addVModal.selectedDate
-            guard selectedTime >= now else {
-                alert = AppAlert(title: "Invalid Time", message: "Please choose a time that hasn’t already passed.", cancelText: "Okay")
-                return
-            }
+        guard validateTodayTime(selectedDate: addVModal.selectedDate, selectedTime: addVModal.selectedTime) else {
+            return
         }
-        
+
         // ✅ 3. Prepare shared values
         let cleanedTitle = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
         let cleanedNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
@@ -251,6 +233,11 @@ struct ReminderView: View {
     
     private func editTodayActivity() {
         guard let reminder = addVModal.redoActivity else { return }
+        if !isDateOder(firstDate: addVModal.selectedDate) && !isSameDate(firstDate: addVModal.selectedDate) {
+            reminder.isCompleteString = false
+            reminder.isComplete = .pending
+            print("is this working")
+        }
         
         reminder.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
         reminder.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
@@ -288,6 +275,34 @@ struct ReminderView: View {
         addVModal.allSeletedCategories = reminder.category ?? []
         addVModal.redoActivity = reminder
     }
+}
+extension ReminderView {
+    /// Validates that the selected date and time are not in the past (for today only).
+    /// Returns `true` if valid, `false` if invalid (and shows alert).
+    private func validateTodayTime(selectedDate: Date, selectedTime: Date) -> Bool {
+        if Calendar.current.isDateInToday(selectedDate) {
+            let now = Date()
+
+            // Combine selectedDate and selectedTime into one Date object
+            let selectedDateTime = Calendar.current.date(
+                bySettingHour: Calendar.current.component(.hour, from: selectedTime),
+                minute: Calendar.current.component(.minute, from: selectedTime),
+                second: 0,
+                of: selectedDate
+            ) ?? selectedDate
+
+            if selectedDateTime < now {
+                alert = AppAlert(
+                    title: "Invalid Time",
+                    message: "You can't set a reminder for a time that has already passed today.",
+                    cancelText: "Understood"
+                )
+                return false
+            }
+        }
+        return true
+    }
+
 }
 
 fileprivate struct SubmitButton: View {
