@@ -26,11 +26,11 @@ struct ReminderView: View {
     /// Fetches EasyStride models for today only (used for background data reference)
     @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
     
-    /// Fetches all ActivityTaskModel reminders that are not deleted
-    @Query(filter: ActivityTaskModel.returnReminders()) private var reminders: [ActivityTaskModel]
+    //    /// Fetches all ActivityTaskModel reminders that are not deleted
+    //    @Query(filter: ActivityTaskModel.returnReminders()) private var reminders: [ActivityTaskModel]
     
     // MARK: - UI State
-    
+    @State private var reminders: [ActivityTaskModel] = []
     @State private var addVModal = AddActivityModelView() // Holds all new/edit input values
     @State private var path: [TaskFlowRoute] = []         // For routing inside task creation sheets
     @State private var viewState: TodayTasksViewState = .idle
@@ -41,32 +41,42 @@ struct ReminderView: View {
     @State private var showRoutineRequiredText = false    // Routine selection missing
     @State private var alert: AppAlert?                   // Active alert reference
     @State private var timer: Timer?                      // Used to dismiss redo after timeout
+    @State private var isLoading: Bool = true
     
     // MARK: - Main View
     var body: some View {
         ZStack(alignment: .bottom) {
-            if !reminders.isEmpty {
-                List {
-                    filteredIncompleteActivitiesSection
-                }
-                .listStyle(.grouped)
+            if isLoading {
+                // ✅ Show loading spinner while data is fetching
+                ProgressView("Loading Reminders...")
+                    .progressViewStyle(CircularProgressViewStyle())
             } else {
-                ContentUnavailableView(
-                    AppConstants.AppMessage.noActivity,
-                    systemImage: AppConstants.IconNames.taskComplatedTask,
-                    description: Text("You don't have any reminder activities yet.")
-                )
+                if !reminders.isEmpty {
+                    List {
+                        filteredIncompleteActivitiesSection
+                    }
+                    .listStyle(.grouped)
+                } else {
+                    ContentUnavailableView(
+                        AppConstants.AppMessage.noActivity,
+                        systemImage: AppConstants.IconNames.taskComplatedTask,
+                        description: Text("You don't have any reminder activities yet.")
+                    )
+                }
+                
             }
-
             // Redo button overlay — only shown when a deletion happens
             RedoButtonView(viewState: $viewState, timer: $timer) {
-                triggerVibration(for: .impactOccurred)
-                redoLastAction()
+                withAnimation {
+                    triggerVibration(for: .impactOccurred)
+                    redoLastAction()
+                    fetchReminders()
+                }
             }
         }
-
+        
         .reusableAlert($alert)
-
+        
         // Sheet for creating or editing reminders
         .sheet(isPresented: $addActivity, onDismiss: resetInputItem) {
             NavigationStack(path: $path) {
@@ -82,9 +92,9 @@ struct ReminderView: View {
                             showRoutineRequiredText: showRoutineRequiredText,
                             modelContext: modelContext
                         )
-
+                        
                         Divider()
-
+                        
                         // Submit button: Add or Update
                         SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
                             .reusableAlert($alert)
@@ -102,19 +112,21 @@ struct ReminderView: View {
             }
             .presentationDetents([.medium, .large])
         }
-
+        
         .onDisappear { dismissRedoButton() }
-
+        .onAppear {
+            fetchReminders()
+        }
         .navigationTitle("Reminders")
         .navigationBarTitleDisplayMode(.inline)
-
+        
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor)
             }
         }
     }
-
+    
     // MARK: - Reminder List Section
     
     private var filteredIncompleteActivitiesSection: some View {
@@ -131,7 +143,7 @@ struct ReminderView: View {
                         } label: {
                             SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
                         }
-
+                        
                         // Edit reminder
                         Button {
                             withAnimation {
@@ -147,7 +159,7 @@ struct ReminderView: View {
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
     }
-
+    
     // MARK: - Action Handlers
     
     private func handleAddOrUpdateActivity() {
@@ -157,27 +169,27 @@ struct ReminderView: View {
         }
         addVModal.isEditing ? handleEditActivity() : addReminder()
     }
-
+    
     private func handleEditActivity() {
         guard addVModal.redoActivity != nil else {
             alert = AppAlert(title: "No Activity Found", message: "Something went wrong. Try again.", cancelText: "Okay")
             return
         }
-
+        
         // Prevent editing if date is in the past
         guard !isDateOder(firstDate: addVModal.selectedDate) else {
             alert = AppAlert(title: "Edit Not Allowed", message: "You cant set date in the past", cancelText: "Okay")
             return
         }
-
+        
         // Prevent setting a reminder in the past (today)
         guard validateTodayTime(selectedDate: addVModal.selectedDate, selectedTime: addVModal.selectedTime) else {
             return
         }
-
+        
         editTodayActivity()
     }
-
+    
     // MARK: - Add Reminder Logic
     
     private func addReminder() {
@@ -188,7 +200,7 @@ struct ReminderView: View {
         guard validateTodayTime(selectedDate: addVModal.selectedDate, selectedTime: addVModal.selectedTime) else {
             return
         }
-
+        
         let newReminder = ActivityTaskModel(
             id: UUID(),
             name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit),
@@ -201,21 +213,21 @@ struct ReminderView: View {
             notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),
             category: addVModal.allSeletedCategories
         )
-
+        
         modelContext.insert(newReminder)
         saveContext(modelContext: modelContext)
         resetInputItem()
     }
-
+    
     // MARK: - Delete / Redo Logic
-
+    
     private func deleteActivity(_ reminder: ActivityTaskModel) {
         addVModal.redoActivity = reminder
         reminder.isDeleted = true
         showRedoButtonWithTimer()
         saveContext(modelContext: modelContext)
     }
-
+    
     private func redoLastAction() {
         withAnimation(.spring()) {
             if let activity = addVModal.redoActivity {
@@ -225,7 +237,7 @@ struct ReminderView: View {
             dismissRedoButton()
         }
     }
-
+    
     private func showRedoButtonWithTimer() {
         viewState = .showRedoButton
         timer?.invalidate()
@@ -233,45 +245,45 @@ struct ReminderView: View {
             withAnimation { dismissRedoButton() }
         }
     }
-
+    
     private func dismissRedoButton() {
         viewState = .idle
         timer?.invalidate()
         addVModal.redoActivity = nil
     }
-
+    
     // MARK: - Update Activity (Edit Mode)
-
+    
     private func editTodayActivity() {
         guard let reminder = addVModal.redoActivity else { return }
-
+        
         // Reset status if user changed the due date
         if !isDateOder(firstDate: addVModal.selectedDate) && !isSameDate(firstDate: addVModal.selectedDate) {
             reminder.isCompleteString = false
             reminder.isComplete = .pending
         }
-
+        
         reminder.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
         reminder.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
         reminder.startTime = addVModal.selectedTime
         reminder.startDate = addVModal.selectedDate
         reminder.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         reminder.category = addVModal.allSeletedCategories
-
+        
         saveContext(modelContext: modelContext)
         resetInputItem()
     }
-
+    
     // MARK: - Reset Form State
-
+    
     private func resetInputItem() {
         addVModal = AddActivityModelView() // fully reset input model
         showAlert = false
         addActivity = false
     }
-
+    
     // MARK: - Trigger Edit
-
+    
     private func editActivity(_ reminder: ActivityTaskModel) {
         addVModal.isEditing = true
         addActivity = true
@@ -297,7 +309,7 @@ extension ReminderView {
                 second: 0,
                 of: selectedDate
             ) ?? selectedDate
-
+            
             if selectedDateTime < now {
                 alert = AppAlert(
                     title: "Invalid Time",
@@ -308,6 +320,29 @@ extension ReminderView {
             }
         }
         return true
+    }
+    // MARK: - Background Data Fetch
+    /// Fetches all reminders in the background from SwiftData
+    private func fetchReminders() {
+        isLoading = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            let descriptor = FetchDescriptor<ActivityTaskModel>(
+                predicate: ActivityTaskModel.returnReminders(),
+                sortBy: [SortDescriptor(\.startDate, order: .forward)]
+            )
+            do {
+                let result = try modelContext.fetch(descriptor)
+                DispatchQueue.main.async {
+                    self.reminders = result
+                    self.isLoading = false
+                }
+            } catch {
+                print("Failed to fetch reminders: \(error.localizedDescription)")
+                DispatchQueue.main.async {
+                    self.isLoading = false
+                }
+            }
+        }
     }
 }
 
