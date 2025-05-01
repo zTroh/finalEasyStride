@@ -9,28 +9,38 @@ import SwiftUI
 import Combine
 import SwiftData
 
-/// ReminderView displays, adds, and manages reminder tasks with editing and soft-delete functionality.
+/// ReminderView displays, adds, edits, and soft-deletes reminder-based ActivityTaskModels.
+/// All reminder tasks are fetched using a SwiftData query and shown in a list.
+/// A redo feature is also included to undo recent deletions.
 struct ReminderView: View {
+    
     // MARK: - Dependencies & Context
+    
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
     @Environment(\.presentationMode) var presentationMode
     
-    // MARK: - Query Data
+    // MARK: - SwiftData Queries
+    
+    /// Fetches EasyStride models for today only (used for background data reference)
     @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
+    
+    /// Fetches all ActivityTaskModel reminders that are not deleted
     @Query(filter: ActivityTaskModel.returnReminders()) private var reminders: [ActivityTaskModel]
-     
+    
     // MARK: - UI State
-    @State private var addVModal = AddActivityModelView()
-    @State private var path: [TaskFlowRoute] = []
+    
+    @State private var addVModal = AddActivityModelView() // Holds all new/edit input values
+    @State private var path: [TaskFlowRoute] = []         // For routing inside task creation sheets
     @State private var viewState: TodayTasksViewState = .idle
-    @State private var addActivity = false
-    @State private var showAlert = false
-    @State private var showRequiredText = false
-    @State private var showRoutineRequiredText = false
-    @State private var alert: AppAlert?
-    @State private var timer: Timer?
+    
+    @State private var addActivity = false                // Controls sheet visibility
+    @State private var showAlert = false                  // Controls alert trigger
+    @State private var showRequiredText = false           // Shows if name is empty
+    @State private var showRoutineRequiredText = false    // Routine selection missing
+    @State private var alert: AppAlert?                   // Active alert reference
+    @State private var timer: Timer?                      // Used to dismiss redo after timeout
     
     // MARK: - Main View
     var body: some View {
@@ -47,18 +57,22 @@ struct ReminderView: View {
                     description: Text("You don't have any reminder activities yet.")
                 )
             }
-            
-            // Redo Button Overlay
+
+            // Redo button overlay — only shown when a deletion happens
             RedoButtonView(viewState: $viewState, timer: $timer) {
                 triggerVibration(for: .impactOccurred)
                 redoLastAction()
             }
         }
+
         .reusableAlert($alert)
+
+        // Sheet for creating or editing reminders
         .sheet(isPresented: $addActivity, onDismiss: resetInputItem) {
             NavigationStack(path: $path) {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack {
+                        // Input field UI
                         CreateNewTaskFieldView(
                             addVModal: addVModal,
                             path: $path,
@@ -68,7 +82,10 @@ struct ReminderView: View {
                             showRoutineRequiredText: showRoutineRequiredText,
                             modelContext: modelContext
                         )
+
                         Divider()
+
+                        // Submit button: Add or Update
                         SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
                             .reusableAlert($alert)
                     }
@@ -85,24 +102,27 @@ struct ReminderView: View {
             }
             .presentationDetents([.medium, .large])
         }
-        .onDisappear{
-            dismissRedoButton()
-        }
+
+        .onDisappear { dismissRedoButton() }
+
         .navigationTitle("Reminders")
         .navigationBarTitleDisplayMode(.inline)
+
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor)
             }
         }
     }
+
+    // MARK: - Reminder List Section
     
-    // MARK: - Filtered Section
     private var filteredIncompleteActivitiesSection: some View {
         Section(header: HeaderTitleView(title: "", bold: true)) {
             ForEach(reminders) { reminder in
                 CategoryReminderView(settingVModel: settingVModel, reminder: reminder, modelController: modelContext, mainVModel: mainVModel)
                     .swipeActions {
+                        // Delete reminder
                         Button(role: .destructive) {
                             withAnimation {
                                 triggerVibration(for: .impactOccurred)
@@ -111,6 +131,8 @@ struct ReminderView: View {
                         } label: {
                             SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
                         }
+
+                        // Edit reminder
                         Button {
                             withAnimation {
                                 triggerVibration(for: .impactOccurred)
@@ -125,38 +147,38 @@ struct ReminderView: View {
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
     }
+
+    // MARK: - Action Handlers
     
-    // MARK: - Logic Functions
     private func handleAddOrUpdateActivity() {
         guard !addVModal.activityString.isEmpty else {
             showRequiredText = true
             return
         }
-        if addVModal.isEditing {
-            handleEditActivity()
-        } else {
-            addReminder()
-        }
+        addVModal.isEditing ? handleEditActivity() : addReminder()
     }
-    
+
     private func handleEditActivity() {
         guard addVModal.redoActivity != nil else {
             alert = AppAlert(title: "No Activity Found", message: "Something went wrong. Try again.", cancelText: "Okay")
             return
         }
+
+        // Prevent editing if date is in the past
         guard !isDateOder(firstDate: addVModal.selectedDate) else {
-            alert = AppAlert(
-                title: "Edit Not Allowed",
-                message: "You cant set date in the past",
-                cancelText: "Okay"
-            )
+            alert = AppAlert(title: "Edit Not Allowed", message: "You cant set date in the past", cancelText: "Okay")
             return
         }
+
+        // Prevent setting a reminder in the past (today)
         guard validateTodayTime(selectedDate: addVModal.selectedDate, selectedTime: addVModal.selectedTime) else {
             return
         }
+
         editTodayActivity()
     }
+
+    // MARK: - Add Reminder Logic
     
     private func addReminder() {
         guard !isDateOder(firstDate: addVModal.selectedDate) else {
@@ -167,103 +189,89 @@ struct ReminderView: View {
             return
         }
 
-        // ✅ 3. Prepare shared values
-        let cleanedTitle = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
-        let cleanedNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
-        let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
-        let generatedID = UUID()
-        
-        // ✅ 5. Create associated ActivityTaskModel
-        let reminder = ActivityTaskModel(
-            id: generatedID,
-            name: cleanedTitle,
-            colorHex: hexColor,
+        let newReminder = ActivityTaskModel(
+            id: UUID(),
+            name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit),
+            colorHex: addVModal.color.toHex() ?? "#FFFFFF",
             startDate: addVModal.selectedDate,
             startTime: addVModal.selectedTime,
             complationTime: nil,
             daysOfWeek: nil,
             taskType: .reminder,
-            notes: cleanedNotes,
+            notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),
             category: addVModal.allSeletedCategories
         )
 
-        modelContext.insert(reminder)
+        modelContext.insert(newReminder)
         saveContext(modelContext: modelContext)
         resetInputItem()
     }
-    
+
+    // MARK: - Delete / Redo Logic
+
     private func deleteActivity(_ reminder: ActivityTaskModel) {
         addVModal.redoActivity = reminder
         reminder.isDeleted = true
         showRedoButtonWithTimer()
         saveContext(modelContext: modelContext)
     }
-    
+
     private func redoLastAction() {
         withAnimation(.spring()) {
             if let activity = addVModal.redoActivity {
                 activity.isDeleted = false
             }
-            //            viewState = .idle
-            //            timer?.invalidate()
             saveContext(modelContext: modelContext)
             dismissRedoButton()
         }
     }
-    
-    /// Displays the redo button for 5 seconds before automatically dismissing it.
+
     private func showRedoButtonWithTimer() {
         viewState = .showRedoButton
-        
-        // Cancel any existing timer before starting a new one
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { _ in
-            withAnimation {
-                dismissRedoButton()
-            }
+            withAnimation { dismissRedoButton() }
         }
     }
-    
-    
+
     private func dismissRedoButton() {
         viewState = .idle
         timer?.invalidate()
         addVModal.redoActivity = nil
     }
-    
+
+    // MARK: - Update Activity (Edit Mode)
+
     private func editTodayActivity() {
         guard let reminder = addVModal.redoActivity else { return }
+
+        // Reset status if user changed the due date
         if !isDateOder(firstDate: addVModal.selectedDate) && !isSameDate(firstDate: addVModal.selectedDate) {
             reminder.isCompleteString = false
             reminder.isComplete = .pending
-            print("is this working")
         }
-        
+
         reminder.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
         reminder.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
         reminder.startTime = addVModal.selectedTime
         reminder.startDate = addVModal.selectedDate
         reminder.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         reminder.category = addVModal.allSeletedCategories
-                
+
         saveContext(modelContext: modelContext)
         resetInputItem()
     }
-    
+
+    // MARK: - Reset Form State
+
     private func resetInputItem() {
-        addVModal.activityString = ""
-        addVModal.color = .white
-        addVModal.selectedTime = Date()
-        addVModal.selectedDate = Date()
-        addVModal.selectedDays = []
-        addVModal.notes = ""
-        addVModal.isEditing = false
-        addVModal.redoActivity = nil
-        addVModal.allSeletedCategories = []
+        addVModal = AddActivityModelView() // fully reset input model
         showAlert = false
         addActivity = false
     }
-    
+
+    // MARK: - Trigger Edit
+
     private func editActivity(_ reminder: ActivityTaskModel) {
         addVModal.isEditing = true
         addActivity = true
@@ -276,14 +284,13 @@ struct ReminderView: View {
         addVModal.redoActivity = reminder
     }
 }
+
+// MARK: - Time Validation (Prevent setting reminders for earlier times today)
+
 extension ReminderView {
-    /// Validates that the selected date and time are not in the past (for today only).
-    /// Returns `true` if valid, `false` if invalid (and shows alert).
     private func validateTodayTime(selectedDate: Date, selectedTime: Date) -> Bool {
         if Calendar.current.isDateInToday(selectedDate) {
             let now = Date()
-
-            // Combine selectedDate and selectedTime into one Date object
             let selectedDateTime = Calendar.current.date(
                 bySettingHour: Calendar.current.component(.hour, from: selectedTime),
                 minute: Calendar.current.component(.minute, from: selectedTime),
@@ -302,8 +309,8 @@ extension ReminderView {
         }
         return true
     }
-
 }
+
 
 fileprivate struct SubmitButton: View {
     let color: Color

@@ -64,6 +64,15 @@ struct SelectCategoryView: View {
                 )
             }
         }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    path.append(.createNewCategory)
+                } label: {
+                    SettingSectionIconView(iconName: AppConstants.IconNames.pluscircle, color: color)
+                }
+            }
+        }
         .padding()
         .navigationTitle("Select Categories")
     }
