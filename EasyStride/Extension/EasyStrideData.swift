@@ -70,6 +70,16 @@ extension ActivityTaskModel {
             item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeleted == false && item.regular == false
         }
     }
+    static func allCurrentRoutines() -> Predicate<ActivityTaskModel> {
+        // Get the start and end of the current day.
+        let startOfDay = Calendar.current.startOfDay(for: Date.now)
+        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+        
+        return #Predicate<ActivityTaskModel> { item in
+            // Include items with a date between the start and end of the current day.
+            item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeleted == false && item.regular == false && item.routine != nil
+        }
+    }
     
     static func returnRoutines(date: Date) -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
@@ -159,7 +169,6 @@ extension ActivityTaskModel {
     
     static func returnReminders() -> Predicate<ActivityTaskModel> {
         return #Predicate<ActivityTaskModel> { task in
-            
             !task.isDeleted && task.regular == false &&
             task.routine == nil
         }
