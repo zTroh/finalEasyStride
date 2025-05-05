@@ -24,7 +24,7 @@ struct SectionTaskView: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(SettingViewModel.self) private var settingsViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
-    @Query var categories: [CategoryModel] // Fetches all categories
+    @Query(filter: CategoryModel.returnAllCategories()) private var categories: [CategoryModel] // Fetches all categories
     
     // MARK: - State
     @State private var path: [SectionTaskRoute] = [] // Navigation stack path
@@ -92,7 +92,7 @@ extension SectionTaskView {
                 TaskShortcutButton(icon: AppConstants.IconNames.clipboard, title: "Routine", color: .green, backgroundColor: AppConstants.Colors.routine) {
                     path.append(.routine)
                 }
-                TaskShortcutButton(icon: AppConstants.IconNames.hourglass, title: "Stay Tuned", color: .red, backgroundColor: .gray) {
+                TaskShortcutButton(icon: AppConstants.IconNames.trashCan, title: "Delete", color: .red, backgroundColor: .red) {
                     path.append(.deleted)
                 }
             }
@@ -142,7 +142,7 @@ extension SectionTaskView {
         withAnimation {
             triggerVibration(for: .impactOccurred)
             redoCategory = category
-            modelContext.delete(category)
+            category.isDeleted = true
             saveContext(modelContext: modelContext)
             showRedoButtonWithTimer()
         }
@@ -152,7 +152,7 @@ extension SectionTaskView {
     private func undoDeleteCategory() {
         withAnimation(.spring()) {
             if let category = redoCategory {
-                modelContext.insert(category)
+                category.isDeleted = false
                 saveContext(modelContext: modelContext)
                 redoCategory = nil
                 viewState = .idle

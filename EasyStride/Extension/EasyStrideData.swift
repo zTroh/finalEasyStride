@@ -258,6 +258,11 @@ extension RoutineDataModel {
 }
 
 extension CategoryModel {
+    static func returnAllCategories() -> Predicate<CategoryModel> {
+        return #Predicate<CategoryModel> { category in
+            category.isDeleted == false
+        }
+    }
     /// Predicate to filter `CategoryModel` items for past days.
     static func allDeleted() -> Predicate<CategoryModel> {
         return #Predicate<CategoryModel> { category in

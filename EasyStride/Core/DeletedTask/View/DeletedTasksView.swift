@@ -17,14 +17,15 @@ struct DeletedTasksView: View {
     @Query(filter: ActivityTaskModel.allDeletedReminder()) private var reminders: [ActivityTaskModel]
     @Query(filter: ActivityTaskModel.allDeletedSpontaneous()) private var spontaneous: [ActivityTaskModel]
     @Query(filter: RoutineDataModel.allDeleted()) private var routines: [RoutineDataModel]
-    private var tasksCount: Int { deletedTasks.count + reminders.count + routines.count + spontaneous.count }
-
+    @Query(filter: CategoryModel.allDeleted()) private var categories: [CategoryModel]
+    private var tasksCount: Int { deletedTasks.count + reminders.count + routines.count + spontaneous.count + categories.count }
+    
     var body: some View {
         ZStack(alignment: .bottom) {
             if tasksCount == 0 {
                 EmptyStateView(
-                    title: "No Deleted Tasks",
-                    message: "You haven't deleted any tasks yet.",
+                    title: "No Deleted Iems",
+                    message: "You haven't deleted any Items yet.",
                     icon: AppConstants.IconNames.trashCan
                 )
             } else {
@@ -32,10 +33,11 @@ struct DeletedTasksView: View {
                     routinesView
                     remindersView
                     spontaneousView
+                    categoriesSection
                     // This will delete in a tomorrow
                     EmptyStateView(
                         title: "Permanent Deletion",
-                        message: "Tasks will be permanently removed tomorrow. Restore anything you want to keep.",
+                        message: "Items deleted will be permanently removed tomorrow. Restore anything you want to keep.",
                         icon: AppConstants.IconNames.urgent
                     )
                     .listRowBackground(Color.clear)
@@ -112,7 +114,6 @@ extension DeletedTasksView {
         Group {
             if !routines.isEmpty {
                 HeaderTitleView(title: "Routines", bold: true)
-
                 ForEach(routines, id: \.self) { routine in
                     CategoryRoutineView(
                         settingVModel: settingVModel,
@@ -141,6 +142,33 @@ extension DeletedTasksView {
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
     }
+    private var categoriesSection: some View {
+        Section(header: HeaderTitleView(title: "Categories", bold: true)) {
+                // List each category with swipe-to-delete
+                ForEach(categories) { category in
+                    CategoryCellsView(category: category)
+                        .swipeActions {
+                            Button(role: .destructive) {
+                                withAnimation {
+                                    triggerVibration(for: .impactOccurred)
+                                    deleteCategory(category)
+                                }
+                            } label: {
+                                SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
+                            }
+                            Button {withAnimation{
+                                triggerVibration(for: .impactOccurred)
+                                restoreCategory(category)
+                            } } label: {
+                                    SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                                }
+                        }
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
+            
+        }
+    }
 }
 extension DeletedTasksView {
     private func deleteRoutine(_ routine: RoutineDataModel){
@@ -155,6 +183,10 @@ extension DeletedTasksView {
         modelContext.delete(reminder)
         saveContext(modelContext: modelContext)
     }
+    private func deleteCategory(_ category: CategoryModel){
+        modelContext.delete(category)
+        saveContext(modelContext: modelContext)
+    }
     private func restoreRoutine(_ routine: RoutineDataModel){
         if let activity = deletedTasks.first(where: { $0.id == routine.id })
             ?? deletedTasks.first(where: { $0.activityText == routine.activityText }) {
@@ -166,6 +198,32 @@ extension DeletedTasksView {
     private func restoreActivity(_ activity: ActivityTaskModel){
         activity.isDeleted = false
         saveContext(modelContext: modelContext)
+    }
+    private func restoreCategory(_ category: CategoryModel){
+        category.isDeleted = false
+        saveContext(modelContext: modelContext)
+    }
+}
+// MARK: - Category Cell View
+/// A button styled as a colorful rounded rectangle representing a category.
+fileprivate struct CategoryCellsView: View {
+    let category: CategoryModel
+    var body: some View {
+            HStack(spacing: AppConstants.Spacing.medium) {
+                SettingSectionIconView(
+                    iconName: category.icon,
+                    color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
+                )
+                CategoryTitleView(
+                    title: category.name,
+                    color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
+                )
+            }
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(hex: category.colorHex) ?? .gray)
+            .cornerRadius(AppConstants.Sizes.cornerRadius)
+            .contentShape(Rectangle()) // Expands the tap area
     }
 }
 
