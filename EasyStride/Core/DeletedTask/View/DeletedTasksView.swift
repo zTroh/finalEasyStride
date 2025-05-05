@@ -18,6 +18,7 @@ struct DeletedTasksView: View {
     @Query(filter: ActivityTaskModel.allDeletedSpontaneous()) private var spontaneous: [ActivityTaskModel]
     @Query(filter: RoutineDataModel.allDeleted()) private var routines: [RoutineDataModel]
     private var tasksCount: Int { deletedTasks.count + reminders.count + routines.count + spontaneous.count }
+
     var body: some View {
         ZStack(alignment: .bottom) {
             if tasksCount == 0 {
@@ -58,13 +59,13 @@ extension DeletedTasksView {
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) { withAnimation {
                                 triggerVibration(for: .impactOccurred)
-//                                deleteActivity(activity)
+                                deleteActivity(task)
                             }} label: {
                                 SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
                             }
                             Button {withAnimation{
                                 triggerVibration(for: .impactOccurred)
-//                                editActivity(activity)
+                               restoreActivity(task)
                             } } label: {
                                     SettingSectionIconView(iconName: AppConstants.IconNames.restore)
                                 }
@@ -90,13 +91,13 @@ extension DeletedTasksView {
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button(role: .destructive) { withAnimation {
                             triggerVibration(for: .impactOccurred)
-//                                deleteActivity(activity)
+                                deleteActivity(reminder)
                         }} label: {
                             SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
                         }
                         Button {withAnimation{
                             triggerVibration(for: .impactOccurred)
-//                                editActivity(activity)
+                            restoreActivity(reminder)
                         } } label: {
                                 SettingSectionIconView(iconName: AppConstants.IconNames.restore)
                             }
@@ -122,13 +123,13 @@ extension DeletedTasksView {
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button(role: .destructive) { withAnimation {
                             triggerVibration(for: .impactOccurred)
-//                                deleteActivity(activity)
+                                deleteRoutine(routine)
                         }} label: {
                             SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
                         }
                         Button {withAnimation{
                             triggerVibration(for: .impactOccurred)
-//                                editActivity(activity)
+                                restoreRoutine(routine)
                         } } label: {
                                 SettingSectionIconView(iconName: AppConstants.IconNames.restore)
                             }
@@ -139,6 +140,32 @@ extension DeletedTasksView {
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+    }
+}
+extension DeletedTasksView {
+    private func deleteRoutine(_ routine: RoutineDataModel){
+        if let activity = deletedTasks.first(where: { $0.id == routine.id })
+            ?? deletedTasks.first(where: { $0.activityText == routine.activityText }) {
+            modelContext.delete(activity)
+        }
+        modelContext.delete(routine)
+        saveContext(modelContext: modelContext)
+    }
+    private func deleteActivity(_ reminder: ActivityTaskModel){
+        modelContext.delete(reminder)
+        saveContext(modelContext: modelContext)
+    }
+    private func restoreRoutine(_ routine: RoutineDataModel){
+        if let activity = deletedTasks.first(where: { $0.id == routine.id })
+            ?? deletedTasks.first(where: { $0.activityText == routine.activityText }) {
+            activity.isDeleted = false
+        }
+        routine.isDeleted = false
+        saveContext(modelContext: modelContext)
+    }
+    private func restoreActivity(_ activity: ActivityTaskModel){
+        activity.isDeleted = false
+        saveContext(modelContext: modelContext)
     }
 }
 
