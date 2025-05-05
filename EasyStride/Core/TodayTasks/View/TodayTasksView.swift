@@ -228,7 +228,6 @@ struct TodayTasksView: View {
         }
     }
     
-    
     /// Dismisses the redo button and clears redo-related state.
     private func dismissRedoButton() {
         viewState = .idle
@@ -399,8 +398,6 @@ struct TodayTasksView: View {
             // ✅ All checks passed — allow editing
             editTodayActivity()
             
-            
-            
         case .routine:
             // ✅ Ensure the routine has days assigned
             guard let daysOfWeek = activity.daysOfWeek else {
@@ -455,9 +452,6 @@ struct TodayTasksView: View {
             editTodayActivity()
         }
     }
-    
-    
-    
     
     // MARK: - Reset Modal State
     /// Resets editing-related flags and closes the add/edit activity sheet.
@@ -644,7 +638,7 @@ struct TodayTasksView: View {
         addVModal.redoActivity = activity
         
         // Mark related models as deleted based on task type
-
+        
         if activity.taskType == .routine {
             activity.routine?.isDeleted = true
         }
@@ -658,7 +652,6 @@ struct TodayTasksView: View {
         // Persist changes to the model context
         saveContext(modelContext: modelContext)
     }
-    
     
     // MARK: - Edit Today Activity
     private func editTodayActivity() {
@@ -728,7 +721,6 @@ struct TodayTasksView: View {
     }
     
 }
-
 
 fileprivate struct SubmitButton: View {
     let color: Color

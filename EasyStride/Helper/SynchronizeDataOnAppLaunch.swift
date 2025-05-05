@@ -52,7 +52,7 @@ func synchronizeActivityTasks(
     
     for routine in routines {
         // Check if an ActivityTaskModel with the same routine ID already exists
-        if !activityTasks.contains(where: { $0.routine?.id == routine.id  }) {
+        if !activityTasks.contains(where: { $0.routine?.id == routine.id}) {
             // Create a new ActivityTaskModel if no match is found
             let newActivityTask = ActivityTaskModel(
                 id: UUID(),

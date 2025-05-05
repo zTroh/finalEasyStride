@@ -22,7 +22,7 @@ struct CategoryRoutineView: View {
                 HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
                     StatusIndicatorView(color: AppConstants.Colors.routine)
                     // Reminder title + notes + time
-                    CategoryRoutineDetailsView(title: routine.activityText, note: routine.notes, selectedDays: routine.selectedDays,endingTime: routine.endDate, color: getTextColor(for: resolvedColor))
+                    CategoryRoutineDetailsView(title: routine.activityText, note: routine.notes, selectedDays: routine.selectedDays,endingTime: routine.endDate, color: noteMainItemColor())
                 }
                 // Category pills
                 if let category = routine.category, !category.isEmpty {
@@ -30,18 +30,18 @@ struct CategoryRoutineView: View {
                 }
                 
             }.activityBackgroundWithOverlay(
-                resolvedColor: resolvedColor,
+                resolvedColor: clearBackground(),
                 strokeColor: resolvedColor,
-                opacity:  9
+                opacity:  backgroundOpacity()
             ).cornerRadius(AppConstants.Sizes.cornerRadius)
             // Expanded Content
             if let notes = routine.notes, !notes.isEmpty, isExpanded {
-                SubTextView(title: notes, color: .black)
+                SubTextView(title: notes, color: noteColor())
                     .padding()
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .background(Color(AppConstants.Colors.notePadColor))
+        .background(fullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
             withAnimation { isExpanded.toggle() }
@@ -52,6 +52,28 @@ struct CategoryRoutineView: View {
 extension CategoryRoutineView {
     private var resolvedColor: Color {
         Color(hex: routine.colorHex) ?? .gray
+    }
+    // MARK: - Background Logic
+    private func fullBackgroundOpacity() -> Color {
+        settingVModel.backgroundColor() == .dark
+            ? resolvedColor.opacity(AppConstants.OpacityTests.background)
+            : Color(AppConstants.Colors.notePadColor)
+    }
+
+    private func backgroundOpacity() -> Double {
+        settingVModel.backgroundColor() == .dark ? AppConstants.OpacityTests.background : 9
+    }
+
+    private func clearBackground() -> Color {
+        settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
+    }
+
+    private func noteColor() -> Color {
+        settingVModel.backgroundColor() == .dark ? .white : .black
+    }
+
+    private func noteMainItemColor() -> Color {
+        settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
     }
 }
 

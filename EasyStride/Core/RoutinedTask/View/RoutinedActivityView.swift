@@ -4,6 +4,8 @@
 //
 //  Created by Dennis Lurlay on 10/16/24.
 //
+
+
 import SwiftUI
 import Combine
 import SwiftData
@@ -17,7 +19,7 @@ struct RoutinedActivityView: View {
     
     // MARK: - Query Data
     @Query(filter: RoutineDataModel.returnAllRoutines(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var routines: [RoutineDataModel]
-    @Query(filter:  ActivityTaskModel.allCurrentRoutines(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var currenActivity: [ActivityTaskModel]
+    @Query(filter:  ActivityTaskModel.allCurrentRoutines(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var currentActivities: [ActivityTaskModel]
     
     // MARK: - UI State
     @State private var addVModal = AddActivityModelView()
@@ -142,7 +144,7 @@ struct RoutinedActivityView: View {
     /// Prevents invalid changes such as past-end routines or illogical date ranges.
     private func handleEditActivity() {
         // ✅ 1. Ensure a valid routine exists for editing
-        guard let activity = addVModal.redoRoutine else {
+        guard let _ = addVModal.redoRoutine else {
             alert = AppAlert(
                 title: "No Activity Found",
                 message: "Something went wrong while loading the routine. Please try again.",
@@ -150,9 +152,6 @@ struct RoutinedActivityView: View {
             )
             return
         }
-        
-        // ✅ 2. Convert selected days to weekday string for display/comparison (e.g., "1,3,5")
-        let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
         
         // ✅ 3. Compute the *next valid start date* based on the user's weekday selections and calendar config
         let computedStartDate = nextValidWeekday(
@@ -184,96 +183,94 @@ struct RoutinedActivityView: View {
         }
         
         // ✅ 6. All validations passed — proceed with update
+        
         editTodayActivity()
     }
     
-    // MARK: - Add or Update Routine
-    /// Creates and inserts a recurring routine task along with its linked `RoutineDataModel`.
-    /// Validates required fields and ensures the end date is appropriate before saving.
+    /// Adds a new recurring routine and, if its start date is today, creates a linked ActivityTaskModel.
+    /// Ensures proper validation, formatting, and saves both models to SwiftData.
     private func addRoutine() {
-        // Compute the next valid weekday date from the selected days
+        // Calculate the next valid weekday the user selected
         let firstValidStart = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
         
-        // Ensure end date is not before the next valid start
+        // Validate that the end date is today or in the future compared to the start
         guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: firstValidStart) else {
             alert = AppAlert(
                 title: "Invalid End Date",
-                message: "Please choose an end date that comes on or after the current date.",
+                message: "Please choose an end date that comes on or after the start date.",
                 cancelText: "Okay"
             )
             return
         }
         
-        
-        // Format selected days into a string
-        let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-        
-        // Prepare common formatted data
-        let cleanedTitle = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
-        let cleanedNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
-        let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
-        let generatedID = UUID()
-        
+        // Prepare routine properties
+        let id = UUID()
+        let cleanTitle = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+        let cleanNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
+        let colorHex = addVModal.color.toHex() ?? "#FFFFFF"
+        let dayString = addVModal.selectedDays.map { String($0.rawValue) }.joined(separator: ",")
 
-        // Create RoutineDataModel
+        // Create the new routine
         let newRoutine = RoutineDataModel(
-            id: generatedID,
+            id: id,
             startDate: firstValidStart,
             time: addVModal.selectedTime,
             statusString: "pending",
-            title: cleanedTitle,
-            selectedDays: selectedDaysString,
-            colorHex: hexColor,
+            title: cleanTitle,
+            selectedDays: dayString,
+            colorHex: colorHex,
             endDate: addVModal.endDate,
             category: addVModal.allSeletedCategories,
-            notes: cleanedNotes
+            notes: cleanNotes
         )
+        
+        // If the routine starts today, also create the corresponding ActivityTaskModel
         if isSameDate(firstDate: firstValidStart) {
-            // Create associated ActivityTaskModel
             let newActivityTask = ActivityTaskModel(
-                id: generatedID,
-                name: cleanedTitle,
-                colorHex: hexColor,
+                id: id,
+                name: cleanTitle,
+                colorHex: colorHex,
                 startDate: firstValidStart,
                 startTime: addVModal.selectedTime,
                 complationTime: nil,
-                daysOfWeek: selectedDaysString,
+                daysOfWeek: dayString,
                 taskType: .routine,
-                notes: cleanedNotes,
+                notes: cleanNotes,
                 endDate: addVModal.endDate,
                 category: addVModal.allSeletedCategories
             )
-            
             newActivityTask.routine = newRoutine
             modelContext.insert(newActivityTask)
-            print("Routine and Activity inserted")
         }
         
-        // Insert both models into SwiftData and persist
+        // Insert the routine and save all changes
         modelContext.insert(newRoutine)
         saveContext(modelContext: modelContext)
-        // ✅ 5. Reset form and state after add or update
+        
+        // Reset the form after successful insertion
         resetInputItem()
     }
+
     
     
+    /// Soft-deletes the given routine and its associated activity (if found), and stores them for potential redo.
     private func deleteRoutine(_ routine: RoutineDataModel) {
+        // Store the routine for redo in case the user taps 'Undo'
         addVModal.redoRoutine = routine
         routine.isDeleted = true
-        if let activity = currenActivity.first(where: { $0.id == routine.id }) {
+
+        // Try to find the associated ActivityTaskModel by ID first, then fall back to activityText match
+        if let activity = currentActivities.first(where: { $0.id == routine.id })
+            ?? currentActivities.first(where: { $0.activityText == routine.activityText }) {
             activity.isDeleted = true
             addVModal.redoActivity = activity
-            print("activity found")
-        } else {
-            if let activity = currenActivity.first(where: { $0.activityText == routine.activityText }) {
-                activity.isDeleted = true
-                addVModal.redoActivity = activity
-                print("activity found by text")
-            }
         }
+
+        // Show the redo button and persist changes
         showRedoButtonWithTimer()
         saveContext(modelContext: modelContext)
     }
+
     
     private func redoLastAction() {
         withAnimation(.spring()) {
@@ -306,32 +303,55 @@ struct RoutinedActivityView: View {
     private func editTodayActivity() {
         guard let routine = addVModal.redoRoutine else { return }
         
-        // Update routine data
+        // Compute the next valid start date based on selected days and app config
+         let nextStartDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
+         let isToday = isSameDate(firstDate: nextStartDate)
+        
+        // --- Update the RoutineDataModel ---
+        routine.startDate = nextStartDate
         routine.endDate = addVModal.endDate
-        routine.startDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
         routine.selectedDays = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
         routine.category = addVModal.allSeletedCategories
         routine.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         routine.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
         routine.time = addVModal.selectedTime
         routine.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+
         
-        // Update mirrored activity data
-        if let activity = addVModal.redoActivity {
-            activity.activityText = routine.activityText
-            activity.colorHex = routine.colorHex
-            activity.startTime = routine.time ?? Date()
-            activity.notes = routine.notes
-            activity.startDate = routine.startDate
-            activity.endDate = routine.endDate
-            
-            let newDaysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-            if activity.daysOfWeek != newDaysOfWeek {
-                activity.daysOfWeek = newDaysOfWeek
-            }
-            
-            activity.category = routine.category
-        }
+        // --- Handle the associated ActivityTaskModel ---
+         if let activity = addVModal.redoActivity {
+             if !isToday {
+                 // If the updated routine no longer applies to today, delete the old activity
+                 modelContext.delete(activity)
+             } else {
+                 // Update the linked ActivityTaskModel with the latest routine values
+                 activity.activityText = routine.activityText
+                 activity.colorHex = routine.colorHex
+                 activity.startTime = routine.time ?? Date()
+                 activity.notes = routine.notes
+                 activity.startDate = routine.startDate
+                 activity.endDate = routine.endDate
+                 activity.daysOfWeek = routine.selectedDays
+                 activity.category = routine.category
+             }
+         } else if isToday {
+             // If no existing ActivityTaskModel, create one if routine applies to today
+             let newActivityTask = ActivityTaskModel(
+                 id: routine.id,
+                 name: routine.activityText,
+                 colorHex: routine.colorHex,
+                 startDate: routine.startDate,
+                 startTime: routine.time ?? Date(),
+                 complationTime: nil,
+                 daysOfWeek: routine.selectedDays,
+                 taskType: .routine,
+                 notes: routine.notes,
+                 endDate: routine.endDate,
+                 category: routine.category
+             )
+             newActivityTask.routine = routine
+             modelContext.insert(newActivityTask)
+         }
         
         saveContext(modelContext: modelContext)
         resetInputItem()
@@ -353,9 +373,14 @@ struct RoutinedActivityView: View {
         addActivity = false
     }
     
+    /// Prepares the AddActivityModelView with data from an existing routine to enable editing.
+    /// This sets up all fields and finds the associated ActivityTaskModel if it exists.
     private func editRoutine(_ routine: RoutineDataModel) {
+        // Enter editing mode and present the form
         addVModal.isEditing = true
         addActivity = true
+        
+        // Populate the form with the routine's current values
         addVModal.activityString = routine.activityText
         addVModal.color = Color(hex: routine.colorHex) ?? .gray
         addVModal.selectedTime = routine.time ?? Date()
@@ -363,14 +388,13 @@ struct RoutinedActivityView: View {
         addVModal.selectedDays = Set(DayOfWeek.from(strings: routine.selectedDays))
         addVModal.endDate = routine.endDate ?? Date()
         addVModal.allSeletedCategories = routine.category ?? []
+        
+        // Store routine for redo support
         addVModal.redoRoutine = routine
-        if let activity = currenActivity.first(where: { $0.id == routine.id }) {
-            addVModal.redoActivity = activity
-        } else {
-            if let activity = currenActivity.first(where: { $0.activityText == routine.activityText }) {
-                addVModal.redoActivity = activity
-            }
-        }
+        
+        // Attempt to find the associated ActivityTaskModel by ID first, then by name as fallback
+        addVModal.redoActivity = currentActivities.first(where: { $0.id == routine.id })
+            ?? currentActivities.first(where: { $0.activityText == routine.activityText })
     }
 }
 

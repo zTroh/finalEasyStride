@@ -192,38 +192,25 @@ extension ActivityTaskModel {
             activity.isDeleted == false
         }
     }
+    static func allCurrentDayDeleted() -> Predicate<ActivityTaskModel> {
+        // Get the start and end of the current day.
+        let startOfDay = Calendar.current.startOfDay(for: Date.now)
+        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+        
+        return #Predicate<ActivityTaskModel> { item in
+            // Include items with a date between the start and end of the current day.
+            item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeleted == true
+        }
+    }
+    
+    static func allDeletedReminder() -> Predicate<ActivityTaskModel> {
+        return #Predicate<ActivityTaskModel> { item in
+            item.isDeleted == true && item.regular == false && item.routine == nil
+        }
+    }
     
 }
 
-//// MARK: - ReminderDataModel Predicates
-//extension ReminderDataModel {
-//    /// Predicate to filter `ReminderDataModel` items for past days.
-//    static func returnAllReminders() -> Predicate<ReminderDataModel> {
-//        return #Predicate<ReminderDataModel> { reminder in
-//            reminder.isDeleted == false
-//        }
-//    }
-//    /// Predicate to filter `ReminderDataModel` items for past days.
-//    static func pastPredicate() -> Predicate<ReminderDataModel> {
-//        let startOfDay = Calendar.current.startOfDay(for: Date())
-//        
-//        return #Predicate<ReminderDataModel> { day in
-//            // Include items with a date earlier than the start of the current day and not marked as deleted.
-//            day.startDate < startOfDay && !day.isDeleted
-//        }
-//    }
-//    static func allCategory(for categoryId: UUID) -> Predicate<ReminderDataModel> {
-//        #Predicate { reminder in
-//            reminder.isDeleted == false &&
-//            reminder.category.flatMap { categories in
-//                categories.contains(where: { $0.id == categoryId })
-//            } == true
-//        }
-//    }
-//
-//
-//
-//}
 // MARK: - RoutineDataModel Predicates
 extension RoutineDataModel {
     
@@ -258,11 +245,16 @@ extension RoutineDataModel {
         }
     }
     
+    static func allDeleted() -> Predicate<RoutineDataModel> {
+        #Predicate<RoutineDataModel> { routine in
+            routine.isDeleted == true
+        }
+    }
 }
 
 extension CategoryModel {
-    /// Predicate to filter `ReminderDataModel` items for past days.
-    static func pastPredicate() -> Predicate<CategoryModel> {
+    /// Predicate to filter `CategoryModel` items for past days.
+    static func allDeleted() -> Predicate<CategoryModel> {
         return #Predicate<CategoryModel> { category in
             // Include items with a date earlier than the start of the current day and not marked as deleted.
             category.isDeleted

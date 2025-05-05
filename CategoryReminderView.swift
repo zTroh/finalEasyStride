@@ -21,7 +21,7 @@ struct CategoryReminderView: View {
                 HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
                     StatusIndicatorView(color: AppConstants.Colors.reminder)
                         // Reminder title + notes + time
-                    CategoryReminderDetailsView(title: reminder.activityText, note: reminder.notes,endingTime: reminder.startDate, startTime: reminder.startTime, color: getTextColor(for: resolvedColor))
+                    CategoryReminderDetailsView(title: reminder.activityText, note: reminder.notes,endingTime: reminder.startDate, startTime: reminder.startTime, color: noteMainItemColor())
                     CheckBoxIconView(iconName: reminder.isComplete)
                         .frame(maxHeight: .infinity)
                         .onTapGesture {
@@ -38,14 +38,20 @@ struct CategoryReminderView: View {
                 }
                 
             }.activityBackgroundWithOverlay(
-                resolvedColor: resolvedColor,
+                resolvedColor: clearBackground(),
                 strokeColor: resolvedColor,
-                opacity: 9
+                opacity: backgroundOpacity()
             )
+            // Expanded Content
+            if let notes = reminder.notes, !notes.isEmpty, isExpanded {
+                SubTextView(title: notes, color: noteColor())
+                    .padding()
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
             
         }
         .reusableAlert($alert)
-        .background(Color(AppConstants.Colors.notePadColor))
+        .background(fullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
             withAnimation { isExpanded.toggle() }
@@ -69,6 +75,28 @@ extension CategoryReminderView {
             }
             saveContext(modelContext: modelController)
         }
+    }
+    // MARK: - Background Logic
+    private func fullBackgroundOpacity() -> Color {
+        settingVModel.backgroundColor() == .dark
+            ? resolvedColor.opacity(AppConstants.OpacityTests.background)
+            : Color(AppConstants.Colors.notePadColor)
+    }
+
+    private func backgroundOpacity() -> Double {
+        settingVModel.backgroundColor() == .dark ? AppConstants.OpacityTests.background : 9
+    }
+
+    private func clearBackground() -> Color {
+        settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
+    }
+
+    private func noteColor() -> Color {
+        settingVModel.backgroundColor() == .dark ? .white : .black
+    }
+
+    private func noteMainItemColor() -> Color {
+        settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
     }
 
 }

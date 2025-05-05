@@ -41,7 +41,6 @@ struct CategoriesMainView: View {
                 emptyState
             }
             .listStyle(.grouped)
-            .background(resolvedColor)
             .scrollContentBackground(.hidden)
             RedoButtonView(viewState: $viewState, timer: $redoTimer) {
                 triggerVibration(for: .impactOccurred)
