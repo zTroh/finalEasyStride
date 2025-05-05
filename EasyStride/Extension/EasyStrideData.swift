@@ -208,6 +208,11 @@ extension ActivityTaskModel {
             item.isDeleted == true && item.regular == false && item.routine == nil
         }
     }
+    static func allDeletedSpontaneous() -> Predicate<ActivityTaskModel> {
+        return #Predicate<ActivityTaskModel> { item in
+            item.isDeleted == true && item.regular == true
+        }
+    }
     
 }
 

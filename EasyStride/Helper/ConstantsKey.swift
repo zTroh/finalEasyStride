@@ -276,6 +276,8 @@ struct AppConstants {
     }
     // MARK: - Icon Names
     struct IconNames {
+        static let restore: String = "arrow.uturn.backward"
+        static let urgent: String = "exclamationmark.triangle"
         static let minus: String = "minus.circle"
         static let history: String = "calendar"
         static let someWrong: String = "exclamationmark.triangle"

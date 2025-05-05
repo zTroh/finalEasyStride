@@ -16,6 +16,7 @@ struct CategoryComplatedCellView: View {
         VStack(alignment: .leading) {
             VStack(alignment: .leading) {
                 MainTextView(title: activity.activityText,color: noteMainItemColor())
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .lineLimit(nil)
                 // Category list if available
                 if let category = activity.category, !category.isEmpty {
@@ -33,6 +34,7 @@ struct CategoryComplatedCellView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
+        
         .background(fullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
