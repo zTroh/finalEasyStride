@@ -83,6 +83,7 @@ struct TodayTasksView: View {
                                             SelectCategoryView(addVModal: addVModal,path: $path, color: settingVModel.selectedAccentColor)
                                         case .createNewCategory:
                                             SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                                                
                                         }
                                     }
                                 SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
@@ -90,10 +91,8 @@ struct TodayTasksView: View {
                             }
                         }
                         .padding(.horizontal)
-                        
                     }
-                    
-                    .presentationDetents([.medium, .large])
+                    .presentationDetents([.large])
                 })
                 .onDisappear {
                     resetInputItem()
@@ -165,8 +164,7 @@ struct TodayTasksView: View {
                     .padding(.horizontal)
                     
                 }
-                
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.large])
             })
             .onDisappear {
                 resetInputItem()
@@ -538,7 +536,8 @@ struct TodayTasksView: View {
             daysOfWeek: nil,
             taskType: .reminder,
             notes: cleanedNotes,
-            category: addVModal.allSeletedCategories
+            category: addVModal.allSeletedCategories,
+            isReminder: true
         )
         // ✅ 6. Insert into model context and save
         modelContext.insert(newActivityTask)

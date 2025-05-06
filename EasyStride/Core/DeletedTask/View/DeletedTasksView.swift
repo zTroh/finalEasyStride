@@ -19,7 +19,12 @@ struct DeletedTasksView: View {
     @Query(filter: RoutineDataModel.allDeleted()) private var routines: [RoutineDataModel]
     @Query(filter: CategoryModel.allDeleted()) private var categories: [CategoryModel]
     private var tasksCount: Int { deletedTasks.count + reminders.count + routines.count + spontaneous.count + categories.count }
-    
+    @State private var timer: Timer?
+    @State private var viewState: TodayTasksViewState = .idle
+    @State private var redoActivity: ActivityTaskModel?
+    @State private var redoRoutine: RoutineDataModel?
+    @State private var redoCategory: CategoryModel?
+    @State private var alert: AppAlert?
     var body: some View {
         ZStack(alignment: .bottom) {
             if tasksCount == 0 {
@@ -48,6 +53,7 @@ struct DeletedTasksView: View {
                 .scrollContentBackground(.hidden)
             }
         }
+        .reusableAlert($alert)
     }
 }
 
@@ -171,21 +177,30 @@ extension DeletedTasksView {
     }
 }
 extension DeletedTasksView {
+    
     private func deleteRoutine(_ routine: RoutineDataModel){
-        if let activity = deletedTasks.first(where: { $0.id == routine.id })
-            ?? deletedTasks.first(where: { $0.activityText == routine.activityText }) {
-            modelContext.delete(activity)
-        }
-        modelContext.delete(routine)
-        saveContext(modelContext: modelContext)
+
+        alert = AppAlert(title: "Delete Routine", message: "Are you sure you want to delete this routine?", cancelText: "Cancel", actionText: "Delete", action: {
+            if let activity = deletedTasks.first(where: { $0.id == routine.id })
+                ?? deletedTasks.first(where: { $0.activityText == routine.activityText }) {
+                redoActivity = activity
+                modelContext.delete(activity)
+            }
+            redoRoutine = routine
+            modelContext.delete(routine)
+            saveContext(modelContext: modelContext)
+        })
     }
     private func deleteActivity(_ reminder: ActivityTaskModel){
+        redoActivity = reminder
         modelContext.delete(reminder)
         saveContext(modelContext: modelContext)
     }
     private func deleteCategory(_ category: CategoryModel){
+        redoCategory = category
         modelContext.delete(category)
         saveContext(modelContext: modelContext)
+
     }
     private func restoreRoutine(_ routine: RoutineDataModel){
         if let activity = deletedTasks.first(where: { $0.id == routine.id })
@@ -203,6 +218,7 @@ extension DeletedTasksView {
         category.isDeleted = false
         saveContext(modelContext: modelContext)
     }
+
 }
 // MARK: - Category Cell View
 /// A button styled as a colorful rounded rectangle representing a category.

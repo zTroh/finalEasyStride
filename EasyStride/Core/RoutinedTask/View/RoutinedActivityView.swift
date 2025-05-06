@@ -82,7 +82,11 @@ struct RoutinedActivityView: View {
         .onDisappear{
             dismissRedoButton()
         }
-        .sheet(isPresented: $addActivity, onDismiss: resetInputItem) {
+        .sheet(isPresented: $addActivity, onDismiss: {
+            if addVModal.isEditing {
+                resetInputItem()
+            }
+        }) {
             NavigationStack(path: $path) {
                 ScrollView {
                     VStack {
@@ -111,7 +115,7 @@ struct RoutinedActivityView: View {
                     }
                 }
             }
-            .presentationDetents([.medium, .large])
+            .presentationDetents([.large])
         }
         .navigationTitle("Routines")
         .navigationBarTitleDisplayMode(.inline)
@@ -136,7 +140,6 @@ struct RoutinedActivityView: View {
         } else {
             addRoutine()
         }
-        
     }
     // MARK: - Handle Edit Activity
     /// Validates whether the routine is eligible for editing based on its current values,
@@ -178,6 +181,7 @@ struct RoutinedActivityView: View {
                 title: "End Date Passed",
                 message: "You can only edit routines that end today or in the future. This routine has already ended.",
                 cancelText: "Okay"
+                
             )
             return
         }
@@ -257,8 +261,6 @@ struct RoutinedActivityView: View {
     private func deleteRoutine(_ routine: RoutineDataModel) {
         // Store the routine for redo in case the user taps 'Undo'
         addVModal.redoRoutine = routine
-        routine.isDeleted = true
-
         // Try to find the associated ActivityTaskModel by ID first, then fall back to activityText match
         if let activity = currentActivities.first(where: { $0.id == routine.id })
             ?? currentActivities.first(where: { $0.activityText == routine.activityText }) {
@@ -266,6 +268,7 @@ struct RoutinedActivityView: View {
             addVModal.redoActivity = activity
         }
 
+        routine.isDeleted = true
         // Show the redo button and persist changes
         showRedoButtonWithTimer()
         saveContext(modelContext: modelContext)
@@ -276,10 +279,12 @@ struct RoutinedActivityView: View {
         withAnimation(.spring()) {
             if let routine = addVModal.redoRoutine {
                 routine.isDeleted = false
+                if let activity = addVModal.redoActivity {
+                    activity.isDeleted = false
+                    activity.routine = routine
+                }
             }
-            if let activity = addVModal.redoActivity {
-                activity.isDeleted = false
-            }
+
             saveContext(modelContext: modelContext)
             dismissRedoButton()
         }

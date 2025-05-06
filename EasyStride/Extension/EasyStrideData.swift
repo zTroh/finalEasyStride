@@ -205,7 +205,7 @@ extension ActivityTaskModel {
     
     static func allDeletedReminder() -> Predicate<ActivityTaskModel> {
         return #Predicate<ActivityTaskModel> { item in
-            item.isDeleted == true && item.regular == false && item.routine == nil
+            item.isDeleted == true && item.regular == false && item.isReminder == true
         }
     }
     static func allDeletedSpontaneous() -> Predicate<ActivityTaskModel> {

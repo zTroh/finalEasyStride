@@ -320,7 +320,6 @@ extension WeekDayView {
                 // Fallback: If routine was deleted, match startDate to day.date
                 return calendar.isDate(activity.startDate, inSameDayAs: day.date)
             }
-
             let selectedDaysSet = Set(routine.selectedDays.split(separator: ",").compactMap { Int($0) })
             let currentDay = calendar.startOfDay(for: day.date)
             let currentWeekday = calendar.component(.weekday, from: currentDay)

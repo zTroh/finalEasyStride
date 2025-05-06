@@ -66,7 +66,11 @@ struct ReminderView: View {
         .reusableAlert($alert)
         
         // Sheet for creating or editing reminders
-        .sheet(isPresented: $addActivity, onDismiss: resetInputItem) {
+        .sheet(isPresented: $addActivity, onDismiss: {
+            if addVModal.isEditing {
+                resetInputItem()
+            }
+        }) {
             NavigationStack(path: $path) {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack {
@@ -98,7 +102,7 @@ struct ReminderView: View {
                     }
                 }
             }
-            .presentationDetents([.medium, .large])
+            .presentationDetents([.large])
         }
         
         .onDisappear { dismissRedoButton() }
@@ -222,7 +226,8 @@ struct ReminderView: View {
             daysOfWeek: nil,
             taskType: .reminder,
             notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),
-            category: addVModal.allSeletedCategories
+            category: addVModal.allSeletedCategories,
+            isReminder: true
         )
         
         modelContext.insert(newReminder)
