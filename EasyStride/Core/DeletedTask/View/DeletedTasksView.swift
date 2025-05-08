@@ -75,7 +75,10 @@ extension DeletedTasksView {
                                 triggerVibration(for: .impactOccurred)
                                 restoreActivity(task)
                             } } label: {
-                                SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                                HStack(spacing: AppConstants.Spacing.medium) {
+                                    SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                                    MidStringView(title: "Restore")
+                                }
                             }
                         }
                 }
@@ -107,7 +110,10 @@ extension DeletedTasksView {
                             triggerVibration(for: .impactOccurred)
                             restoreActivity(reminder)
                         } } label: {
-                            SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                            HStack(spacing: AppConstants.Spacing.medium) {
+                                SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                                MidStringView(title: "Restore")
+                            }
                         }
                     }
                 }
@@ -138,7 +144,10 @@ extension DeletedTasksView {
                             triggerVibration(for: .impactOccurred)
                             restoreRoutine(routine)
                         } } label: {
-                            SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                            HStack(spacing: AppConstants.Spacing.medium) {
+                                SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                                MidStringView(title: "Restore")
+                            }
                         }
                         
                     }
@@ -166,7 +175,11 @@ extension DeletedTasksView {
                             triggerVibration(for: .impactOccurred)
                             restoreCategory(category)
                         } } label: {
-                            SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                            HStack(spacing: AppConstants.Spacing.medium) {
+                                SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                                MidStringView(title: "Restore")
+                            }
+                        
                         }
                     }
                     .listRowBackground(Color.clear)

@@ -589,26 +589,31 @@ struct TodayTasksView: View {
             notes: cleanedNotes
         )
         
-        // Create associated ActivityTaskModel
-        let newActivityTask = ActivityTaskModel(
-            id: generatedID,
-            name: cleanedTitle,
-            colorHex: hexColor,
-            startDate: firstValidStart,
-            startTime: addVModal.selectedTime,
-            complationTime: nil,
-            daysOfWeek: selectedDaysString,
-            taskType: .routine,
-            notes: cleanedNotes,
-            endDate: addVModal.endDate,
-            category: addVModal.allSeletedCategories
-        )
+        if isSameDate(firstDate: firstValidStart) {
+            // Create associated ActivityTaskModel
+            let newActivityTask = ActivityTaskModel(
+                id: generatedID,
+                name: cleanedTitle,
+                colorHex: hexColor,
+                startDate: firstValidStart,
+                startTime: addVModal.selectedTime,
+                complationTime: nil,
+                daysOfWeek: selectedDaysString,
+                taskType: .routine,
+                notes: cleanedNotes,
+                endDate: addVModal.endDate,
+                category: addVModal.allSeletedCategories
+            )
+            newActivityTask.routine = newRoutine
+            newRoutine.activityTaskModel?.append(newActivityTask)
+            modelContext.insert(newActivityTask)
+        }
+
         
-        newActivityTask.routine = newRoutine
-        newRoutine.activityTaskModel?.append(newActivityTask)
+        
+        
         // Insert both models into SwiftData and persist
         modelContext.insert(newRoutine)
-        modelContext.insert(newActivityTask)
         saveContext(modelContext: modelContext)
         // ✅ 5. Reset form and state after add or update
         resetInputItem()

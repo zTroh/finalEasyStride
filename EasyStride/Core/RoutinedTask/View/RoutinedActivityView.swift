@@ -322,7 +322,6 @@ struct RoutinedActivityView: View {
         routine.time = addVModal.selectedTime
         routine.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
 
-        
         // --- Handle the associated ActivityTaskModel ---
          if let activity = addVModal.redoActivity {
              if !isToday {

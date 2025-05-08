@@ -56,6 +56,7 @@ struct InfiniteWeeklyView: View {
     // MARK: - State
     @State private var days: [EasyStride] = []                     // All EasyStride for the current week
     @State private var activities: [ActivityTaskModel] = []        // Activities (routines/reminders) for current week
+    @State private var routines: [RoutineDataModel] = []
     @State private var showSheet: Bool = false                     // Controls WeeklyViewActivitySheet visibility
     @State private var currentDaySetIndex: Int = 0                 // Tracks current TabView index
     @State private var autoScrollManager = AutoScrollManager()     // Controls auto-scrolling between sets
@@ -83,6 +84,7 @@ struct InfiniteWeeklyView: View {
                             showSheet: $showSheet,
                             selectedDay: $selectedDay,
                             activities: activities,
+                            routines: routines,
                             days: cachedDaySets[index],
                             onDayTapped: autoScrollManager.pause
                         )
@@ -133,6 +135,11 @@ struct InfiniteWeeklyView: View {
 
     // MARK: - Fetch Activities and EasyStride Together
     private func fetchWeekData() {
+        // --- Fetch Routines () ---
+        let routinesDescriptor = FetchDescriptor<RoutineDataModel>(
+            predicate: RoutineDataModel.returnAllRoutines(),
+            sortBy: [SortDescriptor(\.startDate, order: .forward)]
+        )
         // --- Fetch Activities (reminders/routines) ---
         let activitiesDescriptor = FetchDescriptor<ActivityTaskModel>(
             predicate: ActivityTaskModel.returnWeekActivities(for: weekStart),
@@ -147,11 +154,13 @@ struct InfiniteWeeklyView: View {
 
         do {
             activities = try modelContext.fetch(activitiesDescriptor)
+            routines = try modelContext.fetch(routinesDescriptor)
             days = try modelContext.fetch(easyStrideDescriptor)
         } catch {
             print("Failed to fetch activities or easystride: \(error.localizedDescription)")
         }
     }
+    
     // MARK: - Handle SwiftData Changes
     private func handleSwiftDataChanges(notification: Notification) {
         guard let userInfo = notification.userInfo else { return }
@@ -224,13 +233,14 @@ struct WeekView: View {
     @Binding var showSheet: Bool
     @Binding var selectedDay: EasyStride?
     let activities: [ActivityTaskModel]
+    let routines: [RoutineDataModel]
     let days: [EasyStride]
     var onDayTapped: (() -> Void)? = nil
     
     var body: some View {
         HStack() {
             ForEach(days, id: \.self) { dayModel in
-                WeekDayView(day: dayModel, selectedDay: $selectedDay,activities: activities) {
+                WeekDayView(day: dayModel, selectedDay: $selectedDay,activities: activities, routines: routines) {
                     selectDay(dayModel)
                 }
             }

@@ -177,6 +177,7 @@ struct WeekDayView: View {
     var day: EasyStride                  // The specific day this view represents
     @Binding var selectedDay: EasyStride? // The currently selected day in the calendar
     var activities: [ActivityTaskModel]   // All activities (reminders + routines) available for this week
+    var routines: [RoutineDataModel]
     var onDayTapped: () -> Void            // Callback triggered when user taps this day
 
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
@@ -282,17 +283,17 @@ extension WeekDayView {
 extension WeekDayView {
     /// True if the day has both reminders and routines
     private var hasBothEvents: Bool {
-        !remindersOnDay.isEmpty && !routinesForDay.isEmpty
+        !remindersOnDay.isEmpty && hasRoutinesOrActivities()
     }
 
     /// True if only reminders exist for the day
     private var hasReminders: Bool {
-        !remindersOnDay.isEmpty && routinesForDay.isEmpty
+        !remindersOnDay.isEmpty && !hasRoutinesOrActivities()
     }
 
     /// True if only routines exist for the day
     private var hasRoutines: Bool {
-        !routinesForDay.isEmpty
+        hasRoutinesOrActivities()
     }
     /// ✅ Fix: Ensure a valid icon is always returned
       private var background: some View {
@@ -313,22 +314,46 @@ extension WeekDayView {
         }
     }
 
-    /// Filters routines that are **valid and active for the current day**
-    private var routinesForDay: [ActivityTaskModel] {
-        routinesOnDay.filter { activity in
-            guard let routine = activity.routine else {
-                // Fallback: If routine was deleted, match startDate to day.date
-                return calendar.isDate(activity.startDate, inSameDayAs: day.date)
-            }
-            let selectedDaysSet = Set(routine.selectedDays.split(separator: ",").compactMap { Int($0) })
-            let currentDay = calendar.startOfDay(for: day.date)
-            let currentWeekday = calendar.component(.weekday, from: currentDay)
-            let startDate = calendar.startOfDay(for: routine.startDate)
-            let endDate = calendar.startOfDay(for: routine.endDate ?? Date())
+    /// Quickly checks if there's at least one matching ActivityTaskModel or RoutineDataModel for the given day.
+    /// Returns true if any Activity starts on that day or any Routine repeats on that day within its date range.
+    func hasRoutinesOrActivities() -> Bool {
+        let calendar = Calendar.current
+        let currentDay = calendar.startOfDay(for: day.date)
+        let weekday = calendar.component(.weekday, from: currentDay)
 
-            return selectedDaysSet.contains(currentWeekday) && (currentDay >= startDate && currentDay <= endDate)
+        // ✅ Check direct matches in ActivityTaskModel
+        for activity in activities {
+            if calendar.isDate(activity.startDate, inSameDayAs: currentDay) {
+                return true
+            }
+
+            // Check if linked routine is valid for this day
+            if let routine = activity.routine {
+                let selectedDays = Set(routine.selectedDays.split(separator: ",").compactMap { Int($0) })
+                let start = calendar.startOfDay(for: routine.startDate)
+                let end = calendar.startOfDay(for: routine.endDate ?? .distantFuture)
+
+                if selectedDays.contains(weekday) && currentDay >= start && currentDay <= end {
+                    return true
+                }
+            }
         }
+
+        // ✅ Check standalone routines
+        for routine in routines {
+            let selectedDays = Set(routine.selectedDays.split(separator: ",").compactMap { Int($0) })
+            let start = calendar.startOfDay(for: routine.startDate)
+            let end = calendar.startOfDay(for: routine.endDate ?? .distantFuture)
+
+            if selectedDays.contains(weekday) && currentDay >= start && currentDay <= end {
+                return true
+            }
+        }
+
+        // ❌ Nothing matched
+        return false
     }
+
 }
 
 // MARK: - Date Extension
