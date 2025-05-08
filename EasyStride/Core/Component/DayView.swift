@@ -9,8 +9,6 @@ import SwiftData
 struct MonthlyDayView: View {
     var day: EasyStride
     @Binding var selectedDay: EasyStride?
-
-    @Environment(\.modelContext) private var modelContext
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Query private var activities: [ActivityTaskModel]
     @Query private var routines: [ActivityTaskModel]
@@ -167,8 +165,6 @@ extension MonthlyDayView {
         return inputDate < today
     }
 }
-import SwiftUI
-
 // MARK: - WeekDayView
 /// Displays a single day inside the weekly calendar,
 /// showing the day number, optional status icons, and event markers (reminders, routines).
@@ -322,7 +318,7 @@ extension WeekDayView {
         let weekday = calendar.component(.weekday, from: currentDay)
 
         // ✅ Check direct matches in ActivityTaskModel
-        for activity in activities {
+        for activity in routinesOnDay {
             if calendar.isDate(activity.startDate, inSameDayAs: currentDay) {
                 return true
             }

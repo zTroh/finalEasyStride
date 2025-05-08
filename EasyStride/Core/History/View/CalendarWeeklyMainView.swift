@@ -52,7 +52,7 @@ struct InfiniteWeeklyView: View {
     // MARK: - Bindings
     @Binding var weekStart: WeekStart
     @Binding var selectedDay: EasyStride?
-
+    
     // MARK: - State
     @State private var days: [EasyStride] = []                     // All EasyStride for the current week
     @State private var activities: [ActivityTaskModel] = []        // Activities (routines/reminders) for current week
@@ -62,14 +62,14 @@ struct InfiniteWeeklyView: View {
     @State private var autoScrollManager = AutoScrollManager()     // Controls auto-scrolling between sets
     @State private var cachedDaySets: [[EasyStride]] = []          // Groups of 3 days for TabView pages
     @State private var debounceWorkItem: DispatchWorkItem?         // Debounces rapid SwiftData changes
-
+    
     // MARK: - Environment
     @Environment(\.modelContext) private var modelContext
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-
+    
     // MARK: - Private constants
     private let calendar = Calendar.current
-
+    
     // MARK: - Init
     init(weekStart: Binding<WeekStart>, selectedDay: Binding<EasyStride?>) {
         self._weekStart = weekStart
@@ -95,17 +95,18 @@ struct InfiniteWeeklyView: View {
                 .frame(height: geometry.size.height * 0.26)
                 .offset(y: selectedDay == nil ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0)
                 .animation(.easeInOut, value: selectedDay)
-
+                
                 // Show the sheet when a day is selected
                 if selectedDay != nil {
                     Divider()
-                    WeeklyViewActivitySheet(selectedDay: $selectedDay) {
+                    WeeklyViewActivitySheet(selectedDay: $selectedDay, weekStart: weekStart) {
                         autoScrollManager.toggle()
                     }
                     .overlay(alignment: .topTrailing) {
                         Button {
-                            selectedDay = nil
                             triggerVibration(for: .impactOccurred)
+                            selectedDay = nil
+                            autoScrollManager.toggle()
                         } label: {
                             SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
                         }
@@ -132,7 +133,7 @@ struct InfiniteWeeklyView: View {
             }
         }
     }
-
+    
     // MARK: - Fetch Activities and EasyStride Together
     private func fetchWeekData() {
         // --- Fetch Routines () ---
@@ -145,13 +146,13 @@ struct InfiniteWeeklyView: View {
             predicate: ActivityTaskModel.returnWeekActivities(for: weekStart),
             sortBy: [SortDescriptor(\.startDate, order: .forward)]
         )
-
+        
         // --- Fetch EasyStride days ---
         let easyStrideDescriptor = FetchDescriptor<EasyStride>(
             predicate: EasyStride.currentWeekPredicate(for: weekStart),
             sortBy: [SortDescriptor(\.date, order: .forward)]
         )
-
+        
         do {
             activities = try modelContext.fetch(activitiesDescriptor)
             routines = try modelContext.fetch(routinesDescriptor)
@@ -164,28 +165,28 @@ struct InfiniteWeeklyView: View {
     // MARK: - Handle SwiftData Changes
     private func handleSwiftDataChanges(notification: Notification) {
         guard let userInfo = notification.userInfo else { return }
-
+        
         let inserted = userInfo[NSInsertedObjectsKey] as? Set<NSManagedObject> ?? []
         let updated = userInfo[NSUpdatedObjectsKey] as? Set<NSManagedObject> ?? []
         let allChanges = inserted.union(updated)
-
+        
         let relevantChange = allChanges.contains { object in
             object.entity.name == "ActivityTaskModel"
         }
-
+        
         if relevantChange {
             debounceWorkItem?.cancel()
-
+            
             let workItem = DispatchWorkItem {
                 fetchWeekData()
                 prepareCachedDays()
             }
-
+            
             debounceWorkItem = workItem
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: workItem)
         }
     }
-
+    
     // MARK: - Prepare Cached Days
     private func prepareCachedDays() {
         let currentWeek = getCurrentWeekDays()
@@ -193,31 +194,31 @@ struct InfiniteWeeklyView: View {
             Array(currentWeek[$0..<min($0 + 3, currentWeek.count)])
         }
     }
-
+    
     // MARK: - Generate the 7 days of current week
-     private func getCurrentWeekDays() -> [EasyStride] {
-         let startOfWeek = getStartOfWeek()
-
-         return (0..<7).map { offset in
-             let date = calendar.date(byAdding: .day, value: offset, to: startOfWeek)!
-
-             // Look up existing EasyStride or create a fallback one
-             return days.first(where: { calendar.isDate($0.date, inSameDayAs: date) }) ??
-                 EasyStride(date: date,
-                            dayOfMonth: calendar.component(.day, from: date),
-                            status: Status.none,
-                            dateMarked: date)
-         }
-     }
-
-
+    private func getCurrentWeekDays() -> [EasyStride] {
+        let startOfWeek = getStartOfWeek()
+        
+        return (0..<7).map { offset in
+            let date = calendar.date(byAdding: .day, value: offset, to: startOfWeek)!
+            
+            // Look up existing EasyStride or create a fallback one
+            return days.first(where: { calendar.isDate($0.date, inSameDayAs: date) }) ??
+            EasyStride(date: date,
+                       dayOfMonth: calendar.component(.day, from: date),
+                       status: Status.none,
+                       dateMarked: date)
+        }
+    }
+    
+    
     // MARK: - Get the start of the week based on user settings
     private func getStartOfWeek() -> Date {
         var calendar = Calendar.current
         calendar.firstWeekday = (weekStart == .sunday) ? 1 : 2
         return calendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
     }
-
+    
     // MARK: - Auto scroll between day sets
     private func updateDaySetIndex() {
         guard !cachedDaySets.isEmpty else { return }
@@ -259,10 +260,10 @@ struct WeekView: View {
 
 fileprivate struct WeeklyViewActivitySheet: View {
     @Environment(\.modelContext) private var modelContext
-    @Query private var allActivities: [ActivityTaskModel] // ✅ Directly uses @Query for real-time updates
-    @Query private var allDefaultRoutines: [RoutineDataModel]
+    @Query var allActivities: [ActivityTaskModel] // ✅ Directly uses @Query for real-time updates
+    @Query var allDefaultRoutines: [RoutineDataModel]
     @Binding var selectedDay: EasyStride?
-    
+    var weekStart: WeekStart
     @State private var reminders: [ActivityTaskModel] = []
     @State private var routines: [ActivityTaskModel] = []
     @State private var regularActivities: [ActivityTaskModel] = []
@@ -271,6 +272,14 @@ fileprivate struct WeeklyViewActivitySheet: View {
     @State private var viewState: ActivityViewState = .loading
     
     var callback: () -> Void
+    
+    init(selectedDay: Binding<EasyStride?>, weekStart: WeekStart, callback: @escaping () -> Void) {
+        self._selectedDay = selectedDay
+        self.weekStart = weekStart
+        self._allActivities = Query(filter: ActivityTaskModel.returnWeekActivities(for: weekStart))
+        self._allDefaultRoutines =  Query(filter: RoutineDataModel.returnAllRoutines())
+        self.callback = callback
+    }
     
     var body: some View {
         ZStack {
@@ -319,7 +328,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
         .onChange(of: allActivities) { _, _ in fetchData() } // ✅ Reload when new items are added instantly
     }
     
-    // MARK: - Fetch Data with Live Updates
+    // MARK: - Fetch All Activity Types
     @MainActor
     private func fetchData() {
         guard let selectedDate = selectedDay?.date else {
@@ -328,88 +337,59 @@ fileprivate struct WeeklyViewActivitySheet: View {
         }
         
         viewState = .loading
-        Task(priority: .userInitiated) {
-            let calendar = Calendar.current
-            let weekdayString = "\(calendar.component(.weekday, from: selectedDate))"
-            
-            // ✅ **Directly filter @Query to ensure real-time updates**
-            let newReminders = allActivities.filter { activity in
-                calendar.isDate(activity.startDate, inSameDayAs: selectedDate) &&
-                !activity.isDeleted &&
-                activity.taskType == .reminder
-            }
-            
-            let selectedDay = calendar.startOfDay(for: selectedDate)
-            
-            let newRoutines = allActivities.filter { activity in
-                guard
-                    !activity.isDeleted,
-                    activity.taskType == .routine
-                else { return false }
-                
-                // ✅ Only match routines that *start* on the selected day (ignores weekday match)
-                let routineStartDay = calendar.startOfDay(for: activity.startDate)
-                return selectedDay == routineStartDay
-            }
-            
-            let newDefaultRoutines = allDefaultRoutines.filter { activity in
-                // ✅ Check if selected weekday (as string) is part of routine days
-                let weekdayMatches = activity.selectedDays.contains(weekdayString)
-                
-                // ✅ Normalize selected date and routine's start/end dates (remove time)
-                let calendar = Calendar.current
-                let selectedDay = calendar.startOfDay(for: selectedDate)
-                let start = calendar.startOfDay(for: activity.startDate)
-                let end = calendar.startOfDay(for: activity.endDate ?? Date.distantFuture) // Use distantFuture if no end date
-                // Get the start and end of the current day.
-                
-                // ✅ Check if selected date is within the valid range (inclusive)
-                let isInRange = selectedDay >= start && selectedDay <= end
-                
-                return weekdayMatches && isInRange
-            }
-            
-            
-            let newRegular = allActivities.filter { activity in
-                !activity.isDeleted &&
-                activity.regular == true &&
-                calendar.isDate(activity.startDate, inSameDayAs: selectedDate)
-            }
-                .sorted { ($0.complationTime ?? .distantPast) < ($1.complationTime ?? .distantPast) }
-            
-            await MainActor.run {
-                // ✅ Step 1: Assign fresh values to these
-                reminders = newReminders
-                routines = newRoutines
-                regularActivities = newRegular
-                
-                // ✅ Step 2: Build a set of activityText values from routines
-                let routineTexts = Set(newRoutines.map { $0.activityText })
-                
-                // ✅ Step 3: Keep only default routines whose activityText is NOT already in routines
-                defaultRoutines = newDefaultRoutines.filter { defaultItem in
-                    !routineTexts.contains(defaultItem.activityText)
-                }
-                
-                // ✅ Step 4: Set the view state
-                viewState = (
-                    reminders.isEmpty &&
-                    routines.isEmpty &&
-                    regularActivities.isEmpty &&
-                    defaultRoutines.isEmpty
-                ) ? .empty : .loaded
-            }
-            
-            
+        let calendar = Calendar.current
+        let weekdayString = "\(calendar.component(.weekday, from: selectedDate))"
+        let selectedDayStart = calendar.startOfDay(for: selectedDate)
+        
+        // ✅ Filter reminders
+        reminders = allActivities.filter {
+            calendar.isDate($0.startDate, inSameDayAs: selectedDate) &&
+            !$0.isDeleted &&
+            $0.taskType == .reminder
         }
+        
+        // ✅ Filter actual routines (ActivityTaskModel type == .routine)
+        routines = allActivities.filter {
+            !$0.isDeleted &&
+            $0.taskType == .routine &&
+            calendar.isDate(calendar.startOfDay(for: $0.startDate), inSameDayAs: selectedDayStart)
+        }
+        
+        // ✅ Filter spontaneous/regular activities
+        regularActivities = allActivities.filter {
+            !$0.isDeleted &&
+            $0.regular == true &&
+            calendar.isDate($0.startDate, inSameDayAs: selectedDate)
+        }
+        .sorted { ($0.complationTime ?? .distantPast) < ($1.complationTime ?? .distantPast) }
+        
+        // ✅ Filter default routines: only show if valid and not already in scheduled list
+        defaultRoutines = allDefaultRoutines.filter { routine in
+            let start = calendar.startOfDay(for: routine.startDate)
+            let end = calendar.startOfDay(for: routine.endDate ?? .distantFuture)
+            let isInRange = selectedDayStart >= start && selectedDayStart <= end
+            let matchesWeekday = routine.selectedDays.contains(weekdayString)
+            return isInRange && matchesWeekday
+        }
+        .filter { defaultRoutine in
+            !routines.contains(where: { $0.activityText == defaultRoutine.activityText })
+        }
+        
+        // ✅ Set UI state
+        viewState = (
+            reminders.isEmpty &&
+            routines.isEmpty &&
+            regularActivities.isEmpty &&
+            defaultRoutines.isEmpty
+        ) ? .empty : .loaded
     }
-
-    // MARK: - Clears Activities and Resets View State
+    
+    // MARK: - Reset View State
     private func clearActivities() {
-        reminders.removeAll()
-        routines.removeAll()
-        regularActivities.removeAll()
+        reminders = []
+        routines = []
+        regularActivities = []
+        defaultRoutines = []
         viewState = .empty
     }
 }
-
