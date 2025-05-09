@@ -42,7 +42,7 @@ struct DeletedTasksView: View {
                     )
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
-
+                    
                 }
                 .listStyle(.grouped)
                 .scrollContentBackground(.hidden)
@@ -67,10 +67,10 @@ extension DeletedTasksView {
                             }
                             Button {withAnimation{
                                 triggerVibration(for: .impactOccurred)
-                               restoreActivity(task)
+                                restoreActivity(task)
                             } } label: {
-                                    SettingSectionIconView(iconName: AppConstants.IconNames.restore)
-                                }
+                                SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                            }
                         }
                 }
             }
@@ -82,7 +82,7 @@ extension DeletedTasksView {
         Group {
             if !reminders.isEmpty {
                 HeaderTitleView(title: "Reminders", bold: true)
-
+                
                 ForEach(reminders, id: \.self) { reminder in
                     CategoryReminderView(
                         settingVModel: settingVModel,
@@ -93,7 +93,7 @@ extension DeletedTasksView {
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button(role: .destructive) { withAnimation {
                             triggerVibration(for: .impactOccurred)
-                                deleteActivity(reminder)
+                            deleteActivity(reminder)
                         }} label: {
                             SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
                         }
@@ -101,8 +101,8 @@ extension DeletedTasksView {
                             triggerVibration(for: .impactOccurred)
                             restoreActivity(reminder)
                         } } label: {
-                                SettingSectionIconView(iconName: AppConstants.IconNames.restore)
-                            }
+                            SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                        }
                     }
                 }
             }
@@ -124,17 +124,17 @@ extension DeletedTasksView {
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button(role: .destructive) { withAnimation {
                             triggerVibration(for: .impactOccurred)
-                                deleteRoutine(routine)
+                            deleteRoutine(routine)
                         }} label: {
                             SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
                         }
                         Button {withAnimation{
                             triggerVibration(for: .impactOccurred)
-                                restoreRoutine(routine)
+                            restoreRoutine(routine)
                         } } label: {
-                                SettingSectionIconView(iconName: AppConstants.IconNames.restore)
-                            }
-                    
+                            SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                        }
+                        
                     }
                 }
             }
@@ -144,28 +144,28 @@ extension DeletedTasksView {
     }
     private var categoriesSection: some View {
         Section(header: HeaderTitleView(title: "Categories", bold: true)) {
-                // List each category with swipe-to-delete
-                ForEach(categories) { category in
-                    CategoryCellsView(category: category)
-                        .swipeActions {
-                            Button(role: .destructive) {
-                                withAnimation {
-                                    triggerVibration(for: .impactOccurred)
-                                    deleteCategory(category)
-                                }
-                            } label: {
-                                SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
-                            }
-                            Button {withAnimation{
+            // List each category with swipe-to-delete
+            ForEach(categories) { category in
+                CategoryCellsView(category: category)
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            withAnimation {
                                 triggerVibration(for: .impactOccurred)
-                                restoreCategory(category)
-                            } } label: {
-                                    SettingSectionIconView(iconName: AppConstants.IconNames.restore)
-                                }
+                                deleteCategory(category)
+                            }
+                        } label: {
+                            SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
                         }
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                }
+                        Button {withAnimation{
+                            triggerVibration(for: .impactOccurred)
+                            restoreCategory(category)
+                        } } label: {
+                            SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                        }
+                    }
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
             
         }
     }
@@ -209,21 +209,21 @@ extension DeletedTasksView {
 fileprivate struct CategoryCellsView: View {
     let category: CategoryModel
     var body: some View {
-            HStack(spacing: AppConstants.Spacing.medium) {
-                SettingSectionIconView(
-                    iconName: category.icon,
-                    color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
-                )
-                CategoryTitleView(
-                    title: category.name,
-                    color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
-                )
-            }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(hex: category.colorHex) ?? .gray)
-            .cornerRadius(AppConstants.Sizes.cornerRadius)
-            .contentShape(Rectangle()) // Expands the tap area
+        HStack(spacing: AppConstants.Spacing.medium) {
+            SettingSectionIconView(
+                iconName: category.icon,
+                color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
+            )
+            CategoryTitleView(
+                title: category.name,
+                color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
+            )
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(hex: category.colorHex) ?? .gray)
+        .cornerRadius(AppConstants.Sizes.cornerRadius)
+        .contentShape(Rectangle()) // Expands the tap area
     }
 }
 

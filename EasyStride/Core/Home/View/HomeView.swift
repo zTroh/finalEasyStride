@@ -81,44 +81,78 @@ extension HomeView {
     
     // MARK: - Fetch User Default Messages in Background
     /// Fetches or generates default messages for the current date.
-    /// Runs in the background and updates the UI on the main thread.
+    /// Also deletes soft-deleted SwiftData items once per day in the background.
     private func getUserDefaultMessages() {
         DispatchQueue.global(qos: .background).async {
             let userDefaults = UserDefaults.standard
             let currentDate = Date()
             let calendar = Calendar.current
-            
-            // Fetch the last saved date from UserDefaults
+            let today = calendar.startOfDay(for: currentDate)
+
+            // ✅ Skip message regeneration if already done today
             if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
                calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
-                return // ✅ Skip re-generating messages if already set for today
+                return
             }
-            // ✅ Generate new messages with a default fallback to prevent crashes
+
+            // ✅ Generate fresh motivational messages
             let newAccomplishedGoalMessages = AppConstants.AppMessage.accomplishedGoalMessages.randomElement() ?? "Keep pushing towards your goals!"
             let newIncompleteGoalMessages = AppConstants.AppMessage.incompleteGoalMessages.randomElement() ?? "Don't give up, tomorrow is another chance!"
             let newPartiallyAccomplishedMessages = AppConstants.AppMessage.partiallyAccomplishedMessages.randomElement() ?? "You're making progress, keep it up!"
             let newHeaderMessage = AppConstants.AppMessage.headerMessage.randomElement() ?? "Stay focused and keep striving!"
-            
-            // ✅ Move UI updates to the main thread safely
+
+            // ✅ Push updates to main thread
             DispatchQueue.main.async {
                 self.mainVModel.accomplishedGoalMessages = newAccomplishedGoalMessages
                 self.mainVModel.incompleteGoalMessages = newIncompleteGoalMessages
                 self.mainVModel.partiallyAccomplishedMessages = newPartiallyAccomplishedMessages
                 self.mainVModel.headerMessage = newHeaderMessage
             }
-            
-            // ✅ Store messages in UserDefaults efficiently
+
+            // ✅ Save new messages to UserDefaults
             userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
             userDefaults.set(newAccomplishedGoalMessages, forKey: AppConstants.UserDefault.AppStorage.accomplishedGoalMessages)
             userDefaults.set(newIncompleteGoalMessages, forKey: AppConstants.UserDefault.AppStorage.incompleteGoalMessages)
             userDefaults.set(newPartiallyAccomplishedMessages, forKey: AppConstants.UserDefault.AppStorage.partiallyAccomplishedMessages)
             userDefaults.set(newHeaderMessage, forKey: AppConstants.UserDefault.AppStorage.headerMessage)
-            
-            // ✅ Ensure data is saved immediately
             userDefaults.synchronize()
+
+            // ✅ Perform soft-deletion cleanup only once per day
+            let lastCleanupKey = "lastSoftDeleteCleanupDate"
+            if let lastCleanupDate = userDefaults.object(forKey: lastCleanupKey) as? Date,
+               calendar.isDate(lastCleanupDate, inSameDayAs: today) {
+                return // Already cleaned up today
+            }
+
+            // ✅ Run model cleanup on the main thread
+            DispatchQueue.main.async {
+                do {
+                    try deleteSoftDeletedObjects(ActivityTaskModel.self, context: self.modelContext)
+                    try deleteSoftDeletedObjects(RoutineDataModel.self, context: self.modelContext)
+                    try deleteSoftDeletedObjects(CategoryModel.self, context: self.modelContext)
+
+                    try self.modelContext.save()
+                    userDefaults.set(today, forKey: lastCleanupKey)
+                    print("✅ Soft-deleted items cleaned up.")
+                } catch {
+                    print("❌ Failed to delete old items: \(error.localizedDescription)")
+                }
+            }
+
         }
     }
-    
+    /// Deletes all SwiftData items marked as `isDeleted == true` for a given model type.
+    /// Must be called on the main thread to avoid publishing from a background thread.
+    private func deleteSoftDeletedObjects<T: PersistentModel>(_ type: T.Type, context: ModelContext) throws {
+        assert(Thread.isMainThread, "❌ deleteSoftDeletedObjects must be called on the main thread")
+        
+        let descriptor = FetchDescriptor<T>(
+            predicate: #Predicate { $0.isDeleted == true }
+        )
+        let items = try context.fetch(descriptor)
+        items.forEach { context.delete($0) }
+    }
+
     /// The main content of the `HomeView`.
     ///
     /// - Retrieves a dynamic message based on the current day's status using the `homeVModel`.

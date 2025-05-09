@@ -5,13 +5,6 @@
 //  Created by Dennis Lurlay on 9/21/24.
 //
 
-//
-//  DayModel.swift
-//  ActivitiyCalendar
-//
-//  Created by oldManny on 7/19/24.
-//
-
 import SwiftUI
 import SwiftData
 
@@ -24,7 +17,9 @@ class EasyStride: Identifiable {
     var status: Status? = Status.none
     var dayOfMonth: Int? = nil
     var dateMarked: Date? = nil
-    
+    var stateString: String {
+        status?.rawValue ?? "none"
+    }
     init(date: Date, dayOfMonth: Int?, status: Status?, dateMarked: Date? = nil) {
         self.id = UUID()
         self.date = date
@@ -76,5 +71,5 @@ enum Status: String, CaseIterable,Codable {
             return AppConstants.IconNames.neutral
         }
     }
-
+    
 }
