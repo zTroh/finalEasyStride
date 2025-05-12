@@ -116,7 +116,7 @@ struct CalendarMainView: View {
 
 // MARK: - RoutineCacheItem
 private struct RoutineCacheItem {
-    let routines: [RoutineDataModel]
+    let activities: [ActivityTaskModel]
     let timestamp: Date
 }
 
@@ -195,18 +195,18 @@ struct InfiniteMonthlyView: View {
              let start = calendar.date(from: calendar.dateComponents([.year, .month], from: startOfMonth)) ?? Date()
              let end = calendar.date(byAdding: .month, value: 1, to: start) ?? Date()
 
-             let descriptor = FetchDescriptor<RoutineDataModel>(
+             let descriptor = FetchDescriptor<ActivityTaskModel>(
                  predicate: #Predicate { routine in
                      !routine.isDeleted &&
                      routine.startDate >= start &&
                      routine.startDate < end
                  },
-                 sortBy: [SortDescriptor(\RoutineDataModel.startDate)]
+                 sortBy: [SortDescriptor(\ActivityTaskModel.startDate)]
              )
 
              do {
                  let routines = try modelContext.fetch(descriptor)
-                 let item = RoutineCacheItem(routines: routines, timestamp: Date())
+                 let item = RoutineCacheItem(activities: routines, timestamp: Date())
 
                  DispatchQueue.main.async {
                      if routineCache.count >= maxCacheSize {
@@ -217,7 +217,7 @@ struct InfiniteMonthlyView: View {
                  }
              } catch {
                  DispatchQueue.main.async {
-                     print("❌ Failed to fetch routines for offset \(offset): \(error.localizedDescription)")
+                     print("❌ Failed to fetch avtivities for offset \(offset): \(error.localizedDescription)")
                      isFetching = false
                  }
              }
@@ -232,8 +232,8 @@ struct InfiniteMonthlyView: View {
             routineCache.removeValue(forKey: oldestKey)
         }
     }
-    private func routinesForMonth(offset: Int) -> [RoutineDataModel] {
-        return routineCache[offset]?.routines ?? []
+    private func routinesForMonth(offset: Int) -> [ActivityTaskModel] {
+        return routineCache[offset]?.activities ?? []
     }
 
 }
@@ -246,14 +246,14 @@ struct InfiniteMonthlyView: View {
 struct MonthView: View {
     let monthOffset: Int
     @Binding var weekStart: WeekStart
-    let routines: [RoutineDataModel]
+    let routines: [ActivityTaskModel]
     @State private var selectedDay: EasyStride?
     
     // Live query that returns the saved day models (if any) for the given month.
     @Query private var days: [EasyStride]
     @State private var showSheet = true
     // MARK: - Initializer
-    init(monthOffset: Int, weekStart: Binding<WeekStart>, routines: [RoutineDataModel]) {
+    init(monthOffset: Int, weekStart: Binding<WeekStart>, routines: [ActivityTaskModel]) {
         self.monthOffset = monthOffset
         self._weekStart = weekStart
         // Query to fetch saved EasyStride objects for the month.
