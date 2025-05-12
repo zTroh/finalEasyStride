@@ -96,4 +96,13 @@ extension Date {
         return dateFormatter.string(from: self)
     }
     
+    // MARK: - Static Helpers
+    /// A static DateFormatter to avoid recreating one every time.
+    func formatYearMonthDay() -> DateFormatter {
+        let dateFormatter = DateFormatter()
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        dateFormatter.dateFormat =  "yyyy-MM-dd"
+        return dateFormatter
+    }
+    
 }

@@ -45,8 +45,7 @@ struct CalendarMainView: View {
                             VStack(spacing: AppConstants.Spacing.small) {
                                 headerView()
                                 
-                                InfiniteMonthlyView(historyVModel: historyVModel
-                                )
+                                InfiniteMonthlyView(historyVModel: historyVModel)
                             }
                         }
                         .navigationBarBackButtonHidden(true)
@@ -115,7 +114,7 @@ struct CalendarMainView: View {
 }
 
 // MARK: - RoutineCacheItem
-private struct RoutineCacheItem {
+private struct ActivityCacheItem {
     let activities: [ActivityTaskModel]
     let timestamp: Date
 }
@@ -123,143 +122,23 @@ private struct RoutineCacheItem {
 
 // MARK: - InfiniteMonthlyView
 struct InfiniteMonthlyView: View {
+
     @State var historyVModel: HistoryViewModel
     @State private var monthManager = MonthManager()
     @State private var showTaskViewSheet = false
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext    // MARK: - Caching
-    
-    @State private var routineCache: [Int: RoutineCacheItem] = [:] // [MonthOffset: RoutineCacheItem]
+    @State private var routines: [RoutineDataModel] = []
+    @State private var activitiesCache: [Int: ActivityCacheItem] = [:] // [MonthOffset: RoutineCacheItem]
     @State private var isFetching = false
     private let maxCacheSize = 7
+    // ✅ Move this out of declaration
+        @Query private var days: [EasyStride]
     
-    var body: some View {
-        VStack {
-            dayHeaderView()
-            TabView(selection: $historyVModel.currentMonthOffset) {
-                ForEach(monthManager.months, id: \.self) { offset in
-                    MonthView(monthOffset: historyVModel.currentMonthOffset, weekStart: $historyVModel.weekStart, routines: routinesForMonth(offset: offset))
-                        .onAppear {
-                            monthManager.handleMonthAppearance(offset: offset)
-                            prefetchRoutinesIfNeeded(for: offset)
-                        }
-                }
-            }
-            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-            .overlay(
-                CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
-                    .padding()
-                ,
-                alignment: .bottomTrailing
-            )
-           
-            .sheet(isPresented: $showTaskViewSheet) {
-                TodayTasksView()
-            }
+    init(historyVModel: HistoryViewModel) {
+            self._historyVModel = State(initialValue: historyVModel)
+            self._days = Query(filter: EasyStride.filterList(monthOffset: historyVModel.currentMonthOffset))
         }
-    }
-    @ViewBuilder
-    private func dayHeaderView() -> some View {
-        HStack(spacing: 8) {
-            ForEach(0..<7, id: \.self) { index in
-                ScalableTextView(
-                    bold: false,
-                    text: historyVModel.dayName(index: index),
-                    baseFontSize: 16,
-                    sizeMultiplier: 1.0,
-                    maxFontSize: 20
-                )
-                .frame(maxWidth: .infinity, maxHeight: 20)
-                .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
-            }
-        }
-        .padding([.horizontal])
-    }
-    
-    // MARK: - Prefetch Routines and Cache
-     private func prefetchRoutinesIfNeeded(for offset: Int) {
-         if let cached = routineCache[offset], !isCacheStale(cached.timestamp) {
-             return
-         }
-
-         guard !isFetching else { return }
-         isFetching = true
-
-         DispatchQueue.global(qos: .userInitiated).async {
-             let calendar = Calendar.current
-             guard let startOfMonth = calendar.date(byAdding: .month, value: offset, to: Date()) else {
-                 isFetching = false
-                 return
-             }
-
-             let start = calendar.date(from: calendar.dateComponents([.year, .month], from: startOfMonth)) ?? Date()
-             let end = calendar.date(byAdding: .month, value: 1, to: start) ?? Date()
-
-             let descriptor = FetchDescriptor<ActivityTaskModel>(
-                 predicate: #Predicate { routine in
-                     !routine.isDeleted &&
-                     routine.startDate >= start &&
-                     routine.startDate < end
-                 },
-                 sortBy: [SortDescriptor(\ActivityTaskModel.startDate)]
-             )
-
-             do {
-                 let routines = try modelContext.fetch(descriptor)
-                 let item = RoutineCacheItem(activities: routines, timestamp: Date())
-
-                 DispatchQueue.main.async {
-                     if routineCache.count >= maxCacheSize {
-                         removeOldestCacheEntry()
-                     }
-                     routineCache[offset] = item
-                     isFetching = false
-                 }
-             } catch {
-                 DispatchQueue.main.async {
-                     print("❌ Failed to fetch avtivities for offset \(offset): \(error.localizedDescription)")
-                     isFetching = false
-                 }
-             }
-         }
-     }
-    private func isCacheStale(_ timestamp: Date) -> Bool {
-        Date().timeIntervalSince(timestamp) > 60 * 60 * 24 // older than 1 day
-    }
-
-    private func removeOldestCacheEntry() {
-        if let oldestKey = routineCache.min(by: { $0.value.timestamp < $1.value.timestamp })?.key {
-            routineCache.removeValue(forKey: oldestKey)
-        }
-    }
-    private func routinesForMonth(offset: Int) -> [ActivityTaskModel] {
-        return routineCache[offset]?.activities ?? []
-    }
-
-}
-
-
-
-
-
-// MARK: - MonthView
-struct MonthView: View {
-    let monthOffset: Int
-    @Binding var weekStart: WeekStart
-    let routines: [ActivityTaskModel]
-    @State private var selectedDay: EasyStride?
-    
-    // Live query that returns the saved day models (if any) for the given month.
-    @Query private var days: [EasyStride]
-    @State private var showSheet = true
-    // MARK: - Initializer
-    init(monthOffset: Int, weekStart: Binding<WeekStart>, routines: [ActivityTaskModel]) {
-        self.monthOffset = monthOffset
-        self._weekStart = weekStart
-        // Query to fetch saved EasyStride objects for the month.
-        self._days = Query(filter: EasyStride.filterList(monthOffset: monthOffset))
-        self.routines = routines
-    }
     
     // MARK: - Static Helpers
     /// A static DateFormatter to avoid recreating one every time.
@@ -269,7 +148,6 @@ struct MonthView: View {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter
     }()
-    
     // MARK: - Computed Properties
     /// Returns an array of EasyStride objects representing every day in the month,
     /// including placeholder days for the first week padding.
@@ -277,12 +155,12 @@ struct MonthView: View {
         let calendar = Calendar.current
         
         // Safely calculate the start of the month based on the offset.
-        guard let startOfMonth = calendar.date(byAdding: .month, value: monthOffset, to: startOfCurrentMonth()) else {
+        guard let startOfMonth = calendar.date(byAdding: .month, value: historyVModel.currentMonthOffset, to: startOfCurrentMonth()) else {
             return []
         }
         
         // Use the static date formatter to normalize dates.
-        let formatter = MonthView.dateFormatter
+        let formatter = InfiniteMonthlyView.dateFormatter
         
         // Create a dictionary that maps a normalized date string to its saved EasyStride
         let savedDaysDict = Dictionary(uniqueKeysWithValues: days.compactMap { day in
@@ -322,6 +200,158 @@ struct MonthView: View {
         }
         return monthDays
     }
+    var body: some View {
+        VStack {
+            dayHeaderView()
+            TabView(selection: $historyVModel.currentMonthOffset) {
+                ForEach(monthManager.months, id: \.self) { offset in
+                    MonthView(daysInMonth: daysInMonth,monthOffset: historyVModel.currentMonthOffset, weekStart: $historyVModel.weekStart, avtivities: avtivitiesForMonth(offset: offset), routines: routines)
+                        .onAppear {
+                            monthManager.handleMonthAppearance(offset: offset)
+                            prefetchActivitiesIfNeeded(for: offset)
+                        }
+                }
+            }
+            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+            .overlay(
+                CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+                    .padding()
+                ,
+                alignment: .bottomTrailing
+            )
+           
+            .sheet(isPresented: $showTaskViewSheet) {
+                TodayTasksView()
+            }
+        }
+    }
+    @ViewBuilder
+    private func dayHeaderView() -> some View {
+        HStack(spacing: 8) {
+            ForEach(0..<7, id: \.self) { index in
+                ScalableTextView(
+                    bold: false,
+                    text: historyVModel.dayName(index: index),
+                    baseFontSize: 16,
+                    sizeMultiplier: 1.0,
+                    maxFontSize: 20
+                )
+                .frame(maxWidth: .infinity, maxHeight: 20)
+                .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
+            }
+        }
+        .padding([.horizontal])
+    }
+    
+    // MARK: - Prefetch Routines and Cache
+    private func prefetchActivitiesIfNeeded(for offset: Int) {
+        if let cached = activitiesCache[offset], !isCacheStale(cached.timestamp) {
+            return
+        }
+
+        guard !isFetching else { return }
+        isFetching = true
+
+        // ⛔ Do NOT run SwiftData fetches in background
+        Task { @MainActor in
+            let calendar = Calendar.current
+            guard let startOfMonth = calendar.date(byAdding: .month, value: offset, to: Date()) else {
+                isFetching = false
+                return
+            }
+
+            let start = calendar.date(from: calendar.dateComponents([.year, .month], from: startOfMonth)) ?? Date()
+            let end = calendar.date(byAdding: .month, value: 1, to: start) ?? Date()
+
+            let activityDescriptor = FetchDescriptor<ActivityTaskModel>(
+                predicate: #Predicate { $0.startDate >= start && $0.startDate < end && !$0.isDeleted },
+                sortBy: [SortDescriptor(\.startDate)]
+            )
+
+            let routinesDescriptor = FetchDescriptor<RoutineDataModel>(
+                predicate: #Predicate { !$0.isDeleted },
+                sortBy: [SortDescriptor(\.startDate)]
+            )
+
+            do {
+                let fetchedActivities = try modelContext.fetch(activityDescriptor)
+                let fetchedRoutines = try modelContext.fetch(routinesDescriptor)
+
+                let item = ActivityCacheItem(activities: fetchedActivities, timestamp: Date())
+                routines = fetchedRoutines
+
+                if activitiesCache.count >= maxCacheSize {
+                    removeOldestCacheEntry()
+                }
+                activitiesCache[offset] = item
+            } catch {
+                print("❌ Failed to fetch activities: \(error.localizedDescription)")
+            }
+
+            isFetching = false
+        }
+    }
+
+
+    private func isCacheStale(_ timestamp: Date) -> Bool {
+        Date().timeIntervalSince(timestamp) > 60 * 60 * 24 // older than 1 day
+    }
+
+    private func removeOldestCacheEntry() {
+        if let oldestKey = activitiesCache.min(by: { $0.value.timestamp < $1.value.timestamp })?.key {
+            activitiesCache.removeValue(forKey: oldestKey)
+        }
+    }
+    private func avtivitiesForMonth(offset: Int) -> [ActivityTaskModel] {
+        return activitiesCache[offset]?.activities ?? []
+    }
+    // MARK: - Helper Functions
+    /// Returns the start of the current month (for the current date).
+    func startOfCurrentMonth() -> Date {
+        let calendar = Calendar.current
+        return calendar.dateInterval(of: .month, for: Date())?.start ?? Date()
+    }
+    
+    /// Calculates the number of days to pad at the beginning of the month grid,
+    /// based on the first weekday of the given date.
+    func startOfWeekDayForMonth(from firstDayOfMonth: Date) -> Int {
+        let calendar = Calendar.current
+        var weekday = calendar.component(.weekday, from: firstDayOfMonth) - 1
+        if historyVModel.weekStart == .monday {
+            // Adjust for Monday-first calendars.
+            weekday = weekday == 0 ? 6 : weekday - 1
+        }
+        return weekday
+    }
+
+    
+}
+
+
+
+
+
+// MARK: - MonthView
+struct MonthView: View {
+    let daysInMonth: [EasyStride]
+    let monthOffset: Int
+    @Binding var weekStart: WeekStart
+    let avtivities: [ActivityTaskModel]
+    let routines: [RoutineDataModel]
+    @State private var selectedDay: EasyStride?
+    
+
+    @State private var showSheet = true
+    // MARK: - Initializer
+    init(daysInMonth: [EasyStride], monthOffset: Int, weekStart: Binding<WeekStart>, avtivities: [ActivityTaskModel], routines: [RoutineDataModel]) {
+        self.monthOffset = monthOffset
+        self._weekStart = weekStart
+        self.avtivities = avtivities
+        self.routines = routines
+        self.daysInMonth = daysInMonth
+    }
+    
+
     
     // MARK: - Body
     var body: some View {
@@ -329,7 +359,7 @@ struct MonthView: View {
             // Display the month grid with 7 columns (one for each day of the week).
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
                 ForEach(daysInMonth, id: \.self) { dayModel in
-                    MonthlyDayView(day: dayModel, selectedDay: $selectedDay)
+                    MonthlyDayView(day: dayModel, selectedDay: $selectedDay, routines: routines, activities: avtivities)
                 }
             }
             .padding(.horizontal)
@@ -343,24 +373,6 @@ struct MonthView: View {
         
     }
     
-    // MARK: - Helper Functions
-    /// Returns the start of the current month (for the current date).
-    func startOfCurrentMonth() -> Date {
-        let calendar = Calendar.current
-        return calendar.dateInterval(of: .month, for: Date())?.start ?? Date()
-    }
-    
-    /// Calculates the number of days to pad at the beginning of the month grid,
-    /// based on the first weekday of the given date.
-    func startOfWeekDayForMonth(from firstDayOfMonth: Date) -> Int {
-        let calendar = Calendar.current
-        var weekday = calendar.component(.weekday, from: firstDayOfMonth) - 1
-        if weekStart == .monday {
-            // Adjust for Monday-first calendars.
-            weekday = weekday == 0 ? 6 : weekday - 1
-        }
-        return weekday
-    }
 }
 
 
