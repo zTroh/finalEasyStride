@@ -102,6 +102,9 @@ struct InfiniteWeeklyView: View {
                     WeeklyViewActivitySheet(selectedDay: $selectedDay, weekStart: weekStart) {
                         autoScrollManager.toggle()
                     }
+                    .onAppear() {
+                        print(">>> InfiniteWeeklyView: onAppear")
+                    }
                     .overlay(alignment: .topTrailing) {
                         Button {
                             triggerVibration(for: .impactOccurred)
@@ -127,6 +130,7 @@ struct InfiniteWeeklyView: View {
             // ✅ SwiftData listener: Refresh when activities change
             .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange)) { notification in
                 handleSwiftDataChanges(notification: notification)
+                print(">>> InfiniteWeeklyView: onReceive")
             }            // ✅ Listen for changes in the SwiftData database (specifically inserts and updates)
             .onDisappear {
                 autoScrollManager.stop()
@@ -136,6 +140,7 @@ struct InfiniteWeeklyView: View {
     
     // MARK: - Fetch Activities and EasyStride Together
     private func fetchWeekData() {
+        print(">>> InfiniteWeeklyView: fetchWeekData")
         // --- Fetch Routines () ---
         let routinesDescriptor = FetchDescriptor<RoutineDataModel>(
             predicate: RoutineDataModel.returnAllRoutines(),

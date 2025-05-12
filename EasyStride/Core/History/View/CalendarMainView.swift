@@ -11,7 +11,7 @@ import NavigationTransitions
 
 
 struct CalendarMainView: View {
-    @State private var historyVModel = HistoryViewModel()
+    @Environment(HistoryViewModel.self) private var historyVModel: HistoryViewModel
     @State private var path: [CalendarNavigationPage] = []
     @State private var showTaskViewSheet = false
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
@@ -44,10 +44,8 @@ struct CalendarMainView: View {
                             }
                             VStack(spacing: AppConstants.Spacing.small) {
                                 headerView()
-                                dayHeaderView()
-                                InfiniteMonthlyView(
-                                    weekStart: $historyVModel.weekStart,
-                                    currentMonthOffset: $historyVModel.currentMonthOffset
+                                
+                                InfiniteMonthlyView(historyVModel: historyVModel
                                 )
                             }
                         }
@@ -116,35 +114,128 @@ struct CalendarMainView: View {
     }
 }
 
+// MARK: - RoutineCacheItem
+private struct RoutineCacheItem {
+    let routines: [RoutineDataModel]
+    let timestamp: Date
+}
 
 
 // MARK: - InfiniteMonthlyView
 struct InfiniteMonthlyView: View {
-    @Binding var weekStart: WeekStart
-    @Binding var currentMonthOffset: Int
+    @State var historyVModel: HistoryViewModel
     @State private var monthManager = MonthManager()
     @State private var showTaskViewSheet = false
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @Environment(\.modelContext) private var modelContext: ModelContext    // MARK: - Caching
+    
+    @State private var routineCache: [Int: RoutineCacheItem] = [:] // [MonthOffset: RoutineCacheItem]
+    @State private var isFetching = false
+    private let maxCacheSize = 7
+    
     var body: some View {
-        TabView(selection: $currentMonthOffset) {
-            ForEach(monthManager.months, id: \.self) { offset in
-                MonthView(monthOffset: offset, weekStart: $weekStart)
-                    .onAppear {
-                        monthManager.handleMonthAppearance(offset: offset)
-                    }
+        VStack {
+            dayHeaderView()
+            TabView(selection: $historyVModel.currentMonthOffset) {
+                ForEach(monthManager.months, id: \.self) { offset in
+                    MonthView(monthOffset: historyVModel.currentMonthOffset, weekStart: $historyVModel.weekStart, routines: routinesForMonth(offset: offset))
+                        .onAppear {
+                            monthManager.handleMonthAppearance(offset: offset)
+                            prefetchRoutinesIfNeeded(for: offset)
+                        }
+                }
+            }
+            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+            .overlay(
+                CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+                    .padding()
+                ,
+                alignment: .bottomTrailing
+            )
+           
+            .sheet(isPresented: $showTaskViewSheet) {
+                TodayTasksView()
             }
         }
-        .overlay(
-            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
-                .padding()
-            ,
-            alignment: .bottomTrailing
-        )
-        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-        .sheet(isPresented: $showTaskViewSheet) {
-            TodayTasksView()
+    }
+    @ViewBuilder
+    private func dayHeaderView() -> some View {
+        HStack(spacing: 8) {
+            ForEach(0..<7, id: \.self) { index in
+                ScalableTextView(
+                    bold: false,
+                    text: historyVModel.dayName(index: index),
+                    baseFontSize: 16,
+                    sizeMultiplier: 1.0,
+                    maxFontSize: 20
+                )
+                .frame(maxWidth: .infinity, maxHeight: 20)
+                .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
+            }
+        }
+        .padding([.horizontal])
+    }
+    
+    // MARK: - Prefetch Routines and Cache
+     private func prefetchRoutinesIfNeeded(for offset: Int) {
+         if let cached = routineCache[offset], !isCacheStale(cached.timestamp) {
+             return
+         }
+
+         guard !isFetching else { return }
+         isFetching = true
+
+         DispatchQueue.global(qos: .userInitiated).async {
+             let calendar = Calendar.current
+             guard let startOfMonth = calendar.date(byAdding: .month, value: offset, to: Date()) else {
+                 isFetching = false
+                 return
+             }
+
+             let start = calendar.date(from: calendar.dateComponents([.year, .month], from: startOfMonth)) ?? Date()
+             let end = calendar.date(byAdding: .month, value: 1, to: start) ?? Date()
+
+             let descriptor = FetchDescriptor<RoutineDataModel>(
+                 predicate: #Predicate { routine in
+                     !routine.isDeleted &&
+                     routine.startDate >= start &&
+                     routine.startDate < end
+                 },
+                 sortBy: [SortDescriptor(\RoutineDataModel.startDate)]
+             )
+
+             do {
+                 let routines = try modelContext.fetch(descriptor)
+                 let item = RoutineCacheItem(routines: routines, timestamp: Date())
+
+                 DispatchQueue.main.async {
+                     if routineCache.count >= maxCacheSize {
+                         removeOldestCacheEntry()
+                     }
+                     routineCache[offset] = item
+                     isFetching = false
+                 }
+             } catch {
+                 DispatchQueue.main.async {
+                     print("❌ Failed to fetch routines for offset \(offset): \(error.localizedDescription)")
+                     isFetching = false
+                 }
+             }
+         }
+     }
+    private func isCacheStale(_ timestamp: Date) -> Bool {
+        Date().timeIntervalSince(timestamp) > 60 * 60 * 24 // older than 1 day
+    }
+
+    private func removeOldestCacheEntry() {
+        if let oldestKey = routineCache.min(by: { $0.value.timestamp < $1.value.timestamp })?.key {
+            routineCache.removeValue(forKey: oldestKey)
         }
     }
+    private func routinesForMonth(offset: Int) -> [RoutineDataModel] {
+        return routineCache[offset]?.routines ?? []
+    }
+
 }
 
 
@@ -155,17 +246,19 @@ struct InfiniteMonthlyView: View {
 struct MonthView: View {
     let monthOffset: Int
     @Binding var weekStart: WeekStart
+    let routines: [RoutineDataModel]
     @State private var selectedDay: EasyStride?
     
     // Live query that returns the saved day models (if any) for the given month.
     @Query private var days: [EasyStride]
     @State private var showSheet = true
     // MARK: - Initializer
-    init(monthOffset: Int, weekStart: Binding<WeekStart>) {
+    init(monthOffset: Int, weekStart: Binding<WeekStart>, routines: [RoutineDataModel]) {
         self.monthOffset = monthOffset
         self._weekStart = weekStart
         // Query to fetch saved EasyStride objects for the month.
         self._days = Query(filter: EasyStride.filterList(monthOffset: monthOffset))
+        self.routines = routines
     }
     
     // MARK: - Static Helpers
