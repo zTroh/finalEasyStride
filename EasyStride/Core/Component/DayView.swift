@@ -50,7 +50,7 @@ extension MonthlyDayView {
                             .foregroundStyle(day.status?.color ?? .clear)
                     } else {
                         // Regular text display with accent circle on selected
-                        Circle()
+                       RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
                             .fill(settingVModel.selectedAccentColor.opacity(isSelected ? 0.3 : 0))
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                         ScalableTextView(

@@ -44,7 +44,6 @@ struct CalendarMainView: View {
                             }
                             VStack(spacing: AppConstants.Spacing.small) {
                                 headerView()
-                                
                                 InfiniteMonthlyView(historyVModel: historyVModel)
                             }
                         }
@@ -85,6 +84,7 @@ struct CalendarMainView: View {
             }
         }
         .padding(.horizontal)
+        .frame(maxHeight: 50)
     }
     
     @ViewBuilder
@@ -166,9 +166,9 @@ struct InfiniteMonthlyView: View {
                 ScalableTextView(
                     bold: false,
                     text: historyVModel.dayName(index: index),
-                    baseFontSize: 16,
+                    baseFontSize: 20,
                     sizeMultiplier: 1.0,
-                    maxFontSize: 20
+                    maxFontSize: 24
                 )
                 .frame(maxWidth: .infinity, maxHeight: 20)
                 .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
@@ -276,88 +276,35 @@ struct MonthView: View {
     let weekStart: WeekStart
     let routines: [RoutineDataModel]
     let activities: [ActivityTaskModel]
+
     @State private var selectedDay: EasyStride?
-    
-    // Live query that returns the saved day models (if any) for the given month.
-    @Query private var days: [EasyStride]
+    @State private var computedDaysInMonth: [EasyStride] = [] // ✅ Computed month days
     @State private var showSheet = true
+
+    @Query private var days: [EasyStride] // ✅ Live query for saved EasyStride
+
     // MARK: - Initializer
     init(monthOffset: Int, weekStart: WeekStart, routines: [RoutineDataModel], activities: [ActivityTaskModel]) {
         self.monthOffset = monthOffset
         self.weekStart = weekStart
         self.routines = routines
         self.activities = activities
-        // Query to fetch saved EasyStride objects for the month.
         self._days = Query(filter: EasyStride.filterList(monthOffset: monthOffset))
     }
+
     // MARK: - Static Helpers
-    /// A static DateFormatter to avoid recreating one every time.
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter
     }()
-    
-    // MARK: - Computed Properties
-    /// Returns an array of EasyStride objects representing every day in the month,
-    /// including placeholder days for the first week padding.
-    var daysInMonth: [EasyStride] {
-        let calendar = Calendar.current
-        
-        // Safely calculate the start of the month based on the offset.
-        guard let startOfMonth = calendar.date(byAdding: .month, value: monthOffset, to: startOfCurrentMonth()) else {
-            return []
-        }
-        
-        // Use the static date formatter to normalize dates.
-        let formatter = MonthView.dateFormatter
-        
-        // Create a dictionary that maps a normalized date string to its saved EasyStride
-        let savedDaysDict = Dictionary(uniqueKeysWithValues: days.compactMap { day in
-            let key = formatter.string(from: day.date)
-            return (key, day)
-        })
-        
-        var monthDays: [EasyStride] = []
-        
-        // Get the range (1...N) of days in the current month.
-        guard let range = calendar.range(of: .day, in: .month, for: startOfMonth) else {
-            return monthDays
-        }
-        
-        // Calculate the first day of the month (year-month-day only, no time).
-        guard let firstDayOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: startOfMonth)) else {
-            return monthDays
-        }
-        
-        // Calculate the number of placeholder days before the first day of the month.
-        let startOfWeekday = startOfWeekDayForMonth(from: firstDayOfMonth)
-        for _ in 0..<startOfWeekday {
-            // Append a dummy EasyStride object with nil dayOfMonth to represent empty cells.
-            monthDays.append(EasyStride(date: Date(), dayOfMonth: nil, status: nil, dateMarked: nil))
-        }
-        
-        // For each day in the current month range, use a saved EasyStride if available,
-        // otherwise create a default one.
-        for day in range {
-            guard let date = calendar.date(byAdding: .day, value: day - 1, to: firstDayOfMonth) else { continue }
-            let key = formatter.string(from: date)
-            if let savedDay = savedDaysDict[key] {
-                monthDays.append(savedDay)
-            } else {
-                monthDays.append(EasyStride(date: date, dayOfMonth: day, status: Status.none, dateMarked: date))
-            }
-        }
-        return monthDays
-    }
-    
+
     // MARK: - Body
     var body: some View {
-        VStack() {
-            // Display the month grid with 7 columns (one for each day of the week).
+        VStack {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
-                ForEach(daysInMonth, id: \.self) { dayModel in
+                ForEach(computedDaysInMonth, id: \.id) { dayModel in
                     MonthlyDayView(day: dayModel, selectedDay: $selectedDay, routines: routines, activities: activities)
                 }
             }
@@ -365,33 +312,67 @@ struct MonthView: View {
             .frame(maxWidth: .infinity, alignment: .top)
             Spacer()
         }
-        .customBottomSheet(isPresented: $showSheet, content: {
+        .onAppear(perform: computeDaysInBackground)
+        .customBottomSheet(isPresented: $showSheet) {
             MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
-        })
+        }
         .zIndex(999)
-        
     }
-    // MARK: - Helper Functions
-    /// Returns the start of the current month (for the current date).
+
+    // MARK: - Compute Days in Background
+    /// Builds the full set of EasyStride days and placeholders asynchronously
+    private func computeDaysInBackground() {
+        Task(priority: .background) {
+            let calendar = Calendar.current
+            guard let startOfMonth = calendar.date(byAdding: .month, value: monthOffset, to: startOfCurrentMonth()),
+                  let firstDayOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: startOfMonth)),
+                  let range = calendar.range(of: .day, in: .month, for: startOfMonth) else {
+                return
+            }
+
+            let formatter = MonthView.dateFormatter
+
+            let savedDaysDict = Dictionary(uniqueKeysWithValues: days.compactMap { day in
+                let key = formatter.string(from: day.date)
+                return (key, day)
+            })
+
+            var monthDays: [EasyStride] = []
+
+            let startOfWeekday = startOfWeekDayForMonth(from: firstDayOfMonth)
+            for _ in 0..<startOfWeekday {
+                monthDays.append(EasyStride(date: Date(), dayOfMonth: nil, status: nil, dateMarked: nil))
+            }
+
+            for day in range {
+                guard let date = calendar.date(byAdding: .day, value: day - 1, to: firstDayOfMonth) else { continue }
+                let key = formatter.string(from: date)
+                if let saved = savedDaysDict[key] {
+                    monthDays.append(saved)
+                } else {
+                    monthDays.append(EasyStride(date: date, dayOfMonth: day, status: Status.none, dateMarked: date))
+                }
+            }
+
+            await MainActor.run {
+                self.computedDaysInMonth = monthDays
+            }
+        }
+    }
+
+    // MARK: - Date Utilities
     func startOfCurrentMonth() -> Date {
-        let calendar = Calendar.current
-        return calendar.dateInterval(of: .month, for: Date())?.start ?? Date()
+        Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
     }
-    
-    /// Calculates the number of days to pad at the beginning of the month grid,
-    /// based on the first weekday of the given date.
+
     func startOfWeekDayForMonth(from firstDayOfMonth: Date) -> Int {
-        let calendar = Calendar.current
-        var weekday = calendar.component(.weekday, from: firstDayOfMonth) - 1
+        var weekday = Calendar.current.component(.weekday, from: firstDayOfMonth) - 1
         if weekStart == .monday {
-            // Adjust for Monday-first calendars.
             weekday = weekday == 0 ? 6 : weekday - 1
         }
         return weekday
     }
-    
 }
-
 
 fileprivate struct HomeIcon: View {
     @Environment(\.dismiss) var dismiss
@@ -636,7 +617,6 @@ fileprivate struct MonthViewActivitySheet: View {
         // 🔹 Sort the groups by date (descending)
         return grouped.sorted { $0.key > $1.key }
     }
-    
     
 }
 
