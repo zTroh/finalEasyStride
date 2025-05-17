@@ -8,6 +8,7 @@
 import SwiftUI
 import SwiftData
 import NavigationTransitions
+import CoreData
 
 
 struct CalendarMainView: View {
@@ -26,7 +27,7 @@ struct CalendarMainView: View {
                 VStack(spacing: AppConstants.Spacing.small) {
                     CalendarWeeklyMainView(path: $path)
                 }
-
+                
             }
             .navigationDestination(for: CalendarNavigationPage.self) { page in
                 if page == .month {
@@ -122,7 +123,7 @@ private struct ActivityCacheItem {
 
 // MARK: - InfiniteMonthlyView
 struct InfiniteMonthlyView: View {
-
+    
     @State var historyVModel: HistoryViewModel
     @State private var monthManager = MonthManager()
     @State private var showTaskViewSheet = false
@@ -131,8 +132,8 @@ struct InfiniteMonthlyView: View {
     @State private var routines: [RoutineDataModel] = []
     @State private var activitiesCache: [Int: ActivityCacheItem] = [:] // [MonthOffset: RoutineCacheItem]
     @State private var isFetching = false
+    @State private var selectedOffset: Int? = nil
     private let maxCacheSize = 7
-    
     var body: some View {
         VStack {
             dayHeaderView()
@@ -142,10 +143,10 @@ struct InfiniteMonthlyView: View {
                         .onAppear {
                             monthManager.handleMonthAppearance(offset: offset)
                             prefetchActivitiesIfNeeded(for: offset)
-                                
                         }
                 }
             }
+           
             .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
             .overlay(
                 CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
@@ -153,10 +154,12 @@ struct InfiniteMonthlyView: View {
                 ,
                 alignment: .bottomTrailing
             )
-           
             .sheet(isPresented: $showTaskViewSheet) {
+               
+            } content: {
                 TodayTasksView()
             }
+
         }
     }
     @ViewBuilder
@@ -182,11 +185,11 @@ struct InfiniteMonthlyView: View {
         if let cached = activitiesCache[offset], !isCacheStale(cached.timestamp) {
             return
         }
-
+        
         // ✅ Prevent overlapping fetches
         guard !isFetching else { return }
         isFetching = true
-
+        
         // ✅ Run in background using detached Task
         Task(priority: .background) {
             let calendar = Calendar.current
@@ -194,28 +197,28 @@ struct InfiniteMonthlyView: View {
                 await MainActor.run { isFetching = false }
                 return
             }
-
+            
             let start = calendar.date(from: calendar.dateComponents([.year, .month], from: startOfMonth)) ?? Date()
             let end = calendar.date(byAdding: .month, value: 1, to: start) ?? Date()
-
+            
             // Define SwiftData descriptors
             let activityDescriptor = FetchDescriptor<ActivityTaskModel>(
                 predicate: #Predicate { $0.startDate >= start && $0.startDate < end && !$0.isDeleted },
                 sortBy: [SortDescriptor(\.startDate)]
             )
-
+            
             let routinesDescriptor = FetchDescriptor<RoutineDataModel>(
                 predicate: #Predicate { !$0.isDeleted },
                 sortBy: [SortDescriptor(\.startDate)]
             )
-
+            
             do {
                 // ✅ Perform SwiftData fetch on background thread
                 let fetchedActivities = try  modelContext.fetch(activityDescriptor)
                 let fetchedRoutines = try  modelContext.fetch(routinesDescriptor)
-
+                
                 let item = ActivityCacheItem(activities: fetchedActivities, timestamp: Date())
-
+                
                 // ✅ Safely update UI state from main thread
                 await MainActor.run {
                     routines = fetchedRoutines
@@ -233,12 +236,12 @@ struct InfiniteMonthlyView: View {
             }
         }
     }
-
-
+    
+    
     private func isCacheStale(_ timestamp: Date) -> Bool {
         Date().timeIntervalSince(timestamp) > 60 * 60 * 24 // older than 1 day
     }
-
+    
     private func removeOldestCacheEntry() {
         if let oldestKey = activitiesCache.min(by: { $0.value.timestamp < $1.value.timestamp })?.key {
             activitiesCache.removeValue(forKey: oldestKey)
@@ -265,7 +268,7 @@ struct InfiniteMonthlyView: View {
         }
         return weekday
     }
-
+    
     
 }
 
@@ -276,13 +279,13 @@ struct MonthView: View {
     let weekStart: WeekStart
     let routines: [RoutineDataModel]
     let activities: [ActivityTaskModel]
-
+    
     @State private var selectedDay: EasyStride?
     @State private var computedDaysInMonth: [EasyStride] = [] // ✅ Computed month days
     @State private var showSheet = true
-
+    
     @Query private var days: [EasyStride] // ✅ Live query for saved EasyStride
-
+    
     // MARK: - Initializer
     init(monthOffset: Int, weekStart: WeekStart, routines: [RoutineDataModel], activities: [ActivityTaskModel]) {
         self.monthOffset = monthOffset
@@ -291,7 +294,7 @@ struct MonthView: View {
         self.activities = activities
         self._days = Query(filter: EasyStride.filterList(monthOffset: monthOffset))
     }
-
+    
     // MARK: - Static Helpers
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -299,7 +302,7 @@ struct MonthView: View {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter
     }()
-
+    
     // MARK: - Body
     var body: some View {
         VStack {
@@ -313,12 +316,12 @@ struct MonthView: View {
             Spacer()
         }
         .onAppear(perform: computeDaysInBackground)
-        .customBottomSheet(isPresented: $showSheet) {
+        .customBottomSheet(isPresented: $showSheet, title:selectedDay != nil ? "" : "Complated activities") {
             MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
         }
         .zIndex(999)
     }
-
+    
     // MARK: - Compute Days in Background
     /// Builds the full set of EasyStride days and placeholders asynchronously
     private func computeDaysInBackground() {
@@ -329,21 +332,21 @@ struct MonthView: View {
                   let range = calendar.range(of: .day, in: .month, for: startOfMonth) else {
                 return
             }
-
+            
             let formatter = MonthView.dateFormatter
-
+            
             let savedDaysDict = Dictionary(uniqueKeysWithValues: days.compactMap { day in
                 let key = formatter.string(from: day.date)
                 return (key, day)
             })
-
+            
             var monthDays: [EasyStride] = []
-
+            
             let startOfWeekday = startOfWeekDayForMonth(from: firstDayOfMonth)
             for _ in 0..<startOfWeekday {
                 monthDays.append(EasyStride(date: Date(), dayOfMonth: nil, status: nil, dateMarked: nil))
             }
-
+            
             for day in range {
                 guard let date = calendar.date(byAdding: .day, value: day - 1, to: firstDayOfMonth) else { continue }
                 let key = formatter.string(from: date)
@@ -353,18 +356,18 @@ struct MonthView: View {
                     monthDays.append(EasyStride(date: date, dayOfMonth: day, status: Status.none, dateMarked: date))
                 }
             }
-
+            
             await MainActor.run {
                 self.computedDaysInMonth = monthDays
             }
         }
     }
-
+    
     // MARK: - Date Utilities
     func startOfCurrentMonth() -> Date {
         Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
     }
-
+    
     func startOfWeekDayForMonth(from firstDayOfMonth: Date) -> Int {
         var weekday = Calendar.current.component(.weekday, from: firstDayOfMonth) - 1
         if weekStart == .monday {
@@ -413,17 +416,16 @@ fileprivate struct MonthViewActivitySheet: View {
     let monthOffset: Int
     @Binding var selectedDay: EasyStride?
     
-    // MARK: Live Query
-    @Query(sort: \ActivityTaskModel.complationTime) private var allActivities: [ActivityTaskModel] // ✅ Keep this for live updates
-    @Query private var allDefaultRoutines: [RoutineDataModel]
-    // MARK: Local State
-    @State private var displayedActivities: [ActivityTaskModel] = [] // ✅ Holds fetched activities
+    
+    @State private var allMianRoutines: [RoutineDataModel] = []
+    @State private var displayedActivities: [ActivityTaskModel] = []
+    @State private var allActivities: [ActivityTaskModel] = [] // ✅ Keep this
     @State private var reminders: [ActivityTaskModel] = []
     @State private var routines: [ActivityTaskModel] = []
     @State private var activitiesWithNoTask: [ActivityTaskModel] = []
     @State private var defaultRoutines: [RoutineDataModel] = []
     @State private var isLoading: Bool = true
-    
+    @State private var debounceWorkItem: DispatchWorkItem?         // Debounces rapid SwiftData changes
     // MARK: Computed Properties
     private var groupedActivities: [(key: Date, value: [ActivityTaskModel])] {
         groupActivitiesByDay(displayedActivities) // ✅ Use displayedActivities instead of allActivities
@@ -500,15 +502,17 @@ fileprivate struct MonthViewActivitySheet: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // MARK: - Data Fetching & Refresh
+        // ✅ SwiftData listener: Refresh when activities change
+        .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange)) { notification in
+            handleSwiftDataChanges(notification: notification)
+        }
         .onAppear { fetchAllActivities() }
         .onChange(of: selectedDay) { _, _ in filterActivities() }
         .onChange(of: allActivities) { _, _ in handleModelChange() } // ✅ Updates when SwiftData changes
     }
-    
-    @MainActor
     private func fetchAllActivities() {
-        Task {
-            DispatchQueue.main.async { self.isLoading = true }
+        Task(priority: .background) {
+            await MainActor.run { self.isLoading = true }
             
             let referenceDate = Calendar.current.date(byAdding: .month, value: monthOffset, to: Calendar.current.startOfMonth(for: Date())) ?? Date()
             
@@ -516,10 +520,24 @@ fileprivate struct MonthViewActivitySheet: View {
                 predicate: ActivityTaskModel.allComplatedActivitiesList(referenceDate: referenceDate)
             )
             
+            let allActivitiesDescriptor = FetchDescriptor<ActivityTaskModel>(
+                predicate: #Predicate { $0.isDeleted == false },
+                sortBy: [SortDescriptor(\.complationTime, order: .reverse)]
+            )
+            let allRoutinesDescriptor = FetchDescriptor<RoutineDataModel> (
+                predicate: RoutineDataModel.returnAllRoutines()
+            )
+            
             do {
-                let fetchedActivities = try modelContext.fetch(descriptor)
+                let fetchedComplatedAcitvities = try modelContext.fetch(descriptor)
+                
+                let fetchedAllActivities = try modelContext.fetch(allActivitiesDescriptor)
+                let fetchedAllRoutines = try modelContext.fetch(allRoutinesDescriptor)
+                
                 await MainActor.run {
-                    self.displayedActivities = fetchedActivities
+                    self.displayedActivities = fetchedComplatedAcitvities
+                    self.allActivities = fetchedAllActivities
+                    self.allMianRoutines = fetchedAllRoutines
                     self.isLoading = false
                     filterActivities()
                 }
@@ -530,6 +548,29 @@ fileprivate struct MonthViewActivitySheet: View {
         }
     }
     
+    // MARK: - Handle SwiftData Changes
+    private func handleSwiftDataChanges(notification: Notification) {
+        guard let userInfo = notification.userInfo else { return }
+        
+        let inserted = userInfo[NSInsertedObjectsKey] as? Set<NSManagedObject> ?? []
+        let updated = userInfo[NSUpdatedObjectsKey] as? Set<NSManagedObject> ?? []
+        let allChanges = inserted.union(updated)
+        
+        let relevantChange = allChanges.contains { object in
+            object.entity.name == "ActivityTaskModel"
+        }
+        
+        if relevantChange {
+            debounceWorkItem?.cancel()
+            
+            let workItem = DispatchWorkItem {
+                fetchAllActivities()
+            }
+            
+            debounceWorkItem = workItem
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: workItem)
+        }
+    }
     
     // MARK: - Handle Changes in SwiftData
     private func handleModelChange() {
@@ -551,60 +592,54 @@ fileprivate struct MonthViewActivitySheet: View {
         let calendar = Calendar.current
         let weekdayString = "\(calendar.component(.weekday, from: selectedDate))"
         
-        DispatchQueue.main.async {
-            withAnimation {
-                self.reminders = allActivities.filter { activity in
-                    calendar.isDate(activity.startDate, inSameDayAs: selectedDate) &&
-                    !activity.isDeleted &&
-                    activity.taskType == .reminder
-                }
-                let selectedDay = calendar.startOfDay(for: selectedDate)
-                self.routines = allActivities.filter { activity in
-                    guard
-                        !activity.isDeleted,
-                        activity.taskType == .routine
-                    else { return false }
-                    
-                    // ✅ Only match routines that *start* on the selected day (ignores weekday match)
-                    let routineStartDay = calendar.startOfDay(for: activity.startDate)
-                    return selectedDay == routineStartDay
-                }
-                let newDefaultRoutines = allDefaultRoutines.filter { activity in
-                    // ✅ Check if selected weekday (as string) is part of routine days
-                    let weekdayMatches = activity.selectedDays.contains(weekdayString)
-                    
-                    // ✅ Normalize selected date and routine's start/end dates (remove time)
-                    let calendar = Calendar.current
-                    let selectedDay = calendar.startOfDay(for: selectedDate)
-                    let start = calendar.startOfDay(for: activity.startDate)
-                    let end = calendar.startOfDay(for: activity.endDate ?? Date.distantFuture) // Use distantFuture if no end date
-                    // Get the start and end of the current day.
-                    
-                    // ✅ Check if selected date is within the valid range (inclusive)
-                    let isInRange = selectedDay >= start && selectedDay <= end
-                    
-                    return weekdayMatches && isInRange
-                    
-                }
-                // ✅ Step 2: Build a set of activityText values from routines
-                let routineTexts = Set(routines.map { $0.activityText })
-                // ✅ Step 3: Keep only default routines whose activityText is NOT already in routines
-                defaultRoutines = newDefaultRoutines.filter { defaultItem in
-                    !routineTexts.contains(defaultItem.activityText)
-                }
-                
-                self.activitiesWithNoTask = allActivities.filter { activity in
-                    !activity.isDeleted && activity.regular == true &&
-                    calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
-                }
-                .sorted { ($0.complationTime ?? .distantPast) < ($1.complationTime ?? .distantPast) }
-            }
-            }
+        self.reminders = allActivities.filter { activity in
+            calendar.isDate(activity.startDate, inSameDayAs: selectedDate) &&
+            activity.taskType == .reminder
+        }
+        let selectedDay = calendar.startOfDay(for: selectedDate)
+        self.routines = allActivities.filter { activity in
+            guard activity.taskType == .routine
+            else { return false }
+            
+            // ✅ Only match routines that *start* on the selected day (ignores weekday match)
+            let routineStartDay = calendar.startOfDay(for: activity.startDate)
+            return selectedDay == routineStartDay
+        }
+        let newDefaultRoutines = allMianRoutines.filter { activity in
+            // ✅ Check if selected weekday (as string) is part of routine days
+            let weekdayMatches = activity.selectedDays.contains(weekdayString)
+            
+            // ✅ Normalize selected date and routine's start/end dates (remove time)
+            let calendar = Calendar.current
+            let selectedDay = calendar.startOfDay(for: selectedDate)
+            let start = calendar.startOfDay(for: activity.startDate)
+            let end = calendar.startOfDay(for: activity.endDate ?? Date.distantFuture) // Use distantFuture if no end date
+            // Get the start and end of the current day.
+            
+            // ✅ Check if selected date is within the valid range (inclusive)
+            let isInRange = selectedDay >= start && selectedDay <= end
+            
+            return weekdayMatches && isInRange
+            
+        }
+        // ✅ Step 2: Build a set of activityText values from routines
+        let routineTexts = Set(routines.map { $0.activityText })
+        // ✅ Step 3: Keep only default routines whose activityText is NOT already in routines
+        defaultRoutines = newDefaultRoutines.filter { defaultItem in
+            !routineTexts.contains(defaultItem.activityText)
+        }
+        
+        self.activitiesWithNoTask = allActivities.filter { activity in
+            activity.regular == true &&
+            calendar.isDate(activity.startTime, inSameDayAs: selectedDate)
+        }
+        .sorted { ($0.complationTime ?? .distantPast) < ($1.complationTime ?? .distantPast) }
     }
     
     /// Groups completed activities by day using their `complationTime`.
     /// Ensures only activities completed within the target month are included.
     private func groupActivitiesByDay(_ activities: [ActivityTaskModel]) -> [(key: Date, value: [ActivityTaskModel])] {
+        
         let calendar = Calendar.current
         // 🔹 Group by `complationTime`'s day
         let grouped = Dictionary(grouping: activities) { activity in

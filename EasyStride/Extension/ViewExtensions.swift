@@ -43,12 +43,14 @@ extension View {
     
     func customBottomSheet<Content: View>(
         isPresented: Binding<Bool>,
-        content: @escaping () -> Content
+        title: String? = nil,
+        @ViewBuilder content: @escaping () -> Content
     ) -> some View {
         self.overlay(
-            CustomBottomSheet(isPresented: isPresented, content: content)
+            CustomBottomSheet(isPresented: isPresented, title: title, content: content)
         )
     }
+
     func enableSwipeBack() -> some View {
         self.modifier(EnableSwipeBackModifier())
     }

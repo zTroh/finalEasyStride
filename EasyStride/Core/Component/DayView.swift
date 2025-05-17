@@ -33,6 +33,9 @@ struct MonthlyDayView: View {
         } label: {
             dayContent
         }
+        .onDisappear{
+            selected = true
+        }
     }
 }
 

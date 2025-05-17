@@ -1,7 +1,9 @@
 import SwiftUI
 
 struct CustomBottomSheet<Content: View>: View {
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Binding var isPresented: Bool
+    let title: String?
     let screenHeight = UIScreen.main.bounds.height
     let content: Content
 
@@ -11,8 +13,9 @@ struct CustomBottomSheet<Content: View>: View {
     let minHeightRatio: CGFloat = 0.4 // ✅ 58% of screen height (mid position)
     let maxHeightRatio: CGFloat = 0.87 // ✅ 86% of screen height (top position)
 
-    init(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) {
+    init(isPresented: Binding<Bool>,title: String?, @ViewBuilder content: @escaping () -> Content) {
         self._isPresented = isPresented
+        self.title = title
         self.content = content()
         _currentHeight = State(initialValue: UIScreen.main.bounds.height * 0.5) // ✅ Start at 50%
     }
@@ -26,8 +29,9 @@ struct CustomBottomSheet<Content: View>: View {
                     Capsule()
                         .fill(Color.gray.opacity(0.6))
                         .frame(width: 50, height: 5)
-                        .padding(.top, 10)
-                        .padding(.bottom, AppConstants.Spacing.medium)
+                        .padding(AppConstants.Spacing.small)
+                    SubHeaderTitleView(title: title ?? "", color: settingVModel.selectedAccentColor)
+                        .padding(.bottom, AppConstants.Spacing.small)
                     Divider()
                     // **Sheet Content**
                     content

@@ -130,7 +130,6 @@ struct InfiniteWeeklyView: View {
             // ✅ SwiftData listener: Refresh when activities change
             .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange)) { notification in
                 handleSwiftDataChanges(notification: notification)
-                print(">>> InfiniteWeeklyView: onReceive")
             }            // ✅ Listen for changes in the SwiftData database (specifically inserts and updates)
             .onDisappear {
                 autoScrollManager.stop()
