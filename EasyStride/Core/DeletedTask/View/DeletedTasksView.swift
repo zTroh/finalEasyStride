@@ -161,7 +161,7 @@ extension DeletedTasksView {
         Section(header: HeaderTitleView(title: "Categories", bold: true)) {
             // List each category with swipe-to-delete
             ForEach(categories) { category in
-                CategoryCellsView(category: category)
+                CategoryCellsView(settingVModel: settingVModel, category: category)
                     .swipeActions {
                         Button(role: .destructive) {
                             withAnimation {
@@ -236,23 +236,48 @@ extension DeletedTasksView {
 // MARK: - Category Cell View
 /// A button styled as a colorful rounded rectangle representing a category.
 fileprivate struct CategoryCellsView: View {
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
+    @State var settingVModel: SettingViewModel
     let category: CategoryModel
     var body: some View {
         HStack(spacing: AppConstants.Spacing.medium) {
             SettingSectionIconView(
                 iconName: category.icon,
-                color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
+                color: noteMainItemColor()
             )
             CategoryTitleView(
                 title: category.name,
-                color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
+                color: noteMainItemColor()
             )
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(hex: category.colorHex) ?? .gray)
+        .background(fullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .contentShape(Rectangle()) // Expands the tap area
+    }
+    private var resolvedColor: Color {
+        Color(hex: category.colorHex) ?? .gray
+    }
+    // MARK: - Background Logic
+    private func fullBackgroundOpacity() -> Color {
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDarkMode = colorScheme == .dark
+        let isCustomDark = settingVModel.backgroundColor() == .dark
+
+        // Case 1: System dark or custom dark → use resolved color with opacity
+        if (isSystem && isDarkMode) || (!isSystem && isCustomDark) {
+            return resolvedColor.opacity(AppConstants.OpacityTests.background)
+        }
+
+        // Case 2: System light or custom light → use notepad color
+        return resolvedColor
+    }
+    private func noteMainItemColor() -> Color {
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
+
+        return isDark ? .white : getTextColor(for: resolvedColor)
     }
 }
 

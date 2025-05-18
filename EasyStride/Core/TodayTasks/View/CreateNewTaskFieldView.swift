@@ -20,7 +20,7 @@ struct CreateNewTaskFieldView: View {
     var showRoutineRequiredText: Bool
     var modelContext: ModelContext
     @Environment(\.presentationMode) var presentationMode
-
+    @Environment(\.colorScheme) private var colorScheme
     // MARK: - Body
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
@@ -51,7 +51,7 @@ struct CreateNewTaskFieldView: View {
                     SelectDaysOfTheWeekView(
                         selectedDays: $addVModal.selectedDays,
                         color: addVModal.color,
-                        colorTheBox: settingVModel.backgroundColor() == .dark ? .white : .black
+                        colorTheBox:settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
                     )
 
                     if showRoutineRequiredText {

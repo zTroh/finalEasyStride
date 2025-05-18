@@ -11,6 +11,7 @@ struct CategoryReminderView: View {
     @State var settingVModel: SettingViewModel
     let reminder: ActivityTaskModel
     let modelController: ModelContext
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @State var mainVModel: MainViewModel
     @State private var isExpanded: Bool = false
     @State private var alert: AppAlert?
@@ -78,25 +79,45 @@ extension CategoryReminderView {
     }
     // MARK: - Background Logic
     private func fullBackgroundOpacity() -> Color {
-        settingVModel.backgroundColor() == .dark
-            ? resolvedColor.opacity(AppConstants.OpacityTests.background)
-            : Color(AppConstants.Colors.notePadColor)
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDarkMode = colorScheme == .dark
+        let isCustomDark = settingVModel.backgroundColor() == .dark
+
+        // Case 1: System dark or custom dark → use resolved color with opacity
+        if (isSystem && isDarkMode) || (!isSystem && isCustomDark) {
+            return resolvedColor.opacity(AppConstants.OpacityTests.background)
+        }
+
+        // Case 2: System light or custom light → use notepad color
+        return Color(AppConstants.Colors.notePadColor)
     }
 
     private func backgroundOpacity() -> Double {
-        settingVModel.backgroundColor() == .dark ? AppConstants.OpacityTests.background : 9
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
+
+        return isDark ? AppConstants.OpacityTests.background : 9
     }
 
     private func clearBackground() -> Color {
-        settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
+        
+        return isDark ? .clear : resolvedColor
     }
 
     private func noteColor() -> Color {
-        settingVModel.backgroundColor() == .dark ? .white : .black
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
+
+        return isDark ? .white :.black
     }
 
     private func noteMainItemColor() -> Color {
-        settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
+
+        return isDark ? .white : getTextColor(for: resolvedColor)
     }
 
 }

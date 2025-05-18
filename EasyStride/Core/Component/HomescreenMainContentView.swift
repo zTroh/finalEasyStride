@@ -17,6 +17,7 @@ struct HomescreenMainContentView: View {
     @Environment(SettingViewModel.self) private var settingVModel
     @Environment(MainViewModel.self) private var mainVModel
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.colorScheme) private var colorScheme
     // Fetch today's activities from SwiftData
     @Query(filter: ActivityTaskModel.currentPredicate()) private var activities: [ActivityTaskModel]
     
@@ -33,7 +34,7 @@ struct HomescreenMainContentView: View {
         ZStack {
             VStack(spacing: AppConstants.Spacing.small) {
                 if isCurrrentActivitySizeZero {
-                    DisplayBothRepeatAndReminderActivityView(activity: activities, currentDay: mainVModel.dayStatus, settingVModel: settingVModel)
+                    DisplayBothRepeatAndReminderActivityView(colorScheme: colorScheme, activity: activities, currentDay: mainVModel.dayStatus, settingVModel: settingVModel)
                 } else {
                     Spacer()
                 }

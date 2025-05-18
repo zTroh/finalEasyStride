@@ -115,6 +115,7 @@ struct RoutinedActivityView: View {
                     }
                 }
             }
+            .accentColor( addVModal.color)
             .presentationDetents([.large])
         }
         .navigationTitle("Routines")

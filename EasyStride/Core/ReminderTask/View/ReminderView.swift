@@ -20,7 +20,7 @@ struct ReminderView: View {
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
     @Environment(\.presentationMode) var presentationMode
-    
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     // MARK: - SwiftData Queries
     
     /// Fetches EasyStride models for today only (used for background data reference)

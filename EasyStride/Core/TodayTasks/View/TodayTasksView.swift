@@ -165,6 +165,7 @@ struct TodayTasksView: View {
                     .padding(.horizontal)
                     
                 }
+                .accentColor( addVModal.color)
                 .presentationDetents([.large])
             })
             .onDisappear {

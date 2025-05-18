@@ -33,6 +33,7 @@ struct MonthlyDayView: View {
         } label: {
             dayContent
         }
+        .frame(minHeight: 70)
         .onDisappear{
             selected = true
         }
@@ -310,7 +311,7 @@ extension WeekDayView {
         } else if day.isWeekend {
             return .red
         }
-        return settingVModel.backgroundColor() == .dark ? .white : .black
+        return settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
     }
     /// Returns `true` if this day is today
     private var isToday: Bool {

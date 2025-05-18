@@ -92,7 +92,7 @@ struct InfiniteWeeklyView: View {
     }
     var body: some View {
         GeometryReader { geometry in
-            VStack {
+            VStack(spacing: AppConstants.Spacing.small) {
                 TabView(selection: $currentDaySetIndex) {
                     ForEach(cachedDaySets.indices, id: \.self) { index in
                         WeekView(
@@ -113,22 +113,24 @@ struct InfiniteWeeklyView: View {
                 
                 // Show the sheet when a day is selected
                 if selectedDay != nil {
-                    Divider()
-                    WeeklyViewActivitySheet(selectedDay: $selectedDay, weekStart: weekStart) {
-                        autoScrollManager.toggle()
-                    }
-                    .onAppear() {
-                        print(">>> InfiniteWeeklyView: onAppear")
-                    }
-                    .overlay(alignment: .topTrailing) {
-                        Button {
-                            triggerVibration(for: .impactOccurred)
-                            selectedDay = nil
+                    VStack(spacing: 0) {
+                        Divider()
+                        WeeklyViewActivitySheet(selectedDay: $selectedDay, weekStart: weekStart) {
                             autoScrollManager.toggle()
-                        } label: {
-                            SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
                         }
-                        .padding()
+                        .onAppear() {
+                            print(">>> InfiniteWeeklyView: onAppear")
+                        }
+                        .overlay(alignment: .topTrailing) {
+                            Button {
+                                triggerVibration(for: .impactOccurred)
+                                selectedDay = nil
+                                autoScrollManager.toggle()
+                            } label: {
+                                SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
+                            }
+                            .padding()
+                        }
                     }
                 }
             }

@@ -29,9 +29,6 @@ struct CalendarActivitySectionView: View {
                         RoundedRectangle(cornerRadius: 20)
                             .fill(color)
                             .frame(width: 2) // Adjusted height for better spacing
-                        RoundedRectangle(cornerRadius: 22)
-                            .fill(.clear)
-                            .frame(width: 2, height: 25)
                     }
                 }
                 // 📍 Activity List Content
@@ -40,11 +37,11 @@ struct CalendarActivitySectionView: View {
                     
                     // 🔹 Uses `LazyVStack` for better performance with large lists
                     if type == .today {
-                        CalendarComplatedActivityListView(currentActivities: activities, navPage: calendarNagivationPage)
+                        CalendarComplatedActivityListView(currentActivities: activities)
                             .padding(.bottom)
                             .transition(.opacity)
                     } else {
-                        CalendarSelectedListView(currentActivities: activities, date: date, navPage: calendarNagivationPage)
+                        CalendarSelectedListView(currentActivities: activities, date: date)
                             .padding(.bottom)
                             .transition(.opacity)
                     }

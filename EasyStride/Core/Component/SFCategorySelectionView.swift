@@ -10,6 +10,7 @@ struct SFCategorySelectionView: View {
     
     @Environment(\.presentationMode) var presentationMode
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @Environment(\.colorScheme) private var colorScheme
     
     var modelContext: ModelContext
     
@@ -46,7 +47,7 @@ struct SFCategorySelectionView: View {
             GroupBox {
                 HStack {
                     ColorPicker(selection: $addVModal.categoryColor) {
-                        MidStringView(title: "Background", color: settingVModel.backgroundColor() == .dark ? .white : .black)
+                        MidStringView(title: "Background", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
                     }
                     SelectColorView(color: $addVModal.categoryColor)
                 }
@@ -58,7 +59,7 @@ struct SFCategorySelectionView: View {
                     filteredSymbols: filteredSymbols,
                     image: $addVModal.categoryImage,
                     color: addVModal.categoryColor,
-                    backgroundColor: settingVModel.backgroundColor() == .dark ? .white : .black
+                    backgroundColor: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
                 ) { name in
                     addVModal.categoryImage = name
                 }

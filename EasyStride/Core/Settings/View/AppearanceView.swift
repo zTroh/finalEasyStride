@@ -4,7 +4,7 @@ import SwiftUI
 /// A view that allows users to customize the appearance of the app, including accent colors, sounds, and layout options.
 struct AppearanceView: View {
     @Bindable var settingModl: SettingViewModel
-    @Environment(\.colorScheme) private var currentMode // Environment property for detecting color scheme (light/dark mode)
+    @Environment(\.colorScheme) private var colorScheme // Environment property for detecting color scheme (light/dark mode)
     @Environment(\.presentationMode) private var presentationMode // Presentation mode environment to handle view dismissal
     var body: some View {
         ScrollView {
@@ -58,13 +58,13 @@ extension AppearanceView {
     /// A section for toggling sound and haptic feedback options.
     private var soundEffectsSection: some View {
         Section(header: Text("SOUNDS EFFECTS"),
-                footer: MidStringView(title: "Sounds & haptics might not play based on your system settings.",color: settingModl.backgroundColor() == .dark ? .white : .black )
+                footer: MidStringView(title: "Sounds & haptics might not play based on your system settings.",color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
         ) {
             GroupBox {
                 Toggle(isOn: $settingModl.inAppSound) {
                     HStack {
-                        SettingSectionIconView(iconName: AppConstants.IconNames.musicNote,color: settingModl.backgroundColor() == .dark ? .white : .black )
-                        MidStringView(title: "Sound",color: settingModl.backgroundColor() == .dark ? .white : .black )
+                        SettingSectionIconView(iconName: AppConstants.IconNames.musicNote,color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
+                        MidStringView(title: "Sound",color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
                     }
                 }
                 .toggleStyle(CustomToggleStyle(onTintColor: UIColor.systemGreen, thumbColor: UIColor(settingModl.selectedAccentColor)))
@@ -74,8 +74,8 @@ extension AppearanceView {
                 
                 Toggle(isOn: $settingModl.inAppHaptics) {
                     HStack {
-                        SettingSectionIconView(iconName: AppConstants.IconNames.iphoneRadiowaves,color: settingModl.backgroundColor() == .dark ? .white : .black )
-                        MidStringView(title: "Haptics",color: settingModl.backgroundColor() == .dark ? .white : .black )
+                        SettingSectionIconView(iconName: AppConstants.IconNames.iphoneRadiowaves,color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
+                        MidStringView(title: "Haptics",color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black)
                     }
                 }
                 .toggleStyle(CustomToggleStyle(onTintColor: UIColor.systemGreen, thumbColor: UIColor(settingModl.selectedAccentColor)))
@@ -90,10 +90,10 @@ extension AppearanceView {
     private var languageSection: some View {
         GroupBox {
             HStack {
-                SettingSectionIconView(iconName: AppConstants.IconNames.bubbleExclamationmark,color: settingModl.backgroundColor() == .dark ? .white : .black )
-                MidStringView(title: "Language",color: settingModl.backgroundColor() == .dark ? .white : .black )
+                SettingSectionIconView(iconName: AppConstants.IconNames.bubbleExclamationmark,color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
+                MidStringView(title: "Language",color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
                 Spacer()
-                SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight,color: settingModl.backgroundColor() == .dark ? .white : .black )
+                SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight,color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
             }
         }
     }

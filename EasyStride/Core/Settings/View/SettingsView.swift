@@ -13,7 +13,7 @@ struct SettingsView: View {
     @Environment(SettingViewModel.self) private var settingsViewModel
     @State private var notification = false // State variable to manage the notification toggle
     @Environment(\.presentationMode) var presentationMode
-    @Environment(\.colorScheme) private var currentMode // Environment property for detecting color scheme (light/dark mode)
+    @Environment(\.colorScheme) private var colorScheme // Environment property for detecting color scheme (light/dark mode)
     // MARK: - Body
     var body: some View {
         NavigationStack {
@@ -21,7 +21,6 @@ struct SettingsView: View {
                 List {
                     appSection
                     generalSection
-                    allTasksSection
                     supportSection
                     supportEasyStrideSection
                 }
@@ -42,12 +41,12 @@ extension SettingsView {
     private var appSection: some View {
                 VStack {
                     HStack() {
-                        SettingSectionIconView(iconName: "lightbulb", color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                        MidStringView(title: AppConstants.Titles.appName, color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                        SettingSectionIconView(iconName: "lightbulb", color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                        MidStringView(title: AppConstants.Titles.appName, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
                     }
-                    MidStringView(title: "Remove Ads",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                    MidStringView(title: "Already purchased?",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                    MidStringView(title: "Restore Purchase",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    MidStringView(title: "Remove Ads",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    MidStringView(title: "Already purchased?",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    MidStringView(title: "Restore Purchase",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
                 }
                 .frame(maxWidth: .infinity )
     }
@@ -63,8 +62,8 @@ extension SettingsView {
             )
             Toggle(isOn: $notification) {
                 HStack {
-                    SettingSectionIconView(iconName: AppConstants.IconNames.bell,color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                    MidStringView(title: "Notification",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    SettingSectionIconView(iconName: AppConstants.IconNames.bell,color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    MidStringView(title: "Notification",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
                 }
             }
             .toggleStyle(CustomToggleStyle(onTintColor: UIColor.systemGreen, thumbColor: UIColor(settingsViewModel.selectedAccentColor)))
@@ -92,21 +91,6 @@ extension SettingsView {
             )
         }
     }
-    // MARK: - ALL USER TASKS
-    /// Section for additional task for user.
-    private var allTasksSection: some View {
-        Section {
-            settingsLink(
-                image: AppConstants.IconNames.allTasks,
-                title: "Tasks",
-                destination: SectionTaskView()
-            )
-        } header: {
-            Text("All tasks")
-        } footer: {
-            tasksFooter
-        }
-    }
     
     // MARK: - Support Minical Section
     /// Section for additional support options like sharing the app and donations.
@@ -116,10 +100,10 @@ extension SettingsView {
                 settingsViewModel.shareApp()
             } label: {
                 HStack {
-                    SettingSectionIconView(iconName: AppConstants.IconNames.squarAarrowUp,color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                    MidStringView(title: "Share EasyStride",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    SettingSectionIconView(iconName: AppConstants.IconNames.squarAarrowUp,color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    MidStringView(title: "Share EasyStride",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
                     Spacer()
-                    SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight,color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight,color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
                 }
             }
             settingsLink(
@@ -145,9 +129,9 @@ extension SettingsView {
 
         GroupBox {
             VStack(spacing: AppConstants.Spacing.small) {
-                SecondaryMessageView(message: "little message to the user",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                SecondaryMessageView(message: "version 1.0",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                SecondaryMessageView(message: "Created by zlanny & Doubble",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                SecondaryMessageView(message: "little message to the user",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                SecondaryMessageView(message: "version 1.0",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                SecondaryMessageView(message: "Created by zlanny & Doubble",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
                 Button{
                     
                 } label: {
@@ -160,7 +144,7 @@ extension SettingsView {
     // MARK: - Footer for all tasks
     /// Footer view with additional information and actions.
     private var tasksFooter: some View {
-        MidStringView(title: "This section helps you manage all your tasks and organize them into categories.",color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+        MidStringView(title: "This section helps you manage all your tasks and organize them into categories.",color: Color.secondary)
     }
     
     // MARK: - Settings Link
@@ -172,10 +156,10 @@ extension SettingsView {
     /// - Returns: A view representing a settings link.
     private func settingsLink<Destination: View>(image: String, title: String, destination: Destination) -> some View {
         HStack {
-            SettingSectionIconView(iconName: image, color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
-            MidStringView(title: title, color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+            SettingSectionIconView(iconName: image, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+            MidStringView(title: title, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
             Spacer()
-            SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight, color: settingsViewModel.backgroundColor() == .dark ? .white : .black )
+            SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
         }
         .contentShape(Rectangle()) // Ensure the whole row is tappable
         .background(
