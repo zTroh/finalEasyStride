@@ -66,7 +66,7 @@ struct HomescreenMainContentView: View {
             .animation(.easeInOut, value: mainVModel.dayStatus)
             
             // 🎉 Lottie confetti animation
-            CreateLottieView(playConfitte: $playConfitte)
+//            CreateLottieView(playConfitte: $playConfitte)
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             playConfettiIfNeeded()

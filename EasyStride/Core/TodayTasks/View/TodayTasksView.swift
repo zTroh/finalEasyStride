@@ -24,7 +24,7 @@ struct TodayTasksView: View {
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.modelContext) private var modelContext: ModelContext
-    
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
     @Query(filter: ActivityTaskModel.complatedActivity()) private var currentActivities: [ActivityTaskModel]
     @Query(filter: ActivityTaskModel.allTodayincomplatedActivities()) private var incomplatedActivities: [ActivityTaskModel]
@@ -80,7 +80,7 @@ struct TodayTasksView: View {
                                     .navigationDestination(for: TaskFlowRoute.self) { route in
                                         switch route {
                                         case .selectCategory:
-                                            SelectCategoryView(addVModal: addVModal,path: $path, color: settingVModel.selectedAccentColor)
+                                            SelectCategoryView(addVModal: addVModal,path: $path, color: addVModal.color)
                                         case .createNewCategory:
                                             SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                                                 
@@ -92,6 +92,7 @@ struct TodayTasksView: View {
                         }
                         .padding(.horizontal)
                     }
+                    .accentColor(addVModal.color)
                     .presentationDetents([.large])
                 })
                 .onDisappear {

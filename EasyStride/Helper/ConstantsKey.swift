@@ -12,6 +12,7 @@ struct AppConstants {
     struct Colors {
         static let appMain = "checkStatusColor"
         static let defaultAccentColors = [Color.red, Color.blue, Color.purple]
+        static let lightDarkColor = "lightDarkColor"
         static let checkStatusColor = "checkStatusColor"
         static let neutralStatusColor = "neutralStatusColor"
         static let xmarkStatusColor = "xmarkStatusColor"

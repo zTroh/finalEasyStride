@@ -6,10 +6,10 @@
 //
 
 import SwiftUI
-
 struct MainView: View {
     @State private var selection = 0
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     var body: some View {
         TabView(selection: $selection) {
             
@@ -45,11 +45,11 @@ struct MainView: View {
     // MARK: - Function to Update Tab Bar Appearance
     private func updateTabBarAppearance() {
         let appearance = UITabBarAppearance()
-        appearance.backgroundColor = settingVModel.backgroundColor() == .dark ? .black : .white
+        appearance.backgroundColor = settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingVModel.backgroundColor() == .dark ? .black : .white
         
         // Customize icon and text colors
-        appearance.stackedLayoutAppearance.normal.iconColor = UIColor(settingVModel.backgroundColor() == .dark ? .white : .black)
-        appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor(settingVModel.backgroundColor() == .dark ? .white : .black)]
+        appearance.stackedLayoutAppearance.normal.iconColor = UIColor(settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+        appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor(settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)]
         appearance.stackedLayoutAppearance.selected.iconColor = UIColor(Color(AppConstants.Colors.appMain))
         appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: UIColor(Color(AppConstants.Colors.appMain))]
         

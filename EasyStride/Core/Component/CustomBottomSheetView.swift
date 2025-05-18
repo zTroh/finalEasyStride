@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CustomBottomSheet<Content: View>: View {
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @Binding var isPresented: Bool
     let title: String?
     let screenHeight = UIScreen.main.bounds.height
@@ -11,7 +12,7 @@ struct CustomBottomSheet<Content: View>: View {
     @GestureState private var dragOffset: CGFloat = 0
 
     let minHeightRatio: CGFloat = 0.4 // ✅ 58% of screen height (mid position)
-    let maxHeightRatio: CGFloat = 0.87 // ✅ 86% of screen height (top position)
+    let maxHeightRatio: CGFloat = 0.864 // ✅ 86% of screen height (top position)
 
     init(isPresented: Binding<Bool>,title: String?, @ViewBuilder content: @escaping () -> Content) {
         self._isPresented = isPresented
@@ -39,13 +40,13 @@ struct CustomBottomSheet<Content: View>: View {
                         .padding(.horizontal)
                     RoundedRectangle(cornerRadius: 22)
                         .fill(.clear)
-                        .frame(height: 145)
+                        .frame(height: 200)
                     
                 }
                 .frame(width: UIScreen.main.bounds.width, height: currentHeight)
                 .background(
                     RoundedRectangle(cornerRadius: 22)
-                        .fill(Color.white)
+                        .fill(settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? Color(AppConstants.Colors.lightDarkColor) : .white  : settingVModel.backgroundColor() == .dark ? Color(AppConstants.Colors.lightDarkColor) :.white)
                         .shadow(radius: 3)
                 )
                 .offset(y: (screenHeight - currentHeight) / 1.5) // ✅ Ensures it starts in the middle

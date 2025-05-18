@@ -33,6 +33,7 @@ struct SelectActivityView: View {
             TextField(text: $title) {
                 Text("\(vModel.taskType == .reminder ? "Set a reminder" : vModel.taskType == .routine ? "Establish a consistent routine" : "Log an activity") \(vModel.taskType == .today ? "you completed today" : "")")
             }
+            .tint(color)
             .frame(maxWidth: .infinity, maxHeight: 50)
             .focused($isTextFieldFocused)
             .textFieldStyle(OutlinedTextFieldStyle())

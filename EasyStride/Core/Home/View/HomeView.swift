@@ -13,7 +13,7 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
-    
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     /// Indicates whether the settings view is currently being shown.
     @State private var showSettingsView = false
     @State private var sidePosition: CGFloat = 0
@@ -31,9 +31,10 @@ struct HomeView: View {
         NavigationStack {
             ZStack {
                 // Background gradient or animation
-                if settingVModel.backgroundColor() == .dark {
+                if shouldShowDarkBackground {
                     BackgroundColor()
                 }
+
                 // Main content stack
                 VStack(spacing: AppConstants.Spacing.small) {
                     mainContent
@@ -79,7 +80,15 @@ struct HomeView: View {
 
 /// Extension for `HomeView` to organize subviews and helper methods.
 extension HomeView {
-    
+
+    var shouldShowDarkBackground: Bool {
+        if settingVModel.selectedBackgroundColor == .system {
+            return colorScheme == .dark
+        } else {
+            return settingVModel.backgroundColor() == .dark
+        }
+    }
+
     // MARK: - Fetch User Default Messages in Background
     /// Fetches or generates default messages for the current date.
     /// Also deletes soft-deleted SwiftData items once per day in the background.

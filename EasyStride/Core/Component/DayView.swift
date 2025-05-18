@@ -15,7 +15,7 @@ struct MonthlyDayView: View {
     
     @State private var selected: Bool = true
     private let calendar = Calendar.current
-
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     init(day: EasyStride, selectedDay: Binding<EasyStride?>, routines: [RoutineDataModel], activities: [ActivityTaskModel]) {
         self.day = day
         self._selectedDay = selectedDay
@@ -115,7 +115,7 @@ extension MonthlyDayView {
         } else if day.isWeekend {
             return .red
         }
-        return settingVModel.backgroundColor() == .dark ? .white : .black
+        return settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
     }
 
     /// Returns `true` if this day is today
@@ -204,7 +204,7 @@ struct WeekDayView: View {
     var activities: [ActivityTaskModel]   // All activities (reminders + routines) available for this week
     var routines: [RoutineDataModel]
     var onDayTapped: () -> Void            // Callback triggered when user taps this day
-
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @State private var selected: Bool = true
     private let calendar = Calendar.current
@@ -253,7 +253,7 @@ extension WeekDayView {
         .foregroundStyle(
             day.isWeekend
             ? .xmarkStatus
-            : settingVModel.backgroundColor() == .dark ? .white : .black
+            : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
         )
     }
 

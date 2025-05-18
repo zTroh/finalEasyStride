@@ -58,6 +58,7 @@ struct SectionTaskView: View {
                 }
             }
             .navigationTitle("Tasks")
+            
             .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
             .navigationDestination(for: SectionTaskRoute.self) { route in
                 switch route {
@@ -74,6 +75,7 @@ struct SectionTaskView: View {
                 }
             }
         }
+        .accentColor( settingsViewModel.selectedAccentColor)
         
     }
 }

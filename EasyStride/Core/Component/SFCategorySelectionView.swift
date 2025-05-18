@@ -67,6 +67,7 @@ struct SFCategorySelectionView: View {
         .padding()
         .navigationTitle("Create Categories")
         .navigationBarTitleDisplayMode(.inline)
+        .customNavigationBarColor(titleColor: UIColor(addVModal.color))
         .onAppear {
             // If editing an existing category, preload its data
             if let editCat = addVModal.editCategorie {
@@ -78,7 +79,7 @@ struct SFCategorySelectionView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                AddButton(color: settingVModel.selectedAccentColor) {
+                AddButton(color: addVModal.color) {
                     handleCreateCategory()
                 }
             }

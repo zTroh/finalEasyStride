@@ -11,13 +11,19 @@ import SwiftData
 import CoreData
 
 struct CalendarWeeklyMainView: View {
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @State private var historyVModel = HistoryViewModel()
     @State private var showTaskViewSheet = false
     @Binding var path: [CalendarNavigationPage]
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     var body: some View {
+        ZStack {
+            // Background gradient or animation
+            if shouldShowDarkBackground {
+                BackgroundColor()
+            }
         VStack(spacing: AppConstants.Spacing.small) {
-            CalendarNavePageView(currentPage: .week, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black){ selected in
+            CalendarNavePageView(currentPage: .week, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
                 if selected == .month {
                     withAnimation {
                         path.append(.month)
@@ -29,6 +35,7 @@ struct CalendarWeeklyMainView: View {
                 selectedDay: $historyVModel.selectedDay
             )
         }
+    }
         .sheet(isPresented: $showTaskViewSheet) {
             TodayTasksView()
         }
@@ -39,6 +46,14 @@ struct CalendarWeeklyMainView: View {
             alignment: .bottomTrailing
         )
     }
+    var shouldShowDarkBackground: Bool {
+        if settingVModel.selectedBackgroundColor == .system {
+            return colorScheme == .dark
+        } else {
+            return settingVModel.backgroundColor() == .dark
+        }
+    }
+
 }
 
 //#Preview {
@@ -248,6 +263,7 @@ struct WeekView: View {
                 WeekDayView(day: dayModel, selectedDay: $selectedDay,activities: activities, routines: routines) {
                     selectDay(dayModel)
                 }
+
             }
         }
     }

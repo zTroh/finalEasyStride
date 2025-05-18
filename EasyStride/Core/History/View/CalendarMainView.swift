@@ -16,14 +16,12 @@ struct CalendarMainView: View {
     @State private var path: [CalendarNavigationPage] = []
     @State private var showTaskViewSheet = false
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @Namespace private var namespace
     var body: some View {
         NavigationStack(path: $path) {
             ZStack {
-                // Background gradient or animation
-                if settingVModel.backgroundColor() == .dark {
-                    BackgroundColor()
-                }
+               
                 VStack(spacing: AppConstants.Spacing.small) {
                     CalendarWeeklyMainView(path: $path)
                 }
@@ -32,11 +30,12 @@ struct CalendarMainView: View {
             .navigationDestination(for: CalendarNavigationPage.self) { page in
                 if page == .month {
                     ZStack {
-                        if settingVModel.backgroundColor() == .dark {
+                        // Background gradient or animation
+                        if shouldShowDarkBackground {
                             BackgroundColor()
                         }
                         VStack(spacing: AppConstants.Spacing.medium) {
-                            CalendarNavePageView(currentPage: .month, color: settingVModel.backgroundColor() == .dark ? Color.white : Color.black){ selected in
+                            CalendarNavePageView(currentPage: .month, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
                                 if selected == .week {
                                     withAnimation {
                                         path.removeAll()
@@ -87,24 +86,7 @@ struct CalendarMainView: View {
         .padding(.horizontal)
         .frame(maxHeight: 50)
     }
-    
-    @ViewBuilder
-    private func dayHeaderView() -> some View {
-        HStack(spacing: 8) {
-            ForEach(0..<7, id: \.self) { index in
-                ScalableTextView(
-                    bold: false,
-                    text: historyVModel.dayName(index: index),
-                    baseFontSize: 16,
-                    sizeMultiplier: 1.0,
-                    maxFontSize: 20
-                )
-                .frame(maxWidth: .infinity, maxHeight: 20)
-                .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
-            }
-        }
-        .padding([.horizontal])
-    }
+
     
     private func resetOffsets() {
         withAnimation {
@@ -112,6 +94,14 @@ struct CalendarMainView: View {
             historyVModel.resetOffsets()
         }
     }
+    var shouldShowDarkBackground: Bool {
+        if settingVModel.selectedBackgroundColor == .system {
+            return colorScheme == .dark
+        } else {
+            return settingVModel.backgroundColor() == .dark
+        }
+    }
+
 }
 
 // MARK: - RoutineCacheItem
@@ -129,6 +119,7 @@ struct InfiniteMonthlyView: View {
     @State private var showTaskViewSheet = false
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext    // MARK: - Caching
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @State private var routines: [RoutineDataModel] = []
     @State private var activitiesCache: [Int: ActivityCacheItem] = [:] // [MonthOffset: RoutineCacheItem]
     @State private var isFetching = false
@@ -174,7 +165,7 @@ struct InfiniteMonthlyView: View {
                     maxFontSize: 24
                 )
                 .frame(maxWidth: .infinity, maxHeight: 20)
-                .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : settingVModel.backgroundColor() == .dark ? Color.white : Color.black)
+                .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
             }
         }
         .padding([.horizontal])
@@ -308,6 +299,7 @@ struct MonthView: View {
         VStack {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
                 ForEach(computedDaysInMonth, id: \.id) { dayModel in
+                    
                     MonthlyDayView(day: dayModel, selectedDay: $selectedDay, routines: routines, activities: activities)
                 }
             }
@@ -443,7 +435,7 @@ fileprivate struct MonthViewActivitySheet: View {
                 ProgressView("Loading activities...")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                if selectedDay == nil {
+                if selectedDay == nil  {
                     if groupedActivities.isEmpty {
                         EmptyStateView(selectedDay: $selectedDay, color: settingVModel.selectedAccentColor) {}
                         

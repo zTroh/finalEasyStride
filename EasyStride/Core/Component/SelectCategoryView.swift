@@ -64,6 +64,7 @@ struct SelectCategoryView: View {
                 )
             }
         }
+        .customNavigationBarColor(titleColor: UIColor(addVModal.color))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {

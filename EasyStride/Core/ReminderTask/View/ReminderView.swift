@@ -102,6 +102,7 @@ struct ReminderView: View {
                     }
                 }
             }
+            .accentColor( addVModal.color)
             .presentationDetents([.large])
         }
         
