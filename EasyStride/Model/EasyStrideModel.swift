@@ -17,15 +17,14 @@ class EasyStride: Identifiable {
     var status: Status? = Status.none
     var dayOfMonth: Int? = nil
     var dateMarked: Date? = nil
-    var stateString: String {
-        status?.rawValue ?? "none"
-    }
-    init(date: Date, dayOfMonth: Int?, status: Status?, dateMarked: Date? = nil) {
+    var stateString: String? = ""
+    init(date: Date, dayOfMonth: Int?, status: Status?, dateMarked: Date? = nil, stateString: String? = nil) {
         self.id = UUID()
         self.date = date
         self.dayOfMonth = dayOfMonth
         self.status = status
         self.dateMarked = dateMarked
+        self.stateString = stateString
     }
     
     // Determine if the date is today.

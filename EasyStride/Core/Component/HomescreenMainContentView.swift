@@ -164,8 +164,6 @@ struct HomescreenMainContentView: View {
         if mainVModel.dayStatus == nil {
             createNewEasyStride(with: dayStatus)
         } else {
-            autoComplateAllCurrentActivities(dayStatus: dayStatus)
-            autoXmarkAllCurrentActivities(dayStatus: dayStatus)
             updateExistingEasyStride(with: dayStatus)
         }
     }
@@ -177,7 +175,8 @@ struct HomescreenMainContentView: View {
             date: currentDate,
             dayOfMonth: Calendar.current.component(.day, from: currentDate),
             status: dayStatus,
-            dateMarked: currentDate
+            dateMarked: currentDate,
+            stateString: dayStatus.rawValue
         )
         mainVModel.dayStatus = newItem
         modelContext.insert(newItem)
@@ -186,33 +185,9 @@ struct HomescreenMainContentView: View {
     /// Updates the current day’s status.
     private func updateExistingEasyStride(with dayStatus: Status) {
         mainVModel.dayStatus?.status = dayStatus
+        mainVModel.dayStatus?.stateString = dayStatus.rawValue
         saveContext(modelContext: modelContext)
     }
-    
-    /// Marks all current activities as completed (if checked).
-    private func autoComplateAllCurrentActivities(dayStatus: Status) {
-        if dayStatus == .checked {
-            activities.filter { $0.isComplete != .complete }.forEach {
-                $0.isComplete = .complete
-                $0.isCompleteString = true
-                $0.complationTime = Date()
-            }
-            saveContext(modelContext: modelContext)
-        }
-    }
-    
-    /// Marks all activities as "xmark" if that status is selected.
-    private func autoXmarkAllCurrentActivities(dayStatus: Status) {
-        if dayStatus == .xmark {
-            activities.forEach {
-                $0.isComplete = .xmardown
-                $0.isCompleteString = false
-                $0.complationTime = nil
-            }
-            saveContext(modelContext: modelContext)
-        }
-    }
-    
     /// Resets activities to pending.
     private func setStatusToDefault() {
         activities.forEach {
@@ -228,6 +203,7 @@ struct HomescreenMainContentView: View {
         // ⚠️ Delay the update slightly to give time for the context menu to dismiss
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             mainVModel.dayStatus?.status = Status.none
+            mainVModel.dayStatus?.stateString = Status.none.rawValue
             saveContext(modelContext: modelContext)
         }
     }

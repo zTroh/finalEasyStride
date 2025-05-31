@@ -62,6 +62,7 @@ struct HomeView: View {
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                 getUserDefaultMessages()
+                cleanUpOldEasyStride()
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -152,6 +153,42 @@ extension HomeView {
         let items = try context.fetch(descriptor)
         items.forEach { context.delete($0) }
     }
+    private func cleanUpOldEasyStride() {
+        DispatchQueue.global(qos: .background).async {
+            let userDefaults = UserDefaults.standard
+            let calendar = Calendar.current
+            let today = calendar.startOfDay(for: Date())
+            let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
+
+            // 1. Get last opened date (or fallback to yesterday)
+            let lastOpenedDateKey = "lastOpenedDate"
+            let lastOpenedDate = userDefaults.object(forKey: lastOpenedDateKey) as? Date ?? yesterday
+
+            // 2. Fetch EasyStride items between lastOpenedDate and yesterday
+            let fetchDescriptor = FetchDescriptor<EasyStride>(
+                predicate: #Predicate {
+                    $0.date >= lastOpenedDate &&
+                    $0.date < today &&
+                    $0.stateString == "None"
+                }
+            )
+
+            // 3. Perform deletions on the main thread to avoid SwiftData errors
+            DispatchQueue.main.async {
+                do {
+                    let items = try self.modelContext.fetch(fetchDescriptor)
+                    items.forEach { self.modelContext.delete($0) }
+                    try self.modelContext.save()
+
+                    userDefaults.set(today, forKey: lastOpenedDateKey)
+                    print("🧹 Deleted \(items.count) EasyStride items with state == none from previous days.")
+                } catch {
+                    print("❌ Failed to delete EasyStride records: \(error.localizedDescription)")
+                }
+            }
+        }
+    }
+
 
     /// The main content of the `HomeView`.
     ///
