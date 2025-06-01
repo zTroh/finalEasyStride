@@ -266,10 +266,12 @@ struct RoutinedActivityView: View {
         if let activity = currentActivities.first(where: { $0.id == routine.id })
             ?? currentActivities.first(where: { $0.activityText == routine.activityText }) {
             activity.isDeleted = true
+            activity.isDeletedString = DeleteRull.isDeleted.rawValue
             addVModal.redoActivity = activity
         }
 
         routine.isDeleted = true
+        routine.isDeletedString = DeleteRull.isDeleted.rawValue
         // Show the redo button and persist changes
         showRedoButtonWithTimer()
         saveContext(modelContext: modelContext)
@@ -280,8 +282,10 @@ struct RoutinedActivityView: View {
         withAnimation(.spring()) {
             if let routine = addVModal.redoRoutine {
                 routine.isDeleted = false
+                routine.isDeletedString = DeleteRull.notDeleted.rawValue
                 if let activity = addVModal.redoActivity {
                     activity.isDeleted = false
+                    activity.isDeletedString = DeleteRull.notDeleted.rawValue
                     activity.routine = routine
                 }
             }
@@ -365,7 +369,6 @@ struct RoutinedActivityView: View {
     
     private func resetInputItem() {
         addVModal.activityString = ""
-        addVModal.color = .white
         addVModal.selectedTime = Date()
         addVModal.selectedDate = Date()
         addVModal.selectedDays = []

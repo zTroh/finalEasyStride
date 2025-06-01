@@ -61,15 +61,3 @@ class AddActivityModelView {
     }
 
 }
-enum TaskType:String, CaseIterable,Codable  {
-    case reminder
-    case routine
-    case today
-}
-
-enum InputTypeLimits: String, CaseIterable {
-    case activityStringLimit
-    case categoryNameLimit
-    case categoryNoteLimit
-    case notesLimit
-}

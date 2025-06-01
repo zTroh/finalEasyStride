@@ -241,6 +241,7 @@ struct ReminderView: View {
     private func deleteActivity(_ reminder: ActivityTaskModel) {
         addVModal.redoActivity = reminder
         reminder.isDeleted = true
+        reminder.isDeletedString = DeleteRull.isDeleted.rawValue
         showRedoButtonWithTimer()
         saveContext(modelContext: modelContext)
     }
@@ -249,6 +250,7 @@ struct ReminderView: View {
         withAnimation(.spring()) {
             if let activity = addVModal.redoActivity {
                 activity.isDeleted = false
+                activity.isDeletedString = DeleteRull.notDeleted.rawValue
             }
             saveContext(modelContext: modelContext)
             dismissRedoButton()

@@ -134,12 +134,11 @@ extension HomeView {
                 return // Already cleaned up today
             }
 
-            // ✅ Run model cleanup on the main thread
             DispatchQueue.main.async {
                 do {
-                    try deleteSoftDeletedObjects(ActivityTaskModel.self, context: self.modelContext)
-                    try deleteSoftDeletedObjects(RoutineDataModel.self, context: self.modelContext)
-                    try deleteSoftDeletedObjects(CategoryModel.self, context: self.modelContext)
+                    try deleteSoftDeletedActivityTasks(context: self.modelContext)
+                    try deleteSoftDeletedRoutines(context: self.modelContext)
+                    try deleteSoftDeletedCategories(context: self.modelContext)
 
                     try self.modelContext.save()
                     userDefaults.set(today, forKey: lastCleanupKey)
@@ -149,19 +148,34 @@ extension HomeView {
                 }
             }
 
+
         }
     }
-    /// Deletes all SwiftData items marked as `isDeleted == true` for a given model type.
-    /// Must be called on the main thread to avoid publishing from a background thread.
-    private func deleteSoftDeletedObjects<T: PersistentModel>(_ type: T.Type, context: ModelContext) throws {
-        assert(Thread.isMainThread, "❌ deleteSoftDeletedObjects must be called on the main thread")
-        
-        let descriptor = FetchDescriptor<T>(
-            predicate: #Predicate { $0.isDeleted == true }
+    
+    private func deleteSoftDeletedActivityTasks(context: ModelContext) throws {
+        let descriptor = FetchDescriptor<ActivityTaskModel>(
+            predicate: #Predicate<ActivityTaskModel> { $0.isDeletedString == "isDeleted" }
         )
         let items = try context.fetch(descriptor)
         items.forEach { context.delete($0) }
     }
+
+    private func deleteSoftDeletedRoutines(context: ModelContext) throws {
+        let descriptor = FetchDescriptor<RoutineDataModel>(
+            predicate: #Predicate<RoutineDataModel> { $0.isDeletedString == "isDeleted" }
+        )
+        let items = try context.fetch(descriptor)
+        items.forEach { context.delete($0) }
+    }
+
+    private func deleteSoftDeletedCategories(context: ModelContext) throws {
+        let descriptor = FetchDescriptor<CategoryModel>(
+            predicate: #Predicate<CategoryModel> { $0.isDeletedString == "isDeleted"}
+        )
+        let items = try context.fetch(descriptor)
+        items.forEach { context.delete($0) }
+    }
+    
     private func cleanUpOldEasyStride() {
         DispatchQueue.global(qos: .background).async {
             let userDefaults = UserDefaults.standard

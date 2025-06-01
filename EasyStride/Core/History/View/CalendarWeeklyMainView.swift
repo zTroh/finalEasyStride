@@ -366,20 +366,20 @@ fileprivate struct WeeklyViewActivitySheet: View {
         // ✅ Filter reminders
         reminders = allActivities.filter {
             calendar.isDate($0.startDate, inSameDayAs: selectedDate) &&
-            !$0.isDeleted &&
+            $0.isDeleted == false &&
             $0.taskType == .reminder
         }
         
         // ✅ Filter actual routines (ActivityTaskModel type == .routine)
         routines = allActivities.filter {
-            !$0.isDeleted &&
+            $0.isDeleted == false &&
             $0.taskType == .routine &&
             calendar.isDate(calendar.startOfDay(for: $0.startDate), inSameDayAs: selectedDayStart)
         }
         
         // ✅ Filter spontaneous/regular activities
         regularActivities = allActivities.filter {
-            !$0.isDeleted &&
+            $0.isDeleted == false &&
             $0.regular == true &&
             calendar.isDate($0.startDate, inSameDayAs: selectedDate)
         }

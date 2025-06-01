@@ -145,6 +145,7 @@ extension SectionTaskView {
             triggerVibration(for: .impactOccurred)
             redoCategory = category
             category.isDeleted = true
+            category.isDeletedString = DeleteRull.isDeleted.rawValue
             saveContext(modelContext: modelContext)
             showRedoButtonWithTimer()
         }
@@ -154,7 +155,8 @@ extension SectionTaskView {
     private func undoDeleteCategory() {
         withAnimation(.spring()) {
             if let category = redoCategory {
-                category.isDeleted = false
+                category.isDeleted = true
+                category.isDeletedString = DeleteRull.isDeleted.rawValue
                 saveContext(modelContext: modelContext)
                 redoCategory = nil
                 viewState = .idle

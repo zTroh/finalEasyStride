@@ -128,12 +128,6 @@ import SwiftData
       }
 }  
 
-
-enum WeekStart: String, CaseIterable {
-    case sunday = "Sunday"
-    case monday = "Monday"
-}
-
 /// Manages auto-scrolling logic for `InfiniteWeeklyView`
 @Observable class AutoScrollManager {
     private var timer: Timer?

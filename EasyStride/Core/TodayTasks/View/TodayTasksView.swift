@@ -204,10 +204,12 @@ struct TodayTasksView: View {
             // Restore soft-deleted linked model based on task type
             if activity.taskType == .routine {
                 activity.routine?.isDeleted = false
+                activity.isDeletedString = DeleteRull.notDeleted.rawValue
             }
             
             // Restore main activity
             activity.isDeleted = false
+            activity.isDeletedString = DeleteRull.notDeleted.rawValue
             
             // Persist the change and remove redo prompt
             saveContext(modelContext: modelContext)
@@ -610,10 +612,6 @@ struct TodayTasksView: View {
             newRoutine.activityTaskModel?.append(newActivityTask)
             modelContext.insert(newActivityTask)
         }
-
-        
-        
-        
         // Insert both models into SwiftData and persist
         modelContext.insert(newRoutine)
         saveContext(modelContext: modelContext)
@@ -630,7 +628,6 @@ struct TodayTasksView: View {
         guard !addVModal.activityString.isEmpty else { return }
         
         let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
-        
         modelContext.insert(newActivity)
         saveContext(modelContext: modelContext)
         // ✅ 5. Reset form and state after add or update
@@ -647,13 +644,19 @@ struct TodayTasksView: View {
         
         if activity.taskType == .routine {
             activity.routine?.isDeleted = true
+            activity.isDeletedString = DeleteRull.isDeleted.rawValue
         }
         
         // Soft-delete the activity task itself
         activity.isDeleted = true
+        activity.isDeletedString = DeleteRull.isDeleted.rawValue
         
         // Show redo button and auto-dismiss after a short delay
         showRedoButtonWithTimer()
+        
+        
+        
+        
         
         // Persist changes to the model context
         saveContext(modelContext: modelContext)

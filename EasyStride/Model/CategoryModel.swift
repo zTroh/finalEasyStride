@@ -14,17 +14,18 @@ class CategoryModel: Identifiable {
     var status: Status? = Status.none
     var colorHex: String = ""
     var isDeleted: Bool = false
+    var isDeletedString: String = DeleteRull.notDeleted.rawValue
     var notes: String? = nil
-    @Relationship(deleteRule: .nullify, inverse: \RoutineDataModel.category) var routins: [RoutineDataModel]? = nil
-    @Relationship(deleteRule: .nullify, inverse: \ActivityTaskModel.category) var activityTask: [ActivityTaskModel]? = nil
-
+    var routins: [RoutineDataModel]? = nil
+    var activityTask: [ActivityTaskModel]? = nil
+    
     /// Computed property for total activity count
     var activityCount: Int {
         let routinsCount = routins?.count ?? 0
         let activityTaskCount = activityTask?.count ?? 0
         return routinsCount + activityTaskCount
     }
-
+    
     init(
         id: UUID = UUID(),
         startDate: Date = Date(),
@@ -32,7 +33,6 @@ class CategoryModel: Identifiable {
         name: String = "",
         status: Status? = Status.none,
         colorHex: String = "",
-        isDeleted: Bool = false,
         routins: [RoutineDataModel]? = nil,
         activityTask: [ActivityTaskModel]? = nil,
         notes: String? = nil
@@ -43,7 +43,6 @@ class CategoryModel: Identifiable {
         self.name = name
         self.status = status
         self.colorHex = colorHex
-        self.isDeleted = isDeleted
         self.routins = routins
         self.activityTask = activityTask
         self.notes = notes

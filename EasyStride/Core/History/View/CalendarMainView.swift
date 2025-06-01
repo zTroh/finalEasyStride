@@ -7,8 +7,8 @@
 
 import SwiftUI
 import SwiftData
-import NavigationTransitions
 import CoreData
+
 
 
 struct CalendarMainView: View {
@@ -51,7 +51,7 @@ struct CalendarMainView: View {
                     }
                 }
             }
-        } .navigationTransition(.fade(.in))
+        } 
         
     }
     
@@ -194,12 +194,12 @@ struct InfiniteMonthlyView: View {
             
             // Define SwiftData descriptors
             let activityDescriptor = FetchDescriptor<ActivityTaskModel>(
-                predicate: #Predicate { $0.startDate >= start && $0.startDate < end && !$0.isDeleted },
+                predicate: #Predicate { $0.startDate >= start && $0.startDate < end && $0.isDeletedString == "notDeleted"},
                 sortBy: [SortDescriptor(\.startDate)]
             )
             
             let routinesDescriptor = FetchDescriptor<RoutineDataModel>(
-                predicate: #Predicate { !$0.isDeleted },
+                predicate: #Predicate { $0.isDeletedString == "notDeleted" },
                 sortBy: [SortDescriptor(\.startDate)]
             )
             
@@ -513,7 +513,7 @@ fileprivate struct MonthViewActivitySheet: View {
             )
             
             let allActivitiesDescriptor = FetchDescriptor<ActivityTaskModel>(
-                predicate: #Predicate { $0.isDeleted == false },
+                predicate: #Predicate { $0.isDeletedString == "notDeleted" },
                 sortBy: [SortDescriptor(\.complationTime, order: .reverse)]
             )
             let allRoutinesDescriptor = FetchDescriptor<RoutineDataModel> (
@@ -669,6 +669,3 @@ fileprivate struct EmptyStateView: View {
 }
 
 // MARK: - View State Enum
-enum ActivityViewState {
-    case loading, loaded, empty
-}

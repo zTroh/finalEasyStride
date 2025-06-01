@@ -52,13 +52,18 @@ extension MonthlyDayView {
                         // Show background image when status is set
                         background
                             .foregroundStyle(day.status?.color ?? .clear)
+                        
                     } else {
                         // Regular text display with accent circle on selected
-                       RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                            .fill(settingVModel.selectedAccentColor.opacity(isSelected ? 0.3 : 0))
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                      
+                        
+                        if selectedDay == day || (isSelected) {
+                            RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
+                                 .fill(settingVModel.selectedAccentColor.opacity( 0.3))
+                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        }
                         ScalableTextView(
-                            bold: isToday,
+                            bold: true,
                             text: "\(dayNum)",
                             baseFontSize: 25,
                             sizeMultiplier: 1.0,
@@ -108,7 +113,7 @@ extension MonthlyDayView {
     /// Dynamic text color depending on the theme, weekend, or today
     private var textColor: Color {
         if isToday {
-            return .red
+            return settingVModel.selectedAccentColor
         } else if isDateOder(firstDate: day.date) && day.isWeekend {
             return .red
         } else if isDateOder(firstDate: day.date) {
@@ -191,7 +196,8 @@ extension MonthlyDayView {
     }
     /// Returns the background image for a day's status
     private var background: some View {
-        ScalableImageView(imageName: day.status?.getStatusIconName ?? "", baseSize: 50, sizeMultiplier: 1.0, maxSize: 50)
+        ScalableImageView(imageName: day.status?.getStatusIconName ?? "", baseSize: 60, sizeMultiplier: 1.0, maxSize: 65)
+        
     }
 
 }

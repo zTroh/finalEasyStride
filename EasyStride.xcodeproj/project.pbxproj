@@ -7,14 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		DAA7741D2D8F0BE600F1348F /* NavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DAA7741C2D8F0BE600F1348F /* NavigationTransitions */; };
 		DAC655A42DB6533B0075F129 /* CategoryReminderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A32DB6533B0075F129 /* CategoryReminderView.swift */; };
 		DAC655A62DB6560F0075F129 /* CategoryReminderDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A52DB6560F0075F129 /* CategoryReminderDetailsView.swift */; };
 		DAC655A82DB65B870075F129 /* CategoryRoutineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A72DB65B870075F129 /* CategoryRoutineView.swift */; };
 		DAC655AA2DB65C1C0075F129 /* CategoryRoutineDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A92DB65C1C0075F129 /* CategoryRoutineDetailsView.swift */; };
 		DAC655AC2DB664740075F129 /* CategoryComplatedCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655AB2DB664740075F129 /* CategoryComplatedCellView.swift */; };
 		DAC7B33B2D1D530300548C54 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = DAC7B33A2D1D530300548C54 /* Lottie */; };
-		DAC7B33E2D1D53FB00548C54 /* MCEmojiPicker in Frameworks */ = {isa = PBXBuildFile; productRef = DAC7B33D2D1D53FB00548C54 /* MCEmojiPicker */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -82,8 +80,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				DAC7B33B2D1D530300548C54 /* Lottie in Frameworks */,
-				DAA7741D2D8F0BE600F1348F /* NavigationTransitions in Frameworks */,
-				DAC7B33E2D1D53FB00548C54 /* MCEmojiPicker in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -150,8 +146,6 @@
 			name = EasyStride;
 			packageProductDependencies = (
 				DAC7B33A2D1D530300548C54 /* Lottie */,
-				DAC7B33D2D1D53FB00548C54 /* MCEmojiPicker */,
-				DAA7741C2D8F0BE600F1348F /* NavigationTransitions */,
 			);
 			productName = EasyStride;
 			productReference = 8BC6AE642C9E6662004247AF /* EasyStride.app */;
@@ -236,9 +230,8 @@
 			mainGroup = 8BC6AE5B2C9E6662004247AF;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				8BC6AF102C9EAED0004247AF /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */,
 				DAC7B3392D1D530300548C54 /* XCRemoteSwiftPackageReference "lottie-ios" */,
-				DAC7B33C2D1D53FB00548C54 /* XCRemoteSwiftPackageReference "MCEmojiPicker" */,
+				DA308E6B2DEB1F8D002DE39D /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8BC6AE652C9E6662004247AF /* Products */;
@@ -616,12 +609,12 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		8BC6AF102C9EAED0004247AF /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */ = {
+		DA308E6B2DEB1F8D002DE39D /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/davdroman/swiftui-navigation-transitions.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.13.4;
+				minimumVersion = 0.15.1;
 			};
 		};
 		DAC7B3392D1D530300548C54 /* XCRemoteSwiftPackageReference "lottie-ios" */ = {
@@ -632,31 +625,13 @@
 				minimumVersion = 4.5.0;
 			};
 		};
-		DAC7B33C2D1D53FB00548C54 /* XCRemoteSwiftPackageReference "MCEmojiPicker" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/izyumkin/MCEmojiPicker";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.2.3;
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		DAA7741C2D8F0BE600F1348F /* NavigationTransitions */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 8BC6AF102C9EAED0004247AF /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */;
-			productName = NavigationTransitions;
-		};
 		DAC7B33A2D1D530300548C54 /* Lottie */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = DAC7B3392D1D530300548C54 /* XCRemoteSwiftPackageReference "lottie-ios" */;
 			productName = Lottie;
-		};
-		DAC7B33D2D1D53FB00548C54 /* MCEmojiPicker */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = DAC7B33C2D1D53FB00548C54 /* XCRemoteSwiftPackageReference "MCEmojiPicker" */;
-			productName = MCEmojiPicker;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

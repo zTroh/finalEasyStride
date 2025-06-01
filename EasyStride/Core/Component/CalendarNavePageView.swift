@@ -1,13 +1,5 @@
 import SwiftUI
 
-// MARK: - NavigationPage Enum
-/// Enum representing navigation options for the view.
-enum CalendarNavigationPage: String, CaseIterable , Identifiable, Hashable {
-    case week = "week"  // Navigation to the "week" view.
-    case month = "month" // Navigation to the "month" view.
-    var id: String { rawValue }
-}
-
 // MARK: - CalendarNavePageView
 /// A custom navigation view that lets the user switch between "week" and "month" pages.
 struct CalendarNavePageView: View {

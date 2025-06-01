@@ -40,7 +40,7 @@ struct EasyStrideApp: App {
             .environment(\.modelContext, modelContainer.mainContext)
             .preferredColorScheme(settingsViewModel.backgroundColor())
             .onAppear {
-                performMigrations()
+//                performMigrations()
             }
             // Application lifecycle event handlers
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
