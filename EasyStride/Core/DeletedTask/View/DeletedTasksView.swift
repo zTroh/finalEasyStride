@@ -7,11 +7,15 @@
 import SwiftUI
 import SwiftData
 
+// MARK: - Deleted Tasks View
+/// Displays and manages all deleted routines, reminders, spontaneous tasks, and categories.
 struct DeletedTasksView: View {
+    // MARK: - Environment
     @Environment(MainViewModel.self) private var mainVModel
     @Environment(SettingViewModel.self) private var settingVModel
     @Environment(\.modelContext) private var modelContext
-    
+
+    // MARK: - State
     @State private var deletedTasks: [ActivityTaskModel] = []
     @State private var reminders: [ActivityTaskModel] = []
     @State private var spontaneous: [ActivityTaskModel] = []
@@ -19,7 +23,8 @@ struct DeletedTasksView: View {
     @State private var categories: [CategoryModel] = []
     @State private var isLoading = true
     @State private var alert: AppAlert?
-    
+
+    // MARK: - View Body
     var body: some View {
         ZStack(alignment: .bottom) {
             if allItemsEmpty {
@@ -44,17 +49,22 @@ struct DeletedTasksView: View {
                             )
                         }
                     }
-                    
+
                     section("Reminders", reminders) { item in
-                        CategoryReminderView(settingVModel: settingVModel, reminder: item, modelController: modelContext, mainVModel: mainVModel)
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                swipeButtons(
-                                    deleteAction: { deleteActivity(item) },
-                                    restoreAction: { restoreActivity(item) }
-                                )
-                            }
+                        CategoryReminderView(
+                            settingVModel: settingVModel,
+                            reminder: item,
+                            modelController: modelContext,
+                            mainVModel: mainVModel
+                        )
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            swipeButtons(
+                                deleteAction: { deleteActivity(item) },
+                                restoreAction: { restoreActivity(item) }
+                            )
+                        }
                     }
-                    
+
                     section("Spontaneous", spontaneous) { item in
                         CategoryComplatedCellView(settingVModel: settingVModel, activity: item)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -64,7 +74,7 @@ struct DeletedTasksView: View {
                                 )
                             }
                     }
-                    
+
                     section("Categories", categories) { category in
                         CategoryCellsView(settingVModel: settingVModel, category: category)
                             .swipeActions {
@@ -74,7 +84,8 @@ struct DeletedTasksView: View {
                                 )
                             }
                     }
-                    
+
+                    // Info row
                     EmptyStateView(
                         title: "Permanent Deletion",
                         message: "Items will be permanently removed tomorrow.",
@@ -90,34 +101,50 @@ struct DeletedTasksView: View {
         .task { await loadAllDeleted() }
         .reusableAlert($alert)
     }
-    
+
+    // MARK: - Helpers
     private var allItemsEmpty: Bool {
         routines.isEmpty && reminders.isEmpty && spontaneous.isEmpty && categories.isEmpty && deletedTasks.isEmpty
     }
     
-    // MARK: - Load Deleted Items
+    // MARK: - Data Loading
+    /// Loads all deleted data from SwiftData with fault-tolerant fetches.
     @MainActor
     private func loadAllDeleted() async {
         isLoading = true
-        do {
-            let routines = try modelContext.fetch(FetchDescriptor<RoutineDataModel>(predicate: RoutineDataModel.allDeleted()))
-            let reminders = try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.allDeletedReminder()))
-            let spontaneous = try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.allDeletedSpontaneous()))
-            let deletedTasks = try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.allCurrentDayDeleted()))
-            let categories = try modelContext.fetch(FetchDescriptor<CategoryModel>(predicate: CategoryModel.allDeleted()))
-            
-            self.routines = routines
-            self.reminders = reminders
-            self.spontaneous = spontaneous
-            self.deletedTasks = deletedTasks
-            self.categories = categories
-        } catch {
-            print("❌ Error loading deleted items: \(error.localizedDescription)")
-        }
+
+        let routines = try? modelContext.fetch(
+            FetchDescriptor<RoutineDataModel>(predicate: RoutineDataModel.allDeleted())
+        )
+
+        let reminders = try? modelContext.fetch(
+            FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.allDeletedReminder())
+        )
+
+        let spontaneous = try? modelContext.fetch(
+            FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.allDeletedSpontaneous())
+        )
+
+        let deletedTasks = try? modelContext.fetch(
+            FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.allCurrentDayDeleted())
+        )
+
+        let categories = try? modelContext.fetch(
+            FetchDescriptor<CategoryModel>(predicate: CategoryModel.allDeleted())
+        )
+
+        self.routines = routines ?? []
+        self.reminders = reminders ?? []
+        self.spontaneous = spontaneous ?? []
+        self.deletedTasks = deletedTasks ?? []
+        self.categories = categories ?? []
+
         isLoading = false
     }
-    
-    // MARK: - Swipe Helpers
+
+
+
+    // MARK: - Swipe Buttons
     @ViewBuilder
     private func swipeButtons(deleteAction: @escaping () async -> Void, restoreAction: @escaping () async -> Void) -> some View {
         Button(role: .destructive) {
@@ -131,7 +158,7 @@ struct DeletedTasksView: View {
         } label: {
             SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
         }
-        
+
         Button {
             withAnimation {
                 triggerVibration(for: .impactOccurred)
@@ -147,7 +174,7 @@ struct DeletedTasksView: View {
             }
         }
     }
-    
+
     // MARK: - Section Builder
     private func section<T: Identifiable, Content: View>(
         _ title: String,
@@ -163,63 +190,51 @@ struct DeletedTasksView: View {
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
     }
-    
-    // MARK: - Delete & Restore
+
+    // MARK: - Deletion + Restore Logic
+
     @MainActor
     private func deleteRoutine(_ routine: RoutineDataModel) {
         modelContext.delete(routine)
         saveContext(modelContext: modelContext)
     }
-    
+
     @MainActor
     private func restoreRoutine(_ routine: RoutineDataModel) {
         routine.isDeleted = false
         routine.isDeletedString = DeleteRull.notDeleted.rawValue
         saveContext(modelContext: modelContext)
     }
-    
+
     @MainActor
     private func deleteActivity(_ activity: ActivityTaskModel) {
         modelContext.delete(activity)
         saveContext(modelContext: modelContext)
     }
-    
+
     @MainActor
     private func restoreActivity(_ activity: ActivityTaskModel) {
         activity.isDeleted = false
         activity.isDeletedString = DeleteRull.notDeleted.rawValue
         saveContext(modelContext: modelContext)
     }
-    
-    /// Deletes a category safely by removing all links from associated tasks and routines,
-    /// then deletes the category itself from the context.
+
     @MainActor
     private func deleteCategory(_ category: CategoryModel) {
-        // 1. Remove this category from all related ActivityTasks
         for task in category.activityTask ?? [] {
-            // Remove this category from the task's category array
             task.category?.removeAll(where: { $0.id == category.id })
         }
-        
-        // 2. Remove this category from all related Routines
         for routine in category.routins ?? [] {
-            // Remove this category from the routine's category array
             routine.category?.removeAll(where: { $0.id == category.id })
         }
 
-        // 3. Also clear the reverse relationships to avoid stale in-memory links
         category.activityTask = []
         category.routins = []
 
-        // 4. Delete the category from the model context
         modelContext.delete(category)
-
-        // 5. Save all changes once to persist the clean state
         saveContext(modelContext: modelContext)
     }
 
-    
-    
     @MainActor
     private func restoreCategory(_ category: CategoryModel) {
         category.isDeleted = false
@@ -227,6 +242,7 @@ struct DeletedTasksView: View {
         saveContext(modelContext: modelContext)
     }
 }
+
 
 // MARK: - Category Cell View
 /// A button styled as a colorful rounded rectangle representing a category.

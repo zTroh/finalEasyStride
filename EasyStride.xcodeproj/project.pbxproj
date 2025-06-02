@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DA3090702DECF3C3002DE39D /* SwiftUINavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DA30906F2DECF3C3002DE39D /* SwiftUINavigationTransitions */; };
+		DA3090722DECF3C3002DE39D /* UIKitNavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DA3090712DECF3C3002DE39D /* UIKitNavigationTransitions */; };
 		DAC655A42DB6533B0075F129 /* CategoryReminderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A32DB6533B0075F129 /* CategoryReminderView.swift */; };
 		DAC655A62DB6560F0075F129 /* CategoryReminderDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A52DB6560F0075F129 /* CategoryReminderDetailsView.swift */; };
 		DAC655A82DB65B870075F129 /* CategoryRoutineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A72DB65B870075F129 /* CategoryRoutineView.swift */; };
@@ -80,6 +82,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				DAC7B33B2D1D530300548C54 /* Lottie in Frameworks */,
+				DA3090702DECF3C3002DE39D /* SwiftUINavigationTransitions in Frameworks */,
+				DA3090722DECF3C3002DE39D /* UIKitNavigationTransitions in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -146,6 +150,8 @@
 			name = EasyStride;
 			packageProductDependencies = (
 				DAC7B33A2D1D530300548C54 /* Lottie */,
+				DA30906F2DECF3C3002DE39D /* SwiftUINavigationTransitions */,
+				DA3090712DECF3C3002DE39D /* UIKitNavigationTransitions */,
 			);
 			productName = EasyStride;
 			productReference = 8BC6AE642C9E6662004247AF /* EasyStride.app */;
@@ -628,6 +634,16 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		DA30906F2DECF3C3002DE39D /* SwiftUINavigationTransitions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DA308E6B2DEB1F8D002DE39D /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */;
+			productName = SwiftUINavigationTransitions;
+		};
+		DA3090712DECF3C3002DE39D /* UIKitNavigationTransitions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DA308E6B2DEB1F8D002DE39D /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */;
+			productName = UIKitNavigationTransitions;
+		};
 		DAC7B33A2D1D530300548C54 /* Lottie */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = DAC7B3392D1D530300548C54 /* XCRemoteSwiftPackageReference "lottie-ios" */;
