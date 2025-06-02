@@ -219,21 +219,53 @@ struct DeletedTasksView: View {
         saveContext(modelContext: modelContext)
     }
 
+    // MARK: - Delete Category Safely
+    /// Safely deletes a category by:
+    /// 1. Detaching it from all related tasks and routines.
+    /// 2. Clearing reverse relationships to avoid stale references.
+    /// 3. Deleting the category from the model context.
+    /// 4. Handling any task cancellation requests.
     @MainActor
     private func deleteCategory(_ category: CategoryModel) {
+        // Step 1: Detach category from associated ActivityTasks
         for task in category.activityTask ?? [] {
-            task.category?.removeAll(where: { $0.id == category.id })
-        }
-        for routine in category.routins ?? [] {
-            routine.category?.removeAll(where: { $0.id == category.id })
+            // Remove this category from the task’s category array
+            task.category?.removeAll { $0.id == category.id }
+
+            // Check for cancellation to avoid wasting resources
+            do {
+                try Task.checkCancellation()
+            } catch {
+                print("❌ Task was cancelled during ActivityTask cleanup.")
+                return
+            }
         }
 
+        // Step 2: Detach category from associated Routines
+        for routine in category.routins ?? [] {
+            // Remove this category from the routine’s category array
+            routine.category?.removeAll { $0.id == category.id }
+
+            // Check for cancellation again mid-loop
+            do {
+                try Task.checkCancellation()
+            } catch {
+                print("❌ Task was cancelled during Routine cleanup.")
+                return
+            }
+        }
+
+        // Step 3: Clear reverse links from the category to avoid memory leaks or invalid references
         category.activityTask = []
         category.routins = []
 
+        // Step 4: Delete the category from the model context
         modelContext.delete(category)
+
+        // Step 5: Persist changes to disk
         saveContext(modelContext: modelContext)
     }
+
 
     @MainActor
     private func restoreCategory(_ category: CategoryModel) {
