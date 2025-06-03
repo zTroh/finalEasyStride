@@ -12,20 +12,18 @@ struct CategoriesMainView: View {
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
 
-    @Query private var reminders: [ActivityTaskModel]
-    @Query private var spontaneous: [ActivityTaskModel]
-
-    @Bindable var category: CategoryModel
+    @State private var reminders: [ActivityTaskModel] = []
+    @State private var spontaneous: [ActivityTaskModel] = []
+    @State private var routines: [RoutineDataModel] = []
 
     @State private var viewState: TodayTasksViewState = .idle
     @State private var redoItem: ActivityTaskModel?
     @State private var redoTimer: Timer?
-    @State private var routines: [RoutineDataModel] = []
+
+    @Bindable var category: CategoryModel
 
     init(category: CategoryModel) {
         self.category = category
-        self._reminders = Query(filter: ActivityTaskModel.allCategoryForReminders(for: category.id))
-        self._spontaneous = Query(filter: ActivityTaskModel.allCategory(for: category.id))
     }
 
     var body: some View {
@@ -45,7 +43,9 @@ struct CategoriesMainView: View {
             }
         }
         .onAppear {
-            fetchNewRoutines()
+            getRoutines()
+            getSpontaneousTasks()
+            getReminders()
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -62,15 +62,15 @@ struct CategoriesMainView: View {
         .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
     }
 }
+
 extension CategoriesMainView {
     private var spontaneousView: some View {
         Group {
             if !spontaneous.isEmpty {
                 HeaderTitleView(title: "Spontaneous", bold: true)
-
                 ForEach(spontaneous, id: \.self) { task in
                     CategoryComplatedCellView(settingVModel: settingVModel, activity: task)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
                                 triggerVibration(for: .impactOccurred)
                                 deleteSpontaneous(task)
@@ -89,7 +89,6 @@ extension CategoriesMainView {
         Group {
             if !reminders.isEmpty {
                 HeaderTitleView(title: "Reminders", bold: true)
-
                 ForEach(reminders, id: \.self) { reminder in
                     CategoryReminderView(
                         settingVModel: settingVModel,
@@ -97,7 +96,7 @@ extension CategoriesMainView {
                         modelController: modelContext,
                         mainVModel: mainVModel
                     )
-                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    .swipeActions(edge: .trailing) {
                         Button(role: .destructive) {
                             triggerVibration(for: .impactOccurred)
                             deleteSpontaneous(reminder)
@@ -116,7 +115,6 @@ extension CategoriesMainView {
         Group {
             if !routines.isEmpty {
                 HeaderTitleView(title: "Routines", bold: true)
-
                 ForEach(routines, id: \.self) { routine in
                     CategoryRoutineView(
                         settingVModel: settingVModel,
@@ -124,7 +122,7 @@ extension CategoriesMainView {
                         modelController: modelContext,
                         mainVModel: mainVModel
                     )
-                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    .swipeActions(edge: .trailing) {
                         Button(role: .destructive) {
                             triggerVibration(for: .impactOccurred)
                             deleteRoutine(routine)
@@ -152,28 +150,39 @@ extension CategoriesMainView {
     }
 }
 
+
 extension CategoriesMainView {
-    private func fetchNewRoutines() {
+    private func getRoutines() {
         routines = category.routins ?? []
+    }
+
+    private func getReminders() {
+        reminders = category.activityTask?.filter { $0.isReminder } ?? []
+    }
+
+    private func getSpontaneousTasks() {
+        spontaneous = category.activityTask?.filter { $0.regular } ?? []
     }
 
     private func deleteRoutine(_ routine: RoutineDataModel) {
         ModelCategoryUtils.removeCategory(from: routine, category: category)
 
-        // ✅ Remove from the catRoutines array if the routine no longer has this category
         if !(routine.category?.contains(where: { $0.id == category.id }) ?? false) {
             routines.removeAll { $0.id == routine.id }
         }
 
-        // Save redo info and context
         redoItem = routine.activityTaskModel?.first
         showRedoTimer()
         saveContext(modelContext: modelContext)
     }
 
-
     private func deleteSpontaneous(_ task: ActivityTaskModel) {
         ModelCategoryUtils.removeCategory(from: task, category: category)
+
+        if task.category?.isEmpty ?? true {
+            spontaneous.removeAll { $0.id == task.id }
+            reminders.removeAll { $0.id == task.id }
+        }
 
         redoItem = task
         showRedoTimer()
@@ -199,13 +208,22 @@ extension CategoriesMainView {
                     routine.category?.append(category)
                 }
 
-                // 🔄 Add back to catRoutines if it was removed
+                // 🔄 Add back to routines if missing
                 if !(routines.contains(where: { $0.id == routine.id })) {
                     routines.append(routine)
                 }
             }
 
-            // 💾 Save and reset
+            // 🔄 Handle restored reminders or spontaneous
+            if redo.isReminder && !(reminders.contains(where: { $0.id == redo.id })) {
+                reminders.append(redo)
+            }
+
+            if redo.regular && !(spontaneous.contains(where: { $0.id == redo.id })) {
+                spontaneous.append(redo)
+            }
+
+            // 💾 Save & clean up
             saveContext(modelContext: modelContext)
             redoItem = nil
             viewState = .idle
@@ -225,6 +243,7 @@ extension CategoriesMainView {
         }
     }
 }
+
 // ModelCategoryUtils.swift
 struct ModelCategoryUtils {
     static func removeCategory(from routine: RoutineDataModel, category: CategoryModel) {
