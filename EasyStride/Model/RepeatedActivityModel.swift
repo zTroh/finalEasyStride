@@ -12,7 +12,7 @@ import SwiftData
 // MARK: - Day Entity Model
 // Representation of a day with unique identifier and status.
 @Model
-final class RoutineDataModel: Identifiable,Sendable {
+ class RoutineDataModel: Identifiable {
     @Attribute(.unique) var id: UUID = UUID()
     var startDate: Date = Date()
     var time: Date? = nil
