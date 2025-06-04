@@ -196,7 +196,7 @@ extension MonthlyDayView {
     }
     /// Returns the background image for a day's status
     private var background: some View {
-        ScalableImageView(imageName: day.status?.getStatusIconName ?? "", baseSize: 60, sizeMultiplier: 1.0, maxSize: 65)
+        ScalableImageView(imageName: day.status?.getStatusIconName ?? "", baseSize: 50, sizeMultiplier: 1.0, maxSize: 50)
         
     }
 

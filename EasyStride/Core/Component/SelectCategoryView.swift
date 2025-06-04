@@ -16,8 +16,7 @@ struct SelectCategoryView: View {
     @Binding var path: [TaskFlowRoute]
 
     // Fetched categories via SwiftData
-    @Query var categories: [CategoryModel]
-
+    @Query(filter: CategoryModel.returnAllCategories()) private var categories: [CategoryModel] 
     // Tracks the last selected category for scroll focus
     @State private var lastSelectedSymbol: UUID?
 
