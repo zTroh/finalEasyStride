@@ -28,11 +28,6 @@ struct CategoriesMainView: View {
     // MARK: - Passed-in Category
     @Bindable var category: CategoryModel                             // The category being viewed
 
-    // MARK: - Init
-    init(category: CategoryModel) {
-        self.category = category
-    }
-
     // MARK: - View Body
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -170,17 +165,17 @@ extension CategoriesMainView {
 extension CategoriesMainView {
     /// Loads routines related to this category
     private func getRoutines() {
-        routines = category.routins ?? []
+        routines = category.routins?.filter  { $0.isDeletedString == DeleteRull.notDeleted.rawValue } ?? []
     }
 
     /// Loads reminders related to this category
     private func getReminders() {
-        reminders = category.activityTask?.filter { $0.isReminder } ?? []
+        reminders = category.activityTask?.filter { $0.isReminder && $0.isDeletedString == DeleteRull.notDeleted.rawValue } ?? []
     }
 
     /// Loads spontaneous tasks related to this category
     private func getSpontaneousTasks() {
-        spontaneous = category.activityTask?.filter { $0.regular } ?? []
+        spontaneous = category.activityTask?.filter { $0.regular && $0.isDeletedString == DeleteRull.notDeleted.rawValue} ?? []
     }
 }
 
@@ -203,18 +198,21 @@ extension CategoriesMainView {
 
     /// Deletes category reference from a spontaneous/reminder task
     private func deleteSpontaneous(_ task: ActivityTaskModel) {
+        // Remove the selected category from the task
         ModelCategoryUtils.removeCategory(from: task, category: category)
 
-        // Remove from local views if it no longer belongs to any category
-        if task.category?.isEmpty ?? true {
-            spontaneous.removeAll { $0.id == task.id }
-            reminders.removeAll { $0.id == task.id }
-        }
+        // ✅ Refresh both lists manually to remove the task if it no longer has this category
+        spontaneous = spontaneous.filter { $0.category?.contains(where: { $0.id == category.id }) == true }
+        reminders = reminders.filter { $0.category?.contains(where: { $0.id == category.id }) == true }
 
+        // Store the task for undo
         redoItem = task
         showRedoTimer()
+        
+        // Save changes
         saveContext(modelContext: modelContext)
     }
+
 
     /// Undoes the last deletion by re-adding the category
     private func undoDelete() {
@@ -242,7 +240,6 @@ extension CategoriesMainView {
                 }
             }
 
-            // Add back reminder or spontaneous task to local lists if needed
             if redo.isReminder && !(reminders.contains(where: { $0.id == redo.id })) {
                 reminders.append(redo)
             }
@@ -250,6 +247,7 @@ extension CategoriesMainView {
             if redo.regular && !(spontaneous.contains(where: { $0.id == redo.id })) {
                 spontaneous.append(redo)
             }
+
 
             // Save and cleanup
             saveContext(modelContext: modelContext)

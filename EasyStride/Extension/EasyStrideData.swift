@@ -122,7 +122,7 @@ extension ActivityTaskModel {
         let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
         return #Predicate<ActivityTaskModel> { item in
             // Include items with a date between the start and end of the current day.
-            (item.startDate >= startOfDay && item.startDate <= endOfDay && item.isCompleteString == true)
+            (item.startDate >= startOfDay && item.startDate <= endOfDay && item.isCompleteString == true && item.isDeletedString == "notDeleted")
         }
     }
     
