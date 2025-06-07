@@ -38,7 +38,7 @@ struct DeletedTasksView: View {
                     section("Routines", routines) { routine in
                         CategoryRoutineView(
                             settingVModel: settingVModel,
-                            routine: routine,
+                            routine: routine, currentActivity: nil,
                             modelController: modelContext,
                             mainVModel: mainVModel
                         )
@@ -55,6 +55,7 @@ struct DeletedTasksView: View {
                             settingVModel: settingVModel,
                             reminder: item,
                             modelController: modelContext,
+                            showChecked: false,
                             mainVModel: mainVModel
                         )
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -149,19 +150,23 @@ struct DeletedTasksView: View {
     private func swipeButtons(deleteAction: @escaping () async -> Void, restoreAction: @escaping () async -> Void) -> some View {
         Button(role: .destructive) {
             withAnimation {
-                triggerVibration(for: .impactOccurred)
+                if settingVModel.inAppHaptics {
+                    triggerVibration(for: .impactOccurred)
+                }
                 Task {
                     await deleteAction()
                     await loadAllDeleted()
                 }
             }
         } label: {
-            SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
+            MainIconView(iconName: AppConstants.IconNames.trashCan)
         }
 
         Button {
             withAnimation {
-                triggerVibration(for: .impactOccurred)
+                if settingVModel.inAppHaptics {
+                    triggerVibration(for: .impactOccurred)
+                }
                 Task {
                     await restoreAction()
                     await loadAllDeleted()
@@ -169,7 +174,7 @@ struct DeletedTasksView: View {
             }
         } label: {
             HStack(spacing: AppConstants.Spacing.medium) {
-                SettingSectionIconView(iconName: AppConstants.IconNames.restore)
+                MainIconView(iconName: AppConstants.IconNames.restore)
                 MidStringView(title: "Restore")
             }
         }
@@ -193,18 +198,41 @@ struct DeletedTasksView: View {
 
     // MARK: - Deletion + Restore Logic
 
+    /// Deletes a routine and its associated activity for the current day, if it exists.
     @MainActor
     private func deleteRoutine(_ routine: RoutineDataModel) {
+        // 1. Delete the routine object from the model context
         modelContext.delete(routine)
+        
+        // 2. Attempt to find today's activity associated with this routine
+        if let currentActivity = routine.activityTaskModel?.first(where: { isSameDate(firstDate: $0.startDate) }) {
+            // 3. If found, delete the matching activity task
+            modelContext.delete(currentActivity)
+        }
+        
+        // 4. Persist the changes
         saveContext(modelContext: modelContext)
     }
 
+
+    /// Restores a deleted routine and its associated current-day activity task.
     @MainActor
     private func restoreRoutine(_ routine: RoutineDataModel) {
+        // 1. Mark the routine as not deleted
         routine.isDeleted = false
         routine.isDeletedString = DeleteRull.notDeleted.rawValue
+
+        // 2. Look for today's associated ActivityTaskModel, if any
+        if let currentActivity = routine.activityTaskModel?.first(where: { isSameDate(firstDate: $0.startDate) }) {
+            // 3. Mark the found activity as not deleted
+            currentActivity.isDeleted = false
+            currentActivity.isDeletedString = DeleteRull.notDeleted.rawValue
+        }
+
+        // 4. Persist the updated state
         saveContext(modelContext: modelContext)
     }
+
 
     @MainActor
     private func deleteActivity(_ activity: ActivityTaskModel) {
@@ -284,7 +312,7 @@ fileprivate struct CategoryCellsView: View {
     let category: CategoryModel
     var body: some View {
         HStack(spacing: AppConstants.Spacing.medium) {
-            SettingSectionIconView(
+            MainIconView(
                 iconName: category.icon,
                 color: noteMainItemColor()
             )

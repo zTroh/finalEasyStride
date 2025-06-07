@@ -26,7 +26,9 @@ struct MonthlyDayView: View {
     var body: some View {
         Button {
             withAnimation {
-                triggerVibration(for: .impactOccurred)
+                if settingVModel.inAppHaptics {
+                    triggerVibration(for: .impactOccurred)
+                }
                 selected.toggle()
                 selectedDay = (selectedDay?.id == day.id) ? nil : day
             }
@@ -219,7 +221,9 @@ struct WeekDayView: View {
     // MARK: - Body
     var body: some View {
         Button {
-            triggerVibration(for: .impactOccurred)
+            if settingVModel.inAppHaptics {
+                triggerVibration(for: .impactOccurred)
+            }
             selected.toggle()
             onDayTapped()
         } label: {

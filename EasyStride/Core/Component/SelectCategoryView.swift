@@ -14,7 +14,7 @@ struct SelectCategoryView: View {
 
     @Bindable var addVModal: AddActivityModelView
     @Binding var path: [TaskFlowRoute]
-
+    var enableVibration: Bool = true
     // Fetched categories via SwiftData
     @Query(filter: CategoryModel.returnAllCategories()) private var categories: [CategoryModel] 
     // Tracks the last selected category for scroll focus
@@ -32,7 +32,9 @@ struct SelectCategoryView: View {
                         HStack(spacing: AppConstants.Spacing.small) {
                             ForEach(addVModal.allSeletedCategories, id: \.self) { category in
                                 SelectedCategoryView(category: category) {
-                                    triggerVibration(for: .impactOccurred)
+                                    if enableVibration {
+                                        triggerVibration(for: .impactOccurred)
+                                    }
                                     addVModal.allSeletedCategories.removeAll { $0.id == category.id }
                                 }
                                 .id(category.id)
@@ -57,6 +59,7 @@ struct SelectCategoryView: View {
                 CategorysIconView(
                     addVModal: addVModal,
                     categories: categories,
+                    enableVibration: enableVibration,
                     lastSelectedSymbol: $lastSelectedSymbol,
                     path: $path,
                     modelContext: modelContext
@@ -69,7 +72,7 @@ struct SelectCategoryView: View {
                 Button {
                     path.append(.createNewCategory)
                 } label: {
-                    SettingSectionIconView(iconName: AppConstants.IconNames.pluscircle, color: color)
+                    MainIconView(iconName: AppConstants.IconNames.pluscircle, color: color)
                 }
             }
         }
@@ -104,6 +107,7 @@ struct SelectedCategoryView: View {
 struct CategorysIconView: View {
     @Bindable var addVModal: AddActivityModelView
     var categories: [CategoryModel]
+    var enableVibration: Bool = true
     @Binding var lastSelectedSymbol: UUID?
     @Binding var path: [TaskFlowRoute]
     var modelContext: ModelContext
@@ -117,7 +121,9 @@ struct CategorysIconView: View {
                     ForEach(categories, id: \.self) { category in
                         Button {
                             withAnimation {
-                                triggerVibration(for: .impactOccurred)
+                                if enableVibration {
+                                    triggerVibration(for: .impactOccurred)
+                                }
                                 toggleSelection(for: category)
                                 lastSelectedSymbol = category.id
                             }

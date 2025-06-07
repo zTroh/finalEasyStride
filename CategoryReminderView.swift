@@ -11,6 +11,7 @@ struct CategoryReminderView: View {
     @State var settingVModel: SettingViewModel
     let reminder: ActivityTaskModel
     let modelController: ModelContext
+    var showChecked: Bool = true
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @State var mainVModel: MainViewModel
     @State private var isExpanded: Bool = false
@@ -23,15 +24,17 @@ struct CategoryReminderView: View {
                     StatusIndicatorView(color: AppConstants.Colors.reminder)
                         // Reminder title + notes + time
                     CategoryReminderDetailsView(title: reminder.activityText, note: reminder.notes,endingTime: reminder.startDate, startTime: reminder.startTime, color: noteMainItemColor())
-                    CheckBoxIconView(iconName: reminder.isComplete)
-                        .frame(maxHeight: .infinity)
-                        .onTapGesture {
-                            if isSameDate(firstDate: reminder.startDate) {
-                                toggleCompletion()
-                            } else {
-                                alert = AppAlert(title: "Invalid Date", message: "Cant complete task on a date that has passed or is in the future", cancelText: "Got it")
-                            }
-                        }
+                   if showChecked {
+                       CheckBoxIconView(iconName: reminder.isComplete)
+                           .frame(maxHeight: .infinity)
+                           .onTapGesture {
+                               if isSameDate(firstDate: reminder.startDate) {
+                                   toggleCompletion()
+                               } else {
+                                   alert = AppAlert(title: "Invalid Date", message: "Cant complete task on a date that has passed or is in the future", cancelText: "Got it")
+                               }
+                           }
+                    }
                 }
                 // Category pills
                 if let category = reminder.category, !category.isEmpty {
@@ -55,7 +58,12 @@ struct CategoryReminderView: View {
         .background(fullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
-            withAnimation { isExpanded.toggle() }
+            withAnimation {
+                if settingVModel.inAppHaptics {
+                    triggerVibration(for: .impactOccurred)
+                }
+                isExpanded.toggle()
+            }
         }
 
     }
@@ -66,7 +74,9 @@ extension CategoryReminderView {
     }
     private func toggleCompletion() {
         withAnimation {
-            triggerVibration(for: .impactOccurred)
+            if settingVModel.inAppHaptics {
+                triggerVibration(for: .impactOccurred)
+            }
             reminder.isComplete = (reminder.isComplete == .complete) ? .pending : .complete
             reminder.isCompleteString = reminder.isComplete == .complete ? true : false
             if reminder.isCompleteString == true {

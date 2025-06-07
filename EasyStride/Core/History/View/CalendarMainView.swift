@@ -8,6 +8,7 @@
 import SwiftUI
 import SwiftData
 import CoreData
+import SwiftUINavigationTransitions
 
 
 
@@ -35,7 +36,7 @@ struct CalendarMainView: View {
                             BackgroundColor()
                         }
                         VStack(spacing: AppConstants.Spacing.medium) {
-                            CalendarNavePageView(currentPage: .month, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
+                            CalendarNavePageView(enableVibration: settingVModel.inAppHaptics, currentPage: .month, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
                                 if selected == .week {
                                     withAnimation {
                                         path.removeAll()
@@ -51,7 +52,8 @@ struct CalendarMainView: View {
                     }
                 }
             }
-        } 
+        }
+        .navigationTransition(.fade(.in))
         
     }
     
@@ -90,7 +92,9 @@ struct CalendarMainView: View {
     
     private func resetOffsets() {
         withAnimation {
-            triggerVibration(for: .impactOccurred)
+            if settingVModel.inAppHaptics {
+                triggerVibration(for: .impactOccurred)
+            }
             historyVModel.resetOffsets()
         }
     }
@@ -140,7 +144,7 @@ struct InfiniteMonthlyView: View {
            
             .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
             .overlay(
-                CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+                CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
                     .padding()
                 ,
                 alignment: .bottomTrailing
@@ -437,7 +441,7 @@ fileprivate struct MonthViewActivitySheet: View {
             } else {
                 if selectedDay == nil  {
                     if groupedActivities.isEmpty {
-                        EmptyStateView(selectedDay: $selectedDay, color: settingVModel.selectedAccentColor) {}
+                        EmptyStateView(selectedDay: $selectedDay, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor) {}
                         
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
@@ -458,7 +462,7 @@ fileprivate struct MonthViewActivitySheet: View {
                     }
                 } else {
                     if tasksCount == 0 {
-                        EmptyStateView(selectedDay: $selectedDay, color: settingVModel.selectedAccentColor) {}
+                        EmptyStateView(selectedDay: $selectedDay, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor) {}
                         Spacer()
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
@@ -650,11 +654,14 @@ fileprivate struct MonthViewActivitySheet: View {
 /// 📌 **Empty State View**
 fileprivate struct EmptyStateView: View {
     @Binding var selectedDay: EasyStride?
+    var enableVibration: Bool = true
     var color: Color
     var callback: () -> Void
     var body: some View {
         Button {
-            triggerVibration(for: .impactOccurred)
+            if enableVibration {
+                triggerVibration(for: .impactOccurred)
+            }
             selectedDay = nil
             callback()
         } label: {

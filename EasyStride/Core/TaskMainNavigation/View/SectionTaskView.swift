@@ -85,16 +85,16 @@ extension SectionTaskView {
     private var quickAccessSection: some View {
         Section {
             LazyVGrid(columns: gridItems, spacing: AppConstants.Spacing.medium) {
-                TaskShortcutButton(icon: AppConstants.IconNames.star, title: "Today", color: .yellow, backgroundColor: .yellow) {
+                TaskShortcutButton(icon: AppConstants.IconNames.star, title: "Today", color: .yellow, backgroundColor: .yellow, enableVibration: settingsViewModel.inAppHaptics) {
                     path.append(.today)
                 }
-                TaskShortcutButton(icon: AppConstants.IconNames.calendar, title: "Reminder", color: .purple, backgroundColor: AppConstants.Colors.reminder) {
+                TaskShortcutButton(icon: AppConstants.IconNames.calendar, title: "Reminder", color: .purple, backgroundColor: AppConstants.Colors.reminder, enableVibration: settingsViewModel.inAppHaptics) {
                     path.append(.reminder)
                 }
-                TaskShortcutButton(icon: AppConstants.IconNames.clipboard, title: "Routine", color: .green, backgroundColor: AppConstants.Colors.routine) {
+                TaskShortcutButton(icon: AppConstants.IconNames.clipboard, title: "Routine", color: .green, backgroundColor: AppConstants.Colors.routine, enableVibration: settingsViewModel.inAppHaptics) {
                     path.append(.routine)
                 }
-                TaskShortcutButton(icon: AppConstants.IconNames.trashCan, title: "Delete", color: .red, backgroundColor: .red) {
+                TaskShortcutButton(icon: AppConstants.IconNames.trashCan, title: "Delete", color: .red, backgroundColor: .red, enableVibration: settingsViewModel.inAppHaptics) {
                     path.append(.deleted)
                 }
             }
@@ -118,15 +118,17 @@ extension SectionTaskView {
             } else {
                 // List each category with swipe-to-delete
                 ForEach(categories) { category in
-                    CategoryCellsView(category: category, path: $path)
+                    CategoryCellsView(category: category, path: $path, enbleVibration: settingsViewModel.inAppHaptics)
                         .swipeActions {
                             Button(role: .destructive) {
                                 withAnimation {
-                                    triggerVibration(for: .impactOccurred)
+                                    if settingsViewModel.inAppHaptics {
+                                        triggerVibration(for: .impactOccurred)
+                                    }
                                     deleteCategory(category)
                                 }
                             } label: {
-                                SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
+                                MainIconView(iconName: AppConstants.IconNames.trashCan)
                             }
                         }
                         .listRowBackground(Color.clear)
@@ -142,7 +144,9 @@ extension SectionTaskView {
     /// Deletes the selected category and prepares for undo.
     private func deleteCategory(_ category: CategoryModel) {
         withAnimation {
-            triggerVibration(for: .impactOccurred)
+            if settingsViewModel.inAppHaptics {
+                triggerVibration(for: .impactOccurred)
+            }
             redoCategory = category
             category.isDeleted = true
             category.isDeletedString = DeleteRull.isDeleted.rawValue
@@ -183,14 +187,16 @@ extension SectionTaskView {
 fileprivate struct CategoryCellsView: View {
     let category: CategoryModel
     @Binding var path: [SectionTaskRoute]
-
+    var enbleVibration: Bool
     var body: some View {
         Button {
-            triggerVibration(for: .impactOccurred)
+            if enbleVibration {
+                triggerVibration(for: .impactOccurred)
+            }
             path.append(.category(category))
         } label: {
             HStack(spacing: AppConstants.Spacing.medium) {
-                SettingSectionIconView(
+                MainIconView(
                     iconName: category.icon,
                     color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
                 )
@@ -219,11 +225,14 @@ fileprivate struct TaskShortcutButton: View {
     let title: String
     let color: Color
     let backgroundColor: Color
+    var enableVibration: Bool
     let action: () -> Void
 
     var body: some View {
         Button {
-            triggerVibration(for: .impactOccurred)
+            if enableVibration {
+                triggerVibration(for: .impactOccurred)
+            }
             action()
         } label: {
             TaskButtonView(icon: icon, iconColor: color, backgroundColor: backgroundColor, title: title)

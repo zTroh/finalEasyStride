@@ -88,7 +88,7 @@ struct ReminderView: View {
                         Divider()
                         
                         // Submit button: Add or Update
-                        SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
+                        SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, enableVibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                             .reusableAlert($alert)
                     }
                 }
@@ -96,7 +96,7 @@ struct ReminderView: View {
                 .navigationDestination(for: TaskFlowRoute.self) { route in
                     switch route {
                     case .selectCategory:
-                        SelectCategoryView(addVModal: addVModal, path: $path, color: settingVModel.selectedAccentColor)
+                        SelectCategoryView(addVModal: addVModal, path: $path, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
                     case .createNewCategory:
                         SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                     }
@@ -112,7 +112,7 @@ struct ReminderView: View {
         
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor)
+                AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor, enableVibration: settingVModel.inAppHaptics)
             }
         }
     }
@@ -127,21 +127,25 @@ struct ReminderView: View {
                         // Delete reminder
                         Button(role: .destructive) {
                             withAnimation {
-                                triggerVibration(for: .impactOccurred)
+                                if settingVModel.inAppHaptics {
+                                    triggerVibration(for: .impactOccurred)
+                                }
                                 deleteActivity(reminder)
                             }
                         } label: {
-                            SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
+                            MainIconView(iconName: AppConstants.IconNames.trashCan)
                         }
                         
                         // Edit reminder
                         Button {
                             withAnimation {
-                                triggerVibration(for: .impactOccurred)
+                                if settingVModel.inAppHaptics {
+                                    triggerVibration(for: .impactOccurred)
+                                }
                                 editActivity(reminder)
                             }
                         } label: {
-                            SettingSectionIconView(iconName: AppConstants.IconNames.edit)
+                            MainIconView(iconName: AppConstants.IconNames.edit)
                         }
                     }
             }
@@ -346,14 +350,17 @@ extension ReminderView {
 fileprivate struct SubmitButton: View {
     let color: Color
     let isEditing: Bool
+    var enableVibration: Bool
     let action: () -> Void
     var body: some View {
         Button {
-            triggerVibration(for: .impactOccurred)
+            if enableVibration {
+                triggerVibration(for: .impactOccurred)
+            }
             action()
         } label: {
             HStack {
-                SettingSectionIconView(iconName: AppConstants.IconNames.squareAndRrrow,color: getTextColor(for: color))
+                MainIconView(iconName: AppConstants.IconNames.squareAndRrrow,color: getTextColor(for: color))
                 MidStringView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
             }
             .frame(maxWidth: .infinity)
@@ -365,10 +372,13 @@ fileprivate struct SubmitButton: View {
 fileprivate struct AddButton: View {
     @Binding var createNewActivity: Bool
     var color: Color
+    var enableVibration: Bool
     var body: some View {
         Button {
             withAnimation {
-                triggerVibration(for: .impactOccurred)
+                if enableVibration {
+                    triggerVibration(for: .impactOccurred)
+                }
                 createNewActivity.toggle()
             }
         } label: {

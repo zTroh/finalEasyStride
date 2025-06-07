@@ -13,6 +13,7 @@ struct CreateAllActivitiesView: View {
     // MARK: - Properties
     /// A binding property to toggle the visibility of reminders.
     @Binding var displayReminder: Bool
+    var settingVModel: SettingViewModel
     var color: Color
     // MARK: - Body
     var body: some View {
@@ -20,7 +21,10 @@ struct CreateAllActivitiesView: View {
             // Button to toggle the `displayReminder` state with animation.
             Button {
                 withAnimation {
-                    triggerVibration(for: .impactOccurred)
+                    if settingVModel.inAppHaptics {
+                        triggerVibration(for: .impactOccurred)
+                    }
+                    
                     displayReminder.toggle()
                 }
             } label: {
@@ -36,5 +40,5 @@ struct CreateAllActivitiesView: View {
 /// Preview for the `CreateAllActivitiesView` to test its functionality.
 #Preview {
     // Preview with a bound `displayReminder` value.
-    CreateAllActivitiesView(displayReminder: .constant(true), color: .blue)
+    CreateAllActivitiesView(displayReminder: .constant(true), settingVModel: SettingViewModel(), color: .blue)
 }

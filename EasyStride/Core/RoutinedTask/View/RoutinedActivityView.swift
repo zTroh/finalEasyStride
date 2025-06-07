@@ -39,23 +39,28 @@ struct RoutinedActivityView: View {
                 List {
                     Section(header: HeaderTitleView(title: "", bold: true)) {
                         ForEach(routines) { routine in
-                            CategoryRoutineView(settingVModel: settingVModel, routine: routine, modelController: modelContext, mainVModel: mainVModel)
+                            CategoryRoutineView(settingVModel: settingVModel, routine: routine,currentActivity: findActivity(routine), modelController: modelContext, mainVModel: mainVModel)
                                 .swipeActions {
                                     Button(role: .destructive) {
                                         withAnimation {
-                                            triggerVibration(for: .impactOccurred)
+                                            if settingVModel.inAppHaptics {
+                                                triggerVibration(for: .impactOccurred)
+                                            }
                                             deleteRoutine(routine)
                                         }
                                     } label: {
-                                        SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
+                                        MainIconView(iconName: AppConstants.IconNames.trashCan)
                                     }
                                     Button {
                                         withAnimation {
-                                            triggerVibration(for: .impactOccurred)
+                                            if settingVModel.inAppHaptics {
+                                                triggerVibration(for: .impactOccurred)
+                                            }
+                                            
                                             editRoutine(routine)
                                         }
                                     } label: {
-                                        SettingSectionIconView(iconName: AppConstants.IconNames.edit)
+                                        MainIconView(iconName: AppConstants.IconNames.edit)
                                     }
                                 }
                         }
@@ -100,7 +105,7 @@ struct RoutinedActivityView: View {
                             modelContext: modelContext
                         )
                         Divider()
-                        SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
+                        SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, enableVibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                             .reusableAlert($alert)
                         
                     }
@@ -109,7 +114,7 @@ struct RoutinedActivityView: View {
                 .navigationDestination(for: TaskFlowRoute.self) { route in
                     switch route {
                     case .selectCategory:
-                        SelectCategoryView(addVModal: addVModal, path: $path, color: settingVModel.selectedAccentColor)
+                        SelectCategoryView(addVModal: addVModal, path: $path, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
                     case .createNewCategory:
                         SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                     }
@@ -122,7 +127,7 @@ struct RoutinedActivityView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor)
+                AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor, enableVibration: settingVModel.inAppHaptics)
             }
         }
     }
@@ -277,7 +282,25 @@ struct RoutinedActivityView: View {
         saveContext(modelContext: modelContext)
     }
 
-    
+    /// Finds the ActivityTaskModel that corresponds to the given RoutineDataModel.
+    /// It first tries matching by routine ID (if linked properly), then falls back to matching by text.
+    /// - Parameter routine: The routine to search for.
+    /// - Returns: The matching ActivityTaskModel from `currentActivities`, or nil if not found.
+    private func findActivity(_ routine: RoutineDataModel) -> ActivityTaskModel? {
+        // Try to find an exact match by ID (if the activity uses the same ID as the routine)
+        if let matchByID = currentActivities.first(where: { $0.routine?.id == routine.id }) {
+            return matchByID
+        }
+
+        // Fallback: Try matching by activity text (this is more fragile)
+        if let matchByText = currentActivities.first(where: { $0.activityText == routine.activityText }) {
+            return matchByText
+        }
+
+        // No match found
+        return nil
+    }
+
     private func redoLastAction() {
         withAnimation(.spring()) {
             if let routine = addVModal.redoRoutine {
@@ -410,14 +433,18 @@ struct RoutinedActivityView: View {
 fileprivate struct SubmitButton: View {
     let color: Color
     let isEditing: Bool
+    var enableVibration: Bool
     let action: () -> Void
     var body: some View {
         Button {
-            triggerVibration(for: .impactOccurred)
+            if enableVibration {
+                triggerVibration(for: .impactOccurred)
+            }
+            
             action()
         } label: {
             HStack {
-                SettingSectionIconView(iconName: AppConstants.IconNames.squareAndRrrow,color: getTextColor(for: color))
+                MainIconView(iconName: AppConstants.IconNames.squareAndRrrow,color: getTextColor(for: color))
                 MidStringView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
             }
             .frame(maxWidth: .infinity)
@@ -429,10 +456,13 @@ fileprivate struct SubmitButton: View {
 fileprivate struct AddButton: View {
     @Binding var createNewActivity: Bool
     var color: Color
+    var enableVibration: Bool
     var body: some View {
         Button {
             withAnimation {
-                triggerVibration(for: .impactOccurred)
+                if enableVibration {
+                    triggerVibration(for: .impactOccurred)
+                }
                 createNewActivity.toggle()
             }
         } label: {

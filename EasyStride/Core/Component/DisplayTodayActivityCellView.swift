@@ -14,6 +14,7 @@ struct DisplayTodayActivityCellView: View {
     let activity: ActivityTaskModel
     let currentDay: EasyStride?
     let opacity: Bool // Determines whether to apply reduced background opacity
+    var enableVibration: Bool
     
     // MARK: - Dependencies
     @Environment(MainViewModel.self) private var mainVModel
@@ -73,7 +74,9 @@ struct DisplayTodayActivityCellView: View {
     
     /// Toggles the completion state of the activity.
     private func toggleCompletion() {
-        triggerVibration(for: .impactOccurred)
+        if enableVibration {
+            triggerVibration(for: .impactOccurred)
+        }
         
         activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
         activity.isCompleteString = activity.isComplete == .complete
@@ -133,10 +136,10 @@ struct DisplayTodayActivityCellView: View {
         category: []
     )
     
-    return DisplayTodayActivityCellView(
+    DisplayTodayActivityCellView(
         activity: mockActivity,
         currentDay: mockDay,
-        opacity: false
+        opacity: false, enableVibration: true
     )
     .modelContainer(for: [ActivityTaskModel.self, EasyStride.self], inMemory: true)
     .environment(MainViewModel()) // Inject MainViewModel for preview

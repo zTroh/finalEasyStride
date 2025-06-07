@@ -80,13 +80,13 @@ struct TodayTasksView: View {
                                     .navigationDestination(for: TaskFlowRoute.self) { route in
                                         switch route {
                                         case .selectCategory:
-                                            SelectCategoryView(addVModal: addVModal,path: $path, color: addVModal.color)
+                                            SelectCategoryView(addVModal: addVModal,path: $path, enableVibration: settingVModel.inAppHaptics, color: addVModal.color)
                                         case .createNewCategory:
                                             SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                                                 
                                         }
                                     }
-                                SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
+                                SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                                     .reusableAlert($alert)
                             }
                         }
@@ -102,7 +102,7 @@ struct TodayTasksView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor)
+                        AddButton(createNewActivity: $addActivity, enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
                             .onAppear {
                                 if showExitButton {
                                     addActivity  = true
@@ -111,7 +111,7 @@ struct TodayTasksView: View {
                     }
                     if showExitButton {
                         ToolbarItem(placement: .topBarLeading) {
-                            SubNavigationCloseButtonView(presentationMode: presentationMode, color: settingVModel.selectedAccentColor)
+                            SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
                             
                         }
                     }
@@ -136,7 +136,9 @@ struct TodayTasksView: View {
                 // Integrate the RedoButtonView
                 RedoButtonView(viewState: $viewState, timer: $timer) {
                     // Define what happens when the redo button is tapped
-                    triggerVibration(for: .impactOccurred)
+                    if settingVModel.inAppHaptics {
+                        triggerVibration(for: .impactOccurred)
+                    }
                     redoLastAction()
                 }
             }
@@ -153,12 +155,12 @@ struct TodayTasksView: View {
                                 .navigationDestination(for: TaskFlowRoute.self) { route in
                                     switch route {
                                     case .selectCategory:
-                                        SelectCategoryView(addVModal: addVModal,path: $path, color: settingVModel.selectedAccentColor)
+                                        SelectCategoryView(addVModal: addVModal,path: $path,enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
                                     case .createNewCategory:
                                         SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                                     }
                                 }
-                            SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, action: handleAddOrUpdateActivity)
+                            SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing,enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                                 .reusableAlert($alert)
                         }
                     }
@@ -175,7 +177,7 @@ struct TodayTasksView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor)
+                    AddButton(createNewActivity: $addActivity,enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
                         .onAppear {
                             if showExitButton {
                                 addActivity = true
@@ -184,7 +186,7 @@ struct TodayTasksView: View {
                 }
                 if showExitButton {
                     ToolbarItem(placement: .topBarLeading) {
-                        SubNavigationCloseButtonView(presentationMode: presentationMode, color: settingVModel.selectedAccentColor)
+                        SubNavigationCloseButtonView(presentationMode: presentationMode,enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
                         
                     }
                 }
@@ -247,15 +249,19 @@ struct TodayTasksView: View {
                         ToDayComplatedActivityCellView(settingVModel: settingVModel,activity: activity, modelContext: modelContext)
                             .swipeActions {
                                 Button(role: .destructive) { withAnimation {
-                                    triggerVibration(for: .impactOccurred)
+                                    if settingVModel.inAppHaptics {
+                                        triggerVibration(for: .impactOccurred)
+                                    }
                                     deleteActivity(activity)
                                 }} label: {
-                                    SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
+                                    MainIconView(iconName: AppConstants.IconNames.trashCan)
                                 }
                                 Button {withAnimation{
-                                    triggerVibration(for: .impactOccurred)
+                                    if settingVModel.inAppHaptics {
+                                        triggerVibration(for: .impactOccurred)
+                                    }
                                     editActivity(activity)} } label: {
-                                        SettingSectionIconView(iconName: AppConstants.IconNames.edit)
+                                        MainIconView(iconName: AppConstants.IconNames.edit)
                                     }
                             }
                     }
@@ -283,12 +289,12 @@ struct TodayTasksView: View {
                                     triggerVibration(for: .impactOccurred)
                                     deleteActivity(activity)
                                 }} label: {
-                                    SettingSectionIconView(iconName: AppConstants.IconNames.trashCan)
+                                    MainIconView(iconName: AppConstants.IconNames.trashCan)
                                 }
                                 Button {withAnimation{
                                     triggerVibration(for: .impactOccurred)
                                     editActivity(activity)} } label: {
-                                        SettingSectionIconView(iconName: AppConstants.IconNames.edit)
+                                        MainIconView(iconName: AppConstants.IconNames.edit)
                                     }
                             }
                     }
@@ -643,8 +649,9 @@ struct TodayTasksView: View {
         // Mark related models as deleted based on task type
         
         if activity.taskType == .routine {
+            print("delete routine")
             activity.routine?.isDeleted = true
-            activity.isDeletedString = DeleteRull.isDeleted.rawValue
+            activity.routine?.isDeletedString = DeleteRull.isDeleted.rawValue
         }
         
         // Soft-delete the activity task itself
@@ -734,10 +741,13 @@ struct TodayTasksView: View {
 fileprivate struct SubmitButton: View {
     let color: Color
     let isEditing: Bool
+    var enablevibration: Bool = true
     let action: () -> Void
     var body: some View {
         Button {
-            triggerVibration(for: .impactOccurred)
+            if enablevibration {
+                triggerVibration(for: .impactOccurred)
+            }
             action()
         } label: {
             HStack {
@@ -752,11 +762,15 @@ fileprivate struct SubmitButton: View {
 
 fileprivate struct AddButton: View {
     @Binding var createNewActivity: Bool
+    var enablevibration: Bool
     var color: Color
     var body: some View {
         Button {
             withAnimation {
-                triggerVibration(for: .impactOccurred)
+                if enablevibration {
+                    triggerVibration(for: .impactOccurred)
+                }
+                
                 createNewActivity.toggle()
             }
         } label: {

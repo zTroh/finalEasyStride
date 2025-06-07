@@ -35,6 +35,9 @@ struct CalendarComplatedActivityCellView: View {
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
             withAnimation {
+                if settingVModel.inAppHaptics {
+                    triggerVibration(for: .impactOccurred)
+                }
                 isExpanded.toggle()
             }
         }

@@ -95,7 +95,13 @@ struct ToDayComplatedActivityCellView: View {
         .background(containerBackgroundColor())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
-            withAnimation { isExpanded.toggle() }
+            withAnimation {
+                if settingVModel.inAppHaptics {
+                    triggerVibration(for: .impactOccurred)
+                }
+                
+                isExpanded.toggle()
+            }
         }
     }
 
@@ -104,7 +110,10 @@ struct ToDayComplatedActivityCellView: View {
     /// Toggles activity completion back to pending and updates status model.
     private func toggleCompletion() {
         withAnimation {
-            triggerVibration(for: .impactOccurred)
+            if settingVModel.inAppHaptics {
+                triggerVibration(for: .impactOccurred)
+            }
+            
             activity.isComplete = .pending
             activity.isCompleteString = false
             activity.complationTime = nil

@@ -42,7 +42,9 @@ struct CategoriesMainView: View {
 
             // Redo (Undo) Button
             RedoButtonView(viewState: $viewState, timer: $redoTimer) {
-                triggerVibration(for: .impactOccurred)
+                if settingVModel.inAppHaptics {
+                    triggerVibration(for: .impactOccurred)
+                }
                 undoDelete()
             }
         }
@@ -64,6 +66,7 @@ struct CategoriesMainView: View {
                 }
             }
         }
+       
         .navigationBarTitleDisplayMode(.inline)
         .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
     }
@@ -80,10 +83,12 @@ extension CategoriesMainView {
                     CategoryComplatedCellView(settingVModel: settingVModel, activity: task)
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
-                                triggerVibration(for: .impactOccurred)
+                                if settingVModel.inAppHaptics {
+                                    triggerVibration(for: .impactOccurred)
+                                }
                                 deleteSpontaneous(task)
                             } label: {
-                                SettingSectionIconView(iconName: AppConstants.IconNames.minus)
+                                MainIconView(iconName: AppConstants.IconNames.minus)
                             }
                         }
                 }
@@ -107,10 +112,12 @@ extension CategoriesMainView {
                     )
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) {
-                            triggerVibration(for: .impactOccurred)
+                            if settingVModel.inAppHaptics {
+                                triggerVibration(for: .impactOccurred)
+                            }
                             deleteSpontaneous(reminder)
                         } label: {
-                            SettingSectionIconView(iconName: AppConstants.IconNames.minus)
+                            MainIconView(iconName: AppConstants.IconNames.minus)
                         }
                     }
                 }
@@ -128,16 +135,18 @@ extension CategoriesMainView {
                 ForEach(routines, id: \.self) { routine in
                     CategoryRoutineView(
                         settingVModel: settingVModel,
-                        routine: routine,
+                        routine: routine,currentActivity: findActivity(routine),
                         modelController: modelContext,
                         mainVModel: mainVModel
                     )
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) {
-                            triggerVibration(for: .impactOccurred)
+                            if settingVModel.inAppHaptics {
+                                triggerVibration(for: .impactOccurred)
+                            }
                             deleteRoutine(routine)
                         } label: {
-                            SettingSectionIconView(iconName: AppConstants.IconNames.minus)
+                            MainIconView(iconName: AppConstants.IconNames.minus)
                         }
                     }
                 }
@@ -167,6 +176,14 @@ extension CategoriesMainView {
     private func getRoutines() {
         routines = category.routins?.filter  { $0.isDeletedString == DeleteRull.notDeleted.rawValue } ?? []
     }
+    /// Finds the activity task associated with a routine that matches today's date.
+    /// - Parameter routine: The routine to search within.
+    /// - Returns: The first ActivityTaskModel with a start date matching today, or `nil` if none found.
+    private func findActivity(_ routine: RoutineDataModel) -> ActivityTaskModel? {
+        // Safely unwrap the activityTaskModel array and search for one that matches today's date.
+        return routine.activityTaskModel?.first { isSameDate(firstDate: $0.startDate) }
+    }
+
 
     /// Loads reminders related to this category
     private func getReminders() {

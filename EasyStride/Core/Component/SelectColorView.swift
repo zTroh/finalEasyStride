@@ -14,7 +14,7 @@ struct SelectColorView: View {
 
     /// A binding to the currently selected color.
     @Binding var color: Color
-
+    var enableVibrationFeedback: Bool = true
     /// A predefined list of available colors.
     let colors = [Color.blue, Color.green, Color.red, Color.orange, Color.black]
 
@@ -24,7 +24,9 @@ struct SelectColorView: View {
             ForEach(colors, id: \.self) { colorItem in
                 // Button for each color
                 Button {
-                    triggerVibration(for: .impactOccurred)
+                    if enableVibrationFeedback {
+                        triggerVibration(for: .impactOccurred)
+                    }
                     color = colorItem // Update the selected color
                 } label: {
                     Circle() // Represents the color
@@ -45,5 +47,5 @@ struct SelectColorView: View {
 
 // MARK: - Preview
 #Preview {
-    SelectColorView(color: .constant(Color.clear)) // Example with a default color binding
+    SelectColorView(color: .constant(Color.clear), enableVibrationFeedback: true) // Example with a default color binding
 }

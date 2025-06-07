@@ -41,7 +41,7 @@ struct SelectActivityView: View {
                 vModel.enforceTextFieldLimits(prefix: vModel.maxCharacterLimit, textField: .activityStringLimit)           // Enforces text field input limits
             }
             if !vModel.activityString.isEmpty {
-                SettingSectionIconView(iconName:AppConstants.IconNames.eraser, color: color)
+                MainIconView(iconName:AppConstants.IconNames.eraser, color: color)
                     .onTapGesture { vModel.activityString = "" }
             }
         }

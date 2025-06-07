@@ -28,7 +28,7 @@ struct OnBoardingRepeatedActivityView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     GroupBox {
-                        SelectDaysOfTheWeekView(selectedDays: $selectedDays, colorTheBox: color)
+                        SelectDaysOfTheWeekView(selectedDays: $selectedDays, colorTheBox: color, enableVibration: true)
                         Divider()
 //                        SelectActivityView(vModel: CreateReminderViewModel, title: $title, emoji: $emoji)
                         Divider()
@@ -38,7 +38,7 @@ struct OnBoardingRepeatedActivityView: View {
                             onCompletion?()
                         } label: {
                             HStack {
-                                SettingSectionIconView(iconName: "square.and.arrow.down")
+                                MainIconView(iconName: "square.and.arrow.down")
                                 MidStringView(title: "Save")
                             }
                             .frame(maxWidth: .infinity)

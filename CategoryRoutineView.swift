@@ -12,6 +12,7 @@ struct CategoryRoutineView: View {
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @State var settingVModel: SettingViewModel
     let routine: RoutineDataModel
+    var currentActivity: ActivityTaskModel?
     let modelController: ModelContext
     @State var mainVModel: MainViewModel
     @State private var isExpanded: Bool = false
@@ -24,6 +25,15 @@ struct CategoryRoutineView: View {
                     StatusIndicatorView(color: AppConstants.Colors.routine)
                     // Reminder title + notes + time
                     CategoryRoutineDetailsView(title: routine.activityText, note: routine.notes, selectedDays: routine.selectedDays,endingTime: routine.endDate, color: noteMainItemColor())
+                    // Right completion checkbox
+                    if currentActivity != nil {
+                        CheckBoxIconView(iconName: currentActivity?.isComplete ?? .pending)
+                            .frame(maxHeight: .infinity)
+                            .onTapGesture {
+                                    toggleCompletion()
+                            }
+                    }
+                   
                 }
                 // Category pills
                 if let category = routine.category, !category.isEmpty {
@@ -45,12 +55,32 @@ struct CategoryRoutineView: View {
         .background(fullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
-            withAnimation { isExpanded.toggle() }
+            withAnimation {
+                if settingVModel.inAppHaptics {
+                    triggerVibration(for: .impactOccurred)
+                }
+                isExpanded.toggle() }
         }
         
     }
 }
 extension CategoryRoutineView {
+    private func toggleCompletion() {
+        withAnimation {
+            if settingVModel.inAppHaptics {
+                triggerVibration(for: .impactOccurred)
+            }
+                currentActivity?.isComplete = (currentActivity?.isComplete == .complete) ? .pending : .complete
+                currentActivity?.isCompleteString = currentActivity?.isComplete == .complete ? true : false
+            if currentActivity?.isCompleteString == true {
+                currentActivity?.complationTime = Date()
+            } else {
+                currentActivity?.complationTime = nil
+            }
+            saveContext(modelContext: modelController)
+            
+        }
+    }
     private var resolvedColor: Color {
         Color(hex: routine.colorHex) ?? .gray
     }

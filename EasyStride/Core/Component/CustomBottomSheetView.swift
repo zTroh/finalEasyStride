@@ -13,7 +13,7 @@ struct CustomBottomSheet<Content: View>: View {
     @GestureState private var dragOffset: CGFloat = 0
 
     // MARK: - Height ratios
-    let midHeightRatio: CGFloat = 0.5   // ◼️ Middle (starting) position
+    let midHeightRatio: CGFloat = 0.4   // ◼️ Middle (starting) position
     let maxHeightRatio: CGFloat = 0.86  // 🔼 Top position
 
     // MARK: - Init

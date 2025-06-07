@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Shimmer
 //import Lottie
 
 // MARK: - HomeView
@@ -36,12 +37,13 @@ struct HomeView: View {
                 }
 
                 // Main content stack
-                VStack(spacing: AppConstants.Spacing.small) {
-                    mainContent
+                VStack(spacing: 0) {
+                        mainContent
                     HomescreenMainContentView(animationStates: $animationStates
                     )
                 }
                 .padding(.bottom)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .onChange(of: mainVModel.dayStatus) { oldValue, newValue in
                     if let newValue = newValue {
                         animationDirection = getAnimationDirection(for: newValue.status ?? Status.none)
@@ -50,7 +52,7 @@ struct HomeView: View {
                     }
                 }
                 .overlay(
-                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
                         .padding(),
                     alignment: .bottomTrailing
                 )
@@ -61,6 +63,7 @@ struct HomeView: View {
                 // Enforce dark mode for the view
                 .preferredColorScheme(.light)
             }
+            
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                 getUserDefaultMessages()
                 cleanUpOldEasyStride()
@@ -241,7 +244,17 @@ extension HomeView {
         }
         
         return HeaderMessage(message: message, color: settingVModel.backgroundColor() == .dark ? .white : .black)
+            .shimmering()
+            .frame(maxWidth: .infinity)
             .transition(transition)
+            .padding(AppConstants.Padding.small)
+            .background(.ultraThinMaterial)
+            .overlay(
+                RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
+                    .stroke(Color.white.opacity(0.15), lineWidth: 0)
+            )
+            .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 4)
+            .cornerRadius(20)
             .id(mainVModel.dayStatus?.status) // Force a new view instance.
             .animation(.easeInOut, value: mainVModel.dayStatus?.status)
         

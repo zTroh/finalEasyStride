@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		DA3090702DECF3C3002DE39D /* SwiftUINavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DA30906F2DECF3C3002DE39D /* SwiftUINavigationTransitions */; };
 		DA3090722DECF3C3002DE39D /* UIKitNavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DA3090712DECF3C3002DE39D /* UIKitNavigationTransitions */; };
+		DA3090752DF44B3A002DE39D /* Shimmer in Frameworks */ = {isa = PBXBuildFile; productRef = DA3090742DF44B3A002DE39D /* Shimmer */; };
 		DAC655A42DB6533B0075F129 /* CategoryReminderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A32DB6533B0075F129 /* CategoryReminderView.swift */; };
 		DAC655A62DB6560F0075F129 /* CategoryReminderDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A52DB6560F0075F129 /* CategoryReminderDetailsView.swift */; };
 		DAC655A82DB65B870075F129 /* CategoryRoutineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A72DB65B870075F129 /* CategoryRoutineView.swift */; };
@@ -81,6 +82,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DA3090752DF44B3A002DE39D /* Shimmer in Frameworks */,
 				DAC7B33B2D1D530300548C54 /* Lottie in Frameworks */,
 				DA3090702DECF3C3002DE39D /* SwiftUINavigationTransitions in Frameworks */,
 				DA3090722DECF3C3002DE39D /* UIKitNavigationTransitions in Frameworks */,
@@ -152,6 +154,7 @@
 				DAC7B33A2D1D530300548C54 /* Lottie */,
 				DA30906F2DECF3C3002DE39D /* SwiftUINavigationTransitions */,
 				DA3090712DECF3C3002DE39D /* UIKitNavigationTransitions */,
+				DA3090742DF44B3A002DE39D /* Shimmer */,
 			);
 			productName = EasyStride;
 			productReference = 8BC6AE642C9E6662004247AF /* EasyStride.app */;
@@ -238,6 +241,7 @@
 			packageReferences = (
 				DAC7B3392D1D530300548C54 /* XCRemoteSwiftPackageReference "lottie-ios" */,
 				DA308E6B2DEB1F8D002DE39D /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */,
+				DA3090732DF44B3A002DE39D /* XCRemoteSwiftPackageReference "SwiftUI-Shimmer" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8BC6AE652C9E6662004247AF /* Products */;
@@ -623,6 +627,14 @@
 				minimumVersion = 0.15.1;
 			};
 		};
+		DA3090732DF44B3A002DE39D /* XCRemoteSwiftPackageReference "SwiftUI-Shimmer" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/markiv/SwiftUI-Shimmer.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.5.1;
+			};
+		};
 		DAC7B3392D1D530300548C54 /* XCRemoteSwiftPackageReference "lottie-ios" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/airbnb/lottie-ios.git";
@@ -643,6 +655,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = DA308E6B2DEB1F8D002DE39D /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */;
 			productName = UIKitNavigationTransitions;
+		};
+		DA3090742DF44B3A002DE39D /* Shimmer */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DA3090732DF44B3A002DE39D /* XCRemoteSwiftPackageReference "SwiftUI-Shimmer" */;
+			productName = Shimmer;
 		};
 		DAC7B33A2D1D530300548C54 /* Lottie */ = {
 			isa = XCSwiftPackageProductDependency;

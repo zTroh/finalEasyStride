@@ -18,10 +18,10 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     // MARK: - Body
     var body: some View {
         ZStack {
-            ScrollView {
+            ScrollView(showsIndicators: false) {
                 LazyVStack {
                     ForEach(activity) { activity in
-                        DisplayTodayActivityCellView(activity: activity, currentDay: currentDay, opacity: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? true : false : settingVModel.backgroundColor() == .dark ? true : false)
+                        DisplayTodayActivityCellView(activity: activity, currentDay: currentDay, opacity: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? true : false : settingVModel.backgroundColor() == .dark ? true : false, enableVibration: settingVModel.inAppHaptics)
                     }
                 }
                 .padding()

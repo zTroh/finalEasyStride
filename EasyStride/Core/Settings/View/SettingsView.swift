@@ -17,9 +17,9 @@ struct SettingsView: View {
     // MARK: - Body
     var body: some View {
         NavigationStack {
-            VStack {
+            VStack{
                 List {
-                    appSection
+//                    appSection
                     generalSection
                     supportSection
                     supportEasyStrideSection
@@ -159,6 +159,7 @@ extension SettingsView {
             SettingSectionIconView(iconName: image, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
             MidStringView(title: title, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
             Spacer()
+            
             SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
         }
         .contentShape(Rectangle()) // Ensure the whole row is tappable

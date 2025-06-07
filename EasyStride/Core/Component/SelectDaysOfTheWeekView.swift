@@ -15,13 +15,16 @@ struct SelectDaysOfTheWeekView: View {
     @Binding var selectedDays: Set<DayOfWeek>
     var color: Color = Color.green
     var colorTheBox: Color
+    var enableVibration: Bool = true
     // MARK: - Body
     var body: some View {
         HStack {
             // Iterate through all cases of `DayOfWeek` to create a button for each day
             ForEach(DayOfWeek.allCases, id: \.self) { day in
                 Button(action: {
-                    triggerVibration(for: .impactOccurred)
+                    if enableVibration {
+                        triggerVibration(for: .impactOccurred)
+                    }
                     toggleDaySelection(day)
                 }) {
                     SmallStringButtonView(
@@ -54,6 +57,6 @@ struct SelectDaysOfTheWeekView: View {
 // MARK: - Preview
 #Preview {
     // Example with a preselected set of days for preview purposes
-    SelectDaysOfTheWeekView(selectedDays: .constant(Set<DayOfWeek>([.monday, .wednesday])), colorTheBox: .red)
+    SelectDaysOfTheWeekView(selectedDays: .constant(Set<DayOfWeek>([.monday, .wednesday])), colorTheBox: .red, enableVibration: false)
 }
 

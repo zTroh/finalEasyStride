@@ -1,5 +1,5 @@
 {
-  "originHash" : "c63da15ab1fbf017882b609ac039a562fe9a4106bfc9b27c7ddc49644e1e7354",
+  "originHash" : "eb96a6efd67e5e1830dc7b4f3e9313441fd82d9ddbdde81e99abb45a725bcb25",
   "pins" : [
     {
       "identity" : "lottie-ios",
@@ -26,6 +26,15 @@
       "state" : {
         "revision" : "4148cc224e5dba72a7d7052d2fe211c83a2a78e9",
         "version" : "0.15.1"
+      }
+    },
+    {
+      "identity" : "swiftui-shimmer",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/markiv/SwiftUI-Shimmer.git",
+      "state" : {
+        "revision" : "0226e21f9bf355d40e07e5f5e1c33679d50e167f",
+        "version" : "1.5.1"
       }
     },
     {

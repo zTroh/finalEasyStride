@@ -67,7 +67,13 @@ struct ToDayReminderCellView: View {
         .background(fullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
-            withAnimation { isExpanded.toggle() }
+            withAnimation {
+                if settingVModel.inAppHaptics {
+                    triggerVibration(for: .impactOccurred)
+                }
+                
+                isExpanded.toggle()
+            }
         }
     }
 
@@ -121,7 +127,10 @@ struct ToDayReminderCellView: View {
     // MARK: - Completion Logic
     private func toggleCompletion() {
         withAnimation {
-            triggerVibration(for: .impactOccurred)
+            if settingVModel.inAppHaptics {
+                triggerVibration(for: .impactOccurred)
+            }
+            
             
             // Toggle the completion status manually
             if activity.isComplete == .complete {

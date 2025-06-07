@@ -50,7 +50,9 @@ struct HomescreenMainContentView: View {
                     .contextMenu {
                         Button {
                             withAnimation {
-                                triggerVibration(for: .impactOccurred)
+                                if settingVModel.inAppHaptics {
+                                    triggerVibration(for: .impactOccurred)
+                                }
                                 setStatusToDefault()
                                 changeStatus()
                                 resetAnimationStates()
@@ -67,7 +69,7 @@ struct HomescreenMainContentView: View {
             .animation(.easeInOut, value: mainVModel.dayStatus)
             
             // 🎉 Lottie confetti animation
-//            CreateLottieView(playConfitte: $playConfitte)
+            CreateLottieView(playConfitte: $playConfitte)
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             playConfettiIfNeeded()
@@ -103,7 +105,9 @@ struct HomescreenMainContentView: View {
             if isVisible {
                 Button {
                     withAnimation {
-                        triggerVibration(for: .impactOccurred)
+                        if settingVModel.inAppHaptics {
+                            triggerVibration(for: .impactOccurred)
+                        }
                         saveEasyStride(dayStatus: status)
                         
                         if (activities.isEmpty && status != .xmark) || (status == .checked) {

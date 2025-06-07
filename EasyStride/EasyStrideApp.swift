@@ -64,7 +64,7 @@ struct EasyStrideApp: App {
     
     // MARK: Synchronize Data on App Launch
     private func synchronizeDataOnAppLaunch() {
-        Task { @MainActor in
+        Task(priority: .background) { @MainActor in
             await synchronizeData()
         }
     }

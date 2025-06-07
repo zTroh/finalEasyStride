@@ -3,15 +3,20 @@ import SwiftUI
 // MARK: - CalendarNavePageView
 /// A custom navigation view that lets the user switch between "week" and "month" pages.
 struct CalendarNavePageView: View {
+    var enableVibration: Bool = true
     let currentPage: CalendarNavigationPage
     let color: Color
+    
     @State private var selectedWidth: CGFloat = 50 // Tracks the width of the selected title
     var onSelect: (CalendarNavigationPage) -> Void
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) { // Horizontal layout with spacing.
             ForEach(CalendarNavigationPage.allCases, id: \ .rawValue) { page in
                 Button {
-                    triggerVibration(for: .impactOccurred)
+                    if enableVibration {
+                        triggerVibration(for: .impactOccurred)
+                    }
+                    
                     onSelect(page)
                 } label: {
                     VStack(spacing: 0) { // Vertical layout for button and underline.
@@ -79,5 +84,5 @@ fileprivate struct WidthPreferenceKey: PreferenceKey {
 // MARK: - Preview
 /// Preview for the `CalendarNavePageView`.
 #Preview {
-    CalendarNavePageView(currentPage: .week, color: .blue, onSelect: {_ in }) // Preview with the initial selection as "week".
+    CalendarNavePageView(enableVibration: true, currentPage: .week, color: .blue, onSelect: {_ in }) // Preview with the initial selection as "week".
 }

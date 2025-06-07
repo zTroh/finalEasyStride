@@ -49,7 +49,7 @@ struct SFCategorySelectionView: View {
                     ColorPicker(selection: $addVModal.categoryColor) {
                         MidStringView(title: "Background", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
                     }
-                    SelectColorView(color: $addVModal.categoryColor)
+                    SelectColorView(color: $addVModal.categoryColor, enableVibrationFeedback: settingVModel.inAppHaptics)
                 }
             }
             
@@ -58,7 +58,7 @@ struct SFCategorySelectionView: View {
                 CategoryIconsView(
                     filteredSymbols: filteredSymbols,
                     image: $addVModal.categoryImage,
-                    color: addVModal.categoryColor,
+                    color: addVModal.categoryColor, enableVibration: settingVModel.inAppHaptics,
                     backgroundColor: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
                 ) { name in
                     addVModal.categoryImage = name
@@ -80,7 +80,7 @@ struct SFCategorySelectionView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                AddButton(color: addVModal.color) {
+                AddButton(color: addVModal.color, enableVibration: settingVModel.inAppHaptics) {
                     handleCreateCategory()
                 }
             }
@@ -151,7 +151,7 @@ fileprivate struct SearchFiledView: View {
                 .padding(.leading)
 
             if !searchText.isEmpty {
-                SettingSectionIconView(iconName: "eraser.line.dashed")
+                MainIconView(iconName: "eraser.line.dashed")
                     .onTapGesture {
                         searchText = ""
                     }
@@ -205,7 +205,7 @@ fileprivate struct CreateCatgoryView: View {
 
             // Reset name field
             if !name.isEmpty {
-                SettingSectionIconView(iconName: "eraser.line.dashed", color: .red)
+                MainIconView(iconName: "eraser.line.dashed", color: .red)
                     .onTapGesture {
                         name = ""
                     }
@@ -217,11 +217,15 @@ fileprivate struct CreateCatgoryView: View {
 
 fileprivate struct AddButton: View {
     var color: Color
+    var enableVibration: Bool = true
     let action: () -> Void
 
     var body: some View {
         Button {
-            triggerVibration(for: .impactOccurred)
+            if enableVibration {
+                triggerVibration(for: .impactOccurred)
+            }
+            
             action()
         } label: {
             SubHeaderTitleView(title: "Add", color: color)

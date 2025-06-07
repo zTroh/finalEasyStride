@@ -47,6 +47,9 @@ struct CalendarTodayActivityCellView: View {
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
             withAnimation {
+                if settingVModel.inAppHaptics {
+                    triggerVibration(for: .impactOccurred)
+                }
                 isExpanded.toggle()
             }
         }
@@ -110,7 +113,10 @@ struct CalendarTodayActivityCellView: View {
 
     private func toggleCompletion() {
         withAnimation {
-            triggerVibration(for: .impactOccurred)
+            if settingVModel.inAppHaptics {
+                triggerVibration(for: .impactOccurred)
+            }
+            
             activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
             activity.isCompleteString = activity.isComplete == .complete ? true : false
             if activity.isComplete == .complete {

@@ -23,7 +23,7 @@ struct CalendarWeeklyMainView: View {
                 BackgroundColor()
             }
         VStack(spacing: AppConstants.Spacing.small) {
-            CalendarNavePageView(currentPage: .week, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
+            CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: .week, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
                 if selected == .month {
                     withAnimation {
                         path.append(.month)
@@ -40,7 +40,7 @@ struct CalendarWeeklyMainView: View {
             TodayTasksView()
         }
         .overlay(
-            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, color: settingVModel.selectedAccentColor)
+            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
                 .padding()
             ,
             alignment: .bottomTrailing
@@ -100,7 +100,7 @@ struct InfiniteWeeklyView: View {
                             selectedDay: $selectedDay,
                             activities: activities,
                             routines: routines,
-                            days: cachedDaySets[index],
+                            days: cachedDaySets[index], enableVibration: settingVModel.inAppHaptics,
                             onDayTapped: autoScrollManager.pause
                         )
                         .tag(index)
@@ -123,7 +123,9 @@ struct InfiniteWeeklyView: View {
                         }
                         .overlay(alignment: .topTrailing) {
                             Button {
-                                triggerVibration(for: .impactOccurred)
+                                if settingVModel.inAppHaptics {
+                                    triggerVibration(for: .impactOccurred)
+                                }
                                 selectedDay = nil
                                 autoScrollManager.toggle()
                             } label: {
@@ -257,6 +259,7 @@ struct WeekView: View {
     let activities: [ActivityTaskModel]
     let routines: [RoutineDataModel]
     let days: [EasyStride]
+    var enableVibration: Bool
     var onDayTapped: (() -> Void)? = nil
     
     var body: some View {
@@ -273,7 +276,9 @@ struct WeekView: View {
     /// Handles selection logic with optimized animations
     private func selectDay(_ day: EasyStride) {
         guard selectedDay != day else { return } // Prevents unnecessary updates
-        triggerVibration(for: .impactOccurred)
+        if enableVibration {
+            triggerVibration(for: .impactOccurred)
+        }
         selectedDay = day
         showSheet.toggle()
         onDayTapped?()
@@ -312,7 +317,9 @@ fileprivate struct WeeklyViewActivitySheet: View {
             case .empty:
                 Spacer()
                 Button {
-                    triggerVibration(for: .impactOccurred)
+                    if settingVModel.inAppHaptics {
+                        triggerVibration(for: .impactOccurred)
+                    }
                     selectedDay = nil
                     callback()
                 } label: {
