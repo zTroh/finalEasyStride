@@ -87,7 +87,10 @@ extension SettingsView {
             settingsLink(
                 image: AppConstants.IconNames.questionmark,
                 title: "Help",
-                destination: Text("Help")
+                destination:  ContentUnavailableView("Thank for your patience!",
+                                                     systemImage: "hand.raised.fill",
+                                                     description: Text("Coming soon...")
+                              )
             )
         }
     }
@@ -111,11 +114,11 @@ extension SettingsView {
                 title: "Write an App Store Review",
                 destination: Text("Write Review")
             )
-            settingsLink(
-                image: AppConstants.IconNames.heart,
-                title: "Donation",
-                destination: DonationView(settingModl: settingsViewModel)
-            )
+//            settingsLink(
+//                image: AppConstants.IconNames.heart,
+//                title: "Donation",
+//                destination: DonationView(settingModl: settingsViewModel)
+//            )
         } header: {
             Text("Support EasyStride")
         } footer: {
@@ -129,17 +132,18 @@ extension SettingsView {
 
         GroupBox {
             VStack(spacing: AppConstants.Spacing.small) {
-                SecondaryMessageView(message: "little message to the user",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
-                SecondaryMessageView(message: "version 1.0",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
-                SecondaryMessageView(message: "Created by zlanny & Doubble",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                Button{
-                    
-                } label: {
-                    StringButtonView(title: "Terms and Conditions Privacy Policy", color: settingsViewModel.selectedAccentColor)
+                MidStringView(title: "little message to the user",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                MidStringView(title: "version 1.0",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                MidStringView(title: "Created by zlanny & Doubble",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                Divider()
+                Link(destination: URL(string: "https://github.com/zTroh/finalEasyStride/blob/calendar/refactor/EasyStride/Core/Home/View/HomeView.swift")!) {
+                    MidStringView(title: "Terms and Conditions Privacy Policy", color: settingsViewModel.selectedAccentColor)
                 }
+
             }
-            .frame(maxWidth: .infinity)
+            
         }
+        .padding(.top, AppConstants.Spacing.large)
     }
     // MARK: - Footer for all tasks
     /// Footer view with additional information and actions.

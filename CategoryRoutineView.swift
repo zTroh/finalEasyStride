@@ -36,6 +36,7 @@ struct CategoryRoutineView: View {
                    
                 }
                 // Category pills
+                
                 if let category = routine.category, !category.isEmpty {
                     CateroyListView(categoryList: category)
                 }

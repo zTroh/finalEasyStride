@@ -672,10 +672,13 @@ struct TodayTasksView: View {
     // MARK: - Edit Today Activity
     private func editTodayActivity() {
         guard let activity = addVModal.redoActivity else { return }
+        let nextStartDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
+        let isToday = isSameDate(firstDate: nextStartDate)
         
         if activity.taskType == .routine {
+            // Compute the next valid start date based on selected days and app config
             activity.endDate = addVModal.endDate
-            activity.startDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
+            activity.startDate = nextStartDate
             activity.daysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
             activity.routine?.endDate = addVModal.endDate
             activity.routine?.category = addVModal.allSeletedCategories
@@ -685,7 +688,10 @@ struct TodayTasksView: View {
             activity.routine?.time = addVModal.selectedTime
             activity.routine?.startDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
             activity.routine?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
-        }else if  activity.taskType  == .reminder {
+            
+
+            
+        } else if  activity.taskType  == .reminder {
             activity.startDate = addVModal.selectedDate
         }
         
@@ -697,11 +703,17 @@ struct TodayTasksView: View {
         // **🔹 Show Redo Button when deleting**
         //        viewState = .showRedoButton
         // Start auto-dismiss timer
-        //        showRedoButtonWithTimer()
+        
+        if activity.taskType == .routine {
+            if !isToday {
+                // If the updated routine no longer applies to today, delete the old activity
+                modelContext.delete(activity)
+            }
+        }
+//                showRedoButtonWithTimer()
         saveContext(modelContext: modelContext)
         // ✅ 5. Reset form and state after add or update
         resetInputItem()
-        
     }
     
     // MARK: - Edit Activity

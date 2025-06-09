@@ -15,38 +15,42 @@ struct FeedbackView: View {
     
     var body: some View {
         VStack(spacing: AppConstants.Spacing.large) {
-            ScalableImageView(
-                imageName: AppConstants.IconNames.handThumbsup,
-                baseSize:  80 ,
-                sizeMultiplier: 2.0,
-                maxSize: 130
-            )
-            // Informational text for the user.
-            SecondaryMessageView(message: "We read all feedback you submit carefully, but we are unable to respond to every single one.",color: settingModl.backgroundColor() == .dark ? .white : .black)
-            
-            VStack(spacing: AppConstants.Spacing.small) {
-                
-                // TextEditor for feedback input with customized styling.
-                TextEditor(text: $feedbackText)
-                    .frame(height: 150)
-                    .padding()
-                    .background(Color(UIColor.systemGray6))
-                    .cornerRadius(10)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                            .stroke(Color(UIColor.systemGray4), lineWidth: 1)
-                    )
-                    .padding(.bottom, 20)
-                Button {
-                    triggerVibration(for: .impactOccurred)
-                    sendFeedback()
-                } label: {
-                        MidStringView(title: "Send")
-                    
-                }
-                .customButtonStyle(color: nil, backGroundColor: settingModl.selectedAccentColor)
-            }
-            Spacer()
+            ContentUnavailableView("Thank for your patience!",
+                                                 systemImage: "hand.raised.fill",
+                                                 description: Text("Coming soon...")
+                          )
+//            ScalableImageView(
+//                imageName: AppConstants.IconNames.handThumbsup,
+//                baseSize:  80 ,
+//                sizeMultiplier: 2.0,
+//                maxSize: 130
+//            )
+//            // Informational text for the user.
+//            SecondaryMessageView(message: "We read all feedback you submit carefully, but we are unable to respond to every single one.",color: settingModl.backgroundColor() == .dark ? .white : .black)
+//            
+//            VStack(spacing: AppConstants.Spacing.small) {
+//                
+//                // TextEditor for feedback input with customized styling.
+//                TextEditor(text: $feedbackText)
+//                    .frame(height: 150)
+//                    .padding()
+//                    .background(Color(UIColor.systemGray6))
+//                    .cornerRadius(10)
+//                    .overlay(
+//                        RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
+//                            .stroke(Color(UIColor.systemGray4), lineWidth: 1)
+//                    )
+//                    .padding(.bottom, 20)
+//                Button {
+//                    triggerVibration(for: .impactOccurred)
+//                    sendFeedback()
+//                } label: {
+//                        MidStringView(title: "Send")
+//                    
+//                }
+//                .customButtonStyle(color: nil, backGroundColor: settingModl.selectedAccentColor)
+//            }
+//            Spacer()
         }
         .navigationBarTitle("Feedback", displayMode: .large)
         .navigationBarBackButtonHidden(true)
