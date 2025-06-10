@@ -191,6 +191,26 @@ struct RoutinedActivityView: View {
             )
             return
         }
+        
+        // ✅ Build a comparable selected days string and check the end date
+        let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
+        let isTodaySelected = isCurrentWeekDay(weeks: selectedDaysString)
+        
+        // ✅ Try to find the current activity by ID or fallback to text match
+        if let activity = currentActivities.first(where: { $0.id == routine.id }) ??
+                          currentActivities.first(where: { $0.activityText == routine.activityText }) {
+
+            // ❌ Block editing if activity is complete and today isn't a selected day
+            if activity.isComplete == .complete, !isTodaySelected {
+                alert = AppAlert(
+                    title: "Edit Not Allowed",
+                    message: "This routine can’t be edited because its settings don’t match today or it’s already completed.",
+                    cancelText: "Okay"
+                )
+                return
+            }
+        }
+
         // ✅ 6. All validations passed — proceed with update
         
         editTodayActivity()

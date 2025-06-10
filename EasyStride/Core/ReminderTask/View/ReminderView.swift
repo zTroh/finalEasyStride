@@ -195,6 +195,8 @@ struct ReminderView: View {
         let isActivityInPast = isDateOder(firstDate: activity.startDate)
         let isCompletionStatusLocked = activity.isCompleteString
 
+        
+        
         if isActivityInPast && isCompletionStatusLocked {
             alert = AppAlert(
                 title: "Reminder Locked",
