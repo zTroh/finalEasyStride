@@ -21,7 +21,7 @@ struct SelectCategoryView: View {
     @State private var lastSelectedSymbol: UUID?
 
     var color: Color
-
+    
     var body: some View {
         VStack(spacing: AppConstants.Spacing.medium) {
 

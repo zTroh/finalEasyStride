@@ -153,7 +153,7 @@ struct RoutinedActivityView: View {
     /// Prevents invalid changes such as past-end routines or illogical date ranges.
     private func handleEditActivity() {
         // ✅ 1. Ensure a valid routine exists for editing
-        guard let _ = addVModal.redoRoutine else {
+        guard let routine = addVModal.redoRoutine else {
             alert = AppAlert(
                 title: "No Activity Found",
                 message: "Something went wrong while loading the routine. Please try again.",
@@ -191,7 +191,6 @@ struct RoutinedActivityView: View {
             )
             return
         }
-        
         // ✅ 6. All validations passed — proceed with update
         
         editTodayActivity()

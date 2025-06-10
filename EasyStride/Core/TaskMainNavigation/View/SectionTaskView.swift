@@ -131,6 +131,7 @@ extension SectionTaskView {
                                 MainIconView(iconName: AppConstants.IconNames.trashCan)
                             }
                         }
+
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                 }
@@ -141,26 +142,36 @@ extension SectionTaskView {
 
 // MARK: - Redo Logic for Undoing Category Deletion
 extension SectionTaskView {
-    /// Deletes the selected category and prepares for undo.
+    /// Deletes the selected category and prepares it for undo with animation and haptic feedback.
     private func deleteCategory(_ category: CategoryModel) {
         withAnimation {
+            // Optional haptic feedback if enabled in settings
             if settingsViewModel.inAppHaptics {
                 triggerVibration(for: .impactOccurred)
             }
+
+            // Save the category in case user taps undo
             redoCategory = category
+
+            // Soft-delete the category
             category.isDeleted = true
             category.isDeletedString = DeleteRull.isDeleted.rawValue
+            
+            // Persist changes to the model context
             saveContext(modelContext: modelContext)
+
+            // Show redo button with auto-dismissal timer
             showRedoButtonWithTimer()
         }
     }
+
     
     /// Restores a previously deleted category if undo is triggered.
     private func undoDeleteCategory() {
         withAnimation(.spring()) {
             if let category = redoCategory {
-                category.isDeleted = true
-                category.isDeletedString = DeleteRull.isDeleted.rawValue
+                category.isDeleted = false
+                category.isDeletedString = DeleteRull.notDeleted.rawValue
                 saveContext(modelContext: modelContext)
                 redoCategory = nil
                 viewState = .idle

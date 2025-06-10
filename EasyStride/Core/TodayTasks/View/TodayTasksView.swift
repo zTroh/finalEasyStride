@@ -20,6 +20,8 @@ enum TodayTasksViewState {
 /// A view to display today's tasks, divided into completed and incomplete sections based on the task type.
 struct TodayTasksView: View {
     // MARK: - Properties
+    @Environment(AddActivityModelView.self) private var addVModal: AddActivityModelView
+    @Environment(HistoryViewModel.self) private var historyVModel: HistoryViewModel
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.presentationMode) var presentationMode
@@ -30,8 +32,8 @@ struct TodayTasksView: View {
     @Query(filter: ActivityTaskModel.allTodayincomplatedActivities()) private var incomplatedActivities: [ActivityTaskModel]
     
     @State private var path: [TaskFlowRoute] = []
-    @State private var addVModal = AddActivityModelView()
-    @State private var historyVModel = HistoryViewModel()
+
+
     @State private var viewState: TodayTasksViewState = .idle
     @State private var addActivity = false
     @State private var showAlert = false
@@ -674,7 +676,6 @@ struct TodayTasksView: View {
         guard let activity = addVModal.redoActivity else { return }
         let nextStartDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
         let isToday = isSameDate(firstDate: nextStartDate)
-        
         if activity.taskType == .routine {
             // Compute the next valid start date based on selected days and app config
             activity.endDate = addVModal.endDate
@@ -721,6 +722,7 @@ struct TodayTasksView: View {
     /// Populates the `addVModal` state with the task's current details.
     private func editActivity(_ activity: ActivityTaskModel) {
         // Begin editing mode and present the add/edit sheet.
+        let filterCategoris = activity.category?.filter { $0.isDeletedString == DeleteRull.notDeleted.rawValue } ?? []
         addVModal.isEditing = true
         addActivity = true
         // Assign basic fields from the selected activity.
@@ -730,7 +732,7 @@ struct TodayTasksView: View {
         addVModal.editActivityID = activity.id
         addVModal.taskType = activity.taskType ?? .today
         addVModal.notes = activity.notes ?? ""
-        addVModal.allSeletedCategories = activity.category ?? []
+        addVModal.allSeletedCategories = filterCategoris
         
         // Handle routine-specific setup: convert stored days string to a Set of DayOfWeek enums.
         if activity.taskType == .routine,

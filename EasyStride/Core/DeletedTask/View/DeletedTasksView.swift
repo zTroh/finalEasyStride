@@ -159,7 +159,10 @@ struct DeletedTasksView: View {
                 }
             }
         } label: {
-            MainIconView(iconName: AppConstants.IconNames.trashCan)
+            HStack(spacing: AppConstants.Spacing.medium) {
+                MainIconView(iconName: AppConstants.IconNames.trashCan)
+                MidStringView(title: "Delete")
+            }
         }
 
         Button {

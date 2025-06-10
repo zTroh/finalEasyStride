@@ -39,6 +39,7 @@ struct HomeView: View {
                 // Main content stack
                 VStack(spacing: 0) {
                         mainContent
+                        .padding(.top)
                     HomescreenMainContentView(animationStates: $animationStates
                     )
                 }
