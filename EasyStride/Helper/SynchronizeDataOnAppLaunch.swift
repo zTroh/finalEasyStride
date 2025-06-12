@@ -34,7 +34,6 @@ func fetchActivityTasksForToday(using modelContext: ModelContext) async -> [Acti
 func fetchEasyStrideModelForToday(using modelContext: ModelContext) async -> [EasyStride] {
     do {
         return try modelContext.fetch(FetchDescriptor<EasyStride>(predicate: EasyStride.currentPredicate()))
-        
     } catch {
         return []
     }

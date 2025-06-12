@@ -116,33 +116,9 @@ struct DisplayTodayActivityCellView: View {
         activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
         activity.isCompleteString = activity.isComplete == .complete
         activity.complationTime = (activity.isComplete == .complete) ? Date() : nil
-        
-        updateOrCreateCurrentDay()
         saveContext(modelContext: modelContext)
     }
     
-    /// Updates the current day’s status, or creates a new `EasyStride` entry if one doesn’t exist.
-    private func updateOrCreateCurrentDay() {
-        guard let _ = currentDay else {
-            createNewCurrentDay(with: activity.isComplete)
-            return
-        }
-    }
-    
-    /// Creates and inserts a new `EasyStride` object for the current day.
-    private func createNewCurrentDay(with status: CompletionStatus) {
-        let currentDate = Date()
-        
-        let newDay = EasyStride(
-            date: currentDate,
-            dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: Status.none,
-            dateMarked: currentDate
-        )
-        
-        mainVModel.dayStatus = newDay
-        modelContext.insert(newDay)
-    }
 }
 #Preview {
     // Create a mock EasyStride for the current day
