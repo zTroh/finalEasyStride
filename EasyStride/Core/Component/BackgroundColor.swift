@@ -27,7 +27,8 @@ struct BackgroundColor: View {
             VStack {
                 RoundedRectangle(cornerRadius: 0) // Full-width rectangle
                     .fill(.clear)
-                    .frame(height: 300) // Fixed height for the animated background
+//                    .frame(height: 300) // Fixed height for the animated background
+                    .frame(maxWidth: .infinity)
                     .overlay {
                         if let phase = selectedColorIndex.flatMap({ colorPhases[safeIndex: $0] }) {
                             phase // Overlay the selected color

@@ -52,11 +52,6 @@ struct HomeView: View {
                         animationDirection = .leading
                     }
                 }
-                .overlay(
-                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
-                        .padding(),
-                    alignment: .bottomTrailing
-                )
                 .sheet(isPresented: $showTaskViewSheet) {
                     //            SectionTaskView()
                     TodayTasksView()
@@ -73,6 +68,12 @@ struct HomeView: View {
                 ToolbarItem(placement: .navigationBarLeading) {
                     NavigationLink(destination: SettingsView()) {
                         HeaderIconView(iconName: AppConstants.IconNames.settings, color: settingVModel.selectedAccentColor)
+                    }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    NavigationLink(destination: SettingsView()) {
+                        
+                        CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
                     }
                 }
             }
@@ -230,11 +231,11 @@ extension HomeView {
             message = mainVModel.headerMessage
         }
         
-        return HeaderMessage(message: message, color: settingVModel.backgroundColor() == .dark ? .white : .black)
+        return HeaderMessage(message: message, color: .white)
 //            .shimmering()
             .transition(transition)
             .padding(AppConstants.Padding.small)
-            .background(.ultraThinMaterial)
+            .background(.black)
             .overlay(
                 RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
                     .stroke(Color.white.opacity(0.15), lineWidth: 0)

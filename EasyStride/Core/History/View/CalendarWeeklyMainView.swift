@@ -132,6 +132,7 @@ struct InfiniteWeeklyView: View {
                                 SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
                             }
                             .padding()
+                        
                         }
                     }
                 }
