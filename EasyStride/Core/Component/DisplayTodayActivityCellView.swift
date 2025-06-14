@@ -116,6 +116,12 @@ struct DisplayTodayActivityCellView: View {
         activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
         activity.isCompleteString = activity.isComplete == .complete
         activity.complationTime = (activity.isComplete == .complete) ? Date() : nil
+        if activity.isComplete == .complete {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
+        } else {
+            scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+        }
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }

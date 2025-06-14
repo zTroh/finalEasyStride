@@ -77,8 +77,16 @@ extension CategoryRoutineView {
                 currentActivity?.isCompleteString = currentActivity?.isComplete == .complete ? true : false
             if currentActivity?.isCompleteString == true {
                 currentActivity?.complationTime = Date()
+                if let activity = currentActivity {
+                    UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
+                    UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
+                }
+                
             } else {
                 currentActivity?.complationTime = nil
+                if let activity = currentActivity {
+                    scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+                }
             }
             attemptSaveContext(context: modelController) {  generatedAlert in
                 alert = generatedAlert

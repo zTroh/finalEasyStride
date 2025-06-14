@@ -3,6 +3,7 @@ import SwiftUI
 import SwiftData
 
 
+
 // MARK: - Navigation Routes
 enum TaskFlowRoute: Hashable {
     case selectCategory
@@ -219,7 +220,7 @@ struct TodayTasksView: View {
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
             }
-
+            scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
             dismissRedoButton()
         }
     }
@@ -556,6 +557,8 @@ struct TodayTasksView: View {
         )
         // ✅ 6. Insert into model context and save
         modelContext.insert(newActivityTask)
+        
+        scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
@@ -623,6 +626,7 @@ struct TodayTasksView: View {
             newActivityTask.routine = newRoutine
             newRoutine.activityTaskModel?.append(newActivityTask)
             modelContext.insert(newActivityTask)
+            scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
         }
         // Insert both models into SwiftData and persist
         modelContext.insert(newRoutine)
@@ -643,6 +647,7 @@ struct TodayTasksView: View {
         
         let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         modelContext.insert(newActivity)
+        scheduleNotification(for: newActivity, titlle: newActivity.taskType ?? .routine)
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
@@ -672,6 +677,8 @@ struct TodayTasksView: View {
             // Show redo button and auto-dismiss after a short delay
             showRedoButtonWithTimer()
             // Persist changes to the model context
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
             }
@@ -728,7 +735,9 @@ struct TodayTasksView: View {
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
-
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
+        scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
         // ✅ 5. Reset form and state after add or update
         resetInputItem()
     }
@@ -764,6 +773,33 @@ struct TodayTasksView: View {
         
         // Store a reference to the current activity for redo tracking.
         addVModal.redoActivity = activity
+    }
+    // Usage in your scheduling function
+    func scheduleNotification(for activity: ActivityTaskModel, titlle: TaskType) {
+        // Assuming activity.startDate contains the date and activity.startTime contains the time
+        guard let targetDate = Calendar.current.combine(date: activity.startDate, with: activity.startTime) else {
+            print("Error combining date and time")
+            return
+        }
+
+        let content = UNMutableNotificationContent()
+        content.title = titlle.rawValue.uppercased()
+        content.body = "\(activity.activityText)!"
+        content.sound = .default
+
+        let triggerDate = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: targetDate)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: triggerDate, repeats: false)
+
+        let request = UNNotificationRequest(identifier: activity.id.uuidString, content: content, trigger: trigger)
+
+        let center = UNUserNotificationCenter.current()
+        center.add(request) { error in
+            if let error = error {
+                print("Error scheduling notification: \(error.localizedDescription)")
+            } else {
+                print("Notification scheduled for \(targetDate)")
+            }
+        }
     }
     
 }

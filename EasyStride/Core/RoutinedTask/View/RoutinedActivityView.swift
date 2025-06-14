@@ -270,6 +270,7 @@ struct RoutinedActivityView: View {
             )
             newActivityTask.routine = newRoutine
             modelContext.insert(newActivityTask)
+            scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
         }
         
         // Insert the routine and save all changes
@@ -294,6 +295,8 @@ struct RoutinedActivityView: View {
             activity.isDeleted = true
             activity.isDeletedString = DeleteRull.isDeleted.rawValue
             addVModal.redoActivity = activity
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
         }
 
         routine.isDeleted = true
@@ -333,6 +336,7 @@ struct RoutinedActivityView: View {
                     activity.isDeleted = false
                     activity.isDeletedString = DeleteRull.notDeleted.rawValue
                     activity.routine = routine
+                    scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
                 }
             }
 
@@ -380,6 +384,8 @@ struct RoutinedActivityView: View {
              if !isToday {
                  // If the updated routine no longer applies to today, delete the old activity
                  modelContext.delete(activity)
+                 UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
+                 UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
              } else {
                  print("Updating existing activity for today")
                  // Update the linked ActivityTaskModel with the latest routine values
@@ -391,6 +397,9 @@ struct RoutinedActivityView: View {
                  activity.endDate = routine.endDate
                  activity.daysOfWeek = routine.selectedDays
                  activity.category = routine.category
+                 UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
+                 UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
+                 scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
              }
          } else if isToday {
              print("Creating new activity for today")
@@ -410,6 +419,7 @@ struct RoutinedActivityView: View {
              )
              newActivityTask.routine = routine
              modelContext.insert(newActivityTask)
+             scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
          }
         
         attemptSaveContext(context: modelContext) {  generatedAlert in
@@ -455,6 +465,33 @@ struct RoutinedActivityView: View {
         // Attempt to find the associated ActivityTaskModel by ID first, then by name as fallback
         addVModal.redoActivity = currentActivities.first(where: { $0.id == routine.id })
             ?? currentActivities.first(where: { $0.activityText == routine.activityText })
+    }
+    // Usage in your scheduling function
+    func scheduleNotification(for activity: ActivityTaskModel, titlle: TaskType) {
+        // Assuming activity.startDate contains the date and activity.startTime contains the time
+        guard let targetDate = Calendar.current.combine(date: activity.startDate, with: activity.startTime) else {
+            print("Error combining date and time")
+            return
+        }
+
+        let content = UNMutableNotificationContent()
+        content.title = titlle.rawValue.uppercased()
+        content.body = "\(activity.activityText)!"
+        content.sound = .default
+
+        let triggerDate = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: targetDate)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: triggerDate, repeats: false)
+
+        let request = UNNotificationRequest(identifier: activity.id.uuidString, content: content, trigger: trigger)
+
+        let center = UNUserNotificationCenter.current()
+        center.add(request) { error in
+            if let error = error {
+                print("Error scheduling notification: \(error.localizedDescription)")
+            } else {
+                print("Notification scheduled for \(targetDate)")
+            }
+        }
     }
 }
 

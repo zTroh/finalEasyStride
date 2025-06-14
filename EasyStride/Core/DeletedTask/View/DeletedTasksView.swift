@@ -211,6 +211,8 @@ struct DeletedTasksView: View {
         if let currentActivity = routine.activityTaskModel?.first(where: { isSameDate(firstDate: $0.startDate) }) {
             // 3. If found, delete the matching activity task
             modelContext.delete(currentActivity)
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [currentActivity.id.uuidString])
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [currentActivity.id.uuidString])
         }
         
         // 4. Persist the changes
@@ -232,6 +234,7 @@ struct DeletedTasksView: View {
             // 3. Mark the found activity as not deleted
             currentActivity.isDeleted = false
             currentActivity.isDeletedString = DeleteRull.notDeleted.rawValue
+            scheduleNotification(for: currentActivity, titlle: currentActivity.taskType ?? .routine)
         }
 
         // 4. Persist the updated state
@@ -244,6 +247,8 @@ struct DeletedTasksView: View {
     @MainActor
     private func deleteActivity(_ activity: ActivityTaskModel) {
         modelContext.delete(activity)
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
@@ -253,6 +258,7 @@ struct DeletedTasksView: View {
     private func restoreActivity(_ activity: ActivityTaskModel) {
         activity.isDeleted = false
         activity.isDeletedString = DeleteRull.notDeleted.rawValue
+        scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
@@ -314,6 +320,33 @@ struct DeletedTasksView: View {
         category.isDeletedString = DeleteRull.notDeleted.rawValue
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
+        }
+    }
+    // Usage in your scheduling function
+    func scheduleNotification(for activity: ActivityTaskModel, titlle: TaskType) {
+        // Assuming activity.startDate contains the date and activity.startTime contains the time
+        guard let targetDate = Calendar.current.combine(date: activity.startDate, with: activity.startTime) else {
+            print("Error combining date and time")
+            return
+        }
+
+        let content = UNMutableNotificationContent()
+        content.title = titlle.rawValue.uppercased()
+        content.body = "\(activity.activityText)!"
+        content.sound = .default
+
+        let triggerDate = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: targetDate)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: triggerDate, repeats: false)
+
+        let request = UNNotificationRequest(identifier: activity.id.uuidString, content: content, trigger: trigger)
+
+        let center = UNUserNotificationCenter.current()
+        center.add(request) { error in
+            if let error = error {
+                print("Error scheduling notification: \(error.localizedDescription)")
+            } else {
+                print("Notification scheduled for \(targetDate)")
+            }
         }
     }
 }

@@ -81,8 +81,11 @@ extension CategoryReminderView {
             reminder.isCompleteString = reminder.isComplete == .complete ? true : false
             if reminder.isCompleteString == true {
                 reminder.complationTime = Date()
+                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [reminder.id.uuidString])
+                UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [reminder.id.uuidString])
             } else {
                 reminder.complationTime = nil
+                scheduleNotification(for: reminder, titlle: reminder.taskType ?? .routine)
             }
             attemptSaveContext(context: modelController) {  generatedAlert in
                 alert = generatedAlert

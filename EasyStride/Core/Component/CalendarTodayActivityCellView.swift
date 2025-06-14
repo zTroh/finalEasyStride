@@ -122,8 +122,11 @@ struct CalendarTodayActivityCellView: View {
             activity.isCompleteString = activity.isComplete == .complete ? true : false
             if activity.isComplete == .complete {
                 activity.complationTime = Date()
+                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
+                UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
             } else {
                 activity.complationTime = nil
+                scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
             }
             updateOrCreateCurrentDay()
             attemptSaveContext(context: modelContext) {  generatedAlert in

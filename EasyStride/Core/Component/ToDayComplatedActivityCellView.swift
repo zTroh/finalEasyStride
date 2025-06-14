@@ -130,7 +130,8 @@ struct ToDayComplatedActivityCellView: View {
             } else {
                 mainVModel.dayStatus?.status = updatedDayStatus()
             }
-
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
             }

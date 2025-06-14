@@ -238,6 +238,7 @@ struct ReminderView: View {
         )
         
         modelContext.insert(newReminder)
+        scheduleNotification(for: newReminder, titlle: newReminder.taskType ?? .routine)
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
@@ -250,6 +251,8 @@ struct ReminderView: View {
         addVModal.redoActivity = reminder
         reminder.isDeleted = true
         reminder.isDeletedString = DeleteRull.isDeleted.rawValue
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [reminder.id.uuidString])
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [reminder.id.uuidString])
         showRedoButtonWithTimer()
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
@@ -261,6 +264,7 @@ struct ReminderView: View {
             if let activity = addVModal.redoActivity {
                 activity.isDeleted = false
                 activity.isDeletedString = DeleteRull.notDeleted.rawValue
+                scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
             }
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
@@ -300,7 +304,7 @@ struct ReminderView: View {
         reminder.startDate = addVModal.selectedDate
         reminder.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         reminder.category = addVModal.allSeletedCategories
-        
+        scheduleNotification(for: reminder, titlle: reminder.taskType ?? .routine)
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
@@ -352,6 +356,33 @@ extension ReminderView {
             }
         }
         return true
+    }
+    // Usage in your scheduling function
+    func scheduleNotification(for activity: ActivityTaskModel, titlle: TaskType) {
+        // Assuming activity.startDate contains the date and activity.startTime contains the time
+        guard let targetDate = Calendar.current.combine(date: activity.startDate, with: activity.startTime) else {
+            print("Error combining date and time")
+            return
+        }
+
+        let content = UNMutableNotificationContent()
+        content.title = titlle.rawValue.uppercased()
+        content.body = "\(activity.activityText)!"
+        content.sound = .default
+
+        let triggerDate = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: targetDate)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: triggerDate, repeats: false)
+
+        let request = UNNotificationRequest(identifier: activity.id.uuidString, content: content, trigger: trigger)
+
+        let center = UNUserNotificationCenter.current()
+        center.add(request) { error in
+            if let error = error {
+                print("Error scheduling notification: \(error.localizedDescription)")
+            } else {
+                print("Notification scheduled for \(targetDate)")
+            }
+        }
     }
 }
     // MARK: - Background Data Fetch

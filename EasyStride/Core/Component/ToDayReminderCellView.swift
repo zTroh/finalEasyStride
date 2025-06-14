@@ -146,10 +146,13 @@ struct ToDayReminderCellView: View {
                 activity.isComplete = .pending
                 activity.isCompleteString = false
                 activity.complationTime = nil
+                scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
             } else {
                 activity.isComplete = .complete
                 activity.isCompleteString = true
                 activity.complationTime = Date()
+                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
+                UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
             }
 
             updateOrCreateCurrentDay()
