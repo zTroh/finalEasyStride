@@ -15,6 +15,8 @@ fileprivate enum SectionTaskRoute: Hashable {
     case routine
     case deleted
     case category(CategoryModel) // Navigate into a specific category
+    case addCategory
+
 }
 
 // MARK: - SectionTaskView
@@ -24,6 +26,7 @@ struct SectionTaskView: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(SettingViewModel.self) private var settingsViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
+    @Environment(AddActivityModelView.self) private var addVModal: AddActivityModelView
     @Query(filter: CategoryModel.returnAllCategories()) private var categories: [CategoryModel] // Fetches all categories
     
     // MARK: - State
@@ -73,6 +76,8 @@ struct SectionTaskView: View {
                     DeletedTasksView()
                 case .category(let category):
                     CategoriesMainView(category: category)
+                case .addCategory:
+                    SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                 }
             }
         }
@@ -112,10 +117,13 @@ extension SectionTaskView {
                 ContentUnavailableView(
                     "No Categories Available",
                     systemImage: "square.stack.3d.up.slash",
-                    description: Text("You haven't added any categories yet. Start by creating your first one!")
+                    description: Text("Tap to add a new category.")
                 )
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
+                .onTapGesture {
+                    path.append(.addCategory)
+                }
             } else {
                 // List each category with swipe-to-delete
                 ForEach(categories) { category in

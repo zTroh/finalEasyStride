@@ -29,8 +29,7 @@ struct CreateAllActivitiesView: View {
                 }
             } label: {
                 // Icon representation of the button.
-//                AddNewTaskButtonView(iconName: "plus.circle.fill",color: color)
-                HeaderIconView(iconName: "plus.circle.fill", color: settingVModel.selectedAccentColor)
+                AddNewTaskButtonView(iconName: "plus.circle.fill",color: color)
                     
             }
         }

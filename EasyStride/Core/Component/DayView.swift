@@ -54,16 +54,11 @@ extension MonthlyDayView {
                         // Show background image when status is set
                         background
                             .foregroundStyle(day.status?.color ?? .clear)
+                            .shadow(color: .black.opacity(0.3), radius: 3, x: 1, y: 1) // inner-like shadow
+                            .shadow(color: .black.opacity(0.2), radius: 3, x: 3, y: 3)
                         
                     } else {
-                        // Regular text display with accent circle on selected
-                      
-                        
-                        if selectedDay == day || (isSelected) {
-                            RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                                 .fill(settingVModel.selectedAccentColor.opacity( 0.3))
-                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        }
+
                         ScalableTextView(
                             bold: true,
                             text: "\(dayNum)",
@@ -72,7 +67,7 @@ extension MonthlyDayView {
                             maxFontSize: 28
                         )
                         .lineLimit(1)
-                        .foregroundStyle(textColor)
+                        .foregroundStyle(selectedDay == day || (isSelected) ? settingVModel.selectedAccentColor : textColor)
 //                        .padding(5)
 //                        .background(Color.green)
 //                        .cornerRadius(AppConstants.Sizes.cornerRadius)
@@ -228,14 +223,6 @@ struct WeekDayView: View {
             onDayTapped()
         } label: {
             ZStack {
-                // Highlight today's date or selected date with background
-                if selectedDay == day || (day.isToday && selectedDay == nil) {
-                    RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                        .fill(
-                            settingVModel.selectedAccentColor.opacity(0.3)
-                        )
-                }
-
                 VStack {
                     dayOfWeekShort // Top: day of week (Mon, Tue, etc)
                     createDayContent // Main content (date or status icon + bottom event marker)
@@ -261,11 +248,7 @@ extension WeekDayView {
             sizeMultiplier: 1.0,
             maxFontSize: 21
         )
-        .foregroundStyle(
-            day.isWeekend
-            ? .xmarkStatus
-            : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
-        )
+        .foregroundStyle(selectedDay == day || (day.isToday && selectedDay == nil) ? settingVModel.selectedAccentColor : textColor)
     }
 
     /// Creates the main display: either the day number, or the special status icon.
@@ -275,7 +258,9 @@ extension WeekDayView {
             if selected && (day.status != nil && day.status != Status.none) {
                 // Show special status icon if selected and has a custom status
                 background
-                .foregroundStyle(day.status?.color ?? .clear)
+                    .foregroundStyle(day.status?.color ?? .clear)
+                        .shadow(color: .black.opacity(0.3), radius: 3, x: 1, y: 1) // inner-like shadow
+                        .shadow(color: .black.opacity(0.2), radius: 5, x: 5, y: 5)
 //                .frame(height: 120)
             } else {
                 // Otherwise, show the day number (1,2,3..)
@@ -286,7 +271,7 @@ extension WeekDayView {
                     sizeMultiplier: 1.0,
                     maxFontSize: 28
                 )
-                .foregroundStyle(textColor)
+                .foregroundStyle(selectedDay == day || (day.isToday && selectedDay == nil) ? settingVModel.selectedAccentColor : textColor)
                 .frame(maxWidth: .infinity, minHeight: 120)
             }
 

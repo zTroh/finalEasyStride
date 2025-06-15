@@ -317,18 +317,17 @@ fileprivate struct WeeklyViewActivitySheet: View {
                     .progressViewStyle(CircularProgressViewStyle())
             case .empty:
                 Spacer()
-                Button {
-                    if settingVModel.inAppHaptics {
-                        triggerVibration(for: .impactOccurred)
+                ContentUnavailableView("No activities \(selectedDay?.date.formatMonthDay() ?? "")",
+                                       systemImage: "tray.and.arrow.down.fill",
+                                       description: Text("Tap to hide sheet")).foregroundStyle(settingVModel.selectedAccentColor)
+                    .onTapGesture {
+                        if settingVModel.inAppHaptics {
+                            triggerVibration(for: .impactOccurred)
+                        }
+                        selectedDay = nil
+                        callback()
                     }
-                    selectedDay = nil
-                    callback()
-                } label: {
-                    ContentUnavailableView("No activities \(selectedDay?.date.formatMonthDay() ?? "")",
-                                           systemImage: "tray.and.arrow.down.fill",
-                                           description: Text("Tap to hide sheet"))
-                }
-                .foregroundStyle(settingVModel.selectedAccentColor)
+                
             case .loaded:
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(spacing: 10) {

@@ -62,6 +62,15 @@ struct TodayTasksView: View {
                                                systemImage: AppConstants.IconNames.taskComplatedTask,
                                                description: Text("You don't have any activities yet. Click the add button!")
                         )
+                        .onTapGesture {
+                            withAnimation {
+                                if settingVModel.inAppHaptics {
+                                    triggerVibration(for: .impactOccurred)
+                                }
+                                
+                                addActivity.toggle()
+                            }
+                        }
                     }
                     // Integrate the RedoButtonView
                     RedoButtonView(viewState: $viewState, timer: $timer) {
@@ -135,6 +144,15 @@ struct TodayTasksView: View {
                                            systemImage: AppConstants.IconNames.taskComplatedTask,
                                            description: Text("You don't have any activities yet. Click the add button!")
                     )
+                    .onTapGesture {
+                        withAnimation {
+                            if settingVModel.inAppHaptics {
+                                triggerVibration(for: .impactOccurred)
+                            }
+                            
+                            addActivity.toggle()
+                        }
+                    }
                 }
                 // Integrate the RedoButtonView
                 RedoButtonView(viewState: $viewState, timer: $timer) {

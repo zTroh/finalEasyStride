@@ -18,6 +18,7 @@ struct HomeView: View {
     /// Indicates whether the settings view is currently being shown.
     @State private var showSettingsView = false
     @State private var sidePosition: CGFloat = 0
+    @State private var dragOffset: CGSize = .zero
     @State private var animationDirection: Edge = .leading
     @State private var showTaskViewSheet = false
     /// Array to track animation states for scaling, offsetting, and visibility.
@@ -40,8 +41,9 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                         mainContent
                         .padding(.top)
-                    HomescreenMainContentView(animationStates: $animationStates
+                    HomescreenMainContentView(animationStates: $animationStates,dragOffset: $dragOffset, sidePosition: $sidePosition
                     )
+                    
                 }
                 .padding(.bottom)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -59,6 +61,7 @@ struct HomeView: View {
                 // Enforce dark mode for the view
                 .preferredColorScheme(.light)
             }
+            .gesture(dragGesture)
             
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                 getUserDefaultMessages()
@@ -71,9 +74,16 @@ struct HomeView: View {
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    NavigationLink(destination: SettingsView()) {
-                        
-                        CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
+                    Button {
+                        withAnimation {
+                            if settingVModel.inAppHaptics {
+                                triggerVibration(for: .impactOccurred)
+                            }
+                            showTaskViewSheet.toggle()
+                        }
+                    } label: {
+                        // Icon representation of the button.
+                        HeaderIconView(iconName: AppConstants.IconNames.pluscircle, color: settingVModel.selectedAccentColor)
                     }
                 }
             }
@@ -86,6 +96,19 @@ struct HomeView: View {
 /// Extension for `HomeView` to organize subviews and helper methods.
 extension HomeView {
 
+    // MARK: - Gesture
+    /// Handles drag gestures to update position.
+    private var dragGesture: some Gesture {
+        DragGesture()
+            .onEnded { gesture in
+                withAnimation(.spring()) {
+                    if abs(gesture.translation.width) > 50  {
+                        sidePosition = 0
+                        dragOffset = .zero
+                    }
+                }
+            }
+    }
     var shouldShowDarkBackground: Bool {
         if settingVModel.selectedBackgroundColor == .system {
             return colorScheme == .dark

@@ -109,6 +109,9 @@ struct CreateNewTaskFieldView: View {
                 } label: {
                     MainIconView(iconName: AppConstants.IconNames.pluscircle, color: addVModal.color)
                 }
+                .padding(AppConstants.Padding.small)
+                .background(.ultraThinMaterial )
+                .clipShape(Circle())
             }
 
             Divider()

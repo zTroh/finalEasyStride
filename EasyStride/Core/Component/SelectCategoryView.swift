@@ -73,7 +73,11 @@ struct SelectCategoryView: View {
                     path.append(.createNewCategory)
                 } label: {
                     MainIconView(iconName: AppConstants.IconNames.pluscircle, color: color)
+                        .padding(AppConstants.Padding.small)
+                        .background(.ultraThinMaterial )
+                        .clipShape(Circle())
                 }
+                
             }
         }
         .padding()
@@ -130,7 +134,7 @@ struct CategorysIconView: View {
                             }
                         } label: {
                             VStack(spacing: AppConstants.Spacing.small) {
-                                HeaderIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
+                                MainAppIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
                                 MidStringView(title: category.name, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
                                     .lineLimit(1)
                             }
@@ -172,15 +176,14 @@ struct CategorysIconView: View {
 
         } else {
             // Empty state fallback
-            Button {
+            ContentUnavailableView(
+                "No category found",
+                systemImage: AppConstants.IconNames.taskIncomplatedTask,
+                description: Text("Tap here to create a new category")
+            )
+            .onTapGesture {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 path.append(.createNewCategory)
-            } label: {
-                ContentUnavailableView(
-                    "No category found",
-                    systemImage: AppConstants.IconNames.taskIncomplatedTask,
-                    description: Text("Tap here to create a new category")
-                )
             }
         }
     }

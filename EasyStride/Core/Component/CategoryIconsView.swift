@@ -26,7 +26,7 @@ struct CategoryIconsView: View {
             ) {
                 ForEach(filteredSymbols, id: \.self) { item in
                     VStack {
-                        HeaderIconView(
+                        MainAppIconView(
                             iconName: item,
                             color: image == item ? color : backgroundColor
                         )

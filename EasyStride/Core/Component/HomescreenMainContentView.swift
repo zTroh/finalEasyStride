@@ -24,6 +24,10 @@ struct HomescreenMainContentView: View {
     @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
     @State private var playConfitte: LottiePlaybackMode = .paused
     @State private var alert: AppAlert?
+    /// Offset for drag gestures.
+    @Binding var dragOffset: CGSize
+    /// Position of the content area when dragged.
+    @Binding var sidePosition: CGFloat
     // Check if there are activities today
     var isCurrrentActivitySizeZero: Bool {
         !activities.isEmpty
@@ -33,8 +37,8 @@ struct HomescreenMainContentView: View {
     var body: some View {
         ZStack {
             VStack(spacing: AppConstants.Spacing.small) {
-                if isCurrrentActivitySizeZero {
-                    DisplayBothRepeatAndReminderActivityView(colorScheme: colorScheme, activity: activities, currentDay: mainVModel.dayStatus, settingVModel: settingVModel)
+                if sidePosition  == 0 {
+                    DisplayBothRepeatAndReminderActivityView(colorScheme: colorScheme, activity: activities, currentDay: mainVModel.dayStatus, settingVModel: settingVModel,dragOffset: $dragOffset, sidePosition: $sidePosition)
                 } else {
                     Spacer()
                 }
@@ -47,6 +51,12 @@ struct HomescreenMainContentView: View {
                         color: settingVModel.returnStatusColor(dayStatus: status),
                         isCurrrentActivitySizeZero: isCurrrentActivitySizeZero
                     )
+                    .onTapGesture {
+                        withAnimation {
+                            sidePosition = 0
+                            dragOffset = .zero
+                        }
+                    }
                     .contextMenu {
                         Button {
                             withAnimation {
@@ -61,13 +71,13 @@ struct HomescreenMainContentView: View {
                             Label("Change", systemImage: "pencil")
                         }
                     }
+                    
                     Spacer()
                 } else {
                     iconRowView
                 }
             }
             .animation(.easeInOut, value: mainVModel.dayStatus)
-            
             // 🎉 Lottie confetti animation
             CreateLottieView(playConfitte: $playConfitte)
         }
@@ -224,6 +234,15 @@ struct HomescreenMainContentView: View {
     private func resetAnimationStates() {
         animationStates = Array(repeating: (3.0, -300, false), count: 3)
     }
+    
+    /// Resets the side position to zero, returning the content to its default location.
+    private func resetSidePosition() {
+        withAnimation(.spring()) {
+            sidePosition = 0
+            dragOffset = .zero
+        }
+    }
+    
 }
 
 // MARK: - AnswerStatus View (large icon that appears after selection)
@@ -235,8 +254,8 @@ fileprivate struct AnswerStatus: View {
     let isCurrrentActivitySizeZero: Bool
     
     var body: some View {
-        let baseSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? 80 : 250
-        let maxSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? 130 : 300
+        let baseSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? 90 : 250
+        let maxSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? 140 : 300
         
         ScalableImageView(
             imageName: image,
@@ -245,7 +264,7 @@ fileprivate struct AnswerStatus: View {
             maxSize: isCurrrentActivitySizeZero ? maxSize : maxSize + 50
         )
         .foregroundStyle(
-            color.shadow(.inner(color: .white.opacity(0.3), radius: 3, x: 1, y: 1))
+            color.shadow(.inner(color: .black.opacity(0.3), radius: 3, x: 1, y: 1))
                 .shadow(.drop(radius: 5, x: 5, y: 5))
         )
     }
@@ -257,6 +276,6 @@ fileprivate struct AnswerStatus: View {
             (scale: 0.5, offset: -200, visible: false),
             (scale: 0.5, offset: -200, visible: false),
             (scale: 0.5, offset: -200, visible: false)
-        ])
+        ]), dragOffset: .constant(.zero), sidePosition: .constant(0)
     )
 }

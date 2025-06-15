@@ -19,8 +19,10 @@ struct AddNewTaskButtonView: View {
             sizeMultiplier: 1.0,    // Multiplier
             maxSize: 45             // Max size
         )
-        .foregroundStyle(color ?? Color.white) // Icon color
-        .shadow(color: (color ?? .white).opacity(0.4), radius: 4, x: 2, y: 2) // Drop shadow
+        .foregroundStyle(color ?? Color.white)
+        .padding(AppConstants.Padding.small)
+        .background(.ultraThinMaterial )
+        .clipShape(Circle())
     }
 }
 

@@ -75,6 +75,15 @@ struct RoutinedActivityView: View {
                     systemImage: AppConstants.IconNames.taskComplatedTask,
                     description: Text("You don't have any routine activities yet.")
                 )
+                .onTapGesture {
+                    withAnimation {
+                        if settingVModel.inAppHaptics {
+                            triggerVibration(for: .impactOccurred)
+                        }
+                        
+                        addActivity.toggle()
+                    }
+                }
             }
             
             RedoButtonView(viewState: $viewState, timer: $timer) {

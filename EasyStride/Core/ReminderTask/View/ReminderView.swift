@@ -52,6 +52,15 @@ struct ReminderView: View {
                         systemImage: AppConstants.IconNames.taskComplatedTask,
                         description: Text("You don't have any reminder activities yet.")
                     )
+                    .onTapGesture {
+                        withAnimation {
+                            if settingVModel.inAppHaptics {
+                                triggerVibration(for: .impactOccurred)
+                            }
+                            
+                            addActivity.toggle()
+                        }
+                    }
                 }
                 
             
