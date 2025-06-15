@@ -17,6 +17,7 @@ struct ToDayComplatedActivityCellView: View {
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
     let activity: ActivityTaskModel
     var modelContext: ModelContext
+    @Binding var presentationMode: PresentationMode
     @State private var isExpanded: Bool = false
     @State private var checkBoxSize: CGSize = .zero
 
@@ -70,7 +71,13 @@ struct ToDayComplatedActivityCellView: View {
                     if activity.taskType != .today {
                         CheckBoxIconView(iconName: .complete)
                             .frame(maxHeight: .infinity)
-                            .onTapGesture { toggleCompletion() }
+                            .onTapGesture {
+                                if userDefaultsDateIsToday(){
+                                    toggleCompletion()
+                                } else {
+                                    $presentationMode.wrappedValue.dismiss()
+                                }
+                            }
                     }
                 }
 

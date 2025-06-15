@@ -199,7 +199,7 @@ extension HomeView {
                     $0.stateString == "None"
                 }
             )
-
+            
             // 3. Perform deletions on the main thread to avoid SwiftData errors
             DispatchQueue.main.async {
                 do {
@@ -215,7 +215,6 @@ extension HomeView {
             }
         }
     }
-
 
     /// The main content of the `HomeView`.
     ///
@@ -246,7 +245,6 @@ extension HomeView {
         
         return HeaderMessage(message: message, color: settingVModel.backgroundColor() == .dark ? .white : .black)
             .shimmering()
-            .frame(maxWidth: .infinity)
             .transition(transition)
             .padding(AppConstants.Padding.small)
             .background(.ultraThinMaterial)
@@ -258,7 +256,6 @@ extension HomeView {
             .cornerRadius(20)
             .id(mainVModel.dayStatus?.status) // Force a new view instance.
             .animation(.easeInOut, value: mainVModel.dayStatus?.status)
-        
     }
     /// Returns the opposite direction of a given edge
     private func oppositeDirection(for edge: Edge) -> Edge {

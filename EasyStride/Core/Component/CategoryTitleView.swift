@@ -25,6 +25,7 @@ struct CategoryTitleView: View {
             sizeMultiplier: 2.0, // Scales the text size by this multiplier.
             maxFontSize: 16 // Caps the maximum font size.
         )
+        .lineLimit(1)
         .foregroundStyle(color ?? Color.white)
     }
 }

@@ -340,7 +340,7 @@ fileprivate struct WeeklyViewActivitySheet: View {
                                 
                             }
                             if !defaultRoutines.isEmpty {
-                                CalendarDefaultSectionView(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty, navPage: .week)
+                                CalendarDefaultSectionView(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
                             }
                         }
                         if !regularActivities.isEmpty {

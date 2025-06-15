@@ -18,6 +18,7 @@ struct ToDayReminderCellView: View {
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
+    @Environment(\.presentationMode) var presentationMode
     // MARK: - View States
     @State private var isExpanded: Bool = false
     
@@ -43,7 +44,14 @@ struct ToDayReminderCellView: View {
                     // Completion checkbox
                     CheckBoxIconView(iconName: activity.isComplete)
                         .frame(maxHeight: .infinity)
-                        .onTapGesture { toggleCompletion() }
+                        .onTapGesture {
+                            if userDefaultsDateIsToday() {
+                                toggleCompletion()
+                            } else {
+                                presentationMode.wrappedValue.dismiss()
+                            }
+                            
+                        }
                 }
 
                 // Category pills

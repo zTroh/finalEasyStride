@@ -32,6 +32,9 @@ struct CreateAllActivitiesView: View {
                 AddNewTaskButtonView(iconName: "plus.circle.fill",color: color)
                     
             }
+            .padding(AppConstants.Padding.small)
+            .background(color.opacity(0.4))
+            .clipShape(Circle())
         }
     }
 }

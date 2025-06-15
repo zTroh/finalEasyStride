@@ -11,7 +11,7 @@ struct AppAlert: Identifiable {
     var id = UUID()
     var title: String
     var message: String
-    var cancelText: String = "Cancel"
+    var cancelText: String
     var actionText: String? = nil
     var action: (() -> Void)? = nil
 }

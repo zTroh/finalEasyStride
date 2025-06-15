@@ -40,7 +40,18 @@ struct DisplayTodayActivityCellView: View {
                 
                 // Completion checkbox
                 CheckBoxIconView(iconName: activity.isComplete)
-                    .onTapGesture { toggleCompletion() }
+                    .onTapGesture {
+                        if isSameDate(firstDate: activity.startDate) {
+                            toggleCompletion()
+                        } else {
+                            if !userDefaultsDateIsToday() {
+                                synchronizeDataOnAppLaunch()
+                            }
+                        }
+                        
+                        
+                        
+                    }
             }
         }
         .activityBackgroundWithOverlay(
@@ -50,7 +61,31 @@ struct DisplayTodayActivityCellView: View {
         )
         .cornerRadius(AppConstants.Sizes.cornerRadius)
     }
-    
+    // MARK: Synchronize Data on App Launch
+    private func synchronizeDataOnAppLaunch() {
+        Task(priority: .background) { @MainActor in
+            await synchronizeData()
+        }
+    }
+
+
+    // MARK: Main Synchronization Function
+    @MainActor
+    private func synchronizeData() async {
+        let modelContext = modelContext
+        
+        // Fetch routines, reminders, and activity tasks sequentially
+        let routines = await fetchRoutinesForToday(using: modelContext)
+        let activityTasks = await fetchActivityTasksForToday(using: modelContext)
+        let easyStride = await fetchEasyStrideModelForToday(using: modelContext)
+        
+        // Ensure modelContext is used safely inside the main actor context
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { @MainActor in
+                synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext)
+            }
+        }
+    }
     // MARK: - Computed Properties
     
     /// Determines the base color of the task.

@@ -375,6 +375,7 @@ struct RoutinedActivityView: View {
                  // If the updated routine no longer applies to today, delete the old activity
                  modelContext.delete(activity)
              } else {
+                 print("Updating existing activity for today")
                  // Update the linked ActivityTaskModel with the latest routine values
                  activity.activityText = routine.activityText
                  activity.colorHex = routine.colorHex
@@ -386,12 +387,13 @@ struct RoutinedActivityView: View {
                  activity.category = routine.category
              }
          } else if isToday {
+             print("Creating new activity for today")
              // If no existing ActivityTaskModel, create one if routine applies to today
              let newActivityTask = ActivityTaskModel(
-                 id: routine.id,
-                 name: routine.activityText,
+                id: UUID(),
+                name: routine.activityText,
                  colorHex: routine.colorHex,
-                 startDate: routine.startDate,
+                 startDate: Date(),
                  startTime: routine.time ?? Date(),
                  complationTime: nil,
                  daysOfWeek: routine.selectedDays,

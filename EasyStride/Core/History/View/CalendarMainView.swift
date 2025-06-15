@@ -480,7 +480,7 @@ fileprivate struct MonthViewActivitySheet: View {
                                         
                                     }
                                     if !defaultRoutines.isEmpty {
-                                        CalendarDefaultSectionView(title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty, navPage: .month)
+                                        CalendarDefaultSectionView(title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
                                     }
                                 }
                                 CalendarActivitySectionView(
@@ -491,6 +491,7 @@ fileprivate struct MonthViewActivitySheet: View {
                                     color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month
                                 )
                             }
+                            .padding(.top, AppConstants.Spacing.small)
                         }
                     }
                 }
@@ -658,19 +659,18 @@ fileprivate struct EmptyStateView: View {
     var color: Color
     var callback: () -> Void
     var body: some View {
-        Button {
+        ContentUnavailableView(
+            "No complated activities \(selectedDay?.date.formatMonthDay() ?? "")",
+            systemImage: "tray.and.arrow.down.fill",
+            description: Text("Tap here to view all activities")
+        )
+        .foregroundStyle(color)
+        .onTapGesture {
             if enableVibration {
                 triggerVibration(for: .impactOccurred)
             }
             selectedDay = nil
             callback()
-        } label: {
-            ContentUnavailableView(
-                "No complated activities \(selectedDay?.date.formatMonthDay() ?? "")",
-                systemImage: "tray.and.arrow.down.fill",
-                description: Text("Tap here to view all activities")
-            )
-            .foregroundStyle(color)
         }
     }
 }

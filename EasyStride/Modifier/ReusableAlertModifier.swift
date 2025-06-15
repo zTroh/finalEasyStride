@@ -17,7 +17,10 @@ struct ReusableAlertModifier: ViewModifier {
                     return Alert(
                         title: Text(current.title),
                         message: Text(current.message),
-                        primaryButton: .default(Text(actionText), action: current.action ?? {}),
+                        primaryButton: .default(Text(actionText)) {
+                            // 💡 This is important: call `current.action?()` here
+                            current.action?()
+                        },
                         secondaryButton: .cancel(Text(current.cancelText))
                     )
                 } else {
@@ -28,5 +31,6 @@ struct ReusableAlertModifier: ViewModifier {
                     )
                 }
             }
+
     }
 }

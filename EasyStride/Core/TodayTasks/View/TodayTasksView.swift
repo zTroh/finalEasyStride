@@ -32,8 +32,8 @@ struct TodayTasksView: View {
     @Query(filter: ActivityTaskModel.allTodayincomplatedActivities()) private var incomplatedActivities: [ActivityTaskModel]
     
     @State private var path: [TaskFlowRoute] = []
-
-
+    
+    
     @State private var viewState: TodayTasksViewState = .idle
     @State private var addActivity = false
     @State private var showAlert = false
@@ -85,7 +85,7 @@ struct TodayTasksView: View {
                                             SelectCategoryView(addVModal: addVModal,path: $path, enableVibration: settingVModel.inAppHaptics, color: addVModal.color)
                                         case .createNewCategory:
                                             SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
-                                                
+                                            
                                         }
                                     }
                                 SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
@@ -248,7 +248,7 @@ struct TodayTasksView: View {
             if !currentActivities.isEmpty {
                 Section(header: HeaderTitleView(title: "Completed", bold: true)) {
                     ForEach(currentActivities) { activity in
-                        ToDayComplatedActivityCellView(settingVModel: settingVModel,activity: activity, modelContext: modelContext)
+                        ToDayComplatedActivityCellView(settingVModel: settingVModel,activity: activity, modelContext: modelContext, presentationMode: presentationMode)
                             .swipeActions {
                                 Button(role: .destructive) { withAnimation {
                                     if settingVModel.inAppHaptics {
@@ -559,7 +559,6 @@ struct TodayTasksView: View {
         resetInputItem()
     }
     
-    
     // MARK: - Add or Update Routine
     /// Creates and inserts a recurring routine task along with its linked `RoutineDataModel`.
     /// Validates required fields and ensures the end date is appropriate before saving.
@@ -576,7 +575,6 @@ struct TodayTasksView: View {
             )
             return
         }
-        
         
         // Format selected days into a string
         let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
@@ -627,7 +625,6 @@ struct TodayTasksView: View {
         resetInputItem()
     }
     
-    
     // MARK: - Add or Update Today Activity
     /// Creates and inserts a one-time task marked as completed for today.
     /// This is typically used for quick, spontaneous entries that are already done.
@@ -641,34 +638,35 @@ struct TodayTasksView: View {
         // ✅ 5. Reset form and state after add or update
         resetInputItem()
     }
+    
     // MARK: - Delete Activity
     /// Soft-deletes the provided `ActivityTaskModel` and its linked routine or reminder if applicable.
     /// Triggers the redo system and saves the deletion to SwiftData.
     private func deleteActivity(_ activity: ActivityTaskModel) {
-        // Store the activity so it can be restored by the redo button
-        addVModal.redoActivity = activity
-        
-        // Mark related models as deleted based on task type
-        
-        if activity.taskType == .routine {
-            print("delete routine")
-            activity.routine?.isDeleted = true
-            activity.routine?.isDeletedString = DeleteRull.isDeleted.rawValue
+        if userDefaultsDateIsToday() {
+            // Store the activity so it can be restored by the redo button
+            addVModal.redoActivity = activity
+            
+            // Mark related models as deleted based on task type
+            if activity.taskType == .routine {
+                activity.routine?.isDeleted = true
+                activity.routine?.isDeletedString = DeleteRull.isDeleted.rawValue
+            }
+            
+            // Soft-delete the activity task itself
+            activity.isDeleted = true
+            activity.isDeletedString = DeleteRull.isDeleted.rawValue
+            
+            // Show redo button and auto-dismiss after a short delay
+            showRedoButtonWithTimer()
+            // Persist changes to the model context
+            saveContext(modelContext: modelContext)
+        } else {
+            if settingVModel.inAppHaptics {
+                triggerVibration(for: .impactOccurred)
+            }
+            presentationMode.wrappedValue.dismiss()
         }
-        
-        // Soft-delete the activity task itself
-        activity.isDeleted = true
-        activity.isDeletedString = DeleteRull.isDeleted.rawValue
-        
-        // Show redo button and auto-dismiss after a short delay
-        showRedoButtonWithTimer()
-        
-        
-        
-        
-        
-        // Persist changes to the model context
-        saveContext(modelContext: modelContext)
     }
     
     // MARK: - Edit Today Activity
@@ -690,7 +688,7 @@ struct TodayTasksView: View {
             activity.routine?.startDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
             activity.routine?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
             
-
+            
             
         } else if  activity.taskType  == .reminder {
             activity.startDate = addVModal.selectedDate
@@ -711,7 +709,7 @@ struct TodayTasksView: View {
                 modelContext.delete(activity)
             }
         }
-//                showRedoButtonWithTimer()
+        //                showRedoButtonWithTimer()
         saveContext(modelContext: modelContext)
         // ✅ 5. Reset form and state after add or update
         resetInputItem()

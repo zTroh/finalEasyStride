@@ -327,3 +327,20 @@ func dayOfWeek(from date: Date) -> String {
     formatter.dateFormat = "EEEE" // Full day name (e.g., "Monday")
     return formatter.string(from: date)
 }
+/// Checks if the last saved date in UserDefaults is the same as today's date.
+/// - Parameter key: The UserDefaults key where the date is stored.
+/// - Returns: `true` if the saved date is today, otherwise `false`.
+func userDefaultsDateIsToday() -> Bool {
+    let userDefaults = UserDefaults.standard
+    let calendar = Calendar.current
+    let currentDate = Date()
+    let key = AppConstants.UserDefault.AppStorage.currentDate
+
+    // Retrieve the stored date using the provided key
+    if let lastSavedDate = userDefaults.object(forKey: key) as? Date {
+        // Compare using calendar's isDate(_:inSameDayAs:)
+        return calendar.isDate(lastSavedDate, inSameDayAs: currentDate)
+    }
+
+    return false
+}

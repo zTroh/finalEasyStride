@@ -15,6 +15,7 @@ struct TodayRoutineCellView: View {
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.modelContext) private  var modelContext: ModelContext
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
+    @Environment(\.presentationMode) var presentationMode
     @State private var isExpanded: Bool = false
     @State private var checkBoxSize: CGSize = .zero
     let date: Date?
@@ -26,9 +27,6 @@ struct TodayRoutineCellView: View {
                     RoutineDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  noteMainItemColor())
                     conditionalCheckBox(for: activity, on: date)
                         .frame(maxHeight: .infinity)
-                        .onTapGesture {
-                            toggleCompletion()
-                        }
                 }
                 if let category = activity.category, category.count > 0  {
                     CateroyListView(categoryList: category)
@@ -106,7 +104,6 @@ struct TodayRoutineCellView: View {
             if settingVModel.inAppHaptics {
                 triggerVibration(for: .impactOccurred)
             }
-            
             activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
             activity.isCompleteString = activity.isComplete == .complete ? true : false
             if activity.isCompleteString == true {
@@ -131,8 +128,14 @@ struct TodayRoutineCellView: View {
                         
                         if isSameDate(firstDate: date) {
                             withAnimation {
-                                toggleCompletion()
+                                if userDefaultsDateIsToday() {
+                                    toggleCompletion()
+                                } else {
+                                    presentationMode.wrappedValue.dismiss()
+                                }
                             }
+                        } else {
+                            presentationMode.wrappedValue.dismiss()
                         }
                     }
             } else {
@@ -142,7 +145,11 @@ struct TodayRoutineCellView: View {
                         guard isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") else { return }
                         
                         withAnimation {
-                            toggleCompletion()
+                            if userDefaultsDateIsToday() {
+                                toggleCompletion()
+                            } else {
+                                presentationMode.wrappedValue.dismiss()
+                            }
                         }
                     }
             }

@@ -24,21 +24,21 @@ struct MonthlyDayView: View {
     }
 
     var body: some View {
-        Button {
-            withAnimation {
-                if settingVModel.inAppHaptics {
-                    triggerVibration(for: .impactOccurred)
-                }
-                selected.toggle()
-                selectedDay = (selectedDay?.id == day.id) ? nil : day
+        
+        dayContent
+            .frame(minHeight: 70)
+            .onDisappear{
+                selected = true
             }
-        } label: {
-            dayContent
-        }
-        .frame(minHeight: 70)
-        .onDisappear{
-            selected = true
-        }
+            .onTapGesture {
+                withAnimation {
+                    if settingVModel.inAppHaptics {
+                        triggerVibration(for: .impactOccurred)
+                    }
+                    selected.toggle()
+                    selectedDay = (selectedDay?.id == day.id) ? nil : day
+                }
+            }
     }
 }
 
