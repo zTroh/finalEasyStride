@@ -24,7 +24,7 @@ struct CategoriesMainView: View {
     @State private var viewState: TodayTasksViewState = .idle         // Tracks whether redo button should show
     @State private var redoItem: ActivityTaskModel? = nil             // Stores the last item removed
     @State private var redoTimer: Timer? = nil                        // Timer to auto-hide redo after timeout
-
+    @State private var alert: AppAlert?
     // MARK: - Passed-in Category
     @Bindable var category: CategoryModel                             // The category being viewed
 
@@ -210,7 +210,9 @@ extension CategoriesMainView {
         // Set redo context and show undo
         redoItem = routine.activityTaskModel?.first
         showRedoTimer()
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 
     /// Deletes category reference from a spontaneous/reminder task
@@ -227,7 +229,9 @@ extension CategoriesMainView {
         showRedoTimer()
         
         // Save changes
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 
 
@@ -267,7 +271,9 @@ extension CategoriesMainView {
 
 
             // Save and cleanup
-            saveContext(modelContext: modelContext)
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
             redoItem = nil
             viewState = .idle
             redoTimer?.invalidate()

@@ -238,7 +238,9 @@ struct ReminderView: View {
         )
         
         modelContext.insert(newReminder)
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
         resetInputItem()
     }
     
@@ -249,7 +251,9 @@ struct ReminderView: View {
         reminder.isDeleted = true
         reminder.isDeletedString = DeleteRull.isDeleted.rawValue
         showRedoButtonWithTimer()
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
     
     private func redoLastAction() {
@@ -258,7 +262,9 @@ struct ReminderView: View {
                 activity.isDeleted = false
                 activity.isDeletedString = DeleteRull.notDeleted.rawValue
             }
-            saveContext(modelContext: modelContext)
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
             dismissRedoButton()
         }
     }
@@ -295,7 +301,9 @@ struct ReminderView: View {
         reminder.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         reminder.category = addVModal.allSeletedCategories
         
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
         resetInputItem()
     }
     

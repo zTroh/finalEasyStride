@@ -16,7 +16,7 @@ struct CategoryRoutineView: View {
     let modelController: ModelContext
     @State var mainVModel: MainViewModel
     @State private var isExpanded: Bool = false
-    
+    @State private var alert: AppAlert?
     var body: some View {
         VStack(alignment: .leading) {
             // MARK: Main Cell Layout
@@ -26,12 +26,14 @@ struct CategoryRoutineView: View {
                     // Reminder title + notes + time
                     CategoryRoutineDetailsView(title: routine.activityText, note: routine.notes, selectedDays: routine.selectedDays,endingTime: routine.endDate, color: noteMainItemColor())
                     // Right completion checkbox
-                    if currentActivity != nil {
-                        CheckBoxIconView(iconName: currentActivity?.isComplete ?? .pending)
-                            .frame(maxHeight: .infinity)
-                            .onTapGesture {
-                                    toggleCompletion()
-                            }
+                    if userDefaultsDateIsToday() {
+                        if currentActivity != nil {
+                            CheckBoxIconView(iconName: currentActivity?.isComplete ?? .pending)
+                                .frame(maxHeight: .infinity)
+                                .onTapGesture {
+                                        toggleCompletion()
+                                }
+                        }
                     }
                    
                 }
@@ -78,7 +80,9 @@ extension CategoryRoutineView {
             } else {
                 currentActivity?.complationTime = nil
             }
-            saveContext(modelContext: modelController)
+            attemptSaveContext(context: modelController) {  generatedAlert in
+                alert = generatedAlert
+            }
             
         }
     }

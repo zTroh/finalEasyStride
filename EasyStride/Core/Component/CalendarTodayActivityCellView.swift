@@ -16,6 +16,7 @@ struct CalendarTodayActivityCellView: View {
     @State var settingVModel: SettingViewModel
     @Environment(\.modelContext) private  var modelContext: ModelContext
     @State private var isExpanded: Bool = false
+    @State private var alert: AppAlert?
     var body: some View {
         VStack(alignment: .leading){
         VStack {
@@ -125,7 +126,9 @@ struct CalendarTodayActivityCellView: View {
                 activity.complationTime = nil
             }
             updateOrCreateCurrentDay()
-            saveContext(modelContext: modelContext)
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
         }
     }
 

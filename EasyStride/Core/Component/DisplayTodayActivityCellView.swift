@@ -22,7 +22,7 @@ struct DisplayTodayActivityCellView: View {
     
     // MARK: - State
     @State private var checkBoxSize: CGSize = .zero
-    
+    @State private var alert: AppAlert?
     var body: some View {
         VStack(alignment: .leading) {
             HStack(spacing: AppConstants.Spacing.small) {
@@ -116,7 +116,9 @@ struct DisplayTodayActivityCellView: View {
         activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
         activity.isCompleteString = activity.isComplete == .complete
         activity.complationTime = (activity.isComplete == .complete) ? Date() : nil
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
     
 }

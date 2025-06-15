@@ -14,6 +14,7 @@ struct EasyStrideApp: App {
     }()
     
     @State private var isAppLaunchScreenAnimationLoading = true
+    @State private var alert: AppAlert?
     private let migrationManager = MigrationManager()
     @State private var settingsViewModel = SettingViewModel()
     @State private var historyVModel = HistoryViewModel()

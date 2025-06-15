@@ -21,6 +21,7 @@ struct ToDayReminderCellView: View {
     @Environment(\.presentationMode) var presentationMode
     // MARK: - View States
     @State private var isExpanded: Bool = false
+    @State private var alert: AppAlert?
     
     // MARK: - View Body
     var body: some View {
@@ -152,7 +153,9 @@ struct ToDayReminderCellView: View {
             }
 
             updateOrCreateCurrentDay()
-            saveContext(modelContext: modelContext)
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
         }
     }
 

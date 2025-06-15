@@ -154,15 +154,30 @@ func seccesVibration(){
     generator.selectionChanged()
 }
 
-
-// MARK: - Save Context
-func saveContext(modelContext: ModelContext) {
+/// Attempts to save the given model context and shows a reusable alert on failure.
+///
+/// - Parameters:
+///   - context: The SwiftData model context to save.
+///   - alert: A binding to the reusable `AppAlert?` used to show the error.
+///   - customMessage: Optional extra message to show in the alert.
+func attemptSaveContext(
+    context: ModelContext,
+    onError: ((AppAlert) -> Void)? = nil
+) {
     do {
-        try modelContext.save()
+        try context.save()
     } catch {
-        print("Failed to save context: \(error)")
+        print("❌ Save failed: \(error.localizedDescription)")
+        let alert = AppAlert(
+            title: "Save Failed",
+            message: "Something went wrong while saving your data.",
+            cancelText: "Okay"
+        )
+        onError?(alert)
     }
 }
+
+
 
 enum VibrationType {
     case success

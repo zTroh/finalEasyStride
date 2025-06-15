@@ -216,7 +216,10 @@ struct TodayTasksView: View {
             activity.isDeletedString = DeleteRull.notDeleted.rawValue
             
             // Persist the change and remove redo prompt
-            saveContext(modelContext: modelContext)
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
+
             dismissRedoButton()
         }
     }
@@ -553,7 +556,10 @@ struct TodayTasksView: View {
         )
         // ✅ 6. Insert into model context and save
         modelContext.insert(newActivityTask)
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
+
         
         // ✅ 7. Reset state
         resetInputItem()
@@ -620,7 +626,10 @@ struct TodayTasksView: View {
         }
         // Insert both models into SwiftData and persist
         modelContext.insert(newRoutine)
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
+
         // ✅ 5. Reset form and state after add or update
         resetInputItem()
     }
@@ -634,7 +643,10 @@ struct TodayTasksView: View {
         
         let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         modelContext.insert(newActivity)
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
+
         // ✅ 5. Reset form and state after add or update
         resetInputItem()
     }
@@ -660,7 +672,10 @@ struct TodayTasksView: View {
             // Show redo button and auto-dismiss after a short delay
             showRedoButtonWithTimer()
             // Persist changes to the model context
-            saveContext(modelContext: modelContext)
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
+
         } else {
             if settingVModel.inAppHaptics {
                 triggerVibration(for: .impactOccurred)
@@ -710,7 +725,10 @@ struct TodayTasksView: View {
             }
         }
         //                showRedoButtonWithTimer()
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
+
         // ✅ 5. Reset form and state after add or update
         resetInputItem()
     }

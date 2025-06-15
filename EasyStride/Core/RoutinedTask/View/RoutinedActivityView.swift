@@ -274,7 +274,9 @@ struct RoutinedActivityView: View {
         
         // Insert the routine and save all changes
         modelContext.insert(newRoutine)
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
         
         // Reset the form after successful insertion
         resetInputItem()
@@ -298,7 +300,9 @@ struct RoutinedActivityView: View {
         routine.isDeletedString = DeleteRull.isDeleted.rawValue
         // Show the redo button and persist changes
         showRedoButtonWithTimer()
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 
     /// Finds the ActivityTaskModel that corresponds to the given RoutineDataModel.
@@ -332,7 +336,9 @@ struct RoutinedActivityView: View {
                 }
             }
 
-            saveContext(modelContext: modelContext)
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
             dismissRedoButton()
         }
     }
@@ -406,7 +412,9 @@ struct RoutinedActivityView: View {
              modelContext.insert(newActivityTask)
          }
         
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
         resetInputItem()
     }
     

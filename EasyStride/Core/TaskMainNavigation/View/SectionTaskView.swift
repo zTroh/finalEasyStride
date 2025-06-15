@@ -31,6 +31,7 @@ struct SectionTaskView: View {
     @State private var redoCategory: CategoryModel? // Temporarily holds a deleted category for undo
     @State private var redoTimer: Timer? // Timer to auto-dismiss redo option
     @State private var viewState: TodayTasksViewState = .idle // View state for redo UI
+    @State private var alert: AppAlert?
 
     private let gridItems = Array(repeating: GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 2)
 
@@ -158,7 +159,10 @@ extension SectionTaskView {
             category.isDeletedString = DeleteRull.isDeleted.rawValue
             
             // Persist changes to the model context
-            saveContext(modelContext: modelContext)
+//            saveContext(modelContext: modelContext)
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
 
             // Show redo button with auto-dismissal timer
             showRedoButtonWithTimer()
@@ -172,7 +176,9 @@ extension SectionTaskView {
             if let category = redoCategory {
                 category.isDeleted = false
                 category.isDeletedString = DeleteRull.notDeleted.rawValue
-                saveContext(modelContext: modelContext)
+                attemptSaveContext(context: modelContext) {  generatedAlert in
+                    alert = generatedAlert
+                }
                 redoCategory = nil
                 viewState = .idle
                 redoTimer?.invalidate()

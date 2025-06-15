@@ -7,7 +7,7 @@ struct SFCategorySelectionView: View {
     
     @State private var searchText: String = ""
     @State private var showRequiredText = false
-    
+    @State private var alert: AppAlert?
     @Environment(\.presentationMode) var presentationMode
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\.colorScheme) private var colorScheme
@@ -120,7 +120,9 @@ struct SFCategorySelectionView: View {
             
             // Insert into SwiftData
             modelContext.insert(newCategory)
-            saveContext(modelContext: modelContext)
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
             
             // Add to UI selection
             addVModal.allSeletedCategories.append(newCategory)

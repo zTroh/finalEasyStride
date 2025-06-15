@@ -18,6 +18,8 @@ struct TodayRoutineCellView: View {
     @Environment(\.presentationMode) var presentationMode
     @State private var isExpanded: Bool = false
     @State private var checkBoxSize: CGSize = .zero
+    @State private var alert: AppAlert?
+    
     let date: Date?
     var body: some View {
         VStack(alignment: .leading){
@@ -111,7 +113,9 @@ struct TodayRoutineCellView: View {
             } else {
                 activity.complationTime = nil
             }
-            saveContext(modelContext: modelContext)
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
         }
     }
     

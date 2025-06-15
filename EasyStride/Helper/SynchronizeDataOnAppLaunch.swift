@@ -45,22 +45,21 @@ func fetchEasyStrideModelForToday(using modelContext: ModelContext) async -> [Ea
 func synchronizeActivityTasks(
     routines: [RoutineDataModel],
     activityTasks: [ActivityTaskModel],
-    modelContext: ModelContext
+    modelContext: ModelContext,
+    onError: ((AppAlert) -> Void)? = nil
 ) {
-    //    let fakeNow = Calendar.current.date(from: DateComponents(year: 2025, month: 4, day: 13))!
-    
     for routine in routines {
-        // Check if an ActivityTaskModel with the same routine ID already exists
-        if !activityTasks.contains(where: { $0.routine?.id == routine.id}) {
-            // Create a new ActivityTaskModel if no match is found
+        if !activityTasks.contains(where: { $0.routine?.id == routine.id }) {
             let newActivityTask = ActivityTaskModel(
                 id: UUID(),
                 name: routine.activityText,
                 colorHex: routine.colorHex,
                 startDate: Date(),
                 startTime: routine.time ?? Date(),
-                complationTime: nil, daysOfWeek: routine.selectedDays,
-                taskType: .routine, notes: routine.notes,
+                complationTime: nil,
+                daysOfWeek: routine.selectedDays,
+                taskType: .routine,
+                notes: routine.notes,
                 endDate: routine.endDate ?? Date(),
                 category: routine.category
             )
@@ -68,6 +67,7 @@ func synchronizeActivityTasks(
             modelContext.insert(newActivityTask)
         }
     }
-    saveContext(modelContext: modelContext)
+    attemptSaveContext(context: modelContext, onError: onError)
 }
+
 

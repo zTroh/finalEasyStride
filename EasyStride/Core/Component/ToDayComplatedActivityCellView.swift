@@ -20,7 +20,7 @@ struct ToDayComplatedActivityCellView: View {
     @Binding var presentationMode: PresentationMode
     @State private var isExpanded: Bool = false
     @State private var checkBoxSize: CGSize = .zero
-
+    @State private var alert: AppAlert?
     // MARK: - View Body
     var body: some View {
         VStack(alignment: .leading) {
@@ -131,7 +131,9 @@ struct ToDayComplatedActivityCellView: View {
                 mainVModel.dayStatus?.status = updatedDayStatus()
             }
 
-            saveContext(modelContext: modelContext)
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
         }
     }
 

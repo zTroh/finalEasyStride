@@ -15,6 +15,7 @@ struct DisplayReminderCellView: View {
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.modelContext) private  var modelContext: ModelContext
     @State private var checkBoxSize: CGSize = .zero // Tracks the size of the CheckBoxIconView
+    @State private var alert: AppAlert?
     let opacity: Bool
     var body: some View {
         
@@ -47,7 +48,9 @@ struct DisplayReminderCellView: View {
                 activity.complationTime = nil
             }
             updateOrCreateCurrentDay()
-            saveContext(modelContext: modelContext)
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
         }
     }
 

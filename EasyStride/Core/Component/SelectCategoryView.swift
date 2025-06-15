@@ -111,7 +111,8 @@ struct CategorysIconView: View {
     @Binding var lastSelectedSymbol: UUID?
     @Binding var path: [TaskFlowRoute]
     var modelContext: ModelContext
-
+    @State private var alert: AppAlert?
+    
     let columns = Array(repeating: GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 3)
 
     var body: some View {
@@ -197,6 +198,8 @@ struct CategorysIconView: View {
     private func deleteSelectedCategories(for category: CategoryModel) {
         addVModal.allSeletedCategories.removeAll { $0.id == category.id }
         modelContext.delete(category)
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 }

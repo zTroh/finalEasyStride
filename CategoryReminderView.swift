@@ -84,7 +84,10 @@ extension CategoryReminderView {
             } else {
                 reminder.complationTime = nil
             }
-            saveContext(modelContext: modelController)
+            attemptSaveContext(context: modelController) {  generatedAlert in
+                alert = generatedAlert
+            }
+
         }
     }
     // MARK: - Background Logic

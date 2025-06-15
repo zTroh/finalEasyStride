@@ -214,7 +214,9 @@ struct DeletedTasksView: View {
         }
         
         // 4. Persist the changes
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 
 
@@ -233,21 +235,27 @@ struct DeletedTasksView: View {
         }
 
         // 4. Persist the updated state
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 
 
     @MainActor
     private func deleteActivity(_ activity: ActivityTaskModel) {
         modelContext.delete(activity)
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 
     @MainActor
     private func restoreActivity(_ activity: ActivityTaskModel) {
         activity.isDeleted = false
         activity.isDeletedString = DeleteRull.notDeleted.rawValue
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 
     // MARK: - Delete Category Safely
@@ -294,7 +302,9 @@ struct DeletedTasksView: View {
         modelContext.delete(category)
 
         // Step 5: Persist changes to disk
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 
 
@@ -302,7 +312,9 @@ struct DeletedTasksView: View {
     private func restoreCategory(_ category: CategoryModel) {
         category.isDeleted = false
         category.isDeletedString = DeleteRull.notDeleted.rawValue
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 }
 

@@ -23,7 +23,7 @@ struct HomescreenMainContentView: View {
     
     @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
     @State private var playConfitte: LottiePlaybackMode = .paused
-    
+    @State private var alert: AppAlert?
     // Check if there are activities today
     var isCurrrentActivitySizeZero: Bool {
         !activities.isEmpty
@@ -191,7 +191,9 @@ struct HomescreenMainContentView: View {
     private func updateExistingEasyStride(with dayStatus: Status) {
         mainVModel.dayStatus?.status = dayStatus
         mainVModel.dayStatus?.stateString = dayStatus.rawValue
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
     /// Resets activities to pending.
     private func setStatusToDefault() {
@@ -200,7 +202,9 @@ struct HomescreenMainContentView: View {
             $0.isCompleteString = false
             $0.complationTime = nil
         }
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
     
     /// Updates current day status to `.none`.
@@ -209,7 +213,9 @@ struct HomescreenMainContentView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             mainVModel.dayStatus?.status = Status.none
             mainVModel.dayStatus?.stateString = Status.none.rawValue
-            saveContext(modelContext: modelContext)
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
         }
     }
     
