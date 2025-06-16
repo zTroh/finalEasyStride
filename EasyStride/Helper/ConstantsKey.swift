@@ -323,6 +323,7 @@ struct AppConstants {
         static let chevronUpn: String = "chevron.up"
         static let textAppend: String = "text.append"
         static let bell: String = "bell"
+        static let bellslash: String = "bell.slash"
         static let message: String = "message"
         static let musicNote: String = "music.note"
         static let questionmark: String = "questionmark.circle"

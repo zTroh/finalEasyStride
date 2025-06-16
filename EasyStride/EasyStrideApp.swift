@@ -28,6 +28,7 @@ struct EasyStrideApp: App {
             Group {
                 if isAppLaunchScreenAnimationLoading {
                     LaunchScreenAnimationView(viewVisible: $isAppLaunchScreenAnimationLoading)
+                    
                 } else {
                     if showOnboarding {
                         MainView()
@@ -36,7 +37,7 @@ struct EasyStrideApp: App {
                             .environment(settingsViewModel) // Inject settings view model
                             .environment(addVModal)
                     } else {
-                        OnboardingView(testing: $testing)
+                        OnboardingViewText(testing: $testing)
                     }
                 }
             }

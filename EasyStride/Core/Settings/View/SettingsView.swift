@@ -7,20 +7,24 @@
 
 import SwiftUI
 import Lottie
+import UserNotifications
 
 struct SettingsView: View {
     // MARK: - Environment and State Properties
+    @AppStorage("notificationsEnabled") private var notificationsEnabled = false
     @Environment(SettingViewModel.self) private var settingsViewModel
-    @State private var notification = false // State variable to manage the notification toggle
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.colorScheme) private var colorScheme // Environment property for detecting color scheme (light/dark mode)
+    
+    @State private var alert: AppAlert?
     // MARK: - Body
     var body: some View {
         NavigationStack {
             VStack{
                 List {
-//                    appSection
+                    //                    appSection
                     generalSection
+                    soundEffectsSection
                     supportSection
                     supportEasyStrideSection
                 }
@@ -39,16 +43,16 @@ extension SettingsView {
     // MARK: - App Section
     /// Section for app-specific settings like removing ads.
     private var appSection: some View {
-                VStack {
-                    HStack() {
-                        SettingSectionIconView(iconName: "lightbulb", color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                        MidStringView(title: AppConstants.Titles.appName, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                    }
-                    MidStringView(title: "Remove Ads",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                    MidStringView(title: "Already purchased?",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                    MidStringView(title: "Restore Purchase",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                }
-                .frame(maxWidth: .infinity )
+        VStack {
+            HStack() {
+                SettingSectionIconView(iconName: "lightbulb", color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                MidStringView(title: AppConstants.Titles.appName, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+            }
+            MidStringView(title: "Remove Ads",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+            MidStringView(title: "Already purchased?",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+            MidStringView(title: "Restore Purchase",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+        }
+        .frame(maxWidth: .infinity )
     }
     
     // MARK: - General Section
@@ -60,18 +64,102 @@ extension SettingsView {
                 title: "Appearance",
                 destination: AppearanceView(settingModl: settingsViewModel)
             )
-            Toggle(isOn: $notification) {
-                HStack {
-                    SettingSectionIconView(iconName: AppConstants.IconNames.bell,color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                    MidStringView(title: "Notification",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                }
+            HStack {
+                SettingSectionIconView(iconName: notificationsEnabled ? AppConstants.IconNames.bell : AppConstants.IconNames.bellslash,color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                MidStringView(title: "Notification",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                Spacer()
+                Toggle("", isOn: Binding(
+                    get: { notificationsEnabled },
+                    set: { newValue in
+                        Task {
+                            let status = await UNUserNotificationCenter.current().notificationSettings()
+                            switch status.authorizationStatus {
+                            case .authorized, .provisional:
+                                notificationsEnabled = newValue
+                            case .notDetermined:
+                                let granted = await requestNotificationPermission()
+                                notificationsEnabled = granted
+                            default:
+                                showSettingsAlert()
+                            }
+                        }
+                    }
+                ))
+                .labelsHidden()
+                .toggleStyle(CustomToggleStyle(onTintColor: UIColor.systemGreen, thumbColor: UIColor(settingsViewModel.selectedAccentColor)))
             }
-            .toggleStyle(CustomToggleStyle(onTintColor: UIColor.systemGreen, thumbColor: UIColor(settingsViewModel.selectedAccentColor)))
             settingsLink(
                 image: AppConstants.IconNames.advanceGearshape,
                 title: "Advance",
                 destination: AdvanceSettingView(settingModl: settingsViewModel)
             )
+        }
+        .reusableAlert($alert)
+    }
+    /// A section for toggling sound and haptic feedback options.
+    private var soundEffectsSection: some View {
+
+        Section(header: Text("Sound effects"),
+                footer: MidStringView(title: "Sounds & haptics might not play based on your system settings.",color: .gray)
+        ) {
+                Toggle(isOn: Binding<Bool>(
+                    get: { settingsViewModel.inAppSound },
+                    set: { settingsViewModel.inAppSound = $0 }
+                )) {
+                    HStack {
+                        MainIconView(
+                            iconName: AppConstants.IconNames.musicNote,
+                            color: settingsViewModel.selectedBackgroundColor == .system
+                                ? (colorScheme == .dark ? .white : .black)
+                                : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                        )
+                        MidStringView(
+                            title: "Sound",
+                            color: settingsViewModel.selectedBackgroundColor == .system
+                                ? (colorScheme == .dark ? .white : .black)
+                                : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                        )
+                    }
+                }
+                .toggleStyle(
+                    CustomToggleStyle(
+                        onTintColor: UIColor.systemGreen,
+                        thumbColor: UIColor(settingsViewModel.selectedAccentColor)
+                    )
+                )
+                .onChange(of: settingsViewModel.inAppSound) {
+                    settingsViewModel.saveInAppSound()
+                }
+                Toggle(isOn: Binding<Bool>(
+                    get: { settingsViewModel.inAppHaptics },
+                    set: { settingsViewModel.inAppHaptics = $0 }
+                )) {
+                    HStack {
+                        MainIconView(
+                            iconName: AppConstants.IconNames.iphoneRadiowaves,
+                            color: settingsViewModel.selectedBackgroundColor == .system
+                                ? (colorScheme == .dark ? .white : .black)
+                                : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                        )
+                        MidStringView(
+                            title: "Haptics",
+                            color: settingsViewModel.selectedBackgroundColor == .system
+                                ? (colorScheme == .dark ? .white : .black)
+                                : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                        )
+                    }
+                }
+                .toggleStyle(
+                    CustomToggleStyle(
+                        onTintColor: UIColor.systemGreen,
+                        thumbColor: UIColor(settingsViewModel.selectedAccentColor)
+                    )
+                )
+                .onChange(of: settingsViewModel.inAppHaptics) {
+                    settingsViewModel.saveInAppHaptics()
+                }
+
+            
         }
     }
     
@@ -90,7 +178,7 @@ extension SettingsView {
                 destination:  ContentUnavailableView("Thank for your patience!",
                                                      systemImage: "hand.raised.fill",
                                                      description: Text("Coming soon...")
-                              )
+                                                    )
             )
         }
     }
@@ -114,11 +202,11 @@ extension SettingsView {
                 title: "Write an App Store Review",
                 destination: Text("Write Review")
             )
-//            settingsLink(
-//                image: AppConstants.IconNames.heart,
-//                title: "Donation",
-//                destination: DonationView(settingModl: settingsViewModel)
-//            )
+            //            settingsLink(
+            //                image: AppConstants.IconNames.heart,
+            //                title: "Donation",
+            //                destination: DonationView(settingModl: settingsViewModel)
+            //            )
         } header: {
             Text("Support EasyStride")
         } footer: {
@@ -129,7 +217,7 @@ extension SettingsView {
     // MARK: - Footer
     /// Footer view with additional information and actions.
     private var footer: some View {
-
+        
         GroupBox {
             VStack(spacing: AppConstants.Spacing.small) {
                 MidStringView(title: "little message to the user",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
@@ -139,7 +227,7 @@ extension SettingsView {
                 Link(destination: URL(string: "https://github.com/zTroh/finalEasyStride/blob/calendar/refactor/EasyStride/Core/Home/View/HomeView.swift")!) {
                     MidStringView(title: "Terms and Conditions Privacy Policy", color: settingsViewModel.selectedAccentColor)
                 }
-
+                
             }
             
         }
@@ -174,7 +262,38 @@ extension SettingsView {
                 .opacity(0) // Hide the NavigationLink but keep it functional
         )
     }
+    // MARK: - Show Custom Alert Using Your ReusableAlert
+    private func showSettingsAlert() {
+        alert = AppAlert(title: "Enable Notifications", message: "To receive reminders, enable notifications in Settings.", cancelText: "Cancel", actionText: "Go to Settings", action: {
+            openAppSettings()
+        })
+    }
 }
+func requestNotificationPermission() async -> Bool {
+    do {
+        return try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+    } catch {
+        print("❌ Error requesting notification permissions: \(error)")
+        return false
+    }
+}
+
+extension UNUserNotificationCenter {
+    func notificationSettings() async -> UNNotificationSettings {
+        await withCheckedContinuation { continuation in
+            self.getNotificationSettings { settings in
+                continuation.resume(returning: settings)
+            }
+        }
+    }
+}
+
+func openAppSettings() {
+    if let settingsURL = URL(string: UIApplication.openSettingsURLString) {
+        UIApplication.shared.open(settingsURL)
+    }
+}
+
 
 //#Preview {
 //    SettingsView()

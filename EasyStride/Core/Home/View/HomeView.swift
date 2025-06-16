@@ -231,7 +231,7 @@ extension HomeView {
         }
         
         return HeaderMessage(message: message, color: settingVModel.backgroundColor() == .dark ? .white : .black)
-            .shimmering()
+//            .shimmering()
             .transition(transition)
             .padding(AppConstants.Padding.small)
             .background(.ultraThinMaterial)
