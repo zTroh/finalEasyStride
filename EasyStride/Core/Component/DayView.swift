@@ -47,18 +47,21 @@ extension MonthlyDayView {
     
     /// Main layout for the day cell, includes the background, text, and marker
     private var dayContent: some View {
-        VStack {
+        VStack() {
             if let dayNum = day.dayOfMonth {
-                ZStack {
+                ZStack(alignment: .bottom) {
                     if selected && hasStatus {
                         // Show background image when status is set
                         background
                             .foregroundStyle(day.status?.color ?? .clear)
                             .shadow(color: .black.opacity(0.3), radius: 3, x: 1, y: 1) // inner-like shadow
                             .shadow(color: .black.opacity(0.2), radius: 3, x: 3, y: 3)
+                            .overlay(
+                                Circle()
+                                    .stroke(day.isToday ? settingVModel.selectedAccentColor : .clear, lineWidth: 1)
+                            )
                         
                     } else {
-
                         ScalableTextView(
                             bold: true,
                             text: "\(dayNum)",
@@ -76,10 +79,11 @@ extension MonthlyDayView {
                 // Small capsule below to indicate a reminder or routine on that day
                 Circle()
                     .fill(getCapsuleColor)
-                    .frame(height: 10)
+                    .frame(height: 10, alignment: .bottom)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: 60)
+        .frame(maxWidth: .infinity, maxHeight: 80)
+//        .background(.green)
     }
 
     

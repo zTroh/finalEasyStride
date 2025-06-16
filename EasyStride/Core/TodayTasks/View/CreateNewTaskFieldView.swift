@@ -127,9 +127,15 @@ struct CreateNewTaskFieldView: View {
             Divider()
 
             // MARK: - Notes Field
-            MidStringView(title: "Note", color: addVModal.color)
-            AddTaskNoteView(vModel: addVModal, color: addVModal.color, notes: $addVModal.notes)
-                .safeAreaPadding(.bottom)
+            HStack(spacing: AppConstants.Spacing.medium) {
+                MidStringView(title: "Note", color: addVModal.color)
+                AddTaskNoteView(vModel: addVModal, color: addVModal.color, notes: $addVModal.notes)
+                    .safeAreaPadding(.bottom)
+                if !addVModal.notes.isEmpty {
+                    MainIconView(iconName:AppConstants.IconNames.eraser, color: addVModal.color)
+                        .onTapGesture { addVModal.notes = "" }
+                }
+            }
         }
         .navigationTitle(addVModal.taskType.rawValue.capitalized)
         .navigationBarTitleDisplayMode(.inline)
