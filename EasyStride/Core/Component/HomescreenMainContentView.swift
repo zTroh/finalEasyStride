@@ -123,6 +123,7 @@ struct HomescreenMainContentView: View {
                         if (activities.isEmpty && status != .xmark) || (status == .checked) {
                             playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                         }
+                           
                     }
                 } label: {
                     ScalableImageView(

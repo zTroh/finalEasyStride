@@ -11,7 +11,7 @@ import SwiftData
 // MARK: - Main View to Select Categories
 struct SelectCategoryView: View {
     @Environment(\.modelContext) private var modelContext: ModelContext
-
+    var settingVModel: SettingViewModel
     @Bindable var addVModal: AddActivityModelView
     @Binding var path: [TaskFlowRoute]
     var enableVibration: Bool = true
@@ -66,13 +66,12 @@ struct SelectCategoryView: View {
                 )
             }
         }
-        .customNavigationBarColor(titleColor: UIColor(addVModal.color))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     path.append(.createNewCategory)
                 } label: {
-                    MainIconView(iconName: AppConstants.IconNames.pluscircle, color: color)
+                    MainIconView(iconName: AppConstants.IconNames.pluscircle, color: settingVModel.selectedAccentColor)
                         .padding(AppConstants.Padding.small)
                         .background(.ultraThinMaterial )
                         .clipShape(Circle())
@@ -82,6 +81,7 @@ struct SelectCategoryView: View {
         }
         .padding()
         .navigationTitle("Select Categories")
+        .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
     }
 }
 

@@ -92,7 +92,7 @@ struct TodayTasksView: View {
                                     .navigationDestination(for: TaskFlowRoute.self) { route in
                                         switch route {
                                         case .selectCategory:
-                                            SelectCategoryView(addVModal: addVModal,path: $path, enableVibration: settingVModel.inAppHaptics, color: addVModal.color)
+                                            SelectCategoryView(settingVModel: settingVModel, addVModal: addVModal,path: $path, enableVibration: settingVModel.inAppHaptics, color: addVModal.color)
                                         case .createNewCategory:
                                             SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                                             
@@ -104,7 +104,7 @@ struct TodayTasksView: View {
                         }
                         .padding(.horizontal)
                     }
-                    .accentColor(addVModal.color)
+                    .accentColor(settingVModel.selectedAccentColor)
                     .presentationDetents([.large])
                 })
                 .onDisappear {
@@ -112,6 +112,7 @@ struct TodayTasksView: View {
                 }
                 .navigationTitle("Today Tasks")
                 .navigationBarTitleDisplayMode(.inline)
+                .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         AddButton(createNewActivity: $addActivity, enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
@@ -176,7 +177,7 @@ struct TodayTasksView: View {
                                 .navigationDestination(for: TaskFlowRoute.self) { route in
                                     switch route {
                                     case .selectCategory:
-                                        SelectCategoryView(addVModal: addVModal,path: $path,enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                                        SelectCategoryView(settingVModel: settingVModel,addVModal: addVModal,path: $path,enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
                                     case .createNewCategory:
                                         SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                                     }
@@ -188,7 +189,7 @@ struct TodayTasksView: View {
                     .padding(.horizontal)
                     
                 }
-                .accentColor( addVModal.color)
+                .accentColor(settingVModel.selectedAccentColor)
                 .presentationDetents([.large])
             })
             .onDisappear {

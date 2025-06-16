@@ -4,7 +4,6 @@ import SwiftData
 // MARK: - Symbol + Category Creation Screen
 struct SFCategorySelectionView: View {
     @Bindable var addVModal: AddActivityModelView
-    
     @State private var searchText: String = ""
     @State private var showRequiredText = false
     @State private var alert: AppAlert?
@@ -24,6 +23,7 @@ struct SFCategorySelectionView: View {
     }
     
     var body: some View {
+        ScrollView(){
         VStack(spacing: AppConstants.Spacing.medium) {
             
             // MARK: - Search Bar
@@ -68,7 +68,7 @@ struct SFCategorySelectionView: View {
         .padding()
         .navigationTitle("Create Categories")
         .navigationBarTitleDisplayMode(.inline)
-        .customNavigationBarColor(titleColor: UIColor(addVModal.color))
+        .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
         .onAppear {
             // If editing an existing category, preload its data
             if let editCat = addVModal.editCategorie {
@@ -80,11 +80,12 @@ struct SFCategorySelectionView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                AddButton(color: addVModal.color, enableVibration: settingVModel.inAppHaptics) {
+                AddButton(color: settingVModel.selectedAccentColor, enableVibration: settingVModel.inAppHaptics) {
                     handleCreateCategory()
                 }
             }
         }
+    }
     }
     
     // MARK: - Handle Category Creation or Edit

@@ -111,7 +111,18 @@ extension SectionTaskView {
 // MARK: - Dynamic Categories Section
 extension SectionTaskView {
     private var categoriesSection: some View {
-        Section(header: HeaderTitleView(title: "Categories", bold: true)) {
+        Section(header:
+                    HStack {
+            HeaderTitleView(title: "Categories", bold: true)
+            Spacer()
+            Button {
+                path.append(.addCategory)
+            } label: {
+                HeaderIconGradientView(iconName: AppConstants.IconNames.pluscircle)
+            }
+
+                
+        }) {
             if categories.isEmpty {
                 // Display when no categories exist
                 ContentUnavailableView(

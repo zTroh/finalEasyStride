@@ -131,10 +131,12 @@ struct CreateNewTaskFieldView: View {
             AddTaskNoteView(vModel: addVModal, color: addVModal.color, notes: $addVModal.notes)
                 .safeAreaPadding(.bottom)
         }
+        .navigationTitle(addVModal.taskType.rawValue.capitalized)
+        .navigationBarTitleDisplayMode(.inline)
         .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                SubNavigationCloseButtonView(presentationMode: presentationMode,enableVibration: settingVModel.inAppHaptics, color: addVModal.color)
+                SubNavigationCloseButtonView(presentationMode: presentationMode,enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
             }
         }
     }

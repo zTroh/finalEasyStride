@@ -99,6 +99,8 @@ struct DeletedTasksView: View {
                 .scrollContentBackground(.hidden)
             }
         }
+        .navigationTitle("Delete")
+        .navigationBarTitleDisplayMode(.inline)
         .task { await loadAllDeleted() }
         .reusableAlert($alert)
     }

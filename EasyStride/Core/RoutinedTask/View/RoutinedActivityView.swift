@@ -123,13 +123,13 @@ struct RoutinedActivityView: View {
                 .navigationDestination(for: TaskFlowRoute.self) { route in
                     switch route {
                     case .selectCategory:
-                        SelectCategoryView(addVModal: addVModal, path: $path, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                        SelectCategoryView(settingVModel: settingVModel, addVModal: addVModal, path: $path, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
                     case .createNewCategory:
                         SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                     }
                 }
             }
-            .accentColor( addVModal.color)
+            .accentColor(settingVModel.selectedAccentColor)
             .presentationDetents([.large])
         }
         .navigationTitle("Routines")
