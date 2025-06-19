@@ -11,6 +11,7 @@ import SwiftData
 /// and allows user to remove the category from each item or restore it via an undo action.
 struct CategoriesMainView: View {
     // MARK: - Environment Dependencies
+    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
     @Environment(MainViewModel.self) private var mainVModel
     @Environment(SettingViewModel.self) private var settingVModel
     @Environment(\.modelContext) private var modelContext
@@ -42,6 +43,7 @@ struct CategoriesMainView: View {
                 routinesView
                 spontaneousView
                 emptyState
+                footer
             }
             .listStyle(.grouped)
             .scrollContentBackground(.hidden)
@@ -121,6 +123,18 @@ struct CategoriesMainView: View {
 
 // MARK: - UI Sections
 extension CategoriesMainView {
+    @ViewBuilder
+    private var footer: some View {
+        if let cat = category.notes, !cat.isEmpty {
+            VStack(alignment: .leading) {
+                Divider()
+                MainTextView(title: cat, color: .gray)
+                   
+            }
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+        }
+    }
     /// View section for spontaneous tasks
     private var spontaneousView: some View {
         Group {
@@ -457,7 +471,9 @@ extension CategoriesMainView {
         // ✅ 6. Insert into model context and save
         modelContext.insert(newActivityTask)
         
-        scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+        if notificationsEnabled {
+            scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+        }
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
@@ -525,7 +541,9 @@ extension CategoriesMainView {
             newActivityTask.routine = newRoutine
             newRoutine.activityTaskModel?.append(newActivityTask)
             modelContext.insert(newActivityTask)
-            scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+            if notificationsEnabled {
+                scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+            }
         }
         // Insert both models into SwiftData and persist
         modelContext.insert(newRoutine)
@@ -547,7 +565,9 @@ extension CategoriesMainView {
         
         let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         modelContext.insert(newActivity)
-        scheduleNotification(for: newActivity, titlle: newActivity.taskType ?? .routine)
+        if notificationsEnabled {
+            scheduleNotification(for: newActivity, titlle: newActivity.taskType ?? .routine)
+        }
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }

@@ -40,7 +40,6 @@ func fetchEasyStrideModelForToday(using modelContext: ModelContext) async -> [Ea
 }
 
 
-// MARK: - Synchronize Activity Tasks with Routines
 @MainActor
 func synchronizeActivityTasks(
     routines: [RoutineDataModel],
@@ -48,6 +47,9 @@ func synchronizeActivityTasks(
     modelContext: ModelContext,
     onError: ((AppAlert) -> Void)? = nil
 ) {
+    // ✅ Read the user's setting from UserDefaults
+    let notificationsEnabled = UserDefaults.standard.bool(forKey: "notificationsEnabled")
+    
     for routine in routines {
         if !activityTasks.contains(where: { $0.routine?.id == routine.id }) {
             let newActivityTask = ActivityTaskModel(
@@ -65,13 +67,19 @@ func synchronizeActivityTasks(
             )
             newActivityTask.routine = routine
             modelContext.insert(newActivityTask)
-            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [newActivityTask.id.uuidString])
-            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [newActivityTask.id.uuidString])
-            scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+
+            // ✅ Only schedule notifications if user enabled them
+            if notificationsEnabled {
+                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [newActivityTask.id.uuidString])
+                UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [newActivityTask.id.uuidString])
+                scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+            }
         }
     }
+    
     attemptSaveContext(context: modelContext, onError: onError)
 }
+
 
 // Usage in your scheduling function
 func scheduleNotification(for activity: ActivityTaskModel, titlle: TaskType) {

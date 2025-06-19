@@ -7,7 +7,9 @@
 
 import SwiftUI
 import SwiftData
+
 struct CategoryReminderView: View {
+    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
     @State var settingVModel: SettingViewModel
     let reminder: ActivityTaskModel
     let modelController: ModelContext
@@ -16,6 +18,7 @@ struct CategoryReminderView: View {
     @State var mainVModel: MainViewModel
     @State private var isExpanded: Bool = false
     @State private var alert: AppAlert?
+    
     var body: some View {
         VStack(alignment: .leading) {
             // MARK: Main Cell Layout
@@ -85,7 +88,9 @@ extension CategoryReminderView {
                 UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [reminder.id.uuidString])
             } else {
                 reminder.complationTime = nil
-                scheduleNotification(for: reminder, titlle: reminder.taskType ?? .routine)
+                if notificationsEnabled {
+                    scheduleNotification(for: reminder, titlle: reminder.taskType ?? .routine)
+                }
             }
             attemptSaveContext(context: modelController) {  generatedAlert in
                 alert = generatedAlert

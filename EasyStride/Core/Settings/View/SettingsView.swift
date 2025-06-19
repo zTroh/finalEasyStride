@@ -8,6 +8,7 @@
 import SwiftUI
 import Lottie
 import UserNotifications
+import SwiftData
 
 struct SettingsView: View {
     // MARK: - Environment and State Properties
@@ -15,6 +16,7 @@ struct SettingsView: View {
     @Environment(SettingViewModel.self) private var settingsViewModel
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.colorScheme) private var colorScheme // Environment property for detecting color scheme (light/dark mode)
+    @Query(filter: ActivityTaskModel.currentPredicate()) private var activities: [ActivityTaskModel]
     
     @State private var alert: AppAlert?
     // MARK: - Body
@@ -39,7 +41,13 @@ struct SettingsView: View {
 
 // MARK: - Subviews
 extension SettingsView {
-    
+    func rescheduleAllNotifications() async {
+        _ = UNUserNotificationCenter.current()
+            for activity in activities {
+                scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+            }
+    }
+
     // MARK: - App Section
     /// Section for app-specific settings like removing ads.
     private var appSection: some View {
@@ -72,13 +80,30 @@ extension SettingsView {
                     get: { notificationsEnabled },
                     set: { newValue in
                         Task {
-                            let status = await UNUserNotificationCenter.current().notificationSettings()
+                            let center = UNUserNotificationCenter.current()
+                            let status = await center.notificationSettings()
                             switch status.authorizationStatus {
                             case .authorized, .provisional:
                                 notificationsEnabled = newValue
+                                
+                                if newValue {
+                                    // ✅ User toggled notifications ON — reschedule all
+                                    await rescheduleAllNotifications()
+                                    print("Notifications re-enabled and rescheduled.")
+                                } else {
+                                    // ❌ User toggled OFF — remove all
+                                    center.removeAllPendingNotificationRequests()
+                                    center.removeAllDeliveredNotifications()
+                                    print("All notifications removed.")
+                                }
+
                             case .notDetermined:
                                 let granted = await requestNotificationPermission()
                                 notificationsEnabled = granted
+                                if granted {
+                                    await rescheduleAllNotifications()
+                                }
+
                             default:
                                 showSettingsAlert()
                             }

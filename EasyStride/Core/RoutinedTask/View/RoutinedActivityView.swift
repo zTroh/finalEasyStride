@@ -16,7 +16,8 @@ struct RoutinedActivityView: View {
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\..modelContext) private var modelContext: ModelContext
-    
+    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
+
     // MARK: - Query Data
     @Query(filter: RoutineDataModel.returnAllRoutines(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var routines: [RoutineDataModel]
     @Query(filter:  ActivityTaskModel.allCurrentRoutines(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var currentActivities: [ActivityTaskModel]
@@ -279,7 +280,9 @@ struct RoutinedActivityView: View {
             )
             newActivityTask.routine = newRoutine
             modelContext.insert(newActivityTask)
-            scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+            if notificationsEnabled {
+                scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+            }
         }
         
         // Insert the routine and save all changes
@@ -345,7 +348,9 @@ struct RoutinedActivityView: View {
                     activity.isDeleted = false
                     activity.isDeletedString = DeleteRull.notDeleted.rawValue
                     activity.routine = routine
-                    scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+                    if notificationsEnabled {
+                        scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+                    }
                 }
             }
 
@@ -408,7 +413,9 @@ struct RoutinedActivityView: View {
                  activity.category = routine.category
                  UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
                  UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
-                 scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+                if notificationsEnabled {
+                    scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+                 }
              }
          } else if isToday {
              print("Creating new activity for today")
@@ -428,7 +435,9 @@ struct RoutinedActivityView: View {
              )
              newActivityTask.routine = routine
              modelContext.insert(newActivityTask)
-             scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+             if notificationsEnabled {
+                 scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+             }
          }
         
         attemptSaveContext(context: modelContext) {  generatedAlert in

@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct CalendarTodayActivityCellView: View {
+    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
     let activity: ActivityTaskModel
     let currentDay: EasyStride?
     let colorScheme: ColorScheme
@@ -126,7 +127,9 @@ struct CalendarTodayActivityCellView: View {
                 UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
             } else {
                 activity.complationTime = nil
-                scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+                if notificationsEnabled {
+                    scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+                }
             }
             updateOrCreateCurrentDay()
             attemptSaveContext(context: modelContext) {  generatedAlert in

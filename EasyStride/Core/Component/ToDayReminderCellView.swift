@@ -15,6 +15,7 @@ struct ToDayReminderCellView: View {
     let activity: ActivityTaskModel
     let currentDay: EasyStride?
     
+    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
@@ -146,7 +147,9 @@ struct ToDayReminderCellView: View {
                 activity.isComplete = .pending
                 activity.isCompleteString = false
                 activity.complationTime = nil
-                scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+               if notificationsEnabled {
+                   scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+                }
             } else {
                 activity.isComplete = .complete
                 activity.isCompleteString = true

@@ -21,6 +21,7 @@ enum TodayTasksViewState {
 /// A view to display today's tasks, divided into completed and incomplete sections based on the task type.
 struct TodayTasksView: View {
     // MARK: - Properties
+    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
     @Environment(AddActivityModelView.self) private var addVModal: AddActivityModelView
     @Environment(HistoryViewModel.self) private var historyVModel: HistoryViewModel
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
@@ -239,7 +240,9 @@ struct TodayTasksView: View {
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
             }
-            scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+           if notificationsEnabled {
+               scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+            }
             dismissRedoButton()
         }
     }
@@ -577,7 +580,9 @@ struct TodayTasksView: View {
         // ✅ 6. Insert into model context and save
         modelContext.insert(newActivityTask)
         
-        scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+        if notificationsEnabled {
+            scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+        }
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
@@ -645,7 +650,9 @@ struct TodayTasksView: View {
             newActivityTask.routine = newRoutine
             newRoutine.activityTaskModel?.append(newActivityTask)
             modelContext.insert(newActivityTask)
-            scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+            if notificationsEnabled {
+                scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+            }
         }
         // Insert both models into SwiftData and persist
         modelContext.insert(newRoutine)
@@ -666,7 +673,9 @@ struct TodayTasksView: View {
         
         let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         modelContext.insert(newActivity)
-        scheduleNotification(for: newActivity, titlle: newActivity.taskType ?? .routine)
+        if notificationsEnabled {
+            scheduleNotification(for: newActivity, titlle: newActivity.taskType ?? .routine)
+        }
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
@@ -756,7 +765,9 @@ struct TodayTasksView: View {
         }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
-        scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+        if notificationsEnabled {
+            scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+        }
         // ✅ 5. Reset form and state after add or update
         resetInputItem()
     }

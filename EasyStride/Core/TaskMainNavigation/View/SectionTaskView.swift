@@ -121,7 +121,6 @@ extension SectionTaskView {
                 HeaderIconGradientView(iconName: AppConstants.IconNames.pluscircle)
             }
 
-                
         }) {
             if categories.isEmpty {
                 // Display when no categories exist
@@ -148,7 +147,22 @@ extension SectionTaskView {
                                     deleteCategory(category)
                                 }
                             } label: {
-                                MainIconView(iconName: AppConstants.IconNames.trashCan)
+                                HStack {
+                                    MainIconView(iconName: AppConstants.IconNames.trashCan)
+                                }
+                            }
+                            // Edit reminder
+                            Button {
+                                withAnimation {
+                                    if settingsViewModel.inAppHaptics {
+                                        triggerVibration(for: .impactOccurred)
+                                    }
+                                    editieCategory(category)
+                                }
+                            } label: {
+                                HStack {
+                                    MainIconView(iconName: AppConstants.IconNames.edit)
+                                }
                             }
                         }
 
@@ -186,6 +200,12 @@ extension SectionTaskView {
             // Show redo button with auto-dismissal timer
             showRedoButtonWithTimer()
         }
+    }
+    
+    private func editieCategory(_ category: CategoryModel) {
+        addVModal.editCategorie = category
+        path.append(.addCategory)
+       
     }
 
     

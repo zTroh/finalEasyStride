@@ -19,7 +19,7 @@ struct DisplayTodayActivityCellView: View {
     // MARK: - Dependencies
     @Environment(MainViewModel.self) private var mainVModel
     @Environment(\.modelContext) private var modelContext
-    
+    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
     // MARK: - State
     @State private var checkBoxSize: CGSize = .zero
     @State private var alert: AppAlert?
@@ -120,7 +120,9 @@ struct DisplayTodayActivityCellView: View {
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
             UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
         } else {
-            scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+           if notificationsEnabled {
+               scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+            }
         }
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert

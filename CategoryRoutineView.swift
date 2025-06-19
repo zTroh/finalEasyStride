@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct CategoryRoutineView: View {
+    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @State var settingVModel: SettingViewModel
     let routine: RoutineDataModel
@@ -84,7 +85,7 @@ extension CategoryRoutineView {
                 
             } else {
                 currentActivity?.complationTime = nil
-                if let activity = currentActivity {
+                if let activity = currentActivity, notificationsEnabled {
                     scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
                 }
             }

@@ -14,7 +14,7 @@ struct DeletedTasksView: View {
     @Environment(MainViewModel.self) private var mainVModel
     @Environment(SettingViewModel.self) private var settingVModel
     @Environment(\.modelContext) private var modelContext
-
+    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
     // MARK: - State
     @State private var deletedTasks: [ActivityTaskModel] = []
     @State private var reminders: [ActivityTaskModel] = []
@@ -236,7 +236,9 @@ struct DeletedTasksView: View {
             // 3. Mark the found activity as not deleted
             currentActivity.isDeleted = false
             currentActivity.isDeletedString = DeleteRull.notDeleted.rawValue
-            scheduleNotification(for: currentActivity, titlle: currentActivity.taskType ?? .routine)
+            if notificationsEnabled {
+                scheduleNotification(for: currentActivity, titlle: currentActivity.taskType ?? .routine)
+            }
         }
 
         // 4. Persist the updated state
@@ -260,7 +262,9 @@ struct DeletedTasksView: View {
     private func restoreActivity(_ activity: ActivityTaskModel) {
         activity.isDeleted = false
         activity.isDeletedString = DeleteRull.notDeleted.rawValue
-        scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+        if notificationsEnabled {
+            scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+        }
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }

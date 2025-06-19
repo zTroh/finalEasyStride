@@ -15,7 +15,8 @@ import SwiftData
 struct ReminderView: View {
     
     // MARK: - Dependencies & Context
-    
+    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
+
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
@@ -247,7 +248,9 @@ struct ReminderView: View {
         )
         
         modelContext.insert(newReminder)
-        scheduleNotification(for: newReminder, titlle: newReminder.taskType ?? .routine)
+        if notificationsEnabled {
+            scheduleNotification(for: newReminder, titlle: newReminder.taskType ?? .routine)
+        }
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
@@ -273,7 +276,9 @@ struct ReminderView: View {
             if let activity = addVModal.redoActivity {
                 activity.isDeleted = false
                 activity.isDeletedString = DeleteRull.notDeleted.rawValue
-                scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+                if notificationsEnabled {
+                    scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+                }
             }
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
@@ -313,7 +318,9 @@ struct ReminderView: View {
         reminder.startDate = addVModal.selectedDate
         reminder.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         reminder.category = addVModal.allSeletedCategories
-        scheduleNotification(for: reminder, titlle: reminder.taskType ?? .routine)
+        if notificationsEnabled {
+            scheduleNotification(for: reminder, titlle: reminder.taskType ?? .routine)
+        }
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
