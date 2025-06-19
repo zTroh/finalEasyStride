@@ -2,6 +2,7 @@ import SwiftUI
 import UserNotifications
 struct OnboardingViewText: View {
     @AppStorage(AppConstants.UserDefault.AppStorage.hasSeenOnboarding) var hasSeenOnboarding: Bool = false
+    @AppStorage("notificationsEnabled") private var notificationsEnabled = false
     @Binding var testing: Bool
     @State private var cardStack: [Int] = [0, 1, 2]
     @State private var useDarkMode = false
@@ -164,10 +165,18 @@ struct OnboardingViewText: View {
         do {
             let granted = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
             print(granted ? "✅ Notifications allowed" : "🚫 Notifications denied")
+            
+            if granted {
+                // 🛠 Dispatch to main thread explicitly
+                await MainActor.run {
+                    notificationsEnabled = true
+                }
+            }
         } catch {
             print("❌ Error requesting notifications: \(error)")
         }
     }
+
 }
 
 #Preview {

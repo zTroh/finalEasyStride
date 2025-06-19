@@ -411,7 +411,7 @@ fileprivate struct MonthViewActivitySheet: View {
     // MARK: Input Parameters
     let monthOffset: Int
     @Binding var selectedDay: EasyStride?
-    
+    @Query(filter: CategoryModel.returnAllCategories()) private var categories: [CategoryModel] // Fetches all categories
     
     @State private var allMianRoutines: [RoutineDataModel] = []
     @State private var displayedActivities: [ActivityTaskModel] = []
@@ -593,6 +593,7 @@ fileprivate struct MonthViewActivitySheet: View {
             calendar.isDate(activity.startDate, inSameDayAs: selectedDate) &&
             activity.taskType == .reminder
         }
+        
         let selectedDay = calendar.startOfDay(for: selectedDate)
         self.routines = allActivities.filter { activity in
             guard activity.taskType == .routine

@@ -107,6 +107,17 @@ struct InfiniteWeeklyView: View {
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
+                .gesture(
+                    DragGesture(minimumDistance: 10)
+                        .onChanged { _ in
+                            autoScrollManager.pause()
+                        }
+                        .onEnded { _ in
+                            autoScrollManager.resume()
+                                updateDaySetIndex()
+                        }
+                )
+
                 .frame(height: geometry.size.height * 0.26)
                 .offset(y: selectedDay == nil ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0)
                 .animation(.easeInOut, value: selectedDay)
