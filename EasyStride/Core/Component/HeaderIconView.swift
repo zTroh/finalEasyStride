@@ -21,7 +21,10 @@ struct HeaderIconView: View {
             sizeMultiplier: 1.0,  // Multiplier to adjust the icon's size
             maxSize: 35           // Maximum allowable size for the icon
         )
-        .foregroundStyle(color ?? Color.white) // Use the provided color or default to white
+        .foregroundStyle(color ?? Color.white)
+        .padding(5)
+        .background(.ultraThinMaterial )
+        .clipShape(Circle())
     }
 }
 

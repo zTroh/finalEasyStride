@@ -7,14 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		DAA7741D2D8F0BE600F1348F /* NavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DAA7741C2D8F0BE600F1348F /* NavigationTransitions */; };
+		DA0E86DF2DFF51C9003FD445 /* MainAppIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA0E86DE2DFF51C9003FD445 /* MainAppIconView.swift */; };
+		DA0E86E12E00AF19003FD445 /* HeaderIconGradientView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA0E86E02E00AF19003FD445 /* HeaderIconGradientView.swift */; };
+		DA2E0CB52DFF7733007287FD /* OnboardingTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA2E0CB42DFF7733007287FD /* OnboardingTextView.swift */; };
+		DA3090702DECF3C3002DE39D /* SwiftUINavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DA30906F2DECF3C3002DE39D /* SwiftUINavigationTransitions */; };
+		DA3090722DECF3C3002DE39D /* UIKitNavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DA3090712DECF3C3002DE39D /* UIKitNavigationTransitions */; };
+		DA3090752DF44B3A002DE39D /* Shimmer in Frameworks */ = {isa = PBXBuildFile; productRef = DA3090742DF44B3A002DE39D /* Shimmer */; };
 		DAC655A42DB6533B0075F129 /* CategoryReminderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A32DB6533B0075F129 /* CategoryReminderView.swift */; };
 		DAC655A62DB6560F0075F129 /* CategoryReminderDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A52DB6560F0075F129 /* CategoryReminderDetailsView.swift */; };
 		DAC655A82DB65B870075F129 /* CategoryRoutineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A72DB65B870075F129 /* CategoryRoutineView.swift */; };
 		DAC655AA2DB65C1C0075F129 /* CategoryRoutineDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A92DB65C1C0075F129 /* CategoryRoutineDetailsView.swift */; };
 		DAC655AC2DB664740075F129 /* CategoryComplatedCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655AB2DB664740075F129 /* CategoryComplatedCellView.swift */; };
 		DAC7B33B2D1D530300548C54 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = DAC7B33A2D1D530300548C54 /* Lottie */; };
-		DAC7B33E2D1D53FB00548C54 /* MCEmojiPicker in Frameworks */ = {isa = PBXBuildFile; productRef = DAC7B33D2D1D53FB00548C54 /* MCEmojiPicker */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -38,6 +42,9 @@
 		8BC6AE642C9E6662004247AF /* EasyStride.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EasyStride.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC6AE742C9E6666004247AF /* EasyStrideTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC6AE7E2C9E6666004247AF /* EasyStrideUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DA0E86DE2DFF51C9003FD445 /* MainAppIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainAppIconView.swift; sourceTree = "<group>"; };
+		DA0E86E02E00AF19003FD445 /* HeaderIconGradientView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderIconGradientView.swift; sourceTree = "<group>"; };
+		DA2E0CB42DFF7733007287FD /* OnboardingTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTextView.swift; sourceTree = "<group>"; };
 		DAC655A32DB6533B0075F129 /* CategoryReminderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryReminderView.swift; sourceTree = "<group>"; };
 		DAC655A52DB6560F0075F129 /* CategoryReminderDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryReminderDetailsView.swift; sourceTree = "<group>"; };
 		DAC655A72DB65B870075F129 /* CategoryRoutineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryRoutineView.swift; sourceTree = "<group>"; };
@@ -81,9 +88,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DA3090752DF44B3A002DE39D /* Shimmer in Frameworks */,
 				DAC7B33B2D1D530300548C54 /* Lottie in Frameworks */,
-				DAA7741D2D8F0BE600F1348F /* NavigationTransitions in Frameworks */,
-				DAC7B33E2D1D53FB00548C54 /* MCEmojiPicker in Frameworks */,
+				DA3090702DECF3C3002DE39D /* SwiftUINavigationTransitions in Frameworks */,
+				DA3090722DECF3C3002DE39D /* UIKitNavigationTransitions in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -107,11 +115,14 @@
 		8BC6AE5B2C9E6662004247AF = {
 			isa = PBXGroup;
 			children = (
+				DA0E86E02E00AF19003FD445 /* HeaderIconGradientView.swift */,
+				DA0E86DE2DFF51C9003FD445 /* MainAppIconView.swift */,
 				DAC655A32DB6533B0075F129 /* CategoryReminderView.swift */,
 				DAC655A72DB65B870075F129 /* CategoryRoutineView.swift */,
 				DAC655AB2DB664740075F129 /* CategoryComplatedCellView.swift */,
 				DAC655A92DB65C1C0075F129 /* CategoryRoutineDetailsView.swift */,
 				DAC655A52DB6560F0075F129 /* CategoryReminderDetailsView.swift */,
+				DA2E0CB42DFF7733007287FD /* OnboardingTextView.swift */,
 				8BC6AE662C9E6662004247AF /* EasyStride */,
 				8BC6AE772C9E6666004247AF /* EasyStrideTests */,
 				8BC6AE812C9E6666004247AF /* EasyStrideUITests */,
@@ -150,8 +161,9 @@
 			name = EasyStride;
 			packageProductDependencies = (
 				DAC7B33A2D1D530300548C54 /* Lottie */,
-				DAC7B33D2D1D53FB00548C54 /* MCEmojiPicker */,
-				DAA7741C2D8F0BE600F1348F /* NavigationTransitions */,
+				DA30906F2DECF3C3002DE39D /* SwiftUINavigationTransitions */,
+				DA3090712DECF3C3002DE39D /* UIKitNavigationTransitions */,
+				DA3090742DF44B3A002DE39D /* Shimmer */,
 			);
 			productName = EasyStride;
 			productReference = 8BC6AE642C9E6662004247AF /* EasyStride.app */;
@@ -236,9 +248,9 @@
 			mainGroup = 8BC6AE5B2C9E6662004247AF;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				8BC6AF102C9EAED0004247AF /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */,
 				DAC7B3392D1D530300548C54 /* XCRemoteSwiftPackageReference "lottie-ios" */,
-				DAC7B33C2D1D53FB00548C54 /* XCRemoteSwiftPackageReference "MCEmojiPicker" */,
+				DA308E6B2DEB1F8D002DE39D /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */,
+				DA3090732DF44B3A002DE39D /* XCRemoteSwiftPackageReference "SwiftUI-Shimmer" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8BC6AE652C9E6662004247AF /* Products */;
@@ -284,7 +296,10 @@
 				DAC655AA2DB65C1C0075F129 /* CategoryRoutineDetailsView.swift in Sources */,
 				DAC655A62DB6560F0075F129 /* CategoryReminderDetailsView.swift in Sources */,
 				DAC655A42DB6533B0075F129 /* CategoryReminderView.swift in Sources */,
+				DA0E86DF2DFF51C9003FD445 /* MainAppIconView.swift in Sources */,
 				DAC655AC2DB664740075F129 /* CategoryComplatedCellView.swift in Sources */,
+				DA0E86E12E00AF19003FD445 /* HeaderIconGradientView.swift in Sources */,
+				DA2E0CB52DFF7733007287FD /* OnboardingTextView.swift in Sources */,
 				DAC655A82DB65B870075F129 /* CategoryRoutineView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -616,12 +631,20 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		8BC6AF102C9EAED0004247AF /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */ = {
+		DA308E6B2DEB1F8D002DE39D /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/davdroman/swiftui-navigation-transitions.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.13.4;
+				minimumVersion = 0.15.1;
+			};
+		};
+		DA3090732DF44B3A002DE39D /* XCRemoteSwiftPackageReference "SwiftUI-Shimmer" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/markiv/SwiftUI-Shimmer.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.5.1;
 			};
 		};
 		DAC7B3392D1D530300548C54 /* XCRemoteSwiftPackageReference "lottie-ios" */ = {
@@ -632,31 +655,28 @@
 				minimumVersion = 4.5.0;
 			};
 		};
-		DAC7B33C2D1D53FB00548C54 /* XCRemoteSwiftPackageReference "MCEmojiPicker" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/izyumkin/MCEmojiPicker";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.2.3;
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		DAA7741C2D8F0BE600F1348F /* NavigationTransitions */ = {
+		DA30906F2DECF3C3002DE39D /* SwiftUINavigationTransitions */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 8BC6AF102C9EAED0004247AF /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */;
-			productName = NavigationTransitions;
+			package = DA308E6B2DEB1F8D002DE39D /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */;
+			productName = SwiftUINavigationTransitions;
+		};
+		DA3090712DECF3C3002DE39D /* UIKitNavigationTransitions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DA308E6B2DEB1F8D002DE39D /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */;
+			productName = UIKitNavigationTransitions;
+		};
+		DA3090742DF44B3A002DE39D /* Shimmer */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DA3090732DF44B3A002DE39D /* XCRemoteSwiftPackageReference "SwiftUI-Shimmer" */;
+			productName = Shimmer;
 		};
 		DAC7B33A2D1D530300548C54 /* Lottie */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = DAC7B3392D1D530300548C54 /* XCRemoteSwiftPackageReference "lottie-ios" */;
 			productName = Lottie;
-		};
-		DAC7B33D2D1D53FB00548C54 /* MCEmojiPicker */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = DAC7B33C2D1D53FB00548C54 /* XCRemoteSwiftPackageReference "MCEmojiPicker" */;
-			productName = MCEmojiPicker;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

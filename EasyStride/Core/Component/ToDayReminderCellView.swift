@@ -13,13 +13,17 @@ struct ToDayReminderCellView: View {
     // MARK: - Environment & Dependencies
     @State var settingVModel: SettingViewModel
     let activity: ActivityTaskModel
+    let activities: [ActivityTaskModel]
     let currentDay: EasyStride?
     
+    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
-    
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
+    @Environment(\.presentationMode) var presentationMode
     // MARK: - View States
     @State private var isExpanded: Bool = false
+    @State private var alert: AppAlert?
     
     // MARK: - View Body
     var body: some View {
@@ -35,7 +39,7 @@ struct ToDayReminderCellView: View {
                         note: activity.notes,
                         status: activity.isComplete,
                         date: activity.startDate,
-                        time: activity.reminder?.time,
+                        time: activity.startTime,
                         color: noteMainItemColor(),
                         lineLimit: true
                     )
@@ -43,7 +47,14 @@ struct ToDayReminderCellView: View {
                     // Completion checkbox
                     CheckBoxIconView(iconName: activity.isComplete)
                         .frame(maxHeight: .infinity)
-                        .onTapGesture { toggleCompletion() }
+                        .onTapGesture {
+                            if userDefaultsDateIsToday() {
+                                toggleCompletion()
+                            } else {
+                                presentationMode.wrappedValue.dismiss()
+                            }
+                            
+                        }
                 }
 
                 // Category pills
@@ -67,31 +78,57 @@ struct ToDayReminderCellView: View {
         .background(fullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
-            withAnimation { isExpanded.toggle() }
+            withAnimation {
+                if settingVModel.inAppHaptics {
+                    triggerVibration(for: .impactOccurred)
+                }
+                
+                isExpanded.toggle()
+            }
         }
     }
 
     // MARK: - Background Logic
     private func fullBackgroundOpacity() -> Color {
-        settingVModel.backgroundColor() == .dark
-            ? resolvedColor.opacity(AppConstants.OpacityTests.background)
-            : Color(AppConstants.Colors.notePadColor)
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDarkMode = colorScheme == .dark
+        let isCustomDark = settingVModel.backgroundColor() == .dark
+
+        // Case 1: System dark or custom dark → use resolved color with opacity
+        if (isSystem && isDarkMode) || (!isSystem && isCustomDark) {
+            return resolvedColor.opacity(AppConstants.OpacityTests.background)
+        }
+
+        // Case 2: System light or custom light → use notepad color
+        return Color(AppConstants.Colors.notePadColor)
     }
 
     private func backgroundOpacity() -> Double {
-        settingVModel.backgroundColor() == .dark ? AppConstants.OpacityTests.background : 9
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
+
+        return isDark ? AppConstants.OpacityTests.background : 9
     }
 
     private func clearBackground() -> Color {
-        settingVModel.backgroundColor() == .dark ? Color.clear : resolvedColor
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
+        
+        return isDark ? .clear : resolvedColor
     }
 
     private func noteColor() -> Color {
-        settingVModel.backgroundColor() == .dark ? .white : .black
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
+
+        return isDark ? .white :.black
     }
 
     private func noteMainItemColor() -> Color {
-        settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
+
+        return isDark ? .white : getTextColor(for: resolvedColor)
     }
 
     private var resolvedColor: Color {
@@ -101,39 +138,66 @@ struct ToDayReminderCellView: View {
     // MARK: - Completion Logic
     private func toggleCompletion() {
         withAnimation {
-            triggerVibration(for: .impactOccurred)
+            if settingVModel.inAppHaptics {
+                triggerVibration(for: .impactOccurred)
+            }
+            
             
             // Toggle the completion status manually
             if activity.isComplete == .complete {
                 activity.isComplete = .pending
                 activity.isCompleteString = false
                 activity.complationTime = nil
+               if notificationsEnabled {
+                   scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+                }
             } else {
                 activity.isComplete = .complete
                 activity.isCompleteString = true
                 activity.complationTime = Date()
+                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
+                UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
             }
 
+            
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
             updateOrCreateCurrentDay()
-            saveContext(modelContext: modelContext)
         }
     }
 
 
     private func updateOrCreateCurrentDay() {
-        guard currentDay == nil else { return }
-        createNewCurrentDay(with: activity.isComplete)
+        guard let _ = currentDay else {
+            createNewCurrentDay(with: activity.isComplete)
+            
+            return
+        }
+        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 
+    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
     private func createNewCurrentDay(with status: CompletionStatus) {
-        let now = Date()
+        // Get the current date
+        let currentDate = Date()
+        
+        // Create a new `EasyStride` instance
         let newDay = EasyStride(
-            date: now,
-            dayOfMonth: Calendar.current.component(.day, from: now),
-            status: status == .complete ? Status.neutral : Status.none,
-            dateMarked: now
+            date: currentDate,
+            dayOfMonth: Calendar.current.component(.day, from: currentDate),
+            status: evaluateCompletionStatus(for: activities),
+            dateMarked: currentDate
         )
+        // Insert the new `EasyStride` into the model context
         mainVModel.dayStatus = newDay
         modelContext.insert(newDay)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 }

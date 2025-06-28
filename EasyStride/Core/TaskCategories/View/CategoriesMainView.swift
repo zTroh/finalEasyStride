@@ -4,34 +4,38 @@
 //
 //  Created by Zlanny on 4/21/25.
 //
-
 import SwiftUI
 import SwiftData
 
+/// Displays all the activities (reminders, routines, spontaneous) associated with a category,
+/// and allows user to remove the category from each item or restore it via an undo action.
 struct CategoriesMainView: View {
-    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
-    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    @Environment(\.modelContext) private var modelContext: ModelContext
-    @Query private var reminders: [ReminderDataModel]
-    @Query private var routines: [RoutineDataModel]
-    @Query private var spontaneous: [ActivityTaskModel]
-    var category: CategoryModel
-
-    // MARK: - Undo Delete State
-    @State private var viewState: TodayTasksViewState = .idle
-    @State private var redoItem: ActivityTaskModel?
-    @State private var redoTimer: Timer?
-
+    // MARK: - Environment Dependencies
+    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
+    @Environment(MainViewModel.self) private var mainVModel
+    @Environment(SettingViewModel.self) private var settingVModel
+    @Environment(\.modelContext) private var modelContext
+    @Environment(HistoryViewModel.self) private var historyVModel: HistoryViewModel
     
-    
-    init( category: CategoryModel) {
-        self.category = category
-        self._reminders = Query(filter: ReminderDataModel.allCategory(for: category.id))
-        self._routines = Query(filter: RoutineDataModel.allCategory(for: category.id))
-        self._spontaneous = Query(filter: ActivityTaskModel.allCategory(for: category.id))
-    }
-    
-    // MARK: - Body
+    @State private var addVModal = AddActivityModelView()
+    // MARK: - State for Activities Grouped by Type
+    @State private var reminders: [ActivityTaskModel] = []
+    @State private var spontaneous: [ActivityTaskModel] = []
+    @State private var routines: [RoutineDataModel] = []
+    @State private var addActivity = false
+    @State private var showRequiredText = false
+    @State private var showRoutineRequiredText = false
+    @State private var showAlert = false
+    @State private var path: [TaskFlowRoute] = []
+    // MARK: - Undo System State
+    @State private var viewState: TodayTasksViewState = .idle         // Tracks whether redo button should show
+    @State private var redoItem: ActivityTaskModel? = nil             // Stores the last item removed
+    @State private var redoTimer: Timer? = nil                        // Timer to auto-hide redo after timeout
+    @State private var alert: AppAlert?
+    // MARK: - Passed-in Category
+    @Bindable var category: CategoryModel                             // The category being viewed
+    let activities: [ActivityTaskModel]
+    // MARK: - View Body
     var body: some View {
         ZStack(alignment: .bottom) {
             List {
@@ -39,34 +43,113 @@ struct CategoriesMainView: View {
                 routinesView
                 spontaneousView
                 emptyState
+                footer
             }
             .listStyle(.grouped)
-            .background(resolvedColor)
             .scrollContentBackground(.hidden)
+
+            // Redo (Undo) Button
             RedoButtonView(viewState: $viewState, timer: $redoTimer) {
-                triggerVibration(for: .impactOccurred)
+                if settingVModel.inAppHaptics {
+                    triggerVibration(for: .impactOccurred)
+                }
                 undoDelete()
             }
         }
-        .navigationTitle(category.name)
-        .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
+        // Sheet for creating or editing reminders
+        .sheet(isPresented: $addActivity, onDismiss: {
+            if addVModal.isEditing {
+                resetInputItem()
+            }
+        }) {
+            NavigationStack(path: $path) {
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack {
+                        // Input field UI
+                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
+                            .onAppear {
+                                if !addVModal.allSeletedCategories.contains(where: { $0.id == category.id }) {
+                                    addVModal.allSeletedCategories.append(category)
+                                }
+                            }
+
+                        
+                        
+                        Divider()
+                        
+                        // Submit button: Add or Update
+                        SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
+                            .reusableAlert($alert)
+                    }
+                }
+                .padding(.horizontal)
+                .navigationDestination(for: TaskFlowRoute.self) { route in
+                    switch route {
+                    case .selectCategory:
+                        SelectCategoryView(settingVModel: settingVModel, addVModal: addVModal, path: $path, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                    case .createNewCategory:
+                        SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                    }
+                }
+            }
+            .accentColor(settingVModel.selectedAccentColor)
+            .presentationDetents([.large])
+        }
+        .onAppear {
+            // Load the activities associated with the category
+            getRoutines()
+            getSpontaneousTasks()
+            getReminders()
+        }
+        .toolbar {
+            // Shows category icon and name in the center of navigation bar
+            ToolbarItem(placement: .principal) {
+                HStack(spacing: AppConstants.Spacing.small) {
+                    Image(systemName: category.icon)
+                        .resizable()
+                        .frame(width: 20, height: 20)
+                    Text(category.name)
+                        .font(.headline)
+                }
+                .foregroundStyle(settingVModel.selectedAccentColor)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                AddButton(createNewActivity: $addActivity,enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+            }
+        }
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
+// MARK: - UI Sections
 extension CategoriesMainView {
+    @ViewBuilder
+    private var footer: some View {
+        if let cat = category.notes, !cat.isEmpty {
+            VStack(alignment: .leading) {
+                Divider()
+                MainTextView(title: cat, color: .gray)
+                   
+            }
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+        }
+    }
+    /// View section for spontaneous tasks
     private var spontaneousView: some View {
         Group {
             if !spontaneous.isEmpty {
-                HeaderTitleView(title: "Spontaneous",color: getTextColor(for: resolvedColor), bold: true)
-
+                HeaderTitleView(title: "Spontaneous", bold: true)
                 ForEach(spontaneous, id: \.self) { task in
                     CategoryComplatedCellView(settingVModel: settingVModel, activity: task)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
-                                triggerVibration(for: .impactOccurred)
+                                if settingVModel.inAppHaptics {
+                                    triggerVibration(for: .impactOccurred)
+                                }
                                 deleteSpontaneous(task)
                             } label: {
-                                SettingSectionIconView(iconName: AppConstants.IconNames.minus)
+                                MainIconView(iconName: AppConstants.IconNames.minus)
                             }
                         }
                 }
@@ -76,25 +159,26 @@ extension CategoriesMainView {
         .listRowSeparator(.hidden)
     }
 
+    /// View section for reminder tasks
     private var remindersView: some View {
         Group {
             if !reminders.isEmpty {
-                HeaderTitleView(title: "Reminders",color: getTextColor(for: resolvedColor), bold: true)
-
+                HeaderTitleView(title: "Reminders", bold: true)
                 ForEach(reminders, id: \.self) { reminder in
                     CategoryReminderView(
                         settingVModel: settingVModel,
-                        reminder: reminder,
+                        reminder: reminder,activities: activities,
                         modelController: modelContext,
                         mainVModel: mainVModel
                     )
-                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    .swipeActions(edge: .trailing) {
                         Button(role: .destructive) {
-                            triggerVibration(for: .impactOccurred)
-                            deleteReminder(reminder)
+                            if settingVModel.inAppHaptics {
+                                triggerVibration(for: .impactOccurred)
+                            }
+                            deleteSpontaneous(reminder)
                         } label: {
-                            SettingSectionIconView(iconName: AppConstants.IconNames.minus)
-                            
+                            MainIconView(iconName: AppConstants.IconNames.minus)
                         }
                     }
                 }
@@ -104,24 +188,26 @@ extension CategoriesMainView {
         .listRowSeparator(.hidden)
     }
 
+    /// View section for routines
     private var routinesView: some View {
         Group {
             if !routines.isEmpty {
-                HeaderTitleView(title: "Routines",color: getTextColor(for: resolvedColor), bold: true)
-
+                HeaderTitleView(title: "Routines", bold: true)
                 ForEach(routines, id: \.self) { routine in
                     CategoryRoutineView(
                         settingVModel: settingVModel,
-                        routine: routine,
+                        routine: routine, activities: activities, currentActivity: findActivity(routine),
                         modelController: modelContext,
                         mainVModel: mainVModel
                     )
-                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    .swipeActions(edge: .trailing) {
                         Button(role: .destructive) {
-                            triggerVibration(for: .impactOccurred)
+                            if settingVModel.inAppHaptics {
+                                triggerVibration(for: .impactOccurred)
+                            }
                             deleteRoutine(routine)
                         } label: {
-                            SettingSectionIconView(iconName: AppConstants.IconNames.minus)
+                            MainIconView(iconName: AppConstants.IconNames.minus)
                         }
                     }
                 }
@@ -131,12 +217,10 @@ extension CategoriesMainView {
         .listRowSeparator(.hidden)
     }
 
+    /// Empty view shown when no activities exist
     private var emptyState: some View {
         Group {
-            if reminders.isEmpty &&
-                routines.isEmpty &&
-                spontaneous.isEmpty {
-
+            if reminders.isEmpty && routines.isEmpty && spontaneous.isEmpty {
                 ContentUnavailableView("No Activities Found",
                                        systemImage: "calendar.badge.exclamationmark",
                                        description: Text("This category has no active tasks."))
@@ -147,108 +231,122 @@ extension CategoriesMainView {
     }
 }
 
+// MARK: - Data Loading
 extension CategoriesMainView {
-    private var resolvedColor: Color {
-        Color(hex: category.colorHex) ?? .gray
+    /// Loads routines related to this category
+    private func getRoutines() {
+        routines = category.routins?.filter  { $0.isDeletedString == DeleteRull.notDeleted.rawValue } ?? []
     }
-    private func deleteReminder(_ reminder: ReminderDataModel) {
-        guard let task = category.activityTask?.first(where: { $0.id == reminder.id }) else { return }
-
-        // Remove the current category from the reminder's category array
-        if var reminderCategories = reminder.category {
-            reminderCategories.removeAll { $0.id == category.id }
-            reminder.category = reminderCategories
-        }
-
-        // Remove the current category from the task's category array
-        if var taskCategories = task.category {
-            taskCategories.removeAll { $0.id == category.id }
-            task.category = taskCategories
-        }
-
-        // Store for undo
-        redoItem = task
-        showRedoTimer()
-        saveContext(modelContext: modelContext)
+    /// Finds the activity task associated with a routine that matches today's date.
+    /// - Parameter routine: The routine to search within.
+    /// - Returns: The first ActivityTaskModel with a start date matching today, or `nil` if none found.
+    private func findActivity(_ routine: RoutineDataModel) -> ActivityTaskModel? {
+        // Safely unwrap the activityTaskModel array and search for one that matches today's date.
+        return routine.activityTaskModel?.first { isSameDate(firstDate: $0.startDate) }
     }
 
 
+    /// Loads reminders related to this category
+    private func getReminders() {
+        reminders = category.activityTask?.filter { $0.isReminder && $0.isDeletedString == DeleteRull.notDeleted.rawValue } ?? []
+    }
+
+    /// Loads spontaneous tasks related to this category
+    private func getSpontaneousTasks() {
+        spontaneous = category.activityTask?.filter { $0.regular && $0.isDeletedString == DeleteRull.notDeleted.rawValue} ?? []
+    }
+}
+
+// MARK: - Deletion + Undo
+extension CategoriesMainView {
+    /// Deletes category reference from a routine and removes it from view if no more link
     private func deleteRoutine(_ routine: RoutineDataModel) {
-        guard let task = category.activityTask?.first(where: { $0.id == routine.id }) else { return }
+        ModelCategoryUtils.removeCategory(from: routine, category: category)
 
-        // Remove the current category from the task's category array
-        if var taskCategories = task.category {
-            taskCategories.removeAll { $0.id == category.id }
-            task.category = taskCategories
+        // If routine is no longer linked to this category, remove from UI
+        if !(routine.category?.contains(where: { $0.id == category.id }) ?? false) {
+            routines.removeAll { $0.id == routine.id }
         }
 
-        // Remove the current category from the routine's category array (if needed)
-        if var routineCategories = routine.category {
-            routineCategories.removeAll { $0.id == category.id }
-            routine.category = routineCategories
-        }
-
-        redoItem = task
+        // Set redo context and show undo
+        redoItem = routine.activityTaskModel?.first
         showRedoTimer()
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 
-
+    /// Deletes category reference from a spontaneous/reminder task
     private func deleteSpontaneous(_ task: ActivityTaskModel) {
-        // Remove the current category from the task's category list
-        if var taskCategories = task.category {
-            taskCategories.removeAll { $0.id == category.id }
-            task.category = taskCategories
-        }
+        // Remove the selected category from the task
+        ModelCategoryUtils.removeCategory(from: task, category: category)
+
+        // ✅ Refresh both lists manually to remove the task if it no longer has this category
+        spontaneous = spontaneous.filter { $0.category?.contains(where: { $0.id == category.id }) == true }
+        reminders = reminders.filter { $0.category?.contains(where: { $0.id == category.id }) == true }
 
         // Store the task for undo
         redoItem = task
         showRedoTimer()
-        saveContext(modelContext: modelContext)
+        
+        // Save changes
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 
 
+    /// Undoes the last deletion by re-adding the category
     private func undoDelete() {
         withAnimation(.spring()) {
             guard let redo = redoItem else { return }
 
-            // Restore the category to the routine if needed
-            if let routine = redo.routine {
-                if routine.category == nil {
-                    routine.category = [category]
-                } else if !(routine.category?.contains(where: { $0.id == category.id }) ?? false) {
-                    routine.category?.append(category)
-                }
-            }
-
-            // Restore the category to the reminder if needed
-            if let reminder = redo.reminder {
-                if reminder.category == nil {
-                    reminder.category = [category]
-                } else if !(reminder.category?.contains(where: { $0.id == category.id }) ?? false) {
-                    reminder.category?.append(category)
-                }
-            }
-
-            // Restore the category to the main ActivityTaskModel
+            // Restore category to task
             if redo.category == nil {
                 redo.category = [category]
             } else if !(redo.category?.contains(where: { $0.id == category.id }) ?? false) {
                 redo.category?.append(category)
             }
 
-            // Save and reset state
-            saveContext(modelContext: modelContext)
+            // Restore category to related routine
+            if let routine = redo.routine {
+                if routine.category == nil {
+                    routine.category = [category]
+                } else if !(routine.category?.contains(where: { $0.id == category.id }) ?? false) {
+                    routine.category?.append(category)
+                }
+
+                // Re-insert routine into local list
+                if !(routines.contains(where: { $0.id == routine.id })) {
+                    routines.append(routine)
+                }
+            }
+
+            if redo.isReminder && !(reminders.contains(where: { $0.id == redo.id })) {
+                reminders.append(redo)
+            }
+
+            if redo.regular && !(spontaneous.contains(where: { $0.id == redo.id })) {
+                spontaneous.append(redo)
+            }
+
+
+            // Save and cleanup
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
             redoItem = nil
             viewState = .idle
             redoTimer?.invalidate()
         }
     }
 
-
+    /// Starts the redo (undo) button timer
     private func showRedoTimer() {
         viewState = .showRedoButton
         redoTimer?.invalidate()
+
+        // Hide redo after 5 seconds
         redoTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { _ in
             withAnimation {
                 viewState = .idle
@@ -256,10 +354,308 @@ extension CategoriesMainView {
             }
         }
     }
+    // MARK: - Reset Input Fields
+    /// Clears the form values for creating or editing an activity.
+    /// Also resets modal editing state and any validation errors.
+    private func resetInputItem() {
+        // Clear input fields
+        addVModal.activityString = ""
+        addVModal.selectedTime = Date()
+        addVModal.selectedDate = Date()
+        addVModal.selectedDays = []
+        addVModal.notes = ""
+        addVModal.endDate = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
+        addVModal.allSeletedCategories = []
+        showRequiredText = false
+        
+        // Reset validation flags
+        showRoutineRequiredText = false
+        
+        // Reset modal editing state
+        resetModalState()
+    }
+    // MARK: - Reset Modal State
+    /// Resets editing-related flags and closes the add/edit activity sheet.
+    private func resetModalState() {
+        addVModal.isEditing = false
+        addVModal.editActivityID = nil
+        addVModal.editRoutineID = nil
+        addVModal.editReminderID = nil
+        showAlert = false
+        addActivity = false
+    }
+    // MARK: - Add or Update Activity
+    /// Determines whether to create a new activity or update an existing one,
+    /// based on the editing state and selected task type.
+    /// Handles validation, task type routing, and input reset.
+    private func handleAddOrUpdateActivity() {
+        // ✅ 1. Validate activity title (required for all tasks)
+        guard !addVModal.activityString.isEmpty else {
+            showRequiredText = true
+            return
+        }
+        
+        // ✅ 2. Validate routine-specific requirement: at least one day selected
+        if addVModal.taskType == .routine,
+           addVModal.selectedDays.isEmpty {
+            showRoutineRequiredText = true
+            return
+        }
+        
+            // ✅ 4. Otherwise, create a new task based on type
+            switch addVModal.taskType {
+            case .reminder:
+                addReminder()
+            case .routine:
+                addRoutine()
+            case .today:
+                addTodayActivity()
+            }
+        
+    }
+    // MARK: - Add or Update Reminder
+    /// Creates and inserts a one-time reminder task along with its linked `ReminderDataModel`.
+    /// Ensures the title is not empty, the selected date is not in the past,
+    /// and the selected time is not in the past if the date is today.
+    private func addReminder() {
+        // ✅ 1. Validate that the selected date is today or in the future
+        guard !isDateOder(firstDate: addVModal.selectedDate) else {
+            alert = AppAlert(
+                title: "Invalid Date",
+                message: "You can't schedule a reminder for a date that's already passed. Please pick today or a future date.",
+                cancelText: "Got it"
+            )
+            return
+        }
+        
+        // ✅ 2. If date is today, validate that the selected time is not in the past
+        if Calendar.current.isDateInToday(addVModal.selectedDate) {
+            let now = Date()
+            let selectedDateTime = Calendar.current.date(
+                bySettingHour: Calendar.current.component(.hour, from: addVModal.selectedTime),
+                minute: Calendar.current.component(.minute, from: addVModal.selectedTime),
+                second: 0,
+                of: addVModal.selectedDate
+            ) ?? addVModal.selectedDate
+            
+            guard selectedDateTime >= now else {
+                alert = AppAlert(
+                    title: "Invalid Time",
+                    message: "Please choose a time that hasn’t already passed.",
+                    cancelText: "Okay"
+                )
+                return
+            }
+        }
+        
+        // ✅ 3. Prepare shared values
+        let cleanedTitle = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+        let cleanedNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
+        let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
+        let generatedID = UUID()
+        
+        // ✅ 5. Create associated ActivityTaskModel
+        let newActivityTask = ActivityTaskModel(
+            id: generatedID,
+            name: cleanedTitle,
+            colorHex: hexColor,
+            startDate: addVModal.selectedDate,
+            startTime: addVModal.selectedTime,
+            complationTime: nil,
+            daysOfWeek: nil,
+            taskType: .reminder,
+            notes: cleanedNotes,
+            category: addVModal.allSeletedCategories,
+            isReminder: true
+        )
+        // ✅ 6. Insert into model context and save
+        modelContext.insert(newActivityTask)
+        
+        if notificationsEnabled {
+            scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+        }
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
+
+        
+       getReminders()
+        // ✅ 7. Reset state
+        resetInputItem()
+    }
+    // MARK: - Add or Update Routine
+    /// Creates and inserts a recurring routine task along with its linked `RoutineDataModel`.
+    /// Validates required fields and ensures the end date is appropriate before saving.
+    private func addRoutine() {
+        // Compute the next valid weekday date from the selected days
+        let firstValidStart = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
+        
+        // Ensure end date is not before the next valid start
+        guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: firstValidStart) else {
+            alert = AppAlert(
+                title: "Invalid End Date",
+                message: "Please choose an end date that comes on or after the current date.",
+                cancelText: "Okay"
+            )
+            return
+        }
+        
+        // Format selected days into a string
+        let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
+        
+        // Prepare common formatted data
+        let cleanedTitle = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+        let cleanedNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
+        let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
+        let generatedID = UUID()
+        
+        // Create RoutineDataModel
+        let newRoutine = RoutineDataModel(
+            id: generatedID,
+            startDate: firstValidStart,
+            time: addVModal.selectedTime,
+            statusString: "pending",
+            title: cleanedTitle,
+            selectedDays: selectedDaysString,
+            colorHex: hexColor,
+            endDate: addVModal.endDate,
+            category: addVModal.allSeletedCategories,
+            notes: cleanedNotes
+        )
+        
+        if isSameDate(firstDate: firstValidStart) {
+            // Create associated ActivityTaskModel
+            let newActivityTask = ActivityTaskModel(
+                id: generatedID,
+                name: cleanedTitle,
+                colorHex: hexColor,
+                startDate: firstValidStart,
+                startTime: addVModal.selectedTime,
+                complationTime: nil,
+                daysOfWeek: selectedDaysString,
+                taskType: .routine,
+                notes: cleanedNotes,
+                endDate: addVModal.endDate,
+                category: addVModal.allSeletedCategories
+            )
+            newActivityTask.routine = newRoutine
+            newRoutine.activityTaskModel?.append(newActivityTask)
+            modelContext.insert(newActivityTask)
+            if notificationsEnabled {
+                scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+            }
+        }
+        // Insert both models into SwiftData and persist
+        modelContext.insert(newRoutine)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
+
+        getRoutines()
+        // ✅ 5. Reset form and state after add or update
+        resetInputItem()
+    }
+    
+    // MARK: - Add or Update Today Activity
+    /// Creates and inserts a one-time task marked as completed for today.
+    /// This is typically used for quick, spontaneous entries that are already done.
+    private func addTodayActivity() {
+        // Prevent adding a task with an empty title
+        guard !addVModal.activityString.isEmpty else { return }
+        
+        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
+        modelContext.insert(newActivity)
+        if notificationsEnabled {
+            scheduleNotification(for: newActivity, titlle: newActivity.taskType ?? .routine)
+        }
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
+
+        getSpontaneousTasks()
+        // ✅ 5. Reset form and state after add or update
+        resetInputItem()
+    }
 }
 
 
+// ModelCategoryUtils.swift
+// Utility struct for removing a specific CategoryModel from associated routines or activities.
 
-//#Preview {
-//    CategoriesMainView()
-//}
+struct ModelCategoryUtils {
+    
+    /// Removes the specified category from the given routine and its associated activity task, if any.
+    ///
+    /// - Parameters:
+    ///   - routine: The `RoutineDataModel` from which the category should be removed.
+    ///   - category: The `CategoryModel` to be removed.
+    static func removeCategory(from routine: RoutineDataModel, category: CategoryModel) {
+        // Remove the category from the routine's category array
+        if var routineCategories = routine.category {
+            routineCategories.removeAll { $0.id == category.id }
+            routine.category = routineCategories
+        }
+
+        // If the routine is linked to an activity task (via 1st item in the array), update that task too
+        if let activity = routine.activityTaskModel?.first {
+            // Remove the category from the activity task's category array
+            if var activityCategories = activity.category {
+                activityCategories.removeAll { $0.id == category.id }
+                activity.category = activityCategories
+            }
+        }
+    }
+
+    /// Removes the specified category from the given activity task.
+    ///
+    /// - Parameters:
+    ///   - task: The `ActivityTaskModel` from which the category should be removed.
+    ///   - category: The `CategoryModel` to be removed.
+    static func removeCategory(from task: ActivityTaskModel, category: CategoryModel) {
+        // Remove the category from the task's category array
+        if var taskCategories = task.category {
+            taskCategories.removeAll { $0.id == category.id }
+            task.category = taskCategories
+        }
+    }
+}
+fileprivate struct AddButton: View {
+    @Binding var createNewActivity: Bool
+    var enablevibration: Bool
+    var color: Color
+    var body: some View {
+        Button {
+            withAnimation {
+                if enablevibration {
+                    triggerVibration(for: .impactOccurred)
+                }
+                
+                createNewActivity.toggle()
+            }
+        } label: {
+            SubHeaderTitleView(title: createNewActivity ?  "Cancel" : "Add", color: color)
+        }
+    }
+}
+
+fileprivate struct SubmitButton: View {
+    let color: Color
+    let isEditing: Bool
+    var enablevibration: Bool = true
+    let action: () -> Void
+    var body: some View {
+        Button {
+            if enablevibration {
+                triggerVibration(for: .impactOccurred)
+            }
+            action()
+        } label: {
+            HStack {
+                MidStringView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .customButtonStyle(color: nil, backGroundColor: color)
+        
+    }
+}

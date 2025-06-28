@@ -14,10 +14,12 @@ struct EasyStrideApp: App {
     }()
     
     @State private var isAppLaunchScreenAnimationLoading = true
+    @State private var alert: AppAlert?
     private let migrationManager = MigrationManager()
     @State private var settingsViewModel = SettingViewModel()
     @State private var historyVModel = HistoryViewModel()
-    @State var mainVModel: MainViewModel = MainViewModel()
+    @State private var mainVModel: MainViewModel = MainViewModel()
+    @State private var addVModal: AddActivityModelView = AddActivityModelView()
     @AppStorage(AppConstants.UserDefault.AppStorage.hasSeenOnboarding) var showOnboarding: Bool = false
     @State private var testing = false
     
@@ -26,26 +28,27 @@ struct EasyStrideApp: App {
             Group {
                 if isAppLaunchScreenAnimationLoading {
                     LaunchScreenAnimationView(viewVisible: $isAppLaunchScreenAnimationLoading)
+                    
                 } else {
                     if showOnboarding {
                         MainView()
                             .environment(mainVModel)
                             .environment(historyVModel)
                             .environment(settingsViewModel) // Inject settings view model
+                            .environment(addVModal)
                     } else {
-                        OnboardingView(testing: $testing)
+                        OnboardingViewText(testing: $testing)
                     }
                 }
             }
             .environment(\.modelContext, modelContainer.mainContext)
             .preferredColorScheme(settingsViewModel.backgroundColor())
             .onAppear {
-                performMigrations()
+//                performMigrations()
             }
             // Application lifecycle event handlers
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
-                mainVModel.saveComplatedActivity()
-                mainVModel.saveNumberOfActivity()
+
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                 synchronizeDataOnAppLaunch()
@@ -65,7 +68,7 @@ struct EasyStrideApp: App {
     
     // MARK: Synchronize Data on App Launch
     private func synchronizeDataOnAppLaunch() {
-        Task { @MainActor in
+        Task(priority: .background) { @MainActor in
             await synchronizeData()
         }
     }
@@ -84,7 +87,7 @@ struct EasyStrideApp: App {
         // Ensure modelContext is used safely inside the main actor context
         await withTaskGroup(of: Void.self) { group in
             group.addTask { @MainActor in
-                synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext)
+                synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext, weekStart: historyVModel.weekStart)
             }
         }
         

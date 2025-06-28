@@ -20,7 +20,7 @@ struct CreateNewTaskFieldView: View {
     var showRoutineRequiredText: Bool
     var modelContext: ModelContext
     @Environment(\.presentationMode) var presentationMode
-
+    @Environment(\.colorScheme) private var colorScheme
     // MARK: - Body
     var body: some View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
@@ -51,7 +51,7 @@ struct CreateNewTaskFieldView: View {
                     SelectDaysOfTheWeekView(
                         selectedDays: $addVModal.selectedDays,
                         color: addVModal.color,
-                        colorTheBox: settingVModel.backgroundColor() == .dark ? .white : .black
+                        colorTheBox:settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black, enableVibration: settingVModel.inAppHaptics
                     )
 
                     if showRoutineRequiredText {
@@ -99,7 +99,7 @@ struct CreateNewTaskFieldView: View {
                     HStack {
                         MidStringView(title: "Category", color: addVModal.color)
                     }
-                    CategoryShowingView(addVModal: addVModal)
+                    CategoryShowingView(addVModal: addVModal, eenableVibration: settingVModel.inAppHaptics)
                 }
 
                 // Navigate to CreateNewCategoryView
@@ -107,8 +107,11 @@ struct CreateNewTaskFieldView: View {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                     path.append(.createNewCategory)
                 } label: {
-                    SettingSectionIconView(iconName: AppConstants.IconNames.pluscircle, color: addVModal.color)
+                    MainIconView(iconName: AppConstants.IconNames.pluscircle, color: addVModal.color)
                 }
+                .padding(AppConstants.Padding.small)
+                .background(.ultraThinMaterial )
+                .clipShape(Circle())
             }
 
             Divider()
@@ -118,20 +121,28 @@ struct CreateNewTaskFieldView: View {
                 ColorPicker(selection: $addVModal.color) {
                     MidStringView(title: "Background", color: addVModal.color)
                 }
-                SelectColorView(color: $addVModal.color)
+                SelectColorView(color: $addVModal.color, enableVibrationFeedback: settingVModel.inAppHaptics)
             }
 
             Divider()
 
             // MARK: - Notes Field
-            MidStringView(title: "Note", color: addVModal.color)
-            AddTaskNoteView(vModel: addVModal, color: addVModal.color, notes: $addVModal.notes)
-                .safeAreaPadding(.bottom)
+            HStack(spacing: AppConstants.Spacing.medium) {
+                MidStringView(title: "Note", color: addVModal.color)
+                AddTaskNoteView(vModel: addVModal, color: addVModal.color, notes: $addVModal.notes)
+                    .safeAreaPadding(.bottom)
+                if !addVModal.notes.isEmpty {
+                    MainIconView(iconName:AppConstants.IconNames.eraser, color: addVModal.color)
+                        .onTapGesture { addVModal.notes = "" }
+                }
+            }
         }
+        .navigationTitle(addVModal.taskType.rawValue.capitalized)
+        .navigationBarTitleDisplayMode(.inline)
         .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                SubNavigationCloseButtonView(presentationMode: presentationMode, color: addVModal.color)
+                SubNavigationCloseButtonView(presentationMode: presentationMode,enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
             }
         }
     }
@@ -140,14 +151,16 @@ struct CreateNewTaskFieldView: View {
 
 fileprivate struct CategoryShowingView: View {
     var addVModal: AddActivityModelView
-
+    var eenableVibration: Bool
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             if !addVModal.allSeletedCategories.isEmpty {
                 HStack(spacing: 12) {
                     ForEach(addVModal.allSeletedCategories, id: \.self) { category in
                         SelectedCategoryView(category: category) {
-                            triggerVibration(for: .impactOccurred)
+                            if eenableVibration {
+                                triggerVibration(for: .impactOccurred)
+                            }
                             addVModal.allSeletedCategories.removeAll { $0.id == category.id }
                         }
                         .id(category.id)

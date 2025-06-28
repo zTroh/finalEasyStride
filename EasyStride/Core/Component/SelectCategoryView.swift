@@ -11,18 +11,17 @@ import SwiftData
 // MARK: - Main View to Select Categories
 struct SelectCategoryView: View {
     @Environment(\.modelContext) private var modelContext: ModelContext
-
+    var settingVModel: SettingViewModel
     @Bindable var addVModal: AddActivityModelView
     @Binding var path: [TaskFlowRoute]
-
+    var enableVibration: Bool = true
     // Fetched categories via SwiftData
-    @Query var categories: [CategoryModel]
-
+    @Query(filter: CategoryModel.returnAllCategories()) private var categories: [CategoryModel] 
     // Tracks the last selected category for scroll focus
     @State private var lastSelectedSymbol: UUID?
 
     var color: Color
-
+    
     var body: some View {
         VStack(spacing: AppConstants.Spacing.medium) {
 
@@ -33,7 +32,9 @@ struct SelectCategoryView: View {
                         HStack(spacing: AppConstants.Spacing.small) {
                             ForEach(addVModal.allSeletedCategories, id: \.self) { category in
                                 SelectedCategoryView(category: category) {
-                                    triggerVibration(for: .impactOccurred)
+                                    if enableVibration {
+                                        triggerVibration(for: .impactOccurred)
+                                    }
                                     addVModal.allSeletedCategories.removeAll { $0.id == category.id }
                                 }
                                 .id(category.id)
@@ -58,14 +59,29 @@ struct SelectCategoryView: View {
                 CategorysIconView(
                     addVModal: addVModal,
                     categories: categories,
+                    enableVibration: enableVibration,
                     lastSelectedSymbol: $lastSelectedSymbol,
                     path: $path,
                     modelContext: modelContext
                 )
             }
         }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    path.append(.createNewCategory)
+                } label: {
+                    MainIconView(iconName: AppConstants.IconNames.pluscircle, color: settingVModel.selectedAccentColor)
+                        .padding(AppConstants.Padding.small)
+                        .background(.ultraThinMaterial )
+                        .clipShape(Circle())
+                }
+                
+            }
+        }
         .padding()
         .navigationTitle("Select Categories")
+        .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
     }
 }
 
@@ -95,10 +111,12 @@ struct SelectedCategoryView: View {
 struct CategorysIconView: View {
     @Bindable var addVModal: AddActivityModelView
     var categories: [CategoryModel]
+    var enableVibration: Bool = true
     @Binding var lastSelectedSymbol: UUID?
     @Binding var path: [TaskFlowRoute]
     var modelContext: ModelContext
-
+    @State private var alert: AppAlert?
+    
     let columns = Array(repeating: GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 3)
 
     var body: some View {
@@ -108,13 +126,15 @@ struct CategorysIconView: View {
                     ForEach(categories, id: \.self) { category in
                         Button {
                             withAnimation {
-                                triggerVibration(for: .impactOccurred)
+                                if enableVibration {
+                                    triggerVibration(for: .impactOccurred)
+                                }
                                 toggleSelection(for: category)
                                 lastSelectedSymbol = category.id
                             }
                         } label: {
                             VStack(spacing: AppConstants.Spacing.small) {
-                                HeaderIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
+                                MainAppIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
                                 MidStringView(title: category.name, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
                                     .lineLimit(1)
                             }
@@ -156,15 +176,14 @@ struct CategorysIconView: View {
 
         } else {
             // Empty state fallback
-            Button {
+            ContentUnavailableView(
+                "No category found",
+                systemImage: AppConstants.IconNames.taskIncomplatedTask,
+                description: Text("Tap here to create a new category")
+            )
+            .onTapGesture {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 path.append(.createNewCategory)
-            } label: {
-                ContentUnavailableView(
-                    "No category found",
-                    systemImage: AppConstants.IconNames.taskIncomplatedTask,
-                    description: Text("Tap here to create a new category")
-                )
             }
         }
     }
@@ -182,6 +201,8 @@ struct CategorysIconView: View {
     private func deleteSelectedCategories(for category: CategoryModel) {
         addVModal.allSeletedCategories.removeAll { $0.id == category.id }
         modelContext.delete(category)
-        saveContext(modelContext: modelContext)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
 }

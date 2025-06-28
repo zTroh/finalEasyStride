@@ -6,18 +6,21 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct CalendarSelectedListView: View {
     let currentActivities: [ActivityTaskModel]
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
+    // Fetch today's activities from SwiftData
+    @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var activities: [ActivityTaskModel]
     let date: Date?
-    let navPage: CalendarNagivationPage
     private let textGridItem = Array(repeating: GridItem(.flexible()), count: 1)
     var body: some View {
         LazyVGrid(columns: textGridItem) {
             ForEach(currentActivities) { activity in
-                CalendarTodayActivityCellView(activity: activity, currentDay: mainVModel.dayStatus, navPage: navPage, mainVModel: mainVModel, settingVModel: settingVModel)
+                CalendarTodayActivityCellView(activity: activity,activities: activities, currentDay: mainVModel.dayStatus, colorScheme: colorScheme, mainVModel: mainVModel, settingVModel: settingVModel)
             }
             
         }

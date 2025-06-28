@@ -13,6 +13,7 @@ struct ActivityItemView: View {
     let activity: ActivityTaskModel
     let currentDay: EasyStride?
     let opacity: Bool
+    var enableVibration: Bool
     /// Tracks the size of the checkbox view for animations.
     @State private var checkBoxSize: CGSize = .zero
     // MARK: - Body
@@ -21,7 +22,7 @@ struct ActivityItemView: View {
             if activity.taskType == .reminder {
                 DisplayReminderCellView(activity: activity, currentDay: currentDay, opacity: opacity)
             } else {
-                DisplayTodayActivityCellView(activity: activity, currentDay: currentDay, opacity: opacity)
+                DisplayTodayActivityCellView(activity: activity, activities: [], currentDay: currentDay, opacity: opacity, enableVibration: enableVibration)
             }
         }
     }

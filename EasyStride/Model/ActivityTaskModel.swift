@@ -9,7 +9,7 @@ import SwiftData
 
 @Model
 class ActivityTaskModel: Identifiable {
-    var id: UUID = UUID()
+    @Attribute(.unique) var id: UUID = UUID()
     var activityText: String = ""
     var colorHex: String = ""
     var startDate: Date = Date()
@@ -22,12 +22,13 @@ class ActivityTaskModel: Identifiable {
     var isComplete: CompletionStatus = CompletionStatus.pending
     var isCompleteString: Bool = false
     var regular: Bool = false
-    var routine: RoutineDataModel? = nil
-    var reminder: ReminderDataModel? = nil
+    @Relationship(deleteRule: .nullify, inverse: \CategoryModel.activityTask) var category: [CategoryModel]? = nil
+    @Relationship(deleteRule: .nullify, inverse: \RoutineDataModel.activityTaskModel) var routine: RoutineDataModel? = nil
+    var isReminder: Bool = false
     var isDeleted: Bool = false
-    var category: [CategoryModel]?
+    var isDeletedString: String = DeleteRull.notDeleted.rawValue
     
-    init(id: UUID, name: String, colorHex: String,startDate: Date = Date(), startTime: Date = Date(), complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "",isComplete: CompletionStatus = .pending,isCompleteString: Bool = false, regular: Bool = false,endDate: Date? = nil, category: [CategoryModel]?) {
+    init(id: UUID, name: String, colorHex: String,startDate: Date = Date(), startTime: Date = Date(), complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "",isComplete: CompletionStatus = .pending,isCompleteString: Bool = false, regular: Bool = false,endDate: Date? = nil, category: [CategoryModel]?, isReminder: Bool = false) {
         self.id = id
         self.activityText = name
         self.colorHex = colorHex
@@ -42,6 +43,7 @@ class ActivityTaskModel: Identifiable {
         self.category = category
         self.isCompleteString = isCompleteString
         self.regular = regular
+        self.isReminder = isReminder
     }
 }
 

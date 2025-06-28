@@ -22,7 +22,7 @@ struct InspectorStatusToggleView: View {
         } label: {
             HStack {
                 // Icon displayed on the left side of the button.
-                SettingSectionIconView(iconName: status == .complete ? AppConstants.IconNames.progressIndicator  : AppConstants.IconNames.check, color:
+                MainIconView(iconName: status == .complete ? AppConstants.IconNames.progressIndicator  : AppConstants.IconNames.check, color:
                                         status == .complete ? .white :  getTextColor(for: color))
                 
                 // Label displayed next to the icon, derived from the action type.

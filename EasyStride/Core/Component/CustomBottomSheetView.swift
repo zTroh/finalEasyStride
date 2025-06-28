@@ -1,50 +1,65 @@
 import SwiftUI
 
 struct CustomBottomSheet<Content: View>: View {
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @Binding var isPresented: Bool
+    let title: String?
     let screenHeight = UIScreen.main.bounds.height
     let content: Content
 
+    // MARK: - State & Gesture
     @State private var currentHeight: CGFloat
     @GestureState private var dragOffset: CGFloat = 0
 
-    let minHeightRatio: CGFloat = 0.4 // ✅ 58% of screen height (mid position)
-    let maxHeightRatio: CGFloat = 0.87 // ✅ 86% of screen height (top position)
+    // MARK: - Height ratios
+    let midHeightRatio: CGFloat = 0.4   // ◼️ Middle (starting) position
+    let maxHeightRatio: CGFloat = 0.86  // 🔼 Top position
 
-    init(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) {
+    // MARK: - Init
+    init(isPresented: Binding<Bool>, title: String?, @ViewBuilder content: @escaping () -> Content) {
         self._isPresented = isPresented
+        self.title = title
         self.content = content()
-        _currentHeight = State(initialValue: UIScreen.main.bounds.height * 0.5) // ✅ Start at 50%
+        _currentHeight = State(initialValue: UIScreen.main.bounds.height * 0.5) // Start at middle
     }
 
     var body: some View {
         ZStack(alignment: .top) {
             if isPresented {
-                // ✅ Bottom Sheet
-                VStack(spacing: 0){
-                    // **Drag Indicator**
+                VStack(spacing: 0) {
+                    // MARK: - Drag Handle
                     Capsule()
                         .fill(Color.gray.opacity(0.6))
                         .frame(width: 50, height: 5)
-                        .padding(.top, 10)
-                        .padding(.bottom, AppConstants.Spacing.medium)
+                        .padding(AppConstants.Spacing.small)
+
+                    // MARK: - Title
+                    SubHeaderTitleView(title: title ?? "", color: settingVModel.selectedAccentColor)
+                        .padding(.bottom, AppConstants.Spacing.small)
+
                     Divider()
-                    // **Sheet Content**
+
+                    // MARK: - Content
                     content
                         .frame(maxHeight: .infinity)
                         .padding(.horizontal)
+
                     RoundedRectangle(cornerRadius: 22)
                         .fill(.clear)
-                        .frame(height: 145)
-                    
+                        .frame(height: 150) // space for safe area / interaction buffer
                 }
-                .frame(width: UIScreen.main.bounds.width, height: currentHeight)
+                .frame(width: screenWidth, height: currentHeight)
                 .background(
                     RoundedRectangle(cornerRadius: 22)
-                        .fill(Color.white)
+                        .fill(
+                            settingVModel.selectedBackgroundColor == .system
+                                ? (colorScheme == .dark ? Color(AppConstants.Colors.lightDarkColor) : .white)
+                                : (settingVModel.backgroundColor() == .dark ? Color(AppConstants.Colors.lightDarkColor) : .white)
+                        )
                         .shadow(radius: 3)
                 )
-                .offset(y: (screenHeight - currentHeight) / 1.5) // ✅ Ensures it starts in the middle
+                .offset(y: (screenHeight - currentHeight) / 1.5) // position from bottom
                 .gesture(
                     DragGesture()
                         .updating($dragOffset) { value, state, _ in
@@ -53,28 +68,36 @@ struct CustomBottomSheet<Content: View>: View {
                         .onChanged { value in
                             DispatchQueue.main.async {
                                 let newHeight = currentHeight - value.translation.height
-                                let minHeight = screenHeight * minHeightRatio // 50%
-                                let maxHeight = screenHeight * maxHeightRatio // 80%
+                                let minHeight = screenHeight * midHeightRatio
+                                let maxHeight = screenHeight * maxHeightRatio
 
+                                // Clamp to top and middle only
                                 if newHeight >= minHeight && newHeight <= maxHeight {
-                                    currentHeight = newHeight // ✅ Follows user drag within limits
+                                    currentHeight = newHeight
                                 }
                             }
                         }
                         .onEnded { value in
-                            withAnimation(.spring(response: 0.4, dampingFraction: 0.7, blendDuration: 0.2)) {
+                            withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
                                 let newHeight = currentHeight - value.translation.height
-                                let midThreshold = (screenHeight * (minHeightRatio + maxHeightRatio)) / 2
+                                let top = screenHeight * maxHeightRatio
+                                let mid = screenHeight * midHeightRatio
 
-                                if newHeight > midThreshold {
-                                    currentHeight = screenHeight * maxHeightRatio // ✅ Expand to 80%
+                                // Snap to whichever is closer: top or mid
+                                if abs(newHeight - top) < abs(newHeight - mid) {
+                                    currentHeight = top
                                 } else {
-                                    currentHeight = screenHeight * minHeightRatio // ✅ Collapse back to 50%
+                                    currentHeight = mid
                                 }
                             }
                         }
                 )
             }
         }
+    }
+
+    // Convenience
+    private var screenWidth: CGFloat {
+        UIScreen.main.bounds.width
     }
 }

@@ -10,7 +10,8 @@ import SwiftUI
 struct CategoryReminderDetailsView: View {
     let title: String
     let note: String?
-    let endingTime: Date?
+    let endingTime: Date
+    let startTime: Date
     var color: Color = .white
     var lineLimit: Bool = false
     /// Flag to determine whether to display the text in a larger size.
@@ -24,15 +25,14 @@ struct CategoryReminderDetailsView: View {
                     SmallImageView(iconName: AppConstants.IconNames.textAppend, color: color)
                 }
         }
-            if let time = endingTime {
-                SubTextView(title: "Starting: \(dayOfWeek(from: time)) - \(getTime(from: time)) ", color: color)
-                SubTextView(title: "Ending: \(dayOfWeek(from: time)) - \(getMonthAndYear(from: time))", color: color)
-            }
+        SubTextView(title: "Starting: \(dayOfWeek(from: endingTime)) - \(getTime(from: startTime)) ", color: color)
+        SubTextView(title: "Ending: \(dayOfWeek(from: endingTime)) - \(getMonthAndYear(from: endingTime))", color: color)
+            
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 #Preview {
-    CategoryReminderDetailsView(title: "go to the gym", note: "", endingTime: Date())
+    CategoryReminderDetailsView(title: "go to the gym", note: "", endingTime: Date(), startTime: Date())
 }

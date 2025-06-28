@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct SettingSectionIconView: View {
+struct MainIconView: View {
     let iconName: String
     var color: Color?
     var body: some View {
@@ -16,6 +16,18 @@ struct SettingSectionIconView: View {
     }
 }
 
+
+struct SettingSectionIconView: View {
+    let iconName: String
+    var color: Color?
+    var body: some View {
+            ScalableImageView(imageName: iconName, baseSize: 20, sizeMultiplier: 0.8, maxSize: 25)
+            .foregroundStyle(color ?? Color.white)
+    }
+}
+
+
+
 #Preview {
-    SettingSectionIconView(iconName: "plus")
+    MainIconView(iconName: "plus")
 }

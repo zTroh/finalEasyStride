@@ -69,7 +69,7 @@ import SwiftData
     var currentMonthOffset: Int = 0
     let calendar = Calendar.current
 
-    func headerTitle(navPage: CalendarNagivationPage) -> String {
+    func headerTitle(navPage: CalendarNavigationPage) -> String {
         let dateFormatter = DateFormatter()
         dateFormatter.dateStyle = .medium
 
@@ -128,12 +128,6 @@ import SwiftData
       }
 }  
 
-
-enum WeekStart: String, CaseIterable {
-    case sunday = "Sunday"
-    case monday = "Monday"
-}
-
 /// Manages auto-scrolling logic for `InfiniteWeeklyView`
 @Observable class AutoScrollManager {
     private var timer: Timer?
@@ -144,7 +138,7 @@ enum WeekStart: String, CaseIterable {
     func start(_ updateCallback: @escaping () -> Void) {
         stop() // Ensure no multiple timers exist
         self.callback = updateCallback
-        timer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
+        timer = Timer.scheduledTimer(withTimeInterval: 2.5, repeats: true) { _ in
             DispatchQueue.main.async {
                 self.callback?()
             }

@@ -15,7 +15,7 @@ struct AddTaskNoteView: View {
     var body: some View {
             // Multiline text input
             TextEditor(text: $notes)
-                .padding()
+            .padding(AppConstants.Spacing.small)
                 .frame(minHeight: 100)
                 .background(
                     RoundedRectangle(cornerRadius: 10)

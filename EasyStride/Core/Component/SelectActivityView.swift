@@ -12,7 +12,7 @@
 //
 
 import SwiftUI
-import MCEmojiPicker
+//import MCEmojiPicker
 
 /// A view for selecting an activity by either choosing an emoji or entering a title.
 struct SelectActivityView: View {
@@ -33,6 +33,7 @@ struct SelectActivityView: View {
             TextField(text: $title) {
                 Text("\(vModel.taskType == .reminder ? "Set a reminder" : vModel.taskType == .routine ? "Establish a consistent routine" : "Log an activity") \(vModel.taskType == .today ? "you completed today" : "")")
             }
+            .tint(color)
             .frame(maxWidth: .infinity, maxHeight: 50)
             .focused($isTextFieldFocused)
             .textFieldStyle(OutlinedTextFieldStyle())
@@ -40,7 +41,7 @@ struct SelectActivityView: View {
                 vModel.enforceTextFieldLimits(prefix: vModel.maxCharacterLimit, textField: .activityStringLimit)           // Enforces text field input limits
             }
             if !vModel.activityString.isEmpty {
-                SettingSectionIconView(iconName:AppConstants.IconNames.eraser, color: color)
+                MainIconView(iconName:AppConstants.IconNames.eraser, color: color)
                     .onTapGesture { vModel.activityString = "" }
             }
         }

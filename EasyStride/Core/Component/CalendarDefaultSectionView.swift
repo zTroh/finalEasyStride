@@ -9,12 +9,12 @@ import SwiftUI
 
 struct CalendarDefaultSectionView: View {
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     let title: String
     let activities: [RoutineDataModel]
     let date: Date?
     var color: Color
     var showTitle: Bool = false
-    let navPage: CalendarNagivationPage
     var body: some View {
         if activities.isEmpty { return AnyView(EmptyView()) } // Avoid unnecessary rendering
         
@@ -26,7 +26,7 @@ struct CalendarDefaultSectionView: View {
                     }
 
                     ForEach(activities) { activity in
-                        DefaultRoutineActivityCellView(settingVModel: settingVModel, activity: activity, selectedDate: date ?? Date(),navPage: navPage )
+                        DefaultRoutineActivityCellView(settingVModel: settingVModel, activity: activity, selectedDate: date ?? Date(), colorScheme: colorScheme)
                     }
                 
             }

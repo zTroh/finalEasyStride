@@ -12,6 +12,7 @@ struct AppConstants {
     struct Colors {
         static let appMain = "checkStatusColor"
         static let defaultAccentColors = [Color.red, Color.blue, Color.purple]
+        static let lightDarkColor = "lightDarkColor"
         static let checkStatusColor = "checkStatusColor"
         static let neutralStatusColor = "neutralStatusColor"
         static let xmarkStatusColor = "xmarkStatusColor"
@@ -276,6 +277,8 @@ struct AppConstants {
     }
     // MARK: - Icon Names
     struct IconNames {
+        static let restore: String = "arrow.uturn.backward"
+        static let urgent: String = "exclamationmark.triangle"
         static let minus: String = "minus.circle"
         static let history: String = "calendar"
         static let someWrong: String = "exclamationmark.triangle"
@@ -285,9 +288,9 @@ struct AppConstants {
         static let chevronCompactLeft: String = "chevron.compact.left"
         static let chevronLeft: String = "chevron.left"
         //        static let chevronRight: String = "chevron.compact.right"
-        static let check: String = "checkmark.rectangle.fill"
-        static let xmark: String = "xmark.seal.fill"
-        static let neutral: String = "equal.square.fill"
+        static let check: String = "checkmark.circle.fill"
+        static let xmark: String = "xmark.circle.fill"
+        static let neutral: String = "equal.circle.fill"
         static let exitXmark: String = "xmark"
         static let handThumbsup: String = "hand.thumbsup.fill"
         static let currentMonth: String = "arrowshape.turn.up.left"
@@ -320,6 +323,7 @@ struct AppConstants {
         static let chevronUpn: String = "chevron.up"
         static let textAppend: String = "text.append"
         static let bell: String = "bell"
+        static let bellslash: String = "bell.slash"
         static let message: String = "message"
         static let musicNote: String = "music.note"
         static let questionmark: String = "questionmark.circle"

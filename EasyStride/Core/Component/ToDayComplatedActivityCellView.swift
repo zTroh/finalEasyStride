@@ -14,11 +14,14 @@ struct ToDayComplatedActivityCellView: View {
     // MARK: - Environment & State
     @State var settingVModel: SettingViewModel
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     let activity: ActivityTaskModel
+    let activities: [ActivityTaskModel]
     var modelContext: ModelContext
+    @Binding var presentationMode: PresentationMode
     @State private var isExpanded: Bool = false
     @State private var checkBoxSize: CGSize = .zero
-
+    @State private var alert: AppAlert?
     // MARK: - View Body
     var body: some View {
         VStack(alignment: .leading) {
@@ -69,7 +72,13 @@ struct ToDayComplatedActivityCellView: View {
                     if activity.taskType != .today {
                         CheckBoxIconView(iconName: .complete)
                             .frame(maxHeight: .infinity)
-                            .onTapGesture { toggleCompletion() }
+                            .onTapGesture {
+                                if userDefaultsDateIsToday(){
+                                    toggleCompletion()
+                                } else {
+                                    $presentationMode.wrappedValue.dismiss()
+                                }
+                            }
                     }
                 }
 
@@ -94,7 +103,13 @@ struct ToDayComplatedActivityCellView: View {
         .background(containerBackgroundColor())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
-            withAnimation { isExpanded.toggle() }
+            withAnimation {
+                if settingVModel.inAppHaptics {
+                    triggerVibration(for: .impactOccurred)
+                }
+                
+                isExpanded.toggle()
+            }
         }
     }
 
@@ -103,7 +118,10 @@ struct ToDayComplatedActivityCellView: View {
     /// Toggles activity completion back to pending and updates status model.
     private func toggleCompletion() {
         withAnimation {
-            triggerVibration(for: .impactOccurred)
+            if settingVModel.inAppHaptics {
+                triggerVibration(for: .impactOccurred)
+            }
+            
             activity.isComplete = .pending
             activity.isCompleteString = false
             activity.complationTime = nil
@@ -113,8 +131,44 @@ struct ToDayComplatedActivityCellView: View {
             } else {
                 mainVModel.dayStatus?.status = updatedDayStatus()
             }
-
-            saveContext(modelContext: modelContext)
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
+            
+            
+            attemptSaveContext(context: modelContext) {  generatedAlert in
+                alert = generatedAlert
+            }
+            updateOrCreateCurrentDay()
+        }
+    }
+    private func updateOrCreateCurrentDay() {
+        guard let _ = mainVModel.dayStatus else {
+            createNewCurrentDay(with: activity.isComplete)
+            return
+        }
+        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
+    }
+    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func createNewCurrentDay(with status: CompletionStatus) {
+        // Get the current date
+        let currentDate = Date()
+        
+        // Create a new `EasyStride` instance
+        let newDay = EasyStride(
+            date: currentDate,
+            dayOfMonth: Calendar.current.component(.day, from: currentDate),
+            status: evaluateCompletionStatus(for: activities),
+            dateMarked: currentDate
+        )
+        // Insert the new `EasyStride` into the model context
+        mainVModel.dayStatus = newDay
+        modelContext.insert(newDay)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
         }
     }
 
@@ -145,30 +199,49 @@ struct ToDayComplatedActivityCellView: View {
     private var resolvedColor: Color {
         Color(hex: activity.colorHex) ?? .gray
     }
-
+   
     /// Chooses the correct background container color.
     private func containerBackgroundColor() -> Color {
-        settingVModel.backgroundColor() == .dark
-            ? resolvedColor.opacity(AppConstants.OpacityTests.background)
-            : Color(AppConstants.Colors.notePadColor)
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDarkMode = colorScheme == .dark
+        let isCustomDark = settingVModel.backgroundColor() == .dark
+
+        // Case 1: System dark or custom dark → use resolved color with opacity
+        if (isSystem && isDarkMode) || (!isSystem && isCustomDark) {
+            return resolvedColor.opacity(AppConstants.OpacityTests.background)
+        }
+
+        // Case 2: System light or custom light → use notepad color
+        return Color(AppConstants.Colors.notePadColor)
     }
 
-    /// Calculates background overlay opacity.
+
+    /// Calculates background overlay opacity (0.0–1.0 range).
     private func backgroundOpacity() -> Double {
-        settingVModel.backgroundColor() == .dark
-            ? AppConstants.OpacityTests.background
-            : 9
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
+
+        return isDark ? AppConstants.OpacityTests.background : 9
     }
 
     /// Background overlay fallback color.
+    /// Returns `.clear` in dark mode, otherwise uses resolvedColor.
     private func clearOverlayBackground() -> Color {
-        settingVModel.backgroundColor() == .dark ? .clear : resolvedColor
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
+        
+        return isDark ? .clear : resolvedColor
     }
 
     /// Color for subtext and labels.
+    /// Returns white in dark mode, otherwise derives a suitable text color from `resolvedColor`.
     private func textColor() -> Color {
-        settingVModel.backgroundColor() == .dark ? .white : getTextColor(for: resolvedColor)
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
+
+        return isDark ? .white : getTextColor(for: resolvedColor)
     }
+
 
     /// Returns status color based on task type.
     private var indicatorColor: Color {

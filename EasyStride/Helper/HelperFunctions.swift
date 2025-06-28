@@ -154,19 +154,30 @@ func seccesVibration(){
     generator.selectionChanged()
 }
 
-func shouldDisplayReminder(_ reminder: ReminderDataModel, for date: Date) -> Bool {
-    let calendar = Calendar.current
-    return calendar.isDate(date, inSameDayAs: reminder.startDate)
-}
-
-// MARK: - Save Context
-func saveContext(modelContext: ModelContext) {
+/// Attempts to save the given model context and shows a reusable alert on failure.
+///
+/// - Parameters:
+///   - context: The SwiftData model context to save.
+///   - alert: A binding to the reusable `AppAlert?` used to show the error.
+///   - customMessage: Optional extra message to show in the alert.
+func attemptSaveContext(
+    context: ModelContext,
+    onError: ((AppAlert) -> Void)? = nil
+) {
     do {
-        try modelContext.save()
+        try context.save()
     } catch {
-        print("Failed to save context: \(error)")
+        print("❌ Save failed: \(error.localizedDescription)")
+        let alert = AppAlert(
+            title: "Save Failed",
+            message: "Something went wrong while saving your data.",
+            cancelText: "Okay"
+        )
+        onError?(alert)
     }
 }
+
+
 
 enum VibrationType {
     case success
@@ -330,4 +341,40 @@ func dayOfWeek(from date: Date) -> String {
     formatter.locale = Locale(identifier: "en_US") // You can change this to the user's locale if needed
     formatter.dateFormat = "EEEE" // Full day name (e.g., "Monday")
     return formatter.string(from: date)
+}
+/// Checks if the last saved date in UserDefaults is the same as today's date.
+/// - Parameter key: The UserDefaults key where the date is stored.
+/// - Returns: `true` if the saved date is today, otherwise `false`.
+func userDefaultsDateIsToday() -> Bool {
+    let userDefaults = UserDefaults.standard
+    let calendar = Calendar.current
+    let currentDate = Date()
+    let key = AppConstants.UserDefault.AppStorage.currentDate
+
+    // Retrieve the stored date using the provided key
+    if let lastSavedDate = userDefaults.object(forKey: key) as? Date {
+        // Compare using calendar's isDate(_:inSameDayAs:)
+        return calendar.isDate(lastSavedDate, inSameDayAs: currentDate)
+    }
+
+    return false
+}
+
+func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
+    guard !tasks.isEmpty else { return .none }
+
+    let statuses = tasks.map { $0.isComplete }
+
+    let allCheckmark = statuses.allSatisfy { $0 == .complete }
+    let allXmark = statuses.allSatisfy { $0 == .xmardown }
+
+    if allCheckmark {
+        return .checked
+    } else if allXmark {
+        return .xmark
+    } else if statuses.contains(.complete) {
+        return .neutral
+    } else {
+        return .none
+    }
 }
