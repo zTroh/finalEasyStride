@@ -12,9 +12,6 @@ import Lottie
 
 @Observable
 class MainViewModel {
-    var numberOfActivity: Int = 0
-    var complatedActivity: Int = 0
-    var playConfitte:LottiePlaybackMode = .paused
     /// Stores the header message displayed in the home view.
     var headerMessage: String = ""
     /// Stores a message for when goals are accomplished.
@@ -42,8 +39,6 @@ class MainViewModel {
             incompleteGoalMessages = userDefaults.string(forKey: AppConstants.UserDefault.AppStorage.incompleteGoalMessages) ?? AppConstants.AppMessage.incompleteGoalMessages.randomElement()!
             partiallyAccomplishedMessages = userDefaults.string(forKey: AppConstants.UserDefault.AppStorage.partiallyAccomplishedMessages) ?? AppConstants.AppMessage.partiallyAccomplishedMessages.randomElement()!
             headerMessage = userDefaults.string(forKey: AppConstants.UserDefault.AppStorage.headerMessage) ?? AppConstants.AppMessage.headerMessage.randomElement()!
-            complatedActivity = userDefaults.integer(forKey: AppConstants.UserDefault.AppStorage.complatedActivity)
-            numberOfActivity = userDefaults.integer(forKey: AppConstants.UserDefault.AppStorage.numberOfActivity)
             
         } else {
             // If no messages exist for today, generate random default messages.
@@ -75,34 +70,6 @@ class MainViewModel {
         }
     }
     
-    
-    func saveNumberOfActivity() {
-        let userDefaults = UserDefaults.standard
-        print(numberOfActivity)
-        userDefaults.set(numberOfActivity, forKey: AppConstants.UserDefault.AppStorage.numberOfActivity)
-    }
-    func saveComplatedActivity() {
-        let userDefaults = UserDefaults.standard
-        print("\(complatedActivity)")
-        userDefaults.set(complatedActivity, forKey: AppConstants.UserDefault.AppStorage.complatedActivity)
-    }
-    
-    func incrementNumberOfActivity() {
-        numberOfActivity += 1
-    }
-    func incrementComplatedActivity() {
-        complatedActivity += 1
-    }
-    func decrementNumberOfActivity() {
-        numberOfActivity -= 1
-    }
-    func decrementComplatedActivity() {
-        complatedActivity -= 1
-    }
-    
-    func isActivitiesCompleted() -> Bool {
-        numberOfActivity == complatedActivity
-    }
     // MARK: - Generate Header Message
     /// Returns an appropriate header message based on the status provided.
     /// - Parameter status: The current status of the day (e.g., checked, xmark, or neutral).

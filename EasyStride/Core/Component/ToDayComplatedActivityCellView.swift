@@ -126,11 +126,6 @@ struct ToDayComplatedActivityCellView: View {
             activity.isCompleteString = false
             activity.complationTime = nil
 
-            if mainVModel.dayStatus == nil {
-                createNewCurrentDay()
-            } else {
-                mainVModel.dayStatus?.status = updatedDayStatus()
-            }
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
             UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
             
@@ -170,27 +165,6 @@ struct ToDayComplatedActivityCellView: View {
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
-    }
-
-    /// Creates a new `EasyStride` entry for the current day.
-    private func createNewCurrentDay() {
-        let now = Date()
-        let newDay = EasyStride(
-            date: now,
-            dayOfMonth: Calendar.current.component(.day, from: now),
-            status: updatedDayStatus(),
-            dateMarked: now
-        )
-        mainVModel.dayStatus = newDay
-        modelContext.insert(newDay)
-    }
-
-    /// Returns the correct status for the current day based on activity completion.
-    private func updatedDayStatus() -> Status {
-        mainVModel.decrementComplatedActivity()
-        return mainVModel.isActivitiesCompleted()
-            ? .checked
-            : mainVModel.complatedActivity == 0 ? .none : .neutral
     }
 
     // MARK: - UI Helpers

@@ -38,9 +38,11 @@ struct AppConstants {
             static let xmarkColorKey = "selectedXmarkColor"
             static let equalColorKey = "selectedEqualColor"
             
+            
         }
         // MARK: - Colors
         struct AppStorage {
+            static let deleteOncePerDayKey = "deleteOncePerDayKey"
             static let hasSeenOnboarding =  "hasSeen"
             //            static let hasSeenOnboarding =  "hasSeenOnboarding"
             static let accomplishedGoalMessages =  "accomplishedGoalMessages"
