@@ -13,45 +13,53 @@ import Lottie
 /// Main content view for the Home screen.
 /// Displays daily reminders, repeated routines, and status icons with animations.
 struct HomescreenMainContentView: View {
-    // MARK: - Environment + State
+    // MARK: - Environment Objects
     @Environment(SettingViewModel.self) private var settingVModel
     @Environment(MainViewModel.self) private var mainVModel
     @Environment(\.modelContext) private var modelContext
     @Environment(\.colorScheme) private var colorScheme
-    // Fetch today's activities from SwiftData
-    @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var activities: [ActivityTaskModel]
     
+    // MARK: - Query
+    // SwiftData query to fetch current day's activities including spontaneous ones.
+    @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous())
+    private var activities: [ActivityTaskModel]
+    
+    // MARK: - Bindings
     @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
+    @Binding var dragOffset: CGSize
+    @Binding var sidePosition: CGFloat
+    
+    // MARK: - State
     @State private var playConfitte: LottiePlaybackMode = .paused
     @State private var alert: AppAlert?
-    /// Offset for drag gestures.
-    @Binding var dragOffset: CGSize
-    /// Position of the content area when dragged.
-    @Binding var sidePosition: CGFloat
-    // Check if there are activities today
-    var isCurrrentActivitySizeZero: Bool {
-        !activities.isEmpty
-    }
-    var currentActiveActivities: [ActivityTaskModel] {
-        activities.filter { !$0.regular }
-    }
+    
+    // MARK: - Activity Status Utilities
+    
+    /// Checks if there are any activities scheduled for today.
+    /// - Returns: true if there are activities in the activities array; otherwise, false.
+    var isCurrrentActivitySizeZero: Bool { !activities.isEmpty }
+    /// Filters and returns only the non-recurring (non-regular) activities for today.
+    /// - Use this to separate one-time or spontaneous tasks from routines.
+    /// - Returns: An array of ActivityTaskModel where regular is false.
+    var currentActiveActivities: [ActivityTaskModel] { activities.filter { !$0.regular } }
+    
     // MARK: - Body
     var body: some View {
         ZStack {
             VStack(spacing: AppConstants.Spacing.small) {
+                // Show both routines + reminders if screen is not offset
                 if sidePosition  == 0 && isCurrrentActivitySizeZero {
                     DisplayBothRepeatAndReminderActivityView(colorScheme: colorScheme, activities: activities, currentDay: mainVModel.dayStatus, settingVModel: settingVModel,dragOffset: $dragOffset, sidePosition: $sidePosition)
                 } else {
                     Spacer()
                 }
                 
-                if let firstDay = mainVModel.dayStatus,
-                   let status = firstDay.status,
-                   status != .none {
+                if let dayStatus = mainVModel.dayStatus, let status = dayStatus.status, status != .none {
+                    // Show AnswerStatus icon if user already selected status
                     AnswerStatus(
                         image: mainVModel.convert(dayStatus: status),
                         color: settingVModel.returnStatusColor(dayStatus: status),
-                        isCurrrentActivitySizeZero: isCurrrentActivitySizeZero
+                        isCurrrentActivitySizeZero: !activities.isEmpty
                     )
                     .onTapGesture {
                         withAnimation {
@@ -65,12 +73,10 @@ struct HomescreenMainContentView: View {
                                 if settingVModel.inAppHaptics {
                                     triggerVibration(for: .impactOccurred)
                                 }
-                                maekAllTodayTasksAsPending()
-                                changeStatus()
+                                resetTasksToPending()
+                                clearStatus()
                                 resetAnimationStates()
-                                attemptSaveContext(context: modelContext) {  generatedAlert in
-                                    alert = generatedAlert
-                                }
+                                attemptSaveContext(context: modelContext) { alert = $0 }
                             }
                         } label: {
                             Label("Change", systemImage: "pencil")
@@ -108,7 +114,7 @@ struct HomescreenMainContentView: View {
             }
         }
         .padding(.horizontal)
-        .onAppear { startAnimationSequence() }
+                .onAppear { startAnimationSequence() }
     }
     
     /// Status icon (animated scale/offset)
@@ -123,15 +129,12 @@ struct HomescreenMainContentView: View {
                         if settingVModel.inAppHaptics {
                             triggerVibration(for: .impactOccurred)
                         }
-                        saveEasyStride(dayStatus: status)
-                        
-                        if (activities.isEmpty && status != .xmark) || (status == .checked) {
+                        saveEasyStrideStatus(status)
+                        if activities.isEmpty && status != .xmark || status == .checked {
                             playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                         }
-                        maekAllTodayTasks(with: status)
-                        attemptSaveContext(context: modelContext) {  generatedAlert in
-                            alert = generatedAlert
-                        }
+                        updateTasks(with: status)
+                        attemptSaveContext(context: modelContext) { alert = $0 }
                     }
                 } label: {
                     ScalableImageView(
@@ -182,41 +185,27 @@ struct HomescreenMainContentView: View {
     }
     
     // MARK: - Logic
-    
-    /// Saves or updates the `EasyStride` with a given status.
-    private func saveEasyStride(dayStatus: Status) {
+    /// Updates or creates EasyStride with a given status.
+    private func saveEasyStrideStatus(_ status: Status) {
         if mainVModel.dayStatus == nil {
-            createNewEasyStride(with: dayStatus)
+            let date = Date()
+            let item = EasyStride(
+                date: date,
+                dayOfMonth: Calendar.current.component(.day, from: date),
+                status: status,
+                dateMarked: date,
+                stateString: status.rawValue
+            )
+            modelContext.insert(item)
+            mainVModel.dayStatus = item
         } else {
-            updateExistingEasyStride(with: dayStatus)
+            mainVModel.dayStatus?.status = status
+            mainVModel.dayStatus?.stateString = status.rawValue
         }
     }
     
-    /// Creates a new `EasyStride` entry.
-    private func createNewEasyStride(with dayStatus: Status) {
-        let currentDate = Date()
-        let newItem = EasyStride(
-            date: currentDate,
-            dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: dayStatus,
-            dateMarked: currentDate,
-            stateString: dayStatus.rawValue
-        )
-        mainVModel.dayStatus = newItem
-        modelContext.insert(newItem)
-    }
-    
-    /// Updates the current day’s status.
-    private func updateExistingEasyStride(with dayStatus: Status) {
-        mainVModel.dayStatus?.status = dayStatus
-        mainVModel.dayStatus?.stateString = dayStatus.rawValue
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
-    }
-    /// Resets activities to pending.
-    private func maekAllTodayTasks( with status: Status) {
-
+    /// Updates all spontaneous activities to the selected status.
+    private func updateTasks(with status: Status) {
         currentActiveActivities.forEach {
             switch status {
             case .checked:
@@ -227,46 +216,33 @@ struct HomescreenMainContentView: View {
                 $0.isComplete = .xmardown
                 $0.complationTime = nil
                 $0.isCompleteString = false
-            case .neutral: break
-                
             default:
-                return
+                break
             }
-           
         }
     }
-    /// Resets activities to pending.
-    private func maekAllTodayTasksAsPending() {
-
+    
+    /// Resets spontaneous activities to pending.
+    private func resetTasksToPending() {
         currentActiveActivities.forEach {
             $0.isComplete = .pending
             $0.complationTime = nil
             $0.isCompleteString = false
         }
     }
-    
-    /// Updates current day status to `.none`.
-    private func changeStatus() {
-        // ⚠️ Delay the update slightly to give time for the context menu to dismiss
+    /// Sets current day's status to `.none`.
+    private func clearStatus() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             mainVModel.dayStatus?.status = Status.none
             mainVModel.dayStatus?.stateString = Status.none.rawValue
         }
     }
-    
-    
-    /// Resets all animation icons to hidden state.
+    //
+    //    /// Resets all animation icons to hidden state.
     private func resetAnimationStates() {
         animationStates = Array(repeating: (3.0, -300, false), count: 3)
     }
     
-    /// Resets the side position to zero, returning the content to its default location.
-    private func resetSidePosition() {
-        withAnimation(.spring()) {
-            sidePosition = 0
-            dragOffset = .zero
-        }
-    }
     
 }
 
@@ -296,11 +272,21 @@ fileprivate struct AnswerStatus: View {
 }
 
 #Preview {
-    HomescreenMainContentView(
+    // Create mock models to inject into environment
+    let settingVM = SettingViewModel()
+    let mainVM = MainViewModel()
+    
+    return HomescreenMainContentView(
         animationStates: .constant([
             (scale: 0.5, offset: -200, visible: false),
             (scale: 0.5, offset: -200, visible: false),
             (scale: 0.5, offset: -200, visible: false)
-        ]), dragOffset: .constant(.zero), sidePosition: .constant(0)
+        ]),
+        dragOffset: .constant(.zero),
+        sidePosition: .constant(0)
     )
+    .environment(settingVM)
+    .environment(mainVM)
+    .modelContainer(for: [ActivityTaskModel.self, EasyStride.self]) // Mock SwiftData container
 }
+
