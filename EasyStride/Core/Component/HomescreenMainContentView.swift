@@ -49,7 +49,7 @@ struct HomescreenMainContentView: View {
             VStack(spacing: AppConstants.Spacing.small) {
                 // Show both routines + reminders if screen is not offset
                 if sidePosition  == 0 && isCurrrentActivitySizeZero {
-                    DisplayBothRepeatAndReminderActivityView(colorScheme: colorScheme, activities: activities, currentDay: mainVModel.dayStatus, settingVModel: settingVModel,dragOffset: $dragOffset, sidePosition: $sidePosition)
+                    DisplayBothRepeatAndReminderActivityView(colorScheme: colorScheme, activities: activities, currentDay: mainVModel.dayStatus,dragOffset: $dragOffset, sidePosition: $sidePosition)
                 } else {
                     Spacer()
                 }

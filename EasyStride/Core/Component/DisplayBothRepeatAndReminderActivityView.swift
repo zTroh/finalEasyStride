@@ -4,48 +4,65 @@ import SwiftData
 import Lottie
 import UIKit
 
-// MARK: - DisplayBothRepeatAndReminderActivityView
-/// A view to display repeated and reminder activities in a scrollable, draggable interface.
+/// A view to display both repeated and reminder activities in a horizontally draggable scrollable layout.
 struct DisplayBothRepeatAndReminderActivityView: View {
+    // MARK: - Environment
+    @Environment(SettingViewModel.self) private var settingVModel
+
     // MARK: - Properties
     let colorScheme: ColorScheme
-    var activities: [ActivityTaskModel]
+    let activities: [ActivityTaskModel]
     let currentDay: EasyStride?
-    
-//    var mainVModel: MainViewModel
-    @State var settingVModel: SettingViewModel
+
     @Binding var dragOffset: CGSize
     @Binding var sidePosition: CGFloat
     @State private var isDragging = false
-    @State private var isOffScreen: Bool = true // Determines if the view starts off-screen.
+    @State private var isOffScreen = true // Tracks if the view should appear off-screen initially.
 
-//    var currentActiveActivities: [ActivityTaskModel] {
-//        activities.filter { !$0.regular }
-//    }
     // MARK: - Body
     var body: some View {
         ZStack {
             ScrollView(showsIndicators: false) {
-                LazyVStack {
+                LazyVStack(spacing: AppConstants.Spacing.small) {
                     ForEach(activities) { activity in
-                        DisplayTodayActivityCellView(activity: activity, activities: activities, currentDay: currentDay, opacity: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? true : false : settingVModel.backgroundColor() == .dark ? true : false, enableVibration: settingVModel.inAppHaptics)
+                        DisplayTodayActivityCellView(
+                            activity: activity,
+                            activities: activities,
+                            currentDay: currentDay,
+                            opacity: shouldUseDarkBackground,
+                            enableVibration: settingVModel.inAppHaptics
+                        )
                     }
                 }
                 .padding()
             }
         }
+        // Offset the view horizontally based on swipe state
         .offset(x: isOffScreen ? UIScreen.main.bounds.width : dragOffset.width + sidePosition)
         .gesture(dragGesture)
         .shadow(radius: isDragging ? 10 : 5)
         .onAppear(perform: evaluateOffScreenState)
-        .onChange(of: activities.isEmpty) {
+        .onChange(of: activities.isEmpty) { _ , _ in
             withAnimation {
                 isOffScreen = activities.isEmpty
             }
         }
     }
-    // MARK: - Gesture
-    /// Handles drag gestures to update position.
+
+    // MARK: - Computed Properties
+
+    /// Determines whether the background is dark based on user settings and system color scheme.
+    private var shouldUseDarkBackground: Bool {
+        if settingVModel.selectedBackgroundColor == .system {
+            return colorScheme == .dark
+        } else {
+            return settingVModel.backgroundColor() == .dark
+        }
+    }
+
+    // MARK: - Drag Gesture
+
+    /// Gesture for horizontal dragging to swipe the view.
     private var dragGesture: some Gesture {
         DragGesture()
             .onChanged { gesture in
@@ -58,8 +75,8 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                 withAnimation(.spring()) {
                     if abs(dragOffset.width) > 150 {
                         sidePosition = dragOffset.width > 0
-                        ? UIScreen.main.bounds.width
-                        : -UIScreen.main.bounds.width
+                            ? UIScreen.main.bounds.width
+                            : -UIScreen.main.bounds.width
                     } else {
                         sidePosition = 0
                     }
@@ -68,15 +85,29 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                 }
             }
     }
+
     // MARK: - Helpers
-    /// Evaluates if the view should start off-screen.
+
+    /// Determines if the view should appear off-screen based on activity content.
     private func evaluateOffScreenState() {
         isOffScreen = activities.isEmpty
     }
-    
 }
 
+// MARK: - Preview
 
 #Preview {
-    
+    // Sample preview data
+    let dummyActivities: [ActivityTaskModel] = []
+    let dummyColorScheme = ColorScheme.light
+    let dummyDay = EasyStride(date: Date(), dayOfMonth: 1, status: .checked, dateMarked: Date(), stateString: "checked")
+
+    return DisplayBothRepeatAndReminderActivityView(
+        colorScheme: dummyColorScheme,
+        activities: dummyActivities,
+        currentDay: dummyDay,
+        dragOffset: .constant(.zero),
+        sidePosition: .constant(0)
+    )
+    .environment(SettingViewModel())
 }
