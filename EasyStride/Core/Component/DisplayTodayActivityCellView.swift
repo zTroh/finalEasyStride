@@ -22,14 +22,15 @@ struct DisplayTodayActivityCellView: View {
     @Environment(MainViewModel.self) private var mainVModel
     @Environment(\.modelContext) private var modelContext
     @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
+    
     // MARK: - State
-    @State private var checkBoxSize: CGSize = .zero
+    //    @State private var checkBoxSize: CGSize = .zero
     @State private var alert: AppAlert?
     var body: some View {
         VStack(alignment: .leading) {
             HStack(spacing: AppConstants.Spacing.small) {
                 // Leading indicator to show whether this is a reminder or routine
-                StatusIndicatorView(color: taskTypeColor)
+                StatusIndicatorView(color: taskTypeColor(for: activity.taskType))
                 // Activity title, note, and timing
                 DisplayTodayActivityDetailView(
                     title: activity.activityText,
@@ -37,7 +38,7 @@ struct DisplayTodayActivityCellView: View {
                     status: activity.isComplete,
                     date: activity.startDate,
                     time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,
-                    color: opacity ? .white : textColor
+                    color: opacity ? .white : textColor(for: resolvedColor(for: activity.colorHex))
                 )
                 
                 // Completion checkbox
@@ -45,20 +46,15 @@ struct DisplayTodayActivityCellView: View {
                     .onTapGesture {
                         if isSameDate(firstDate: activity.startDate), activity.taskType != .today {
                             toggleCompletion()
-                        } else {
-                            if !userDefaultsDateIsToday() {
-                                synchronizeDataOnAppLaunch()
-                            }
+                        } else if !userDefaultsDateIsToday() {
+                            synchronizeDataOnAppLaunch()
                         }
-                        
-                        
-                        
                     }
             }
         }
         .activityBackgroundWithOverlay(
-            resolvedColor: resolvedColor,
-            strokeColor: resolvedColor,
+            resolvedColor: resolvedColor(for: activity.colorHex),
+            strokeColor: resolvedColor(for: activity.colorHex),
             opacity: opacity ? AppConstants.OpacityTests.background : 9
         )
         .cornerRadius(AppConstants.Sizes.cornerRadius)
@@ -69,8 +65,8 @@ struct DisplayTodayActivityCellView: View {
             await synchronizeData()
         }
     }
-
-
+    
+    
     // MARK: Main Synchronization Function
     @MainActor
     private func synchronizeData() async {
@@ -88,25 +84,6 @@ struct DisplayTodayActivityCellView: View {
             }
         }
     }
-    // MARK: - Computed Properties
-    
-    /// Determines the base color of the task.
-    private var resolvedColor: Color {
-        Color(hex: activity.colorHex) ?? .gray
-    }
-    
-    /// Returns text color depending on completion and user setting.
-    private var textColor: Color {
-        getTextColor(for: resolvedColor)
-    }
-    
-    /// Returns the color for the status indicator based on task type.
-    private var taskTypeColor: Color {
-        activity.taskType == .reminder
-        ? AppConstants.Colors.reminder
-        : activity.taskType == .routine ? AppConstants.Colors.routine : Color.gray
-    }
-    
     // MARK: - Logic
     
     /// Toggles the completion state of the activity.
@@ -121,39 +98,21 @@ struct DisplayTodayActivityCellView: View {
         if activity.isComplete == .complete {
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
             UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
-        } else {
-           if notificationsEnabled {
-               scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
-            }
+        } else if notificationsEnabled  {
+            scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
         }
         updateOrCreateCurrentDay()
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
+        attemptSaveContext(context: modelContext) { alert = $0 }
     }
+    
     private func updateOrCreateCurrentDay() {
         guard let _ = currentDay else {
-            createNewCurrentDay(with: activity.isComplete)
+            createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in
+                mainVModel.dayStatus = newEasyDay
+            }
             return
         }
         mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
-    }
-    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
-    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func createNewCurrentDay(with status: CompletionStatus) {
-        // Get the current date
-        let currentDate = Date()
-        
-        // Create a new `EasyStride` instance
-        let newDay = EasyStride(
-            date: currentDate,
-            dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: evaluateCompletionStatus(for: activities),
-            dateMarked: currentDate
-        )
-        // Insert the new `EasyStride` into the model context
-        mainVModel.dayStatus = newDay
-        modelContext.insert(newDay)
     }
     
 }
@@ -191,4 +150,5 @@ struct DisplayTodayActivityCellView: View {
     )
     .modelContainer(for: [ActivityTaskModel.self, EasyStride.self], inMemory: true)
     .environment(MainViewModel()) // Inject MainViewModel for preview
+    .environment(HistoryViewModel())
 }

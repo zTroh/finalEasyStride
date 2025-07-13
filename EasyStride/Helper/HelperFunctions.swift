@@ -378,3 +378,48 @@ func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
         return .none
     }
 }
+/// Creates and inserts a new `EasyStride` for today based on the given activities.
+/// - Parameters:
+///   - activities: The list of activity tasks for today.
+///   - modelContext: The SwiftData context used for insertion.
+///   - updateDayStatus: A closure used to update the current day status in the view model.
+ func createNewCurrentDay(
+    activities: [ActivityTaskModel],
+    modelContext: ModelContext,
+    updateDayStatus: (EasyStride) -> Void
+) {
+    let now = Date()
+    
+    let newDay = EasyStride(
+        date: now,
+        dayOfMonth: Calendar.current.component(.day, from: now),
+        status: evaluateCompletionStatus(for: activities),
+        dateMarked: now
+    )
+    
+    // Update the MainViewModel or other state
+    updateDayStatus(newDay)
+    
+    // Insert the new EasyStride into the context
+    modelContext.insert(newDay)
+}
+/// Converts a hex string into a Color.
+ func resolvedColor(for hex: String) -> Color {
+     Color(hex: hex) ?? .gray
+}
+
+/// Determines appropriate text color based on background color.
+ func textColor(for baseColor: Color) -> Color {
+    getTextColor(for: baseColor)
+}
+
+/// Returns a color for the task type indicator.
+ func taskTypeColor(for taskType: TaskType?) -> Color {
+    switch taskType {
+    case .reminder: return AppConstants.Colors.reminder
+    case .routine:  return AppConstants.Colors.routine
+    case .today:    return .gray
+    default:        return .gray
+    }
+}
+
