@@ -9,6 +9,7 @@ struct HomeView: View {
     // MARK: - Environment Objects
     @Environment(SettingViewModel.self) private var settingVModel
     @Environment(MainViewModel.self) private var mainVModel
+    @Environment(HistoryViewModel.self) private var historyVModel
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
@@ -35,8 +36,8 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     mainContent
                         .padding(.top)
-                    HomescreenMainContentView(animationStates: $animationStates,dragOffset: $dragOffset, sidePosition: $sidePosition
-                    )
+                    HomescreenMainContentView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, animationStates: $animationStates,dragOffset: $dragOffset, sidePosition: $sidePosition, colorScheme: colorScheme, modelContext: modelContext)
+
                 } // END OF MAIN CONTENT VSTACK
                 .padding(.bottom)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -385,6 +386,7 @@ fileprivate struct HapticToolbarButton<Content: View>: View {
     HomeView()
         .environment(SettingViewModel()) // Inject the settings environment.
         .environment(HistoryViewModel()) // Inject the history environment.
+        .environment(MainViewModel()) // Inject the mainView environment.
     //        .modelContainer(container)
 }
 

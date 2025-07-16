@@ -14,10 +14,10 @@ import Lottie
 /// Displays daily reminders, repeated routines, and status icons with animations.
 struct HomescreenMainContentView: View {
     // MARK: - Environment Objects
-    @Environment(SettingViewModel.self) private var settingVModel
-    @Environment(MainViewModel.self) private var mainVModel
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.colorScheme) private var colorScheme
+//    @Environment(SettingViewModel.self) private var settingVModel
+//    @Environment(MainViewModel.self) private var mainVModel
+//    @Environment(\.modelContext) private var modelContext
+//    @Environment(\.colorScheme) private var colorScheme
     
     // MARK: - Query
     // SwiftData query to fetch current day's activities including spontaneous ones.
@@ -25,11 +25,17 @@ struct HomescreenMainContentView: View {
     private var activities: [ActivityTaskModel]
     
     // MARK: - Bindings
+    @Bindable var mainVModel: MainViewModel
+    @Bindable var settingVModel: SettingViewModel
+    @Bindable var historyVModel: HistoryViewModel
     @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
     @Binding var dragOffset: CGSize
     @Binding var sidePosition: CGFloat
     
+    
     // MARK: - State
+    var colorScheme: ColorScheme
+    var modelContext: ModelContext
     @State private var playConfitte: LottiePlaybackMode = .paused
     @State private var alert: AppAlert?
     
@@ -49,7 +55,8 @@ struct HomescreenMainContentView: View {
             VStack(spacing: AppConstants.Spacing.small) {
                 // Show both routines + reminders if screen is not offset
                 if sidePosition  == 0 && isCurrrentActivitySizeZero {
-                    DisplayBothRepeatAndReminderActivityView(colorScheme: colorScheme, activities: activities, currentDay: mainVModel.dayStatus,dragOffset: $dragOffset, sidePosition: $sidePosition)
+                    DisplayBothRepeatAndReminderActivityView(settingVModel: settingVModel, colorScheme: colorScheme, activities: activities,currentDay: mainVModel.dayStatus, modelContext: modelContext, historyVModel: historyVModel, mainVModel: mainVModel, dragOffset:$dragOffset, sidePosition: $sidePosition)
+                    
                 } else {
                     Spacer()
                 }
@@ -272,21 +279,36 @@ fileprivate struct AnswerStatus: View {
 }
 
 #Preview {
-    // Create mock models to inject into environment
+    // Create mock view models
     let settingVM = SettingViewModel()
     let mainVM = MainViewModel()
+    let historyVM = HistoryViewModel()
     
-    return HomescreenMainContentView(
-        animationStates: .constant([
+    // Create a mock in-memory model container
+    let container = try! ModelContainer(
+        for: ActivityTaskModel.self, EasyStride.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    
+    // Manually inject sample data if needed
+    // let mockActivity = ActivityTaskModel(...) // Optional for preview realism
+    // container.mainContext.insert(mockActivity)
+
+    HomescreenMainContentView(
+        mainVModel: mainVM,
+        settingVModel: settingVM,
+        historyVModel: historyVM, animationStates: .constant([
             (scale: 0.5, offset: -200, visible: false),
             (scale: 0.5, offset: -200, visible: false),
             (scale: 0.5, offset: -200, visible: false)
         ]),
         dragOffset: .constant(.zero),
-        sidePosition: .constant(0)
+        sidePosition: .constant(0),
+        colorScheme: .light, // 👈 Specify .light or .dark
+        modelContext: container.mainContext // 👈 Pass the context from the container
     )
     .environment(settingVM)
     .environment(mainVM)
-    .modelContainer(for: [ActivityTaskModel.self, EasyStride.self]) // Mock SwiftData container
+    .modelContainer(container)
 }
 

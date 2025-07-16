@@ -7,15 +7,21 @@ import UIKit
 /// A view to display both repeated and reminder activities in a horizontally draggable scrollable layout.
 struct DisplayBothRepeatAndReminderActivityView: View {
     // MARK: - Environment
-    @Environment(SettingViewModel.self) private var settingVModel
+//    @Environment(SettingViewModel.self) private var settingVModel
 
     // MARK: - Properties
-    let colorScheme: ColorScheme
-    let activities: [ActivityTaskModel]
-    let currentDay: EasyStride?
-
+    var settingVModel: SettingViewModel
+    var colorScheme: ColorScheme
+    var activities: [ActivityTaskModel]
+    var currentDay: EasyStride?
+    var modelContext: ModelContext
+    // MARK: - Bindings
+    @Bindable var historyVModel: HistoryViewModel
+    @Bindable var mainVModel: MainViewModel
     @Binding var dragOffset: CGSize
     @Binding var sidePosition: CGFloat
+    
+    // MARK: - State
     @State private var isDragging = false
     @State private var isOffScreen = true // Tracks if the view should appear off-screen initially.
 
@@ -25,13 +31,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
             ScrollView(showsIndicators: false) {
                 LazyVStack(spacing: AppConstants.Spacing.small) {
                     ForEach(activities) { activity in
-                        DisplayTodayActivityCellView(
-                            activity: activity,
-                            activities: activities,
-                            currentDay: currentDay,
-                            opacity: shouldUseDarkBackground,
-                            enableVibration: settingVModel.inAppHaptics
-                        )
+                        DisplayTodayActivityCellView(activity: activity, activities: activities, currentDay: currentDay, opacity: shouldUseDarkBackground, enableVibration: settingVModel.inAppHaptics, weekStart: historyVModel.weekStart, modelContext: modelContext, mainVModel: mainVModel )
                     }
                 }
                 .padding()
@@ -97,17 +97,17 @@ struct DisplayBothRepeatAndReminderActivityView: View {
 // MARK: - Preview
 
 #Preview {
+    
     // Sample preview data
     let dummyActivities: [ActivityTaskModel] = []
     let dummyColorScheme = ColorScheme.light
     let dummyDay = EasyStride(date: Date(), dayOfMonth: 1, status: .checked, dateMarked: Date(), stateString: "checked")
-
-    return DisplayBothRepeatAndReminderActivityView(
-        colorScheme: dummyColorScheme,
-        activities: dummyActivities,
-        currentDay: dummyDay,
-        dragOffset: .constant(.zero),
-        sidePosition: .constant(0)
+    let settingsVM = SettingViewModel()
+    // Create a mock in-memory model container
+    let container = try! ModelContainer(
+        for: ActivityTaskModel.self, EasyStride.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
+    DisplayBothRepeatAndReminderActivityView(settingVModel: settingsVM, colorScheme: dummyColorScheme, activities: dummyActivities, modelContext: container.mainContext, historyVModel:  HistoryViewModel(), mainVModel: MainViewModel(), dragOffset: .constant(.zero),sidePosition: .constant(0))
     .environment(SettingViewModel())
 }

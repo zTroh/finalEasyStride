@@ -16,12 +16,14 @@ struct DisplayTodayActivityCellView: View {
     let currentDay: EasyStride?
     let opacity: Bool // Determines whether to apply reduced background opacity
     var enableVibration: Bool
+    let weekStart: WeekStart
+    let modelContext: ModelContext
     
     // MARK: - Dependencies
-    @Environment(HistoryViewModel.self) private var historyVModel: HistoryViewModel
-    @Environment(MainViewModel.self) private var mainVModel
-    @Environment(\.modelContext) private var modelContext
     @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
+    
+    // MARK: - Bindings
+    @Bindable var mainVModel: MainViewModel
     
     // MARK: - State
     //    @State private var checkBoxSize: CGSize = .zero
@@ -80,7 +82,7 @@ struct DisplayTodayActivityCellView: View {
         // Ensure modelContext is used safely inside the main actor context
         await withTaskGroup(of: Void.self) { group in
             group.addTask { @MainActor in
-                synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext, weekStart: historyVModel.weekStart)
+                synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext, weekStart: weekStart)
             }
         }
     }
@@ -117,6 +119,11 @@ struct DisplayTodayActivityCellView: View {
     
 }
 #Preview {
+    // Create a mock in-memory model container
+    let container = try! ModelContainer(
+        for: ActivityTaskModel.self, EasyStride.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
     // Create a mock EasyStride for the current day
     let mockDay = EasyStride(
         date: Date(),
@@ -142,13 +149,11 @@ struct DisplayTodayActivityCellView: View {
         endDate: nil,
         category: []
     )
+    let historyVM = HistoryViewModel()
+    let mainVM = MainViewModel()
     
-    DisplayTodayActivityCellView(
-        activity: mockActivity, activities: [],
-        currentDay: mockDay,
-        opacity: false, enableVibration: true
-    )
-    .modelContainer(for: [ActivityTaskModel.self, EasyStride.self], inMemory: true)
-    .environment(MainViewModel()) // Inject MainViewModel for preview
-    .environment(HistoryViewModel())
+    DisplayTodayActivityCellView(activity: mockActivity, activities: [], currentDay: mockDay, opacity: true, enableVibration: false, weekStart: WeekStart.monday, modelContext: container.mainContext, mainVModel: mainVM)
+        .modelContainer(for: [ActivityTaskModel.self, EasyStride.self], inMemory: true)
+        .environment(MainViewModel()) // Inject MainViewModel for preview
+        .environment(HistoryViewModel())
 }
