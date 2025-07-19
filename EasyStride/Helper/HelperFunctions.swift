@@ -386,6 +386,7 @@ func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
  func createNewCurrentDay(
     activities: [ActivityTaskModel],
     modelContext: ModelContext,
+    status: Status? = nil,
     updateDayStatus: (EasyStride) -> Void
 ) {
     let now = Date()
@@ -393,8 +394,9 @@ func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
     let newDay = EasyStride(
         date: now,
         dayOfMonth: Calendar.current.component(.day, from: now),
-        status: evaluateCompletionStatus(for: activities),
-        dateMarked: now
+        status: status ?? evaluateCompletionStatus(for: activities),
+        dateMarked: now,
+        stateString: status?.rawValue ?? evaluateCompletionStatus(for: activities).rawValue
     )
     
     // Update the MainViewModel or other state

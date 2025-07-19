@@ -8,15 +8,24 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - Fetch Activity Tasks for Today
-@MainActor
-func fetchEasyStrideModelForToday(modelContext: ModelContext) async -> [EasyStride] {
-    do {
-        return try modelContext.fetch(FetchDescriptor<EasyStride>(predicate: EasyStride.currentPredicate()))
-    } catch {
-        return []
+
+@Observable
+class SynchronizeDataOnAppLaunch {
+    var easyStrides: EasyStride?
+    
+    // MARK: - Fetch Activity Tasks for Today
+    @MainActor
+     func fetchEasyStrideModelForToday(modelContext: ModelContext) async  {
+        do {
+            let result = try modelContext.fetch(FetchDescriptor<EasyStride>(predicate: EasyStride.currentPredicate()))
+            easyStrides = result.first
+        } catch {
+            
+        }
     }
 }
+
+
 
 // Usage in your scheduling function
 func scheduleNotification(for activity: ActivityTaskModel, titlle: TaskType) {

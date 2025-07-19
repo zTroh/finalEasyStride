@@ -55,8 +55,8 @@ struct DisplayTodayActivityCellView: View {
                             }
                         }
                     }
-            }
-        }
+            } // END OF HSTACK
+        } // ENF OF CONTAINER VSTACK
         .activityBackgroundWithOverlay(
             resolvedColor: resolvedColor(for: activity.colorHex),
             strokeColor: resolvedColor(for: activity.colorHex),

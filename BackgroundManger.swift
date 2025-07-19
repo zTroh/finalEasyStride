@@ -26,7 +26,7 @@ actor BackgroundManger {
         // - And whose startDate is in the past
         let fetchDescriptor = FetchDescriptor<ActivityTaskModel>(
             predicate: #Predicate {
-                $0.isCompleteString == true && $0.startDate < today
+                $0.isCompleteString == false && $0.startDate < today
             }
         )
         do {

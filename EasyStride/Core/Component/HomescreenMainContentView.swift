@@ -13,12 +13,6 @@ import Lottie
 /// Main content view for the Home screen.
 /// Displays daily reminders, repeated routines, and status icons with animations.
 struct HomescreenMainContentView: View {
-    // MARK: - Environment Objects
-//    @Environment(SettingViewModel.self) private var settingVModel
-//    @Environment(MainViewModel.self) private var mainVModel
-//    @Environment(\.modelContext) private var modelContext
-//    @Environment(\.colorScheme) private var colorScheme
-    
     // MARK: - Query
     // SwiftData query to fetch current day's activities including spontaneous ones.
     @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous())
@@ -93,11 +87,11 @@ struct HomescreenMainContentView: View {
                 } else {
                     iconRowView
                 }
-            }
+            } // END OF CONTAINER VSTACK
             .animation(.easeInOut, value: mainVModel.dayStatus)
             // 🎉 Lottie confetti animation
             CreateLottieView(playConfitte: $playConfitte)
-        }
+        } // END OF ZSTACK
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             playConfettiIfNeeded()
         }
@@ -119,7 +113,7 @@ struct HomescreenMainContentView: View {
                 imageView(for: index)
                 if index < animationStates.count - 1 { Spacer() }
             }
-        }
+        } // END OG HSTACK
         .padding(.horizontal)
                 .onAppear { startAnimationSequence() }
     }
@@ -136,7 +130,7 @@ struct HomescreenMainContentView: View {
                         if settingVModel.inAppHaptics {
                             triggerVibration(for: .impactOccurred)
                         }
-                        saveEasyStrideStatus(status)
+                        updateOrCreateCurrentDay(status)
                         if activities.isEmpty && status != .xmark || status == .checked {
                             playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                         }
@@ -160,7 +154,7 @@ struct HomescreenMainContentView: View {
                     )
                 }
             }
-        }
+        } // END OF GRUOP
     }
     
     // MARK: - Animation Helpers
@@ -193,24 +187,16 @@ struct HomescreenMainContentView: View {
     
     // MARK: - Logic
     /// Updates or creates EasyStride with a given status.
-    private func saveEasyStrideStatus(_ status: Status) {
-        if mainVModel.dayStatus == nil {
-            let date = Date()
-            let item = EasyStride(
-                date: date,
-                dayOfMonth: Calendar.current.component(.day, from: date),
-                status: status,
-                dateMarked: date,
-                stateString: status.rawValue
-            )
-            modelContext.insert(item)
-            mainVModel.dayStatus = item
-        } else {
-            mainVModel.dayStatus?.status = status
-            mainVModel.dayStatus?.stateString = status.rawValue
+    private func updateOrCreateCurrentDay(_ status: Status) {
+        guard let _ = mainVModel.dayStatus else {
+            createNewCurrentDay(activities: activities, modelContext: modelContext, status: status) { newEasyDay in
+                mainVModel.dayStatus = newEasyDay
+            }
+            return
         }
+        mainVModel.dayStatus?.status = status
+        mainVModel.dayStatus?.stateString = status.rawValue
     }
-    
     /// Updates all spontaneous activities to the selected status.
     private func updateTasks(with status: Status) {
         currentActiveActivities.forEach {

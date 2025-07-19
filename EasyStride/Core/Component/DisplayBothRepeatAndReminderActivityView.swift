@@ -6,9 +6,6 @@ import UIKit
 
 /// A view to display both repeated and reminder activities in a horizontally draggable scrollable layout.
 struct DisplayBothRepeatAndReminderActivityView: View {
-    // MARK: - Environment
-//    @Environment(SettingViewModel.self) private var settingVModel
-
     // MARK: - Properties
     var settingVModel: SettingViewModel
     var colorScheme: ColorScheme
@@ -33,10 +30,10 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                     ForEach(activities) { activity in
                         DisplayTodayActivityCellView(activity: activity, activities: activities, currentDay: currentDay, opacity: shouldUseDarkBackground, enableVibration: settingVModel.inAppHaptics, weekStart: historyVModel.weekStart, modelContext: modelContext, mainVModel: mainVModel )
                     }
-                }
+                } // END OF LAZY VSTACK
                 .padding()
-            }
-        }
+            } // END OF SCROLLVIEW
+        } // END OF ZSTACK
         // Offset the view horizontally based on swipe state
         .offset(x: isOffScreen ? UIScreen.main.bounds.width : dragOffset.width + sidePosition)
         .gesture(dragGesture)

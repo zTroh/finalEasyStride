@@ -22,14 +22,14 @@ struct DisplayTodayActivityDetailView: View {
                 MainTextView(title: title,bigSize: bigSize, color: color)
                     .lineLimit(2)
                     .strikethrough(status == .complete)
-            }
+            } // END OF VSTACK
             .padding(.bottom, AppConstants.Spacing.small)
             
             if let time = time {
                 SubTextView(title: "\(status == .complete ? "Complated:" : "Start:") \(dayOfWeek(from: date)) - \(getTime(from: time))",bigZise: bigSize, color: color)
             }
             
-        }
+        } // END OF CONTAINER VSTACK
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

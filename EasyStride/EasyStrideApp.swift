@@ -20,6 +20,7 @@ struct EasyStrideApp: App {
     @State private var settingsViewModel = SettingViewModel()
     @State private var historyVModel = HistoryViewModel()
     @State private var mainVModel: MainViewModel = MainViewModel()
+    @State private var synchronizeDataOnAppLaunch = SynchronizeDataOnAppLaunch()
     @State private var addVModal: AddActivityModelView = AddActivityModelView()
     @AppStorage(AppConstants.UserDefault.AppStorage.hasSeenOnboarding) var showOnboarding: Bool = false
     @State private var testing = false
@@ -59,18 +60,14 @@ struct EasyStrideApp: App {
                     Task(priority: .background) {
                         print("🌅 App became active — starting background sync...EasyStrideApp")
                         let bgManager = BackgroundManger(modelContainer: modelContainer)
-                        let easyStride = await fetchEasyStrideModelForToday(modelContext: modelContainer.mainContext)
+                        await synchronizeDataOnAppLaunch.fetchEasyStrideModelForToday(modelContext: modelContainer.mainContext)
                         await bgManager.synchronizeActivityTasks(weekStart: historyVModel.weekStart)
-                        print(">>> Background sync completed.")
+                        print(">>> Background sync completed. EasyStrideApp")
                         await MainActor.run {
-                            mainVModel.dayStatus = easyStride.first
+                            mainVModel.dayStatus = synchronizeDataOnAppLaunch.easyStrides
                         }
                     }
                 }
-            }
-            // Application lifecycle event handlers
-            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
-
             }
         }
     }

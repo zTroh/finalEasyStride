@@ -14,7 +14,6 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     // MARK: - State
-    @State private var homeVModel:HomeViewModel = .init()
     @State private var showSettingsView = false
     @State private var showTaskViewSheet = false
     @State private var sidePosition: CGFloat = 0
@@ -38,7 +37,7 @@ struct HomeView: View {
                     mainContent
                         .padding(.top)
                     HomescreenMainContentView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, animationStates: $animationStates,dragOffset: $dragOffset, sidePosition: $sidePosition, colorScheme: colorScheme, modelContext: modelContext)
-
+                    
                 } // END OF MAIN CONTENT VSTACK
                 .padding(.bottom)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -55,39 +54,39 @@ struct HomeView: View {
             }
             .onChange(of: scenePhase) { _, newPhase in
                 guard newPhase == .active else { return } // ✅ Exit early for non-active phases
-
+                
                 Task(priority: .background) {
-                       print("🌅 App became active — starting background sync...")
-
-                       let bgManager = BackgroundManger(modelContainer: modelContext.container)
-
-                       // 🔄 Cleanup tasks
-                       await bgManager.cleanUpOldActivityTasks()
-                       await bgManager.cleanUpOldEasyStride()
-
-                       // 🧠 Fetch default messages
-                       let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
-
-                       await MainActor.run {
-                           if !accomplished.isEmpty {
-                               mainVModel.accomplishedGoalMessages = accomplished
-                           }
-                           if !incomplete.isEmpty {
-                               mainVModel.incompleteGoalMessages = incomplete
-                           }
-                           if !partial.isEmpty {
-                               mainVModel.partiallyAccomplishedMessages = partial
-                           }
-                           if !header.isEmpty {
-                               mainVModel.headerMessage = header
-                           }
-                       }
-
-                       print("✅ Background sync completed.")
-                   }
+                    print("🌅 App became active — starting background sync... HomeView")
+                    
+                    let bgManager = BackgroundManger(modelContainer: modelContext.container)
+                    
+                    // 🔄 Cleanup tasks
+                    await bgManager.cleanUpOldActivityTasks()
+                    await bgManager.cleanUpOldEasyStride()
+                    
+                    // 🧠 Fetch default messages
+                    let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
+                    
+                    await MainActor.run {
+                        if !accomplished.isEmpty {
+                            mainVModel.accomplishedGoalMessages = accomplished
+                        }
+                        if !incomplete.isEmpty {
+                            mainVModel.incompleteGoalMessages = incomplete
+                        }
+                        if !partial.isEmpty {
+                            mainVModel.partiallyAccomplishedMessages = partial
+                        }
+                        if !header.isEmpty {
+                            mainVModel.headerMessage = header
+                        }
+                    }
+                    
+                    print("✅ Background sync completed. HomeView")
+                }
             }
-
-
+            
+            
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     HapticToolbarButton(iconView: {
@@ -98,7 +97,7 @@ struct HomeView: View {
                     }) {
                         showSettingsView.toggle()
                     }
-                }
+                } // END OF TOOLBARITEM
                 
                 ToolbarItem(placement: .navigationBarTrailing) {
                     HapticToolbarButton(iconView: {
@@ -109,7 +108,7 @@ struct HomeView: View {
                     }) {
                         showTaskViewSheet.toggle()
                     }
-                }
+                } // END OF TOOLBARITEM
             } // END OF TOOLBAR CONTAINER
         } // END OF NAVIGATIONSTACK
     } // END OF BODY
