@@ -13,6 +13,7 @@ struct EasyStrideApp: App {
         }
     }()
     
+    @Environment(\.scenePhase) private var scenePhase
     @State private var isAppLaunchScreenAnimationLoading = true
     @State private var alert: AppAlert?
     private let migrationManager = MigrationManager()
@@ -51,14 +52,25 @@ struct EasyStrideApp: App {
             .environment(\.modelContext, modelContainer.mainContext)
             .preferredColorScheme(settingsViewModel.backgroundColor())
             .onAppear {
-//                performMigrations()
+                performMigrations()
+            }
+            .onChange(of: scenePhase) {_, newPhase in
+                if newPhase == .active {
+                    Task(priority: .background) {
+                        print("🌅 App became active — starting background sync...EasyStrideApp")
+                        let bgManager = BackgroundManger(modelContainer: modelContainer)
+                        let easyStride = await fetchEasyStrideModelForToday(modelContext: modelContainer.mainContext)
+                        await bgManager.synchronizeActivityTasks(weekStart: historyVModel.weekStart)
+                        print(">>> Background sync completed.")
+                        await MainActor.run {
+                            mainVModel.dayStatus = easyStride.first
+                        }
+                    }
+                }
             }
             // Application lifecycle event handlers
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
 
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-                synchronizeDataOnAppLaunch()
             }
         }
     }
@@ -71,33 +83,5 @@ struct EasyStrideApp: App {
         } catch {
             print("Migration failed: \(error)")
         }
-    }
-    
-    // MARK: Synchronize Data on App Launch
-    private func synchronizeDataOnAppLaunch() {
-        Task(priority: .background) { @MainActor in
-            await synchronizeData()
-        }
-    }
-
-
-    // MARK: Main Synchronization Function
-    @MainActor
-    private func synchronizeData() async {
-        let modelContext = modelContainer.mainContext
-        
-        // Fetch routines, reminders, and activity tasks sequentially
-        let routines = await fetchRoutinesForToday(using: modelContext)
-        let activityTasks = await fetchActivityTasksForToday(using: modelContext)
-        let easyStride = await fetchEasyStrideModelForToday(using: modelContext)
-        
-        // Ensure modelContext is used safely inside the main actor context
-        await withTaskGroup(of: Void.self) { group in
-            group.addTask { @MainActor in
-                synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext, weekStart: historyVModel.weekStart)
-            }
-        }
-        
-        mainVModel.dayStatus = easyStride.first
     }
 }

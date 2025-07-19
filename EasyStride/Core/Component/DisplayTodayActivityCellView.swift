@@ -49,7 +49,10 @@ struct DisplayTodayActivityCellView: View {
                         if isSameDate(firstDate: activity.startDate), activity.taskType != .today {
                             toggleCompletion()
                         } else if !userDefaultsDateIsToday() {
-                            synchronizeDataOnAppLaunch()
+                            Task(priority: .background) {
+                                let bgManager = BackgroundManger(modelContainer: modelContext.container)
+                                await bgManager.synchronizeActivityTasks(weekStart: weekStart)
+                            }
                         }
                     }
             }
@@ -61,31 +64,7 @@ struct DisplayTodayActivityCellView: View {
         )
         .cornerRadius(AppConstants.Sizes.cornerRadius)
     }
-    // MARK: Synchronize Data on App Launch
-    private func synchronizeDataOnAppLaunch() {
-        Task(priority: .background) { @MainActor in
-            await synchronizeData()
-        }
-    }
-    
-    
-    // MARK: Main Synchronization Function
-    @MainActor
-    private func synchronizeData() async {
-        let modelContext = modelContext
-        
-        // Fetch routines, reminders, and activity tasks sequentially
-        let routines = await fetchRoutinesForToday(using: modelContext)
-        let activityTasks = await fetchActivityTasksForToday(using: modelContext)
-        _ = await fetchEasyStrideModelForToday(using: modelContext)
-        
-        // Ensure modelContext is used safely inside the main actor context
-        await withTaskGroup(of: Void.self) { group in
-            group.addTask { @MainActor in
-                synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext, weekStart: weekStart)
-            }
-        }
-    }
+
     // MARK: - Logic
     
     /// Toggles the completion state of the activity.

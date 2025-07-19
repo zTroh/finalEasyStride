@@ -57,26 +57,34 @@ struct HomeView: View {
                 guard newPhase == .active else { return } // ✅ Exit early for non-active phases
 
                 Task(priority: .background) {
-                    print("🌅 App became active — running background sync")
+                       print("🌅 App became active — starting background sync...")
 
-                    let bgManager = BackgroundManger(modelContainer: modelContext.container)
+                       let bgManager = BackgroundManger(modelContainer: modelContext.container)
 
-                    // ✅ Run cleanup tasks
-                    await bgManager.cleanUpOldActivityTasks()
-                    await bgManager.cleanUpOldEasyStride()
+                       // 🔄 Cleanup tasks
+                       await bgManager.cleanUpOldActivityTasks()
+                       await bgManager.cleanUpOldEasyStride()
 
-                    // ✅ Fetch messages and apply them to view model
-                    let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
-                    
-                    await MainActor.run {
-                        mainVModel.accomplishedGoalMessages = accomplished
-                        mainVModel.incompleteGoalMessages = incomplete
-                        mainVModel.partiallyAccomplishedMessages = partial
-                        mainVModel.headerMessage = header
-                    }
+                       // 🧠 Fetch default messages
+                       let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
 
-                    print("✅ App sync complete.")
-                }
+                       await MainActor.run {
+                           if !accomplished.isEmpty {
+                               mainVModel.accomplishedGoalMessages = accomplished
+                           }
+                           if !incomplete.isEmpty {
+                               mainVModel.incompleteGoalMessages = incomplete
+                           }
+                           if !partial.isEmpty {
+                               mainVModel.partiallyAccomplishedMessages = partial
+                           }
+                           if !header.isEmpty {
+                               mainVModel.headerMessage = header
+                           }
+                       }
+
+                       print("✅ Background sync completed.")
+                   }
             }
 
 
