@@ -23,14 +23,19 @@ fileprivate enum SectionTaskRoute: Hashable {
 /// The main view displaying quick access shortcuts and a list of categories.
 struct SectionTaskView: View {
     // MARK: - Environment & Data
+    // MARK: - Environment Objects
+    @Environment(MainViewModel.self) private var mainVModel
+    @Environment(HistoryViewModel.self) private var historyVModel
     @Environment(\.presentationMode) var presentationMode
     @Environment(SettingViewModel.self) private var settingsViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
-    @Environment(AddActivityModelView.self) private var addVModal: AddActivityModelView
+    @Environment(\.colorScheme) private var colorScheme
+    
     @Query(filter: CategoryModel.returnAllCategories()) private var categories: [CategoryModel] // Fetches all categories
     @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var activities: [ActivityTaskModel]
     
     // MARK: - State
+    @State private var addVModal: AddActivityModelView = .init()
     @State private var path: [SectionTaskRoute] = [] // Navigation stack path
     @State private var redoCategory: CategoryModel? // Temporarily holds a deleted category for undo
     @State private var redoTimer: Timer? // Timer to auto-dismiss redo option
@@ -68,7 +73,7 @@ struct SectionTaskView: View {
             .navigationDestination(for: SectionTaskRoute.self) { route in
                 switch route {
                 case .today:
-                    TodayTasksView(showExitButton: false)
+                    TodayTasksView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, showExitButton: false)
                 case .reminder:
                     ReminderView(activities: activities)
                 case .routine:

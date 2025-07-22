@@ -14,7 +14,7 @@ import SwiftData
 /// A redo feature is also included to undo recent deletions.
 struct ReminderView: View {
     // MARK: - Dependencies & Context
-    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
+    @AppStorage(AppConstants.UserDefault.AppStorage.notificationsEnabled) var notificationsEnabled: Bool = true
 
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
@@ -98,7 +98,7 @@ struct ReminderView: View {
                         Divider()
                         
                         // Submit button: Add or Update
-                        SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, enableVibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
+                        SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                             .reusableAlert($alert)
                     }
                 }
@@ -122,7 +122,7 @@ struct ReminderView: View {
         
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                AddButton(createNewActivity: $addActivity, color: settingVModel.selectedAccentColor, enableVibration: settingVModel.inAppHaptics)
+                CreateNewActiviteButtonView(createNewActivity: $addActivity, enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
             }
         }
     }
@@ -402,45 +402,4 @@ extension ReminderView {
         }
     }
 }
-    // MARK: - Background Data Fetch
-    /// Fetches all reminders in the background from SwiftData
 
-fileprivate struct SubmitButton: View {
-    let color: Color
-    let isEditing: Bool
-    var enableVibration: Bool
-    let action: () -> Void
-    var body: some View {
-        Button {
-            if enableVibration {
-                triggerVibration(for: .impactOccurred)
-            }
-            action()
-        } label: {
-            HStack {
-                MainIconView(iconName: AppConstants.IconNames.squareAndRrrow,color: getTextColor(for: color))
-                MidStringView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .customButtonStyle(color: nil, backGroundColor: color)
-    }
-}
-
-fileprivate struct AddButton: View {
-    @Binding var createNewActivity: Bool
-    var color: Color
-    var enableVibration: Bool
-    var body: some View {
-        Button {
-            withAnimation {
-                if enableVibration {
-                    triggerVibration(for: .impactOccurred)
-                }
-                createNewActivity.toggle()
-            }
-        } label: {
-            SubHeaderTitleView(title: createNewActivity ?  "Cancel" : "Add", color: color)
-        }
-    }
-}

@@ -21,7 +21,6 @@ struct EasyStrideApp: App {
     @State private var historyVModel = HistoryViewModel()
     @State private var mainVModel: MainViewModel = MainViewModel()
     @State private var synchronizeDataOnAppLaunch = SynchronizeDataOnAppLaunch()
-    @State private var addVModal: AddActivityModelView = AddActivityModelView()
     @AppStorage(AppConstants.UserDefault.AppStorage.hasSeenOnboarding) var showOnboarding: Bool = false
     @State private var testing = false
     
@@ -44,7 +43,6 @@ struct EasyStrideApp: App {
                             .environment(mainVModel)
                             .environment(historyVModel)
                             .environment(settingsViewModel) // Inject settings view model
-                            .environment(addVModal)
                     } else {
                         OnboardingViewText(testing: $testing)
                     }

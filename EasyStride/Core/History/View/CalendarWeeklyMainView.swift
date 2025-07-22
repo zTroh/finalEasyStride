@@ -11,11 +11,14 @@ import SwiftData
 import CoreData
 
 struct CalendarWeeklyMainView: View {
+    @Environment(SettingViewModel.self) private var settingVModel
+    @Environment(MainViewModel.self) private var mainVModel
+    @Environment(HistoryViewModel.self) private var historyVModel
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
-    @State private var historyVModel = HistoryViewModel()
+    @Environment(\.modelContext) private var modelContext
     @State private var showTaskViewSheet = false
     @Binding var path: [CalendarNavigationPage]
-    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+
     var body: some View {
         ZStack {
             // Background gradient or animation
@@ -31,13 +34,16 @@ struct CalendarWeeklyMainView: View {
                 }
             }
             InfiniteWeeklyView(
-                weekStart: $historyVModel.weekStart,
-                selectedDay: $historyVModel.selectedDay
+                weekStart: historyVModel.weekStart,
+                selectedDay: Binding(
+                    get: { historyVModel.selectedDay },
+                    set: { historyVModel.selectedDay = $0 }
+                )
             )
         }
     }
         .sheet(isPresented: $showTaskViewSheet) {
-            TodayTasksView()
+            TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext )
         }
         .overlay(
             CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
@@ -65,7 +71,7 @@ struct CalendarWeeklyMainView: View {
 /// Fully optimized for SwiftData, memory, and real-time updates.
 struct InfiniteWeeklyView: View {
     // MARK: - Bindings
-    @Binding var weekStart: WeekStart
+    var weekStart: WeekStart
     @Binding var selectedDay: EasyStride?
     
     // MARK: - State
@@ -86,8 +92,8 @@ struct InfiniteWeeklyView: View {
     private let calendar = Calendar.current
     
     // MARK: - Init
-    init(weekStart: Binding<WeekStart>, selectedDay: Binding<EasyStride?>) {
-        self._weekStart = weekStart
+    init(weekStart: WeekStart, selectedDay: Binding<EasyStride?>) {
+        self.weekStart = weekStart
         self._selectedDay = selectedDay
     }
     var body: some View {

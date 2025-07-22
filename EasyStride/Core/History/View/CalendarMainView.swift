@@ -117,7 +117,7 @@ private struct ActivityCacheItem {
 
 // MARK: - InfiniteMonthlyView
 struct InfiniteMonthlyView: View {
-    
+    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @State var historyVModel: HistoryViewModel
     @State private var monthManager = MonthManager()
     @State private var showTaskViewSheet = false
@@ -152,7 +152,7 @@ struct InfiniteMonthlyView: View {
             .sheet(isPresented: $showTaskViewSheet) {
                
             } content: {
-                TodayTasksView()
+                TodayTasksView( mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext)
             }
 
         }

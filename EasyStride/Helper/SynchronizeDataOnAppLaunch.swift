@@ -25,8 +25,6 @@ class SynchronizeDataOnAppLaunch {
     }
 }
 
-
-
 // Usage in your scheduling function
 func scheduleNotification(for activity: ActivityTaskModel, titlle: TaskType) {
     // Assuming activity.startDate contains the date and activity.startTime contains the time

@@ -60,4 +60,20 @@ extension View {
         self.modifier(ReusableAlertModifier(alert: alert))
     }
     
+  
+        func activitySwipeActions(
+            activity: ActivityTaskModel,
+            settingVModel: SettingViewModel,
+            deleteAction: @escaping () -> Void,
+            editAction: @escaping () -> Void
+        ) -> some View {
+            self.modifier(ActivitySwipeActionsModifier(
+                activity: activity,
+                settingVModel: settingVModel,
+                deleteAction: deleteAction,
+                editAction: editAction
+            ))
+        }
+    
+
 }

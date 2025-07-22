@@ -45,7 +45,7 @@ struct HomeView: View {
                     animationDirection = getAnimationDirection(for: newValue?.status ?? Status.none)
                 }
                 .sheet(isPresented: $showTaskViewSheet) {
-                    TodayTasksView()
+                    TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext)
                 }
             } // END OF CONTAINER ZSTACK
             .gesture(dragGesture)
