@@ -9,10 +9,12 @@ import SwiftUI
 /// A view that allows users to select or deselect days of the week.
 /// Displays buttons for each day, and highlights selected days in green.
 struct SelectDaysOfTheWeekView: View {
-    // MARK: - Properties
-
+    // MARK: - Bindings
     /// A binding to a set of selected days. Updates dynamically as the user interacts with the buttons.
     @Binding var selectedDays: Set<DayOfWeek>
+    
+    // MARK: - State
+    var weekStart: WeekStart
     var color: Color = Color.green
     var colorTheBox: Color
     var enableVibration: Bool = true
@@ -20,7 +22,8 @@ struct SelectDaysOfTheWeekView: View {
     var body: some View {
         HStack {
             // Iterate through all cases of `DayOfWeek` to create a button for each day
-            ForEach(DayOfWeek.allCases, id: \.self) { day in
+            
+            ForEach(DayOfWeek.ordered(by: .sunday))  { day in
                 Button(action: {
                     if enableVibration {
                         triggerVibration(for: .impactOccurred)
@@ -40,9 +43,9 @@ struct SelectDaysOfTheWeekView: View {
             }
         }
     }
-
+    
     // MARK: - Helper Methods
-
+    
     /// Toggles the selection state of a day.
     /// - Parameter day: The day to toggle.
     private func toggleDaySelection(_ day: DayOfWeek) {
@@ -57,6 +60,6 @@ struct SelectDaysOfTheWeekView: View {
 // MARK: - Preview
 #Preview {
     // Example with a preselected set of days for preview purposes
-    SelectDaysOfTheWeekView(selectedDays: .constant(Set<DayOfWeek>([.monday, .wednesday])), colorTheBox: .red, enableVibration: false)
+    SelectDaysOfTheWeekView(selectedDays: .constant(Set<DayOfWeek>([.monday, .wednesday])), weekStart: .sunday, colorTheBox: .red, enableVibration: false)
 }
 

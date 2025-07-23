@@ -14,8 +14,9 @@ struct AddTaskNoteView: View {
 
     var body: some View {
             // Multiline text input
+        ZStack {
             TextEditor(text: $notes)
-            .padding(AppConstants.Spacing.small)
+            .padding(6)
                 .frame(minHeight: 100)
                 .background(
                     RoundedRectangle(cornerRadius: 10)
@@ -23,7 +24,12 @@ struct AddTaskNoteView: View {
                 )
                 .onChange(of: notes) { _, newValue in
                     vModel.enforceTextFieldLimits(prefix: vModel.maxCharacterLimit, textField: .notesLimit)
+                    
                 }
+            if vModel.notes.isEmpty {
+                MidStringView(title: "Add a note for this activity", color: Color(UIColor.systemGray3))
+            }
+        }
     }
 }
 

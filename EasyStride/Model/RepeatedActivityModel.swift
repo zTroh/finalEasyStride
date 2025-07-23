@@ -46,13 +46,13 @@ import SwiftData
 
 
 enum DayOfWeek: Int, CaseIterable, Codable, Identifiable {
+    case sunday = 1
     case monday = 2
     case tuesday = 3
     case wednesday = 4
     case thursday = 5
     case friday = 6
     case saturday = 7
-    case sunday = 1
     
     // Helper method to get the integer representation of each day
     var day: String {
@@ -74,7 +74,7 @@ enum DayOfWeek: Int, CaseIterable, Codable, Identifiable {
         case .monday: return "mon"
         case .tuesday: return "tue"
         case .wednesday: return "wed"
-        case .thursday: return "thu"
+        case .thursday: return "thur"
         case .friday: return "fri"
         case .saturday: return "sat"
         }
@@ -94,4 +94,10 @@ extension DayOfWeek {
                 return nil
             }
     }
+    static func ordered(by weekStart: DayOfWeek = .sunday) -> [DayOfWeek] {
+        let all = DayOfWeek.allCases.sorted { $0.rawValue < $1.rawValue }
+        guard let startIndex = all.firstIndex(of: weekStart) else { return all }
+        return Array(all[startIndex...] + all[..<startIndex])
+    }
 }
+

@@ -16,22 +16,22 @@ import SwiftUI
 
 /// A view for selecting an activity by either choosing an emoji or entering a title.
 struct SelectActivityView: View {
-    // MARK: - Properties\
-    @FocusState private var isTextFieldFocused: Bool // For managing focus
-    /// The view model managing the creation of reminders.
-    var vModel: AddActivityModelView
-    var color: Color = .white
+    // MARK: - Bindings\
     /// The binding to the title of the selected activity.
     @Binding var title: String
     
+    // MARK: - State
+    var vModel: AddActivityModelView
+    var color: Color = .white
     /// Tracks whether the emoji picker is currently presented.
     @State private var isPresented = false
-
+    @FocusState private var isTextFieldFocused: Bool // For managing focus
+    
     // MARK: - Body
     var body: some View {
         HStack {
             TextField(text: $title) {
-                Text("\(vModel.taskType == .reminder ? "Set a reminder" : vModel.taskType == .routine ? "Establish a consistent routine" : "Log an activity") \(vModel.taskType == .today ? "you completed today" : "")")
+                Text("\(vModel.taskType == .reminder ? "Set a reminder" : vModel.taskType == .routine ? "Establish a consistent routine" : "Spontaneous activity") \(vModel.taskType == .today ? "you completed today" : "")")
             }
             .tint(color)
             .frame(maxWidth: .infinity, maxHeight: 50)
@@ -51,7 +51,7 @@ struct SelectActivityView: View {
                 isTextFieldFocused = true
             }
         }
-
+        
         
     }
 }
@@ -59,7 +59,6 @@ struct SelectActivityView: View {
 // MARK: - Preview
 #Preview {
     SelectActivityView(
-        vModel: AddActivityModelView(),    // Example view model
-        title: .constant("")                 // Example title binding
+        title: .constant(""), vModel: AddActivityModelView()                 // Example title binding
     )
 }

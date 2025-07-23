@@ -16,6 +16,7 @@ import SwiftData
 struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: View {
     // MARK: - Environment Objects
     @Environment(AddActivityModelView.self) var addVModal: AddActivityModelView
+    @Environment(\.presentationMode) var presentationMode
     // MARK: - View Models
     @Bindable var mainVModel: MainViewModel
     @Bindable var settingVModel: SettingViewModel
@@ -24,7 +25,6 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
     // MARK: - Bindings
     @Binding var addActivity: Bool
     @Binding var alert: AppAlert?
-    @Binding var presentationMode: PresentationMode
     @Binding var notificationsEnabled: Bool
 
     // MARK: - Data
@@ -32,6 +32,7 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
     var completedActivities: [ActivityTaskModel]
     var incompleteActivities: [ActivityTaskModel]
     var modelContext: ModelContext
+    var colorScheme: ColorScheme
 
     // MARK: - UI Flags
     var showRequiredText: Bool
@@ -56,12 +57,12 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
         historyVModel: Bindable<HistoryViewModel>,
         addActivity: Binding<Bool>,
         alert: Binding<AppAlert?>,
-        presentationMode: Binding<PresentationMode>,
         notificationsEnabled: Binding<Bool>,
         currentActivities: [ActivityTaskModel],
         completedActivities: [ActivityTaskModel],
         incompleteActivities: [ActivityTaskModel],
         modelContext: ModelContext,
+        colorScheme: ColorScheme,
         showRequiredText: Bool,
         showRoutineRequiredText: Bool,
         showExitButton: Bool,
@@ -75,12 +76,12 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
         self._historyVModel = historyVModel
         self._addActivity = addActivity
         self._alert = alert
-        self._presentationMode = presentationMode
         self._notificationsEnabled = notificationsEnabled
         self.currentActivities = currentActivities
         self.completedActivities = completedActivities
         self.incompleteActivities = incompleteActivities
         self.modelContext = modelContext
+        self.colorScheme = colorScheme
         self.showRequiredText = showRequiredText
         self.showRoutineRequiredText = showRoutineRequiredText
         self.showExitButton = showExitButton
@@ -137,14 +138,7 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
             NavigationStack(path: $path) {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack {
-                        CreateNewTaskFieldView(
-                            addVModal: addVModal,
-                            path: $path,
-                            settingVModel: settingVModel,
-                            showRequiredText: showRequiredText,
-                            showRoutineRequiredText: showRoutineRequiredText,
-                            modelContext: modelContext
-                        )
+                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, presentationMode: _presentationMode, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
                         .navigationDestination(for: TaskFlowRoute.self) { route in
                             switch route {
                             case .selectCategory:
@@ -181,10 +175,10 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 CreateNewActiviteButtonView(
-                    createNewActivity: $addActivity,
-                    enablevibration: settingVModel.inAppHaptics,
-                    color: settingVModel.selectedAccentColor
-                )
+                                   createNewActivity: $addActivity,
+                                   enablevibration: settingVModel.inAppHaptics,
+                                   color: settingVModel.selectedAccentColor
+                               )
                 .onAppear {
                     if showExitButton {
                         addActivity = true
@@ -195,7 +189,7 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
             if showExitButton {
                 ToolbarItem(placement: .topBarLeading) {
                     SubNavigationCloseButtonView(
-                        presentationMode: $presentationMode,
+                        presentationMode: presentationMode,
                         enableVibration: settingVModel.inAppHaptics,
                         color: settingVModel.selectedAccentColor
                     )
@@ -228,3 +222,4 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
         }
     }
 }
+

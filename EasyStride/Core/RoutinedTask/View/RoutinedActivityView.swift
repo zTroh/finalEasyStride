@@ -17,6 +17,8 @@ struct RoutinedActivityView: View {
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\..modelContext) private var modelContext: ModelContext
     @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
+    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
 
     // MARK: - Query Data
     @Query(filter: RoutineDataModel.returnAllRoutines(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var routines: [RoutineDataModel]
@@ -105,15 +107,7 @@ struct RoutinedActivityView: View {
             NavigationStack(path: $path) {
                 ScrollView {
                     VStack {
-                        CreateNewTaskFieldView(
-                            addVModal: addVModal,
-                            path: $path,
-                            visibleTypes: [.routine],
-                            settingVModel: settingVModel,
-                            showRequiredText: showRequiredText,
-                            showRoutineRequiredText: showRoutineRequiredText,
-                            modelContext: modelContext
-                        )
+                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, presentationMode: _presentationMode, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
                         Divider()
                         SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, enableVibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                             .reusableAlert($alert)

@@ -17,6 +17,7 @@ struct ReminderView: View {
     @AppStorage(AppConstants.UserDefault.AppStorage.notificationsEnabled) var notificationsEnabled: Bool = true
 
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
+    @Environment(HistoryViewModel.self) private var hisVModel: HistoryViewModel
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
     @Environment(\.presentationMode) var presentationMode
@@ -85,15 +86,7 @@ struct ReminderView: View {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack {
                         // Input field UI
-                        CreateNewTaskFieldView(
-                            addVModal: addVModal,
-                            path: $path,
-                            visibleTypes: [.reminder],
-                            settingVModel: settingVModel,
-                            showRequiredText: showRequiredText,
-                            showRoutineRequiredText: showRoutineRequiredText,
-                            modelContext: modelContext
-                        )
+                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, presentationMode: _presentationMode, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: hisVModel.weekStart)
                         
                         Divider()
                         
