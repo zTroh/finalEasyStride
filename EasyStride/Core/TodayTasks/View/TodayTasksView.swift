@@ -106,7 +106,13 @@ struct TodayTasksView: View {
     // MARK: - Sections
     private var completedActivitiesSection: some View {
         Group {
-            if !currentActivities.isEmpty {
+            if currentActivities.isEmpty {
+                ContentUnavailableView(AppConstants.AppMessage.completedActivities,
+                                       systemImage: AppConstants.IconNames.taskComplatedTask,
+                                       description: Text("You have not completed any of your activities yet.")
+                )
+            } else {
+                
                 Section(header: HeaderTitleView(title: "Completed", bold: true)) {
                     ForEach(filterForCompletedActivities) { activity in
                         ToDayComplatedActivityCellView(settingVModel: settingVModel,activity: activity,activities:currentActivities,  modelContext: modelContext, presentationMode: presentationMode)
@@ -118,11 +124,6 @@ struct TodayTasksView: View {
                     }
                     
                 }
-            } else {
-                ContentUnavailableView(AppConstants.AppMessage.completedActivities,
-                                       systemImage: AppConstants.IconNames.taskComplatedTask,
-                                       description: Text("You have not completed any of your activities yet.")
-                )
             }
         }
         .listRowBackground(Color.clear)
@@ -518,7 +519,7 @@ struct TodayTasksView: View {
         attemptSaveContext(context: modelContext) { generatedAlert in
             todayVModel.alert = generatedAlert
         }
- 
+        
         // 🧹 Reset form input
         resetInputItem()
     }
@@ -535,7 +536,7 @@ struct TodayTasksView: View {
         if notificationsEnabled {
             scheduleNotification(for: newActivity, titlle: newActivity.taskType ?? .routine)
         }
-
+        
         attemptSaveContext(context: modelContext) {  generatedAlert in
             todayVModel.alert = generatedAlert
         }
