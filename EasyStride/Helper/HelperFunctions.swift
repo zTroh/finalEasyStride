@@ -425,3 +425,25 @@ func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
     }
 }
 
+/// Determines if a given time has already passed today.
+///
+/// - Parameter time: The target time (only the hour and minute components are considered).
+/// - Returns: `true` if the current time is later than the provided time on the same day, otherwise `false`.
+func hasTimePassed(_ time: Date) -> Bool {
+    let calendar = Calendar.current
+    let now = Date()
+    
+    // Extract hour and minute components from current time and target time
+    let nowComponents = calendar.dateComponents([.hour, .minute], from: now)
+    let timeComponents = calendar.dateComponents([.hour, .minute], from: time)
+    
+    // Rebuild the Date object using only hour and minute (ignores date, seconds)
+    if let nowDate = calendar.date(from: nowComponents),
+       let targetDate = calendar.date(from: timeComponents) {
+        // Compare current time with the target time
+        return nowDate > targetDate
+    }
+    
+    // If for some reason conversion failed, default to false (not passed)
+    return false
+}

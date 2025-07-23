@@ -243,11 +243,7 @@ fileprivate struct HapticToolbarButton<Content: View>: View {
 
 /// Preview for the HomeView, showcasing the integration of dependent environments.
 #Preview {
-    // Create a mock in-memory model container
-    let container = try! ModelContainer(
-        for: ActivityTaskModel.self, EasyStride.self,
-        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-    )
+
     HomeView()
         .environment(SettingViewModel()) // Inject the settings environment.
         .environment(HistoryViewModel()) // Inject the history environment.

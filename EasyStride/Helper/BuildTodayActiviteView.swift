@@ -21,35 +21,35 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
     @Bindable var mainVModel: MainViewModel
     @Bindable var settingVModel: SettingViewModel
     @Bindable var historyVModel: HistoryViewModel
-
+    
     // MARK: - Bindings
     @Binding var addActivity: Bool
     @Binding var alert: AppAlert?
     @Binding var notificationsEnabled: Bool
-
+    
     // MARK: - Data
     var currentActivities: [ActivityTaskModel]
     var completedActivities: [ActivityTaskModel]
     var incompleteActivities: [ActivityTaskModel]
     var modelContext: ModelContext
     var colorScheme: ColorScheme
-
+    
     // MARK: - UI Flags
     var showRequiredText: Bool
     var showRoutineRequiredText: Bool
     var showExitButton: Bool
-
+    
     // MARK: - Sections
     let completedActivitiesSection: CompletedSection
     let incompleteActivitiesSection: IncompleteSection
-
+    
     // MARK: - Navigation
     @State private var path: [TaskFlowRoute] = []
-
+    
     // MARK: - Callbacks
     let resetInputItem: () -> Void
     let handleAddOrUpdateActivity: () -> Void
-
+    
     // MARK: - Init
     init(
         mainVModel: Bindable<MainViewModel>,
@@ -90,7 +90,7 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
         self.resetInputItem = resetInputItem
         self.handleAddOrUpdateActivity = handleAddOrUpdateActivity
     }
-
+    
     // MARK: - View
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -115,7 +115,7 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
                     }
                 }
             }
-
+            
             RedoButtonView(viewState: Binding(
                 get: { addVModal.viewState },
                 set: { addVModal.viewState = $0 }
@@ -139,21 +139,21 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack {
                         CreateNewTaskFieldView(addVModal: addVModal, path: $path, presentationMode: _presentationMode, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
-                        .navigationDestination(for: TaskFlowRoute.self) { route in
-                            switch route {
-                            case .selectCategory:
-                                SelectCategoryView(
-                                    settingVModel: settingVModel,
-                                    addVModal: addVModal,
-                                    path: $path,
-                                    enableVibration: settingVModel.inAppHaptics,
-                                    color: addVModal.color
-                                )
-                            case .createNewCategory:
-                                SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                            .navigationDestination(for: TaskFlowRoute.self) { route in
+                                switch route {
+                                case .selectCategory:
+                                    SelectCategoryView(
+                                        settingVModel: settingVModel,
+                                        addVModal: addVModal,
+                                        path: $path,
+                                        enableVibration: settingVModel.inAppHaptics,
+                                        color: addVModal.color
+                                    )
+                                case .createNewCategory:
+                                    SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                                }
                             }
-                        }
-
+                        
                         SubmitNewActivityButtonView(
                             color: addVModal.color,
                             isEditing: addVModal.isEditing,
@@ -175,17 +175,17 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 CreateNewActiviteButtonView(
-                                   createNewActivity: $addActivity,
-                                   enablevibration: settingVModel.inAppHaptics,
-                                   color: settingVModel.selectedAccentColor
-                               )
+                    createNewActivity: $addActivity,
+                    enablevibration: settingVModel.inAppHaptics,
+                    color: settingVModel.selectedAccentColor
+                )
                 .onAppear {
                     if showExitButton {
                         addActivity = true
                     }
                 }
             }
-
+            
             if showExitButton {
                 ToolbarItem(placement: .topBarLeading) {
                     SubNavigationCloseButtonView(
@@ -197,24 +197,24 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
             }
         }
     }
-
+    
     // MARK: - Redo Logic
     private func redoLastAction() {
         withAnimation(.spring()) {
             guard let activity = addVModal.redoActivity else { return }
-
+            
             if activity.taskType == .routine {
                 activity.routine?.isDeleted = false
                 activity.isDeletedString = DeleteRull.notDeleted.rawValue
             }
-
+            
             activity.isDeleted = false
             activity.isDeletedString = DeleteRull.notDeleted.rawValue
-
+            
             attemptSaveContext(context: modelContext) { generatedAlert in
                 alert = generatedAlert
             }
-
+            
             if notificationsEnabled {
                 scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
             }

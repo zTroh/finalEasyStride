@@ -25,8 +25,17 @@ struct TodayTasksView: View {
     var showExitButton: Bool = true
     
     // MARK: - State
-    @State private var todayVModel: TodayViewModel = .init()
-    @State private var addVModal: AddActivityModelView = AddActivityModelView()
+    @State private var path: [TaskFlowRoute] = []
+    @State private var addVModal = AddActivityModelView()
+    @State private var viewState: TodayTasksViewState = .idle
+    @State private var addActivity = false
+    @State private var showAlert = false
+    @State private var showRequiredText = false
+    @State private var showRoutineRequiredText = false
+    @State private var showRCategorySheet = false
+    @State private var showRedoButton = false
+    @State private var timer:Timer?
+    @State private var alert: AppAlert?
     
     var filterForCompletedActivities: [ActivityTaskModel] {
         currentActivities.filter { $0.isCompleteString }
@@ -39,76 +48,210 @@ struct TodayTasksView: View {
     var body: some View {
         if showExitButton {
             NavigationStack {
-                BuildTodayActiviteView(
-                    mainVModel: $mainVModel,
-                    settingVModel: $settingVModel,
-                    historyVModel: $historyVModel,
-                    addActivity: $todayVModel.addActivity,
-                    alert: $todayVModel.alert,
-                    notificationsEnabled: $notificationsEnabled,
-                    currentActivities: currentActivities,
-                    completedActivities: filterForCompletedActivities,
-                    incompleteActivities: filterForIncomplatedActivitied,
-                    modelContext: modelContext, colorScheme: colorScheme,
-                    showRequiredText: todayVModel.showRequiredText,
-                    showRoutineRequiredText: todayVModel.showRoutineRequiredText,
-                    showExitButton: showExitButton,
-                    completedActivitiesSection: {
-                        completedActivitiesSection
-                    },
-                    incompleteActivitiesSection: {
-                        filteredIncompleteActivitiesSection
-                    },
-                    resetInputItem: {
-                        resetInputItem()
-                    },
-                    handleAddOrUpdateActivity: {
-                        handleAddOrUpdateActivity()
+                ZStack(alignment: .bottom) {
+                    
+                    if !filterForIncomplatedActivitied.isEmpty || !currentActivities.isEmpty {
+                        List {
+                            completedActivitiesSection
+                            filteredIncompleteActivitiesSection
+                        }
+                        .listStyle(.grouped)
+                    } else {
+                        ContentUnavailableView(AppConstants.AppMessage.noActivity,
+                                               systemImage: AppConstants.IconNames.taskComplatedTask,
+                                               description: Text("You don't have any activities yet. Click the add button!")
+                        )
+                        .onTapGesture {
+                            withAnimation {
+                                if settingVModel.inAppHaptics {
+                                    triggerVibration(for: .impactOccurred)
+                                }
+                                
+                                addActivity.toggle()
+                            }
+                        }
                     }
-                )
-                .environment(addVModal)
+                    // Integrate the RedoButtonView
+                    RedoButtonView(viewState: $viewState, timer: $timer) {
+                        // Define what happens when the redo button is tapped
+                        if settingVModel.inAppHaptics {
+                            triggerVibration(for: .impactOccurred)
+                        }
+                        redoLastAction()
+                    }
+                }
+                .reusableAlert($alert)
+                .sheet(isPresented: $addActivity, onDismiss: {
+                    if addVModal.isEditing {
+                        resetInputItem()
+                    }
+                }, content: {
+                    NavigationStack(path: $path) {
+                        ScrollView(.vertical, showsIndicators: false) {
+                            VStack {
+                                CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
+                                    .navigationDestination(for: TaskFlowRoute.self) { route in
+                                        switch route {
+                                        case .selectCategory:
+                                            SelectCategoryView(settingVModel: settingVModel, addVModal: addVModal,path: $path, enableVibration: settingVModel.inAppHaptics, color: addVModal.color)
+                                        case .createNewCategory:
+                                            SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                                            
+                                        }
+                                    }
+                                SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
+                                    .reusableAlert($alert)
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+                    .accentColor(settingVModel.selectedAccentColor)
+                    .presentationDetents([.large])
+                })
+                .onDisappear {
+                    resetInputItem()
+                }
+                .navigationTitle("Today Tasks")
+                .navigationBarTitleDisplayMode(.inline)
+                .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        CreateNewActiviteButtonView(createNewActivity: $addActivity, enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                            .onAppear {
+                                if showExitButton {
+                                    addActivity = true
+                                }
+                            }
+                    }
+                    
+                    if showExitButton {
+                        ToolbarItem(placement: .topBarLeading) {
+                            SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                            
+                        }
+                    }
+                    
+                }
             }
         } else {
-            BuildTodayActiviteView(
-                mainVModel: $mainVModel,
-                settingVModel: $settingVModel,
-                historyVModel: $historyVModel,
-                addActivity: $todayVModel.addActivity,
-                alert: $todayVModel.alert,
-                notificationsEnabled: $notificationsEnabled,
-                currentActivities: currentActivities,
-                completedActivities: filterForCompletedActivities,
-                incompleteActivities: filterForIncomplatedActivitied,
-                modelContext: modelContext, colorScheme: colorScheme,
-                showRequiredText: todayVModel.showRequiredText,
-                showRoutineRequiredText: todayVModel.showRoutineRequiredText,
-                showExitButton: showExitButton,
-                completedActivitiesSection: {
-                    completedActivitiesSection
-                },
-                incompleteActivitiesSection: {
-                    filteredIncompleteActivitiesSection
-                },
-                resetInputItem: {
-                    resetInputItem()
-                },
-                handleAddOrUpdateActivity: {
-                    handleAddOrUpdateActivity()
+            ZStack(alignment: .bottom) {
+                
+                if !filterForIncomplatedActivitied.isEmpty || !currentActivities.isEmpty {
+                    List {
+                        completedActivitiesSection
+                        filteredIncompleteActivitiesSection
+                    }
+                    .listStyle(.grouped)
+                } else {
+                    ContentUnavailableView(AppConstants.AppMessage.noActivity,
+                                           systemImage: AppConstants.IconNames.taskComplatedTask,
+                                           description: Text("You don't have any activities yet. Click the add button!")
+                    )
+                    .onTapGesture {
+                        withAnimation {
+                            if settingVModel.inAppHaptics {
+                                triggerVibration(for: .impactOccurred)
+                            }
+                            
+                            addActivity.toggle()
+                        }
+                    }
                 }
-            )
-            .environment(addVModal)
+                // Integrate the RedoButtonView
+                RedoButtonView(viewState: $viewState, timer: $timer) {
+                    // Define what happens when the redo button is tapped
+                    if settingVModel.inAppHaptics {
+                        triggerVibration(for: .impactOccurred)
+                    }
+                    redoLastAction()
+                }
+            }
+            .reusableAlert($alert)
+            .sheet(isPresented: $addActivity, onDismiss: {
+                if addVModal.isEditing {
+                    resetInputItem()
+                }
+            }, content: {
+                NavigationStack(path: $path) {
+                    ScrollView(.vertical, showsIndicators: false) {
+                        VStack {
+                            CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
+                                .navigationDestination(for: TaskFlowRoute.self) { route in
+                                    switch route {
+                                    case .selectCategory:
+                                        SelectCategoryView(settingVModel: settingVModel,addVModal: addVModal,path: $path,enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                                    case .createNewCategory:
+                                        SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                                    }
+                                }
+                            SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing,enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
+                                .reusableAlert($alert)
+                        }
+                    }
+                    .padding(.horizontal)
+                    
+                }
+                .accentColor(settingVModel.selectedAccentColor)
+                .presentationDetents([.large])
+            })
+            .onDisappear {
+                resetInputItem()
+            }
+            .navigationTitle("Today Tasks")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    CreateNewActiviteButtonView(createNewActivity: $addActivity,enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                        .onAppear {
+                            if showExitButton {
+                                addActivity = true
+                            }
+                        }
+                }
+                if showExitButton {
+                    ToolbarItem(placement: .topBarLeading) {
+                        SubNavigationCloseButtonView(presentationMode: presentationMode,enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                        
+                    }
+                }
+                
+            }
+            
         }
         
     }
-    
+    // MARK: - Redo Logic
+    private func redoLastAction() {
+        withAnimation(.spring()) {
+            guard let activity = addVModal.redoActivity else { return }
+            
+            if activity.taskType == .routine {
+                activity.routine?.isDeleted = false
+                activity.isDeletedString = DeleteRull.notDeleted.rawValue
+            }
+            
+            activity.isDeleted = false
+            activity.isDeletedString = DeleteRull.notDeleted.rawValue
+            
+            attemptSaveContext(context: modelContext) { generatedAlert in
+                alert = generatedAlert
+            }
+            
+            if notificationsEnabled {
+                scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+            }
+            addVModal.dismissRedoButton()
+        }
+    }
     // MARK: - Sections
     private var completedActivitiesSection: some View {
         Group {
-            if currentActivities.isEmpty {
+            if filterForCompletedActivities.isEmpty {
                 ContentUnavailableView(AppConstants.AppMessage.completedActivities,
                                        systemImage: AppConstants.IconNames.taskComplatedTask,
                                        description: Text("You have not completed any of your activities yet.")
                 )
+                
             } else {
                 
                 Section(header: HeaderTitleView(title: "Completed", bold: true)) {
@@ -167,14 +310,14 @@ struct TodayTasksView: View {
     private func handleAddOrUpdateActivity() {
         // ✅ 1. Validate activity title (required for all tasks)
         guard !addVModal.activityString.isEmpty else {
-            todayVModel.showRequiredText = true
+            showRequiredText = true
             return
         }
-        
+        showRequiredText = false
         // ✅ 2. Validate routine-specific requirement: at least one day selected
         if addVModal.taskType == .routine,
            addVModal.selectedDays.isEmpty {
-            todayVModel.showRoutineRequiredText = true
+            showRoutineRequiredText = true
             return
         }
         
@@ -203,7 +346,7 @@ struct TodayTasksView: View {
     private func handleEditActivity() {
         // ✅ Make sure there's an activity selected for editing
         guard let activity = addVModal.redoActivity else {
-            todayVModel.alert = AppAlert(
+            alert = AppAlert(
                 title: "No Activity Found",
                 message: "Something went wrong while loading the task. Please try again.",
                 cancelText: "Okay"
@@ -216,7 +359,7 @@ struct TodayTasksView: View {
             // ✅ Block editing if the reminder is already completed or the selected date is in the past
             guard !isDateOder(firstDate: addVModal.selectedDate),
                   activity.isComplete != .complete else {
-                todayVModel.alert = AppAlert(
+                alert = AppAlert(
                     title: "Edit Not Allowed",
                     message: "You can only edit reminders that are not completed and scheduled for today or later.",
                     cancelText: "Okay"
@@ -239,7 +382,7 @@ struct TodayTasksView: View {
                 
                 // If combined datetime is before now, block the edit
                 guard selectedDateTime >= now else {
-                    todayVModel.alert = AppAlert(
+                    alert = AppAlert(
                         title: "Invalid Time",
                         message: "You can't set a reminder for a time that has already passed today.",
                         cancelText: "Understood"
@@ -255,20 +398,30 @@ struct TodayTasksView: View {
         case .routine:
             // ✅ Ensure the routine has days assigned
             guard let daysOfWeek = activity.daysOfWeek else {
-                todayVModel.alert = AppAlert(
+                alert = AppAlert(
                     title: "Missing Days",
                     message: "This routine has no assigned days. Please reselect the days before editing.",
                     cancelText: "Got it"
                 )
                 return
             }
+            // 🕒 Check if endDate is today and the selected time has already passed
+            if isSameDate(firstDate: addVModal.endDate), hasTimePassed(addVModal.selectedTime) {
+                alert = AppAlert(
+                    title: "Time Already Passed",
+                    message: "The selected time for today has already passed. Please choose a future time.",
+                    cancelText: "Okay"
+                )
+                return
+            }
+
             
             // ✅ Build a comparable selected days string and check the end date
             let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
             let computedStartDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
             
             guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: computedStartDate) else {
-                todayVModel.alert = AppAlert(
+                alert = AppAlert(
                     title: "Invalid End Date",
                     message: "The end date must be the same as or later than the routine’s start date.",
                     cancelText: "Okay"
@@ -297,7 +450,7 @@ struct TodayTasksView: View {
             }
             
             // ❌ Otherwise, editing is blocked
-            todayVModel.alert = AppAlert(
+            alert = AppAlert(
                 title: "Edit Not Allowed",
                 message: "This routine can’t be edited because its settings don’t match today or it’s already completed.",
                 cancelText: "Okay"
@@ -317,8 +470,8 @@ struct TodayTasksView: View {
         addVModal.editActivityID = nil
         addVModal.editRoutineID = nil
         addVModal.editReminderID = nil
-        todayVModel.showAlert = false
-        todayVModel.addActivity = false
+        showAlert = false
+        addActivity = false
     }
     
     // MARK: - Reset Input Fields
@@ -333,10 +486,10 @@ struct TodayTasksView: View {
         addVModal.notes = ""
         addVModal.endDate = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
         addVModal.allSeletedCategories = []
-        todayVModel.showRequiredText = false
+        showRequiredText = false
         
         // Reset validation flags
-        todayVModel.showRoutineRequiredText = false
+        showRoutineRequiredText = false
         
         // Reset modal editing state
         resetModalState()
@@ -350,7 +503,7 @@ struct TodayTasksView: View {
     private func addReminder() {
         // ✅ 1. Validate that the selected date is today or in the future
         guard !isDateOder(firstDate: addVModal.selectedDate) else {
-            todayVModel.alert = AppAlert(
+            alert = AppAlert(
                 title: "Invalid Date",
                 message: "You can't schedule a reminder for a date that's already passed. Please pick today or a future date.",
                 cancelText: "Got it"
@@ -369,7 +522,7 @@ struct TodayTasksView: View {
             ) ?? addVModal.selectedDate
             
             guard selectedDateTime >= now else {
-                todayVModel.alert = AppAlert(
+                alert = AppAlert(
                     title: "Invalid Time",
                     message: "Please choose a time that hasn’t already passed.",
                     cancelText: "Okay"
@@ -407,7 +560,7 @@ struct TodayTasksView: View {
             scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
         }
         attemptSaveContext(context: modelContext) {  generatedAlert in
-            todayVModel.alert = generatedAlert
+            alert = generatedAlert
         }
         // ✅ 7. Reset state
         resetInputItem()
@@ -421,7 +574,7 @@ struct TodayTasksView: View {
         }
         mainVModel.dayStatus?.status = evaluateCompletionStatus(for: currentActivities)
         attemptSaveContext(context: modelContext) {  generatedAlert in
-            todayVModel.alert = generatedAlert
+            alert = generatedAlert
         }
         
     }
@@ -442,7 +595,7 @@ struct TodayTasksView: View {
         
         // ❌ Reject if the end date is earlier than the first matching weekday
         guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: firstValidStart) else {
-            todayVModel.alert = AppAlert(
+            alert = AppAlert(
                 title: "Invalid End Date",
                 message: "Please choose an end date that comes on or after the current date.",
                 cancelText: "Okay"
@@ -515,7 +668,7 @@ struct TodayTasksView: View {
         
         // 💾 Save all changes
         attemptSaveContext(context: modelContext) { generatedAlert in
-            todayVModel.alert = generatedAlert
+            alert = generatedAlert
         }
         
         // 🧹 Reset form input
@@ -536,7 +689,7 @@ struct TodayTasksView: View {
         }
         
         attemptSaveContext(context: modelContext) {  generatedAlert in
-            todayVModel.alert = generatedAlert
+            alert = generatedAlert
         }
         // ✅ 5. Reset form and state after add or update
         resetInputItem()
@@ -565,7 +718,7 @@ struct TodayTasksView: View {
             // Persist changes to the model context
             removeNotification(for: activity.id)
             attemptSaveContext(context: modelContext) {  generatedAlert in
-                todayVModel.alert = generatedAlert
+                alert = generatedAlert
             }
             updateOrCreateCurrentDay()
         } else {
@@ -605,7 +758,7 @@ struct TodayTasksView: View {
         }
         //                showRedoButtonWithTimer()
         attemptSaveContext(context: modelContext) {  generatedAlert in
-            todayVModel.alert = generatedAlert
+            alert = generatedAlert
         }
         removeNotification(for: activity.id)
         if notificationsEnabled {
@@ -637,7 +790,7 @@ struct TodayTasksView: View {
     private func editActivity(_ activity: ActivityTaskModel) {
         // Begin editing mode and present the add/edit sheet.
         
-        todayVModel.addActivity = true
+        addActivity = true
         addVModal.assignSelectedActivity(activity)
         // Handle routine-specific setup: convert stored days string to a Set of DayOfWeek enums.
         if activity.taskType == .routine,
