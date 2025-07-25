@@ -279,17 +279,18 @@ fileprivate struct AnswerStatus: View {
 }
 
 #Preview {
-    // Create mock view models
-    let settingVM = SettingViewModel()
-    let mainVM = MainViewModel()
-    let historyVM = HistoryViewModel()
-    
     // Create a mock in-memory model container
     let container = try! ModelContainer(
         for: ActivityTaskModel.self, EasyStride.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
     
+    // Create mock view models
+    let settingVM = SettingViewModel()
+    let mainVM = MainViewModel()
+    let historyVM = HistoryViewModel()
+    
+
     // Manually inject sample data if needed
     // let mockActivity = ActivityTaskModel(...) // Optional for preview realism
     // container.mainContext.insert(mockActivity)

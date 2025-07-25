@@ -14,6 +14,7 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     // MARK: - State
+    @State private var homeVModel:HomeViewModel = .init()
     @State private var showSettingsView = false
     @State private var showTaskViewSheet = false
     @State private var sidePosition: CGFloat = 0
@@ -53,13 +54,32 @@ struct HomeView: View {
                 SettingsView()
             }
             .onChange(of: scenePhase) { _, newPhase in
-                if newPhase == .active {
-                    // 🟢 App became active again (foreground)
-                    getUserDefaultMessages()
-                    cleanUpOldEasyStride()
-                    cleanUpOldActivityTasks()
+                guard newPhase == .active else { return } // ✅ Exit early for non-active phases
+
+                Task(priority: .background) {
+                    print("🌅 App became active — running background sync")
+
+                    let bgManager = BackgroundManger(modelContainer: modelContext.container)
+
+                    // ✅ Run cleanup tasks
+                    await bgManager.cleanUpOldActivityTasks()
+                    await bgManager.cleanUpOldEasyStride()
+
+                    // ✅ Fetch messages and apply them to view model
+                    let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
+                    
+                    await MainActor.run {
+                        mainVModel.accomplishedGoalMessages = accomplished
+                        mainVModel.incompleteGoalMessages = incomplete
+                        mainVModel.partiallyAccomplishedMessages = partial
+                        mainVModel.headerMessage = header
+                    }
+
+                    print("✅ App sync complete.")
                 }
             }
+
+
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     HapticToolbarButton(iconView: {
@@ -118,173 +138,6 @@ extension HomeView {
             return colorScheme == .dark
         } else {
             return settingVModel.backgroundColor() == .dark
-        }
-    }
-    
-    // MARK: - Fetch User Default Messages in Background
-    /// Fetches or generates default messages for the current date.
-    /// Also deletes soft-deleted SwiftData items once per day in the background.
-    private func getUserDefaultMessages() {
-        DispatchQueue.global(qos: .background).async {
-            let userDefaults = UserDefaults.standard
-            let currentDate = Date()
-            let calendar = Calendar.current
-            let today = calendar.startOfDay(for: currentDate)
-            
-            // ✅ Skip message regeneration if already done today
-            if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
-               calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
-                return
-            }
-            
-            // ✅ Generate fresh motivational messages
-            let newAccomplishedGoalMessages = AppConstants.AppMessage.accomplishedGoalMessages.randomElement() ?? "Keep pushing towards your goals!"
-            let newIncompleteGoalMessages = AppConstants.AppMessage.incompleteGoalMessages.randomElement() ?? "Don't give up, tomorrow is another chance!"
-            let newPartiallyAccomplishedMessages = AppConstants.AppMessage.partiallyAccomplishedMessages.randomElement() ?? "You're making progress, keep it up!"
-            let newHeaderMessage = AppConstants.AppMessage.headerMessage.randomElement() ?? "Stay focused and keep striving!"
-            
-            // ✅ Push updates to main thread
-            DispatchQueue.main.async {
-                self.mainVModel.accomplishedGoalMessages = newAccomplishedGoalMessages
-                self.mainVModel.incompleteGoalMessages = newIncompleteGoalMessages
-                self.mainVModel.partiallyAccomplishedMessages = newPartiallyAccomplishedMessages
-                self.mainVModel.headerMessage = newHeaderMessage
-            }
-            
-            // ✅ Save new messages to UserDefaults
-            userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
-            userDefaults.set(newAccomplishedGoalMessages, forKey: AppConstants.UserDefault.AppStorage.accomplishedGoalMessages)
-            userDefaults.set(newIncompleteGoalMessages, forKey: AppConstants.UserDefault.AppStorage.incompleteGoalMessages)
-            userDefaults.set(newPartiallyAccomplishedMessages, forKey: AppConstants.UserDefault.AppStorage.partiallyAccomplishedMessages)
-            userDefaults.set(newHeaderMessage, forKey: AppConstants.UserDefault.AppStorage.headerMessage)
-            userDefaults.synchronize()
-            
-            // ✅ Perform soft-deletion cleanup only once per day
-            let lastCleanupKey = AppConstants.UserDefault.AppStorage.deleteOncePerDayKey
-            if let lastCleanupDate = userDefaults.object(forKey: lastCleanupKey) as? Date,
-               calendar.isDate(lastCleanupDate, inSameDayAs: today) {
-                return // Already cleaned up today
-            }
-            
-            DispatchQueue.main.async {
-                
-                do {
-                    try deleteSoftDeletedActivityTasks(context: self.modelContext)
-                    try deleteSoftDeletedRoutines(context: self.modelContext)
-                    try deleteSoftDeletedCategories(context: self.modelContext)
-                    
-                    try self.modelContext.save()
-                    userDefaults.set(today, forKey: lastCleanupKey)
-                } catch {
-                    print("❌ Failed to delete old items: \(error.localizedDescription)")
-                }
-            }
-        }
-    }
-    // MARK: - Cleanup: Soft-Deleted Data Purge
-    /// Permanently deletes soft-deleted ActivityTaskModel records from SwiftData.
-    ///
-    /// These are items that have their isDeletedString set to "isDeleted", which means
-    /// they've been marked for deletion but not yet removed from storage.
-    private func deleteSoftDeletedActivityTasks(context: ModelContext) throws {
-        let descriptor = FetchDescriptor<ActivityTaskModel>(
-            predicate: #Predicate<ActivityTaskModel> { $0.isDeletedString == "isDeleted" }
-        )
-        let items = try context.fetch(descriptor)
-        items.forEach { context.delete($0) }
-    }
-    /// Permanently deletes soft-deleted RoutineDataModel records.
-    ///
-    /// These are routines marked as deleted (isDeletedString == "isDeleted"),
-    /// typically hidden from the UI but still stored in SwiftData.
-    private func deleteSoftDeletedRoutines(context: ModelContext) throws {
-        let descriptor = FetchDescriptor<RoutineDataModel>(
-            predicate: #Predicate<RoutineDataModel> { $0.isDeletedString == "isDeleted" }
-        )
-        let items = try context.fetch(descriptor)
-        items.forEach { context.delete($0) }
-    }
-    /// Permanently deletes soft-deleted CategoryModel records from SwiftData.
-    ///
-    /// These categories are marked as deleted in the app but still stored until this cleanup runs.
-    private func deleteSoftDeletedCategories(context: ModelContext) throws {
-        let descriptor = FetchDescriptor<CategoryModel>(
-            predicate: #Predicate<CategoryModel> { $0.isDeletedString == "isDeleted"}
-        )
-        let items = try context.fetch(descriptor)
-        items.forEach { context.delete($0) }
-    }
-    
-    // MARK: - Cleanup: Remove Old Unused EasyStride Records
-    /// Asynchronously deletes EasyStride entries where stateString == "None"
-    /// (typically unused, placeholder, or irrelevant data that should be purged).
-    private func cleanUpOldEasyStride() {
-        // 🚀 Offload the fetch and deletion logic to a background thread
-        DispatchQueue.global(qos: .background).async {
-            
-            // 1️⃣ Build a FetchDescriptor to find all EasyStride items with stateString == "None"
-            let fetchDescriptor = FetchDescriptor<EasyStride>(
-                predicate: #Predicate { $0.stateString == "None" }
-            )
-            
-            // 2️⃣ Dispatch back to the main thread to perform the deletion (required by SwiftData for safety)
-            DispatchQueue.main.async {
-                do {
-                    // 📦 Fetch matching EasyStride items
-                    let items = try self.modelContext.fetch(fetchDescriptor)
-                    
-                    // 🗑 Delete each matching item
-                    items.forEach { self.modelContext.delete($0) }
-                    
-                    // 💾 Save the deletion changes to persist them
-                    try self.modelContext.save()
-                    
-                    print("🧹 Deleted \(items.count) EasyStride items with state == 'None'.")
-                } catch {
-                    // ⚠️ Catch and report any errors
-                    print("❌ Failed to delete EasyStride records: \(error.localizedDescription)")
-                }
-            }
-        }
-    }
-    
-    // MARK: - Cleanup: Remove Old Unused ActivityTaskModel Records
-    /// Asynchronously deletes ActivityTaskModel entries that are marked as "unused"
-    /// (isCompleteString == true) and have a startDate that is earlier than today.
-    private func cleanUpOldActivityTasks() {
-        // 🚀 Run the fetch in the background to avoid blocking the UI
-        DispatchQueue.global(qos: .background).async {
-            // 📆 Get the start of today to compare against activity dates
-            let today = Calendar.current.startOfDay(for: Date())
-            
-            // 1️⃣ Build a FetchDescriptor that filters:
-            // - Activities where isCompleteString == true
-            // - And the startDate is in the past (before today)
-            let fetchDescriptor = FetchDescriptor<ActivityTaskModel>(
-                predicate: #Predicate {
-                    $0.isCompleteString == false && $0.startDate < today
-                }
-            )
-            
-            // 2️⃣ Return to the main thread to safely perform deletion in SwiftData
-            DispatchQueue.main.async {
-                do {
-                    // 📦 Fetch the filtered activity tasks
-                    let items = try self.modelContext.fetch(fetchDescriptor)
-                    
-                    // 🗑 Delete each item from the model context
-                    items.forEach { self.modelContext.delete($0) }
-                    
-                    // 💾 Save changes to persist the deletion
-                    try self.modelContext.save()
-                    
-                    // 🧾 Log how many were deleted
-                    print("🧹 Deleted \(items.count) old/unused ActivityTaskModel items.")
-                } catch {
-                    // ⚠️ Log any error encountered during the operation
-                    print("❌ Failed to delete old ActivityTaskModel items: \(error.localizedDescription)")
-                }
-            }
         }
     }
     
@@ -383,6 +236,11 @@ fileprivate struct HapticToolbarButton<Content: View>: View {
 
 /// Preview for the HomeView, showcasing the integration of dependent environments.
 #Preview {
+    // Create a mock in-memory model container
+    let container = try! ModelContainer(
+        for: ActivityTaskModel.self, EasyStride.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
     HomeView()
         .environment(SettingViewModel()) // Inject the settings environment.
         .environment(HistoryViewModel()) // Inject the history environment.

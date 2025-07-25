@@ -6,9 +6,7 @@
 //
 
 import SwiftUI
-import CoreData
-import Observation
-import Lottie
+import SwiftData
 
 @Observable
 class MainViewModel {
@@ -21,6 +19,7 @@ class MainViewModel {
     /// Stores a message for when goals are partially accomplished.
     var partiallyAccomplishedMessages: String = ""
     var dayStatus: EasyStride?
+    /// The SwiftData model context injected from the parent view or environment.
     init() {
         getUserDefaultMessages()
     }
@@ -57,6 +56,7 @@ class MainViewModel {
         }
        
     }
+ 
     // MARK: - Convert Day Status to Icon Name
     /// Converts a day status into the corresponding icon name.
     /// - Parameter status: The status to convert (e.g., checked, xmark, or neutral).

@@ -5,7 +5,7 @@ import SwiftData
 @main
 struct EasyStrideApp: App {
     // MARK: Model Container Initialization
-    private let modelContainer: ModelContainer = {
+    private var modelContainer: ModelContainer = {
         do {
             return try MigrationManager.createModelContainer()
         } catch {
@@ -22,6 +22,13 @@ struct EasyStrideApp: App {
     @State private var addVModal: AddActivityModelView = AddActivityModelView()
     @AppStorage(AppConstants.UserDefault.AppStorage.hasSeenOnboarding) var showOnboarding: Bool = false
     @State private var testing = false
+    
+//    // ✅ Custom initializer
+//    init() {
+//        let container = try! MigrationManager.createModelContainer()
+//        self.modelContainer = container
+//        _mainVModel = State(initialValue: MainViewModel(modelContext: container.mainContext))
+//    }
     
     var body: some Scene {
         WindowGroup {

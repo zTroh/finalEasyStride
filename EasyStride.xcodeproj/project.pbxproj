@@ -13,6 +13,7 @@
 		DA3090702DECF3C3002DE39D /* SwiftUINavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DA30906F2DECF3C3002DE39D /* SwiftUINavigationTransitions */; };
 		DA3090722DECF3C3002DE39D /* UIKitNavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DA3090712DECF3C3002DE39D /* UIKitNavigationTransitions */; };
 		DA3090752DF44B3A002DE39D /* Shimmer in Frameworks */ = {isa = PBXBuildFile; productRef = DA3090742DF44B3A002DE39D /* Shimmer */; };
+		DA639C562E3439740009AB68 /* BackgroundManger.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA639C552E3439740009AB68 /* BackgroundManger.swift */; };
 		DAC655A42DB6533B0075F129 /* CategoryReminderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A32DB6533B0075F129 /* CategoryReminderView.swift */; };
 		DAC655A62DB6560F0075F129 /* CategoryReminderDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A52DB6560F0075F129 /* CategoryReminderDetailsView.swift */; };
 		DAC655A82DB65B870075F129 /* CategoryRoutineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A72DB65B870075F129 /* CategoryRoutineView.swift */; };
@@ -45,6 +46,7 @@
 		DA0E86DE2DFF51C9003FD445 /* MainAppIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainAppIconView.swift; sourceTree = "<group>"; };
 		DA0E86E02E00AF19003FD445 /* HeaderIconGradientView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderIconGradientView.swift; sourceTree = "<group>"; };
 		DA2E0CB42DFF7733007287FD /* OnboardingTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTextView.swift; sourceTree = "<group>"; };
+		DA639C552E3439740009AB68 /* BackgroundManger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundManger.swift; sourceTree = "<group>"; };
 		DAC655A32DB6533B0075F129 /* CategoryReminderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryReminderView.swift; sourceTree = "<group>"; };
 		DAC655A52DB6560F0075F129 /* CategoryReminderDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryReminderDetailsView.swift; sourceTree = "<group>"; };
 		DAC655A72DB65B870075F129 /* CategoryRoutineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryRoutineView.swift; sourceTree = "<group>"; };
@@ -115,6 +117,7 @@
 		8BC6AE5B2C9E6662004247AF = {
 			isa = PBXGroup;
 			children = (
+				DA639C552E3439740009AB68 /* BackgroundManger.swift */,
 				DA0E86E02E00AF19003FD445 /* HeaderIconGradientView.swift */,
 				DA0E86DE2DFF51C9003FD445 /* MainAppIconView.swift */,
 				DAC655A32DB6533B0075F129 /* CategoryReminderView.swift */,
@@ -301,6 +304,7 @@
 				DA0E86E12E00AF19003FD445 /* HeaderIconGradientView.swift in Sources */,
 				DA2E0CB52DFF7733007287FD /* OnboardingTextView.swift in Sources */,
 				DAC655A82DB65B870075F129 /* CategoryRoutineView.swift in Sources */,
+				DA639C562E3439740009AB68 /* BackgroundManger.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
