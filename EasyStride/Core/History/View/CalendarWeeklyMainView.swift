@@ -43,7 +43,7 @@ struct CalendarWeeklyMainView: View {
         }
     }
         .sheet(isPresented: $showTaskViewSheet) {
-            TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext )
+            TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, showExitButton: true )
         }
         .overlay(
             CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)

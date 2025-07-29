@@ -13,20 +13,21 @@ import SwiftData
 /// All reminder tasks are fetched using a SwiftData query and shown in a list.
 /// A redo feature is also included to undo recent deletions.
 struct ReminderView: View {
-    // MARK: - Dependencies & Context
-    @AppStorage(AppConstants.UserDefault.AppStorage.notificationsEnabled) var notificationsEnabled: Bool = true
-
-    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
-    @Environment(HistoryViewModel.self) private var hisVModel: HistoryViewModel
-    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    @Environment(\.modelContext) private var modelContext: ModelContext
     @Environment(\.presentationMode) var presentationMode
-    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     // MARK: - SwiftData Queries
     
-    /// Fetches EasyStride models for today only (used for background data reference)
-    @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
     @Query(filter:  ActivityTaskModel.returnReminders(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var reminders: [ActivityTaskModel]
+    
+    // MARK: - Bindings
+    @Bindable var mainVModel: MainViewModel
+    @Bindable var settingVModel: SettingViewModel
+    @Bindable var historyVModel: HistoryViewModel
+    
+    // MARK: - Properties
+    var currentDay: EasyStride?
+    var colorScheme: ColorScheme
+    var modelContext: ModelContext
+    var notificationsEnabled: Bool
     let activities: [ActivityTaskModel]
     // MARK: - UI State
     @State private var addVModal = AddActivityModelView() // Holds all new/edit input values
@@ -43,28 +44,30 @@ struct ReminderView: View {
     // MARK: - Main View
     var body: some View {
         ZStack(alignment: .bottom) {
-                if !reminders.isEmpty {
-                    List {
-                        filteredIncompleteActivitiesSection
-                    }
-                    .listStyle(.grouped)
-                } else {
-                    ContentUnavailableView(
-                        AppConstants.AppMessage.noActivity,
-                        systemImage: AppConstants.IconNames.taskComplatedTask,
-                        description: Text("You don't have any reminder activities yet.")
-                    )
-                    .onTapGesture {
-                        withAnimation {
-                            if settingVModel.inAppHaptics {
-                                triggerVibration(for: .impactOccurred)
-                            }
-                            
-                            addActivity.toggle()
+            if !reminders.isEmpty {
+                List {
+                    remindersList
+                }
+                .listStyle(.grouped)
+                .scrollContentBackground(.hidden)
+                .contentMargins(.top, 0) // Removes top margin
+            } else {
+                ContentUnavailableView(
+                    AppConstants.AppMessage.noActivity,
+                    systemImage: AppConstants.IconNames.taskComplatedTask,
+                    description: Text("You don't have any reminder activities yet.")
+                )
+                .onTapGesture {
+                    withAnimation {
+                        if settingVModel.inAppHaptics {
+                            triggerVibration(for: .impactOccurred)
                         }
+                        
+                        addActivity.toggle()
                     }
                 }
-                
+            }
+            
             
             // Redo button overlay — only shown when a deletion happens
             RedoButtonView(viewState: $viewState, timer: $timer) {
@@ -74,6 +77,7 @@ struct ReminderView: View {
                 }
             }
         }
+        .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
         .reusableAlert($alert)
         
         // Sheet for creating or editing reminders
@@ -83,10 +87,9 @@ struct ReminderView: View {
             }
         }) {
             NavigationStack(path: $path) {
-                ScrollView(.vertical, showsIndicators: false) {
                     VStack {
                         // Input field UI
-                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, presentationMode: _presentationMode, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: hisVModel.weekStart)
+                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, presentationMode: _presentationMode, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
                         
                         Divider()
                         
@@ -94,8 +97,8 @@ struct ReminderView: View {
                         SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                             .reusableAlert($alert)
                     }
-                }
-                .padding(.horizontal)
+                    .padding()
+
                 .navigationDestination(for: TaskFlowRoute.self) { route in
                     switch route {
                     case .selectCategory:
@@ -122,8 +125,8 @@ struct ReminderView: View {
     
     // MARK: - Reminder List Section
     
-    private var filteredIncompleteActivitiesSection: some View {
-        Section(header: HeaderTitleView(title: "", bold: true)) {
+    private var remindersList: some View {
+        Group {
             ForEach(reminders) { reminder in
                 CategoryReminderView(settingVModel: settingVModel, reminder: reminder, activities: activities, modelController: modelContext, mainVModel: mainVModel)
                     .swipeActions {
@@ -178,7 +181,7 @@ struct ReminderView: View {
             )
             return
         }
-
+        
         // ✅ Step 2: Disallow editing if the selected date is in the past
         if isDateOder(firstDate: addVModal.selectedDate) {
             alert = AppAlert(
@@ -188,16 +191,16 @@ struct ReminderView: View {
             )
             return
         }
-
+        
         // ✅ Step 3: If the selected date is today, ensure the time is not in the past
         guard validateTodayTime(selectedDate: addVModal.selectedDate, selectedTime: addVModal.selectedTime) else {
             return // `validateTodayTime` handles its own alert
         }
-
+        
         // ✅ Step 4: Prevent editing if the original activity is already outdated or completed
         let isActivityInPast = isDateOder(firstDate: activity.startDate)
         let isCompletionStatusLocked = activity.isCompleteString
-
+        
         
         
         if isActivityInPast && isCompletionStatusLocked {
@@ -208,12 +211,12 @@ struct ReminderView: View {
             )
             return
         }
-
-
+        
+        
         // ✅ All validations passed – proceed to edit
         editTodayActivity()
     }
-
+    
     
     // MARK: - Add Reminder Logic
     
@@ -247,7 +250,7 @@ struct ReminderView: View {
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
-
+        
         resetInputItem()
     }
     
@@ -374,17 +377,17 @@ extension ReminderView {
             print("Error combining date and time")
             return
         }
-
+        
         let content = UNMutableNotificationContent()
         content.title = titlle.rawValue.uppercased()
         content.body = "\(activity.activityText)!"
         content.sound = .default
-
+        
         let triggerDate = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: targetDate)
         let trigger = UNCalendarNotificationTrigger(dateMatching: triggerDate, repeats: false)
-
+        
         let request = UNNotificationRequest(identifier: activity.id.uuidString, content: content, trigger: trigger)
-
+        
         let center = UNUserNotificationCenter.current()
         center.add(request) { error in
             if let error = error {

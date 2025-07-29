@@ -190,7 +190,7 @@ extension CreateNewTaskFieldView {
         }
     }
     private var colorField : some View {
-        HStack(spacing: AppConstants.Spacing.small) {
+        HStack(spacing: AppConstants.Spacing.medium) {
             ColorPicker(selection: $addVModal.color) {
                 MidStringView(title: "Background", color: addVModal.color)
             }

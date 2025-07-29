@@ -152,7 +152,7 @@ struct InfiniteMonthlyView: View {
             .sheet(isPresented: $showTaskViewSheet) {
                
             } content: {
-                TodayTasksView( mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext)
+                TodayTasksView( mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, showExitButton: false)
             }
 
         }

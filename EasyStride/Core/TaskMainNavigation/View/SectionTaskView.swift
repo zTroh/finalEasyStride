@@ -16,21 +16,24 @@ fileprivate enum SectionTaskRoute: Hashable {
     case deleted
     case category(CategoryModel) // Navigate into a specific category
     case addCategory
-
+    
 }
 
 // MARK: - SectionTaskView
 /// The main view displaying quick access shortcuts and a list of categories.
 struct SectionTaskView: View {
-    // MARK: - Environment & Data
+    // MARK: - AppStorage
+    @AppStorage(AppConstants.UserDefault.AppStorage.notificationsEnabled) var notificationsEnabled: Bool = true
+    
     // MARK: - Environment Objects
     @Environment(MainViewModel.self) private var mainVModel
     @Environment(HistoryViewModel.self) private var historyVModel
-    @Environment(\.presentationMode) var presentationMode
     @Environment(SettingViewModel.self) private var settingsViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
     @Environment(\.colorScheme) private var colorScheme
     
+    /// Fetches EasyStride models for today only (used for background data reference)
+    @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
     @Query(filter: CategoryModel.returnAllCategories()) private var categories: [CategoryModel] // Fetches all categories
     @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var activities: [ActivityTaskModel]
     
@@ -41,9 +44,9 @@ struct SectionTaskView: View {
     @State private var redoTimer: Timer? // Timer to auto-dismiss redo option
     @State private var viewState: TodayTasksViewState = .idle // View state for redo UI
     @State private var alert: AppAlert?
-
+    
     private let gridItems = Array(repeating: GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 2)
-
+    
     // MARK: - Body
     var body: some View {
         NavigationStack(path: $path) {
@@ -52,30 +55,26 @@ struct SectionTaskView: View {
                     quickAccessSection
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
-                    
                     categoriesSection
                         .onDisappear {
                             viewState = .idle
                             redoTimer?.invalidate()
                         }
                 }
-                .listStyle(.grouped)
+                .listStyle(.plain)
                 .scrollContentBackground(.hidden)
-                
                 // Floating Redo Button at bottom
                 RedoButtonView(viewState: $viewState, timer: $redoTimer) {
                     undoDeleteCategory()
                 }
             }
-            .navigationTitle("Tasks")
-            
-            .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
+            .navigationBarHidden(true)
             .navigationDestination(for: SectionTaskRoute.self) { route in
                 switch route {
                 case .today:
                     TodayTasksView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, showExitButton: false)
                 case .reminder:
-                    ReminderView(activities: activities)
+                    ReminderView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
                 case .routine:
                     RoutinedActivityView(activities: activities)
                 case .deleted:
@@ -87,6 +86,7 @@ struct SectionTaskView: View {
                 }
             }
         }
+        
         .accentColor( settingsViewModel.selectedAccentColor)
         
     }
@@ -126,7 +126,7 @@ extension SectionTaskView {
             } label: {
                 HeaderIconGradientView(iconName: AppConstants.IconNames.pluscircle)
             }
-
+            
         }) {
             if categories.isEmpty {
                 // Display when no categories exist
@@ -144,39 +144,12 @@ extension SectionTaskView {
                 // List each category with swipe-to-delete
                 ForEach(categories) { category in
                     CategoryCellsView(category: category, path: $path, enbleVibration: settingsViewModel.inAppHaptics)
-                        .swipeActions {
-                            Button(role: .destructive) {
-                                withAnimation {
-                                    if settingsViewModel.inAppHaptics {
-                                        triggerVibration(for: .impactOccurred)
-                                    }
-                                    deleteCategory(category)
-                                }
-                            } label: {
-                                HStack {
-                                    MainIconView(iconName: AppConstants.IconNames.trashCan)
-                                }
-                            }
-                            // Edit reminder
-                            Button {
-                                withAnimation {
-                                    if settingsViewModel.inAppHaptics {
-                                        triggerVibration(for: .impactOccurred)
-                                    }
-                                    editieCategory(category)
-                                }
-                            } label: {
-                                HStack {
-                                    MainIconView(iconName: AppConstants.IconNames.edit)
-                                }
-                            }
-                        }
-
+                        .cateogrySwipeActions(category: category, settingVModel: settingsViewModel, deleteAction: { category in deleteCategory(category)}, editAction: {category in editieCategory(category)})
                         .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
                 }
             }
         }
+        .listRowSeparator(.hidden)
     }
 }
 
@@ -189,20 +162,20 @@ extension SectionTaskView {
             if settingsViewModel.inAppHaptics {
                 triggerVibration(for: .impactOccurred)
             }
-
+            
             // Save the category in case user taps undo
             redoCategory = category
-
+            
             // Soft-delete the category
             category.isDeleted = true
             category.isDeletedString = DeleteRull.isDeleted.rawValue
             
             // Persist changes to the model context
-//            saveContext(modelContext: modelContext)
+            //            saveContext(modelContext: modelContext)
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
             }
-
+            
             // Show redo button with auto-dismissal timer
             showRedoButtonWithTimer()
         }
@@ -211,9 +184,9 @@ extension SectionTaskView {
     private func editieCategory(_ category: CategoryModel) {
         addVModal.editCategorie = category
         path.append(.addCategory)
-       
+        
     }
-
+    
     
     /// Restores a previously deleted category if undo is triggered.
     private func undoDeleteCategory() {
@@ -270,7 +243,7 @@ fileprivate struct CategoryCellsView: View {
                 Image(systemName: AppConstants.IconNames.chevronRight)
                     .foregroundStyle(getTextColor(for: Color(hex: category.colorHex) ?? .white))
             }
-            .padding()
+            .padding(AppConstants.Padding.medium)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(hex: category.colorHex) ?? .gray)
             .cornerRadius(AppConstants.Sizes.cornerRadius)
@@ -289,7 +262,7 @@ fileprivate struct TaskShortcutButton: View {
     let backgroundColor: Color
     var enableVibration: Bool
     let action: () -> Void
-
+    
     var body: some View {
         Button {
             if enableVibration {
@@ -302,3 +275,4 @@ fileprivate struct TaskShortcutButton: View {
         .buttonStyle(.plain)
     }
 }
+

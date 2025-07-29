@@ -107,7 +107,7 @@ struct RoutinedActivityView: View {
             NavigationStack(path: $path) {
                 ScrollView {
                     VStack {
-                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, presentationMode: _presentationMode, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
+                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
                         Divider()
                         SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, enableVibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                             .reusableAlert($alert)

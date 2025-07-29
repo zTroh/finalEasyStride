@@ -138,7 +138,7 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
             NavigationStack(path: $path) {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack {
-                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, presentationMode: _presentationMode, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
+                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
                             .navigationDestination(for: TaskFlowRoute.self) { route in
                                 switch route {
                                 case .selectCategory:

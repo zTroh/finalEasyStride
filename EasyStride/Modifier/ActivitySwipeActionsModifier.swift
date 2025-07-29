@@ -40,3 +40,37 @@ struct ActivitySwipeActionsModifier: ViewModifier {
             }
     }
 }
+struct CategorySwipeActionsModifier: ViewModifier {
+    let category: CategoryModel
+    let settingVModel: SettingViewModel
+    let deleteAction: (_ category: CategoryModel) -> Void
+    let editAction: (_ category: CategoryModel) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .swipeActions {
+                Button(role: .destructive) {
+                    withAnimation {
+                        if settingVModel.inAppHaptics {
+                            triggerVibration(for: .impactOccurred)
+                        }
+                        deleteAction(category)
+                    }
+                } label: {
+                    MainIconView(iconName: AppConstants.IconNames.trashCan)
+                }
+
+                Button {
+                    withAnimation {
+                        if settingVModel.inAppHaptics {
+                            triggerVibration(for: .impactOccurred)
+                        }
+                        editAction(category)
+                    }
+                } label: {
+                    MainIconView(iconName: AppConstants.IconNames.edit)
+                }
+            }
+    }
+}
+

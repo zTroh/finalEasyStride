@@ -50,7 +50,7 @@ extension View {
             CustomBottomSheet(isPresented: isPresented, title: title, content: content)
         )
     }
-
+    
     func enableSwipeBack() -> some View {
         self.modifier(EnableSwipeBackModifier())
     }
@@ -60,20 +60,34 @@ extension View {
         self.modifier(ReusableAlertModifier(alert: alert))
     }
     
-  
-        func activitySwipeActions(
-            activity: ActivityTaskModel,
-            settingVModel: SettingViewModel,
-            deleteAction: @escaping () -> Void,
-            editAction: @escaping () -> Void
-        ) -> some View {
-            self.modifier(ActivitySwipeActionsModifier(
-                activity: activity,
-                settingVModel: settingVModel,
-                deleteAction: deleteAction,
-                editAction: editAction
-            ))
-        }
     
-
+    func activitySwipeActions(
+        activity: ActivityTaskModel,
+        settingVModel: SettingViewModel,
+        deleteAction: @escaping () -> Void,
+        editAction: @escaping () -> Void
+    ) -> some View {
+        self.modifier(ActivitySwipeActionsModifier(
+            activity: activity,
+            settingVModel: settingVModel,
+            deleteAction: deleteAction,
+            editAction: editAction
+        ))
+    }
+    
+    func cateogrySwipeActions(
+        category: CategoryModel,
+        settingVModel: SettingViewModel,
+        deleteAction: @escaping (_ category: CategoryModel) -> Void,
+        editAction: @escaping (_ category: CategoryModel) -> Void
+    ) -> some View {
+        self.modifier(CategorySwipeActionsModifier(
+            category: category,
+            settingVModel: settingVModel,
+            deleteAction: deleteAction,
+            editAction: editAction
+        ))
+    }
+    
+    
 }

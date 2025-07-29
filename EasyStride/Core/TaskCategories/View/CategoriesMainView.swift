@@ -68,7 +68,7 @@ struct CategoriesMainView: View {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack {
                         // Input field UI
-                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, presentationMode: _presentationMode, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
+                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
                             .onAppear {
                                 if !addVModal.allSeletedCategories.contains(where: { $0.id == category.id }) {
                                     addVModal.allSeletedCategories.append(category)

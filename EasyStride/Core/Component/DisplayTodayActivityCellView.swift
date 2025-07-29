@@ -128,7 +128,7 @@ struct DisplayTodayActivityCellView: View {
         endDate: nil,
         category: []
     )
-    let historyVM = HistoryViewModel()
+
     let mainVM = MainViewModel()
     
     DisplayTodayActivityCellView(activity: mockActivity, activities: [], currentDay: mockDay, opacity: true, enableVibration: false, weekStart: WeekStart.monday, modelContext: container.mainContext, mainVModel: mainVM)

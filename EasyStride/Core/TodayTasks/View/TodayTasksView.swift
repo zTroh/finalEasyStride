@@ -22,7 +22,7 @@ struct TodayTasksView: View {
     // MARK: - Properties
     var colorScheme: ColorScheme
     var modelContext: ModelContext
-    var showExitButton: Bool = true
+    var showExitButton: Bool
     
     // MARK: - State
     @State private var path: [TaskFlowRoute] = []
@@ -49,7 +49,6 @@ struct TodayTasksView: View {
         if showExitButton {
             NavigationStack {
                 ZStack(alignment: .bottom) {
-                    
                     if !filterForIncomplatedActivitied.isEmpty || !currentActivities.isEmpty {
                         List {
                             completedActivitiesSection
@@ -173,7 +172,6 @@ struct TodayTasksView: View {
                 }
             }, content: {
                 NavigationStack(path: $path) {
-                    ScrollView(.vertical, showsIndicators: false) {
                         VStack {
                             CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
                                 .navigationDestination(for: TaskFlowRoute.self) { route in
@@ -187,9 +185,6 @@ struct TodayTasksView: View {
                             SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing,enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                                 .reusableAlert($alert)
                         }
-                    }
-                    .padding(.horizontal)
-                    
                 }
                 .accentColor(settingVModel.selectedAccentColor)
                 .presentationDetents([.large])
@@ -414,7 +409,7 @@ struct TodayTasksView: View {
                 )
                 return
             }
-
+            
             
             // ✅ Build a comparable selected days string and check the end date
             let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
@@ -424,6 +419,17 @@ struct TodayTasksView: View {
                 alert = AppAlert(
                     title: "Invalid End Date",
                     message: "The end date must be the same as or later than the routine’s start date.",
+                    cancelText: "Okay"
+                )
+                return
+            }
+            // ✅ Condition B: Allow editing if today is a selected day for a completed routine
+            let isTodaySelected = isCurrentWeekDay(weeks: selectedDaysString)
+            // 🕒 Check if endDate is today and the selected time has already passed
+            if isSameDate(firstDate: addVModal.endDate), !isTodaySelected {
+                alert = AppAlert(
+                    title: "Invalid end date",
+                    message: "You can only edit a routine that has today as one of its assigned days....",
                     cancelText: "Okay"
                 )
                 return
@@ -439,8 +445,7 @@ struct TodayTasksView: View {
                 return
             }
             
-            // ✅ Condition B: Allow editing if today is a selected day for a completed routine
-            let isTodaySelected = isCurrentWeekDay(weeks: selectedDaysString)
+            
             
             if activity.isComplete == .complete,
                isTodaySelected {
@@ -448,6 +453,8 @@ struct TodayTasksView: View {
                 updateOrCreateCurrentDay()
                 return
             }
+            
+            
             
             // ❌ Otherwise, editing is blocked
             alert = AppAlert(
@@ -589,7 +596,7 @@ struct TodayTasksView: View {
         let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
         let selectedDays = addVModal.selectedDays
         let selectedDaysString = selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-        
+        //        let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
         // 🔍 Find the first valid weekday match (needed for date validation)
         let firstValidStart = nextValidWeekday(from: selectedDays, weekStart: historyVModel.weekStart)
         
@@ -603,6 +610,28 @@ struct TodayTasksView: View {
             return
         }
         
+        
+        // 🕒 Check if endDate is today and the selected time has already passed
+        if isSameDate(firstDate: addVModal.endDate), hasTimePassed(addVModal.selectedTime) {
+            alert = AppAlert(
+                title: "Time Already Passed",
+                message: "The selected time for today has already passed. Please choose a future time.",
+                cancelText: "Okay"
+            )
+            return
+        }
+        // ✅ Condition B: Allow editing if today is a selected day for a completed routine
+        let isTodaySelected = isCurrentWeekDay(weeks: selectedDaysString)
+        
+        // 🕒 Check if
+        if isSameDate(firstDate: addVModal.endDate), !isTodaySelected {
+            alert = AppAlert(
+                title: "Invalid end date",
+                message: "You can only edit a routine that has today as one of its assigned days.",
+                cancelText: "Okay"
+            )
+            return
+        }
         // 🧩 Create one RoutineDataModel to link the ActivityTaskModels to
         let routineID = UUID()
         let newRoutine = RoutineDataModel(
@@ -822,6 +851,6 @@ struct TodayTasksView: View {
     let mainVM = MainViewModel()
     let historyVM = HistoryViewModel()
     
-    TodayTasksView(mainVModel: mainVM, settingVModel: settingVM, historyVModel: historyVM, colorScheme: .dark, modelContext: container.mainContext)
+    TodayTasksView(mainVModel: mainVM, settingVModel: settingVM, historyVModel: historyVM, colorScheme: .dark, modelContext: container.mainContext, showExitButton: true)
     
 }
