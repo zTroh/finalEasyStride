@@ -23,64 +23,66 @@ struct SelectCategoryView: View {
     var color: Color
     
     var body: some View {
-        VStack(spacing: AppConstants.Spacing.medium) {
-
-            // Show selected categories in horizontal scroll
-            if !addVModal.allSeletedCategories.isEmpty {
-                ScrollViewReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: AppConstants.Spacing.small) {
-                            ForEach(addVModal.allSeletedCategories, id: \.self) { category in
-                                SelectedCategoryView(category: category) {
-                                    if enableVibration {
-                                        triggerVibration(for: .impactOccurred)
+        
+            VStack(spacing: AppConstants.Spacing.medium) {
+                
+                // Show selected categories in horizontal scroll
+                if !addVModal.allSeletedCategories.isEmpty {
+                    ScrollViewReader { proxy in
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: AppConstants.Spacing.small) {
+                                ForEach(addVModal.allSeletedCategories, id: \.self) { category in
+                                    SelectedCategoryView(category: category) {
+                                        if enableVibration {
+                                            triggerVibration(for: .impactOccurred)
+                                        }
+                                        addVModal.allSeletedCategories.removeAll { $0.id == category.id }
                                     }
-                                    addVModal.allSeletedCategories.removeAll { $0.id == category.id }
+                                    .id(category.id)
                                 }
-                                .id(category.id)
+                            }
+                            .padding(AppConstants.Spacing.small)
+                        }
+                        .background(Color.black.opacity(0.1))
+                        .cornerRadius(AppConstants.Sizes.cornerRadius)
+                        .onChange(of: lastSelectedSymbol) { newID, _ in
+                            if let id = newID {
+                                withAnimation {
+                                    proxy.scrollTo(id, anchor: .center)
+                                }
                             }
                         }
-                        .padding(AppConstants.Spacing.small)
                     }
-                    .background(Color.black.opacity(0.1))
-                    .cornerRadius(AppConstants.Sizes.cornerRadius)
-                    .onChange(of: lastSelectedSymbol) { newID, _ in
-                        if let id = newID {
-                            withAnimation {
-                                proxy.scrollTo(id, anchor: .center)
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Grid of category icons (or empty state)
-            GroupBox {
-                CategorysIconView(
-                    color: settingVModel.selectedAccentColor,
-                    addVModal: addVModal,
-                    categories: categories,
-                    enableVibration: enableVibration,
-                    lastSelectedSymbol: $lastSelectedSymbol,
-                    path: $path,
-                    modelContext: modelContext
-                )
-            }
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    path.append(.createNewCategory)
-                } label: {
-                    
-                    SubHeaderTitleView(title: "Create", color: settingVModel.selectedAccentColor)
                 }
                 
+                // Grid of category icons (or empty state)
+                GroupBox {
+                    CategorysIconView(
+                        color: settingVModel.selectedAccentColor,
+                        addVModal: addVModal,
+                        categories: categories,
+                        enableVibration: enableVibration,
+                        lastSelectedSymbol: $lastSelectedSymbol,
+                        path: $path,
+                        modelContext: modelContext
+                    )
+                }
             }
-        }
-        .padding()
-        .navigationTitle("Select Categories")
-        .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        path.append(.createNewCategory)
+                    } label: {
+                        
+                        SubHeaderTitleView(title: "Create", color: settingVModel.selectedAccentColor)
+                    }
+                    
+                }
+            }
+            .padding()
+            .navigationTitle("Select Categories")
+            .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
+        
     }
 }
 

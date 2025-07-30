@@ -17,7 +17,7 @@ struct ReminderView: View {
     @Environment(\.presentationMode) var presentationMode
     
     // MARK: - SwiftData Queries
-    @Query(filter:  ActivityTaskModel.returnReminders(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var reminders: [ActivityTaskModel]
+    @Query(filter:  ActivityTaskModel.returnReminders(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .bouncy) private var reminders: [ActivityTaskModel]
     @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var activities: [ActivityTaskModel]
     
     // MARK: - Bindings

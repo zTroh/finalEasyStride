@@ -93,7 +93,6 @@ struct TodayTasksView: View {
                                             SelectCategoryView(settingVModel: settingVModel, addVModal: addVModal,path: $path, enableVibration: settingVModel.inAppHaptics, color: addVModal.color)
                                         case .createNewCategory:
                                             SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
-                                            
                                         }
                                     }
                                 SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)

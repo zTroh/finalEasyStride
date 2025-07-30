@@ -23,7 +23,6 @@ struct SFCategorySelectionView: View {
     }
     
     var body: some View {
-        NavigationStack {
         ScrollView(){
             VStack(spacing: AppConstants.Spacing.medium) {
                 
@@ -83,16 +82,13 @@ struct SFCategorySelectionView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     AddButton(color: settingVModel.selectedAccentColor, enableVibration: settingVModel.inAppHaptics) {
                         handleCreateCategory()
+                        
                     }
-                }
-                ToolbarItem(placement: .topBarLeading) {
-                    SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
-                    
                 }
             }
         }
             
-    }
+    
     }
     
     // MARK: - Handle Category Creation or Edit

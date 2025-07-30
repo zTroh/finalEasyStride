@@ -92,7 +92,6 @@ struct CategoriesMainView: View {
                 }
             }) {
                 NavigationStack(path: $path) {
-                    ScrollView(.vertical, showsIndicators: false) {
                         VStack {
                             // Input field UI
                             CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
@@ -101,15 +100,11 @@ struct CategoriesMainView: View {
                                         addVModal.allSeletedCategories.append(category)
                                     }
                                 }
-                            
-                            Divider()
-                            
                             // Submit button: Add or Update
                             SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                                 .reusableAlert($alert)
-                        }
-                    }
-                    .padding(.horizontal)
+                                .padding(.bottom)
+                        }.padding(.horizontal)
                     .navigationDestination(for: TaskFlowRoute.self) { route in
                         switch route {
                         case .selectCategory:
