@@ -379,7 +379,7 @@ struct RoutinedActivityView: View {
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
-        
+        updateOrCreateCurrentDay()
     }
     
     /// Finds the ActivityTaskModel that corresponds to the given RoutineDataModel.

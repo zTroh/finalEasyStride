@@ -3,6 +3,7 @@ import SwiftData
 
 // MARK: - Symbol + Category Creation Screen
 struct SFCategorySelectionView: View {
+    
     @Bindable var addVModal: AddActivityModelView
     @State private var searchText: String = ""
     @State private var showRequiredText = false
@@ -12,7 +13,7 @@ struct SFCategorySelectionView: View {
     @Environment(\.colorScheme) private var colorScheme
     
     var modelContext: ModelContext
-    
+    var showExitButton: Bool = false
     // Computed property to filter SF Symbols based on search
     var filteredSymbols: [String] {
         if searchText.isEmpty {
@@ -82,6 +83,12 @@ struct SFCategorySelectionView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     AddButton(color: settingVModel.selectedAccentColor, enableVibration: settingVModel.inAppHaptics) {
                         handleCreateCategory()
+                        
+                    }
+                }
+                if showExitButton {
+                    ToolbarItem(placement: .topBarLeading) {
+                        SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
                         
                     }
                 }

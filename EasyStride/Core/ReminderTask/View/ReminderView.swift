@@ -272,6 +272,7 @@ struct ReminderView: View {
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
+        updateOrCreateCurrentDay()
     }
     
     private func redoLastAction() {

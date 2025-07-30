@@ -51,6 +51,7 @@ struct SectionTaskView: View {
     @Environment(SettingViewModel.self) private var settingsViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.presentationMode) var presentationMode
     
     /// Fetches EasyStride models for today only (used for background data reference)
     @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
@@ -104,7 +105,9 @@ struct SectionTaskView: View {
                 case .categoriedTask(let categoryModel):
                     CategoriesMainView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, category: categoryModel,currentDay: currentDay.first,  colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled)
                 case .createCategory:
-                    SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                    NavigationStack {
+                        SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext, showExitButton: true)
+                    }
                 }
             })
         
