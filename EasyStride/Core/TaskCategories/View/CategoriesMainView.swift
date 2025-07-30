@@ -14,6 +14,9 @@ struct CategoriesMainView: View {
     // MARK: - Environment
     @Environment(\.presentationMode) var presentationMode
     
+    // MARK: - Query
+    @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var activities: [ActivityTaskModel]
+    
     // MARK: - Bindings
     @Bindable var mainVModel: MainViewModel
     @Bindable var settingVModel: SettingViewModel
@@ -25,7 +28,6 @@ struct CategoriesMainView: View {
     var colorScheme: ColorScheme
     var modelContext: ModelContext
     var notificationsEnabled: Bool
-    let activities: [ActivityTaskModel]
     
     // MARK: - State for Activities Grouped by Type
     
@@ -174,7 +176,10 @@ extension CategoriesMainView {
                                 }
                                 deleteSpontaneous(task)
                             } label: {
-                                MainIconView(iconName: AppConstants.IconNames.minus)
+                                VStack(alignment: .leading) {
+                                    MainIconView(iconName: AppConstants.IconNames.minus)
+                                    MidStringView(title: "remove")
+                                }
                             }
                         }
                 }
@@ -203,7 +208,10 @@ extension CategoriesMainView {
                             }
                             deleteSpontaneous(reminder)
                         } label: {
-                            MainIconView(iconName: AppConstants.IconNames.minus)
+                            VStack(alignment: .leading) {
+                                MainIconView(iconName: AppConstants.IconNames.minus)
+                                MidStringView(title: "remove")
+                            }
                         }
                     }
                 }
@@ -232,7 +240,10 @@ extension CategoriesMainView {
                             }
                             deleteRoutine(routine)
                         } label: {
-                            MainIconView(iconName: AppConstants.IconNames.minus)
+                            VStack(alignment: .leading) {
+                                MainIconView(iconName: AppConstants.IconNames.minus)
+                                MidStringView(title: "remove")
+                            }
                         }
                     }
                 }

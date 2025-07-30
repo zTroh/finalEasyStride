@@ -545,7 +545,10 @@ extension RoutinedActivityView {
                                 deleteRoutine(routine)
                             }
                         } label: {
-                            MainIconView(iconName: AppConstants.IconNames.trashCan)
+                            VStack {
+                                MainIconView(iconName: AppConstants.IconNames.trashCan)
+                                MidStringView(title: "Delete")
+                            }
                         }
                         Button {
                             withAnimation {
@@ -556,7 +559,10 @@ extension RoutinedActivityView {
                                 editRoutine(routine)
                             }
                         } label: {
-                            MainIconView(iconName: AppConstants.IconNames.edit)
+                            VStack {
+                                MainIconView(iconName: AppConstants.IconNames.edit)
+                                MidStringView(title: "Edit")
+                            }
                         }
                     }
             }

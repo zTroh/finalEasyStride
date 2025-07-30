@@ -24,7 +24,10 @@ struct ActivitySwipeActionsModifier: ViewModifier {
                         deleteAction()
                     }
                 } label: {
-                    MainIconView(iconName: AppConstants.IconNames.trashCan)
+                    VStack {
+                        MainIconView(iconName: AppConstants.IconNames.trashCan)
+                        MidStringView(title: "Delete")
+                    }
                 }
 
                 Button {
@@ -35,7 +38,10 @@ struct ActivitySwipeActionsModifier: ViewModifier {
                         editAction()
                     }
                 } label: {
-                    MainIconView(iconName: AppConstants.IconNames.edit)
+                    VStack {
+                        MainIconView(iconName: AppConstants.IconNames.edit)
+                        MidStringView(title: "Edit")
+                    }
                 }
             }
     }

@@ -147,7 +147,7 @@ struct DeletedTasksView: View {
                 
             }
         } label: {
-            HStack(spacing: AppConstants.Spacing.medium) {
+            VStack(spacing: AppConstants.Spacing.medium) {
                 MainIconView(iconName: AppConstants.IconNames.trashCan)
                 MidStringView(title: "Delete")
             }
@@ -163,7 +163,7 @@ struct DeletedTasksView: View {
                 
             }
         } label: {
-            HStack(spacing: AppConstants.Spacing.medium) {
+            VStack(spacing: AppConstants.Spacing.medium) {
                 MainIconView(iconName: AppConstants.IconNames.restore)
                 MidStringView(title: "Restore")
             }
