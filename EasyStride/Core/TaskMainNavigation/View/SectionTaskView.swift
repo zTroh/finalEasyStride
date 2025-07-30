@@ -100,7 +100,7 @@ struct SectionTaskView: View {
                 case .routinesTask:
                     RoutinedActivityView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
                 case .deletedTask:
-                    DeletedTasksView()
+                    DeletedTasksView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
                 case .categoriedTask(let categoryModel):
                     CategoriesMainView(category: categoryModel, activities: activities)
                 case .createCategory:
