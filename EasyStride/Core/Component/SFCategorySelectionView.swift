@@ -23,68 +23,75 @@ struct SFCategorySelectionView: View {
     }
     
     var body: some View {
+        NavigationStack {
         ScrollView(){
-        VStack(spacing: AppConstants.Spacing.medium) {
-            
-            // MARK: - Search Bar
-            GroupBox {
-                SearchFiledView(searchText: $searchText)
-            }
-            
-            // MARK: - Category Fields (name, note, image preview)
-            GroupBox {
-                CreateCatgoryView(
-                    addVModal: addVModal,
-                    image: addVModal.categoryImage,
-                    showRequiredText: showRequiredText,
-                    name: $addVModal.categoryName,
-                    note: $addVModal.categoryNote,
-                    color: addVModal.categoryColor
-                )
-            }
-            
-            // MARK: - Color Picker
-            GroupBox {
-                HStack {
-                    ColorPicker(selection: $addVModal.categoryColor) {
-                        MidStringView(title: "Background", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+            VStack(spacing: AppConstants.Spacing.medium) {
+                
+                // MARK: - Search Bar
+                GroupBox {
+                    SearchFiledView(searchText: $searchText)
+                }
+                
+                // MARK: - Category Fields (name, note, image preview)
+                GroupBox {
+                    CreateCatgoryView(
+                        addVModal: addVModal,
+                        image: addVModal.categoryImage,
+                        showRequiredText: showRequiredText,
+                        name: $addVModal.categoryName,
+                        note: $addVModal.categoryNote,
+                        color: addVModal.categoryColor
+                    )
+                }
+                
+                // MARK: - Color Picker
+                GroupBox {
+                    HStack {
+                        ColorPicker(selection: $addVModal.categoryColor) {
+                            MidStringView(title: "Background", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+                        }
+                        SelectColorView(color: $addVModal.categoryColor, enableVibrationFeedback: settingVModel.inAppHaptics)
                     }
-                    SelectColorView(color: $addVModal.categoryColor, enableVibrationFeedback: settingVModel.inAppHaptics)
+                }
+                
+                // MARK: - Icon Grid
+                GroupBox {
+                    CategoryIconsView(
+                        filteredSymbols: filteredSymbols,
+                        image: $addVModal.categoryImage,
+                        color: addVModal.categoryColor, enableVibration: settingVModel.inAppHaptics,
+                        backgroundColor: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
+                    ) { name in
+                        addVModal.categoryImage = name
+                    }
                 }
             }
+            .padding()
+            .navigationTitle("Create Categories")
+            .navigationBarTitleDisplayMode(.inline)
+            .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
+            .onAppear {
+                // If editing an existing category, preload its data
+                if let editCat = addVModal.editCategorie {
+                    addVModal.categoryColor = Color(hex: editCat.colorHex) ?? .gray
+                    addVModal.categoryNote = editCat.notes ?? ""
+                    addVModal.categoryName = editCat.name
+                    addVModal.categoryImage = editCat.icon
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    AddButton(color: settingVModel.selectedAccentColor, enableVibration: settingVModel.inAppHaptics) {
+                        handleCreateCategory()
+                    }
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                    
+                }
+            }
+        }
             
-            // MARK: - Icon Grid
-            GroupBox {
-                CategoryIconsView(
-                    filteredSymbols: filteredSymbols,
-                    image: $addVModal.categoryImage,
-                    color: addVModal.categoryColor, enableVibration: settingVModel.inAppHaptics,
-                    backgroundColor: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
-                ) { name in
-                    addVModal.categoryImage = name
-                }
-            }
-        }
-        .padding()
-        .navigationTitle("Create Categories")
-        .navigationBarTitleDisplayMode(.inline)
-        .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
-        .onAppear {
-            // If editing an existing category, preload its data
-            if let editCat = addVModal.editCategorie {
-                addVModal.categoryColor = Color(hex: editCat.colorHex) ?? .gray
-                addVModal.categoryNote = editCat.notes ?? ""
-                addVModal.categoryName = editCat.name
-                addVModal.categoryImage = editCat.icon
-            }
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                AddButton(color: settingVModel.selectedAccentColor, enableVibration: settingVModel.inAppHaptics) {
-                    handleCreateCategory()
-                }
-            }
-        }
     }
     }
     

@@ -45,6 +45,7 @@ struct ReminderView: View {
     
     // MARK: - Main View
     var body: some View {
+    NavigationStack {
         ZStack(alignment: .bottom) {
             if !reminders.isEmpty {
                 List {
@@ -79,6 +80,19 @@ struct ReminderView: View {
                 }
             }
         }
+        .navigationTitle("Reminders")
+        .navigationBarTitleDisplayMode(.inline)
+        .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                CreateNewActiviteButtonView(createNewActivity: $addActivity, enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+            }
+                ToolbarItem(placement: .topBarLeading) {
+                    SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                    
+                }
+        }
+    }
         .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
         .reusableAlert($alert)
         .onDisappear{
@@ -114,9 +128,7 @@ struct ReminderView: View {
         }
         
         .onDisappear { dismissRedoButton() }
-        .navigationTitle("Reminders")
         .navigationBarTitleDisplayMode(.inline)
-        
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 CreateNewActiviteButtonView(createNewActivity: $addActivity, enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)

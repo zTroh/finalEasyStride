@@ -18,6 +18,26 @@ fileprivate enum SectionTaskRoute: Hashable {
     case addCategory
     
 }
+enum SheetType: Identifiable {
+    case todayTask, reminderTask, routinesTask, categoriedTask(CategoryModel), deletedTask, createCategory
+
+    var id: Int {
+        switch self {
+        case .todayTask:
+            return 1
+        case .reminderTask:
+            return 2
+        case .routinesTask:
+            return 3
+        case .categoriedTask:
+            return 4
+        case .deletedTask:
+            return 5
+        case .createCategory:
+            return 6
+        }
+    }
+}
 
 // MARK: - SectionTaskView
 /// The main view displaying quick access shortcuts and a list of categories.
@@ -45,11 +65,13 @@ struct SectionTaskView: View {
     @State private var viewState: TodayTasksViewState = .idle // View state for redo UI
     @State private var alert: AppAlert?
     
+    @State private var activeSheet: SheetType?
+
+    
     private let gridItems = Array(repeating: GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 2)
     
     // MARK: - Body
     var body: some View {
-        NavigationStack(path: $path) {
             ZStack(alignment: .bottom) {
                 List {
                     quickAccessSection
@@ -68,26 +90,23 @@ struct SectionTaskView: View {
                     undoDeleteCategory()
                 }
             }
-            .navigationBarHidden(true)
-            .navigationDestination(for: SectionTaskRoute.self) { route in
-                switch route {
-                case .today:
-                    TodayTasksView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, showExitButton: false)
-                case .reminder:
+            .sheet(item: $activeSheet, onDismiss: {
+            }, content: { sheetType in
+                switch sheetType {
+                case .todayTask:
+                    TodayTasksView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext)
+                case .reminderTask:
                     ReminderView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
-                case .routine:
+                case .routinesTask:
                     RoutinedActivityView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
-                case .deleted:
+                case .deletedTask:
                     DeletedTasksView()
-                case .category(let category):
-                    CategoriesMainView(category: category, activities: activities)
-                case .addCategory:
+                case .categoriedTask(let categoryModel):
+                    CategoriesMainView(category: categoryModel, activities: activities)
+                case .createCategory:
                     SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                 }
-            }
-        }
-        
-        .accentColor( settingsViewModel.selectedAccentColor)
+            })
         
     }
 }
@@ -98,16 +117,16 @@ extension SectionTaskView {
         Section {
             LazyVGrid(columns: gridItems, spacing: AppConstants.Spacing.medium) {
                 TaskShortcutButton(icon: AppConstants.IconNames.star, title: "Today", color: .yellow, backgroundColor: .yellow, enableVibration: settingsViewModel.inAppHaptics) {
-                    path.append(.today)
+                    activeSheet = .todayTask
                 }
                 TaskShortcutButton(icon: AppConstants.IconNames.calendar, title: "Reminder", color: .purple, backgroundColor: AppConstants.Colors.reminder, enableVibration: settingsViewModel.inAppHaptics) {
-                    path.append(.reminder)
+                    activeSheet = .reminderTask
                 }
                 TaskShortcutButton(icon: AppConstants.IconNames.clipboard, title: "Routine", color: .green, backgroundColor: AppConstants.Colors.routine, enableVibration: settingsViewModel.inAppHaptics) {
-                    path.append(.routine)
+                    activeSheet = .routinesTask
                 }
                 TaskShortcutButton(icon: AppConstants.IconNames.trashCan, title: "Delete", color: .red, backgroundColor: .red, enableVibration: settingsViewModel.inAppHaptics) {
-                    path.append(.deleted)
+                    activeSheet = .deletedTask
                 }
             }
         }
@@ -122,7 +141,7 @@ extension SectionTaskView {
             HeaderTitleView(title: "Categories", bold: true)
             Spacer()
             Button {
-                path.append(.addCategory)
+                activeSheet = .createCategory
             } label: {
                 HeaderIconGradientView(iconName: AppConstants.IconNames.pluscircle)
             }
@@ -143,7 +162,7 @@ extension SectionTaskView {
             } else {
                 // List each category with swipe-to-delete
                 ForEach(categories) { category in
-                    CategoryCellsView(category: category, path: $path, enbleVibration: settingsViewModel.inAppHaptics)
+                    CategoryCellsView(category: category, activeSheet: $activeSheet, enbleVibration: settingsViewModel.inAppHaptics)
                         .cateogrySwipeActions(category: category, settingVModel: settingsViewModel, deleteAction: { category in deleteCategory(category)}, editAction: {category in editieCategory(category)})
                         .listRowBackground(Color.clear)
                 }
@@ -221,14 +240,14 @@ extension SectionTaskView {
 /// A button styled as a colorful rounded rectangle representing a category.
 fileprivate struct CategoryCellsView: View {
     let category: CategoryModel
-    @Binding var path: [SectionTaskRoute]
+    @Binding var activeSheet: SheetType?
     var enbleVibration: Bool
     var body: some View {
         Button {
             if enbleVibration {
                 triggerVibration(for: .impactOccurred)
             }
-            path.append(.category(category))
+            activeSheet = .categoriedTask(category)
         } label: {
             HStack(spacing: AppConstants.Spacing.medium) {
                 MainIconView(

@@ -14,6 +14,7 @@ struct DeletedTasksView: View {
     @Environment(MainViewModel.self) private var mainVModel
     @Environment(SettingViewModel.self) private var settingVModel
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.presentationMode) var presentationMode
     @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
     // MARK: - State
     @State private var deletedTasks: [ActivityTaskModel] = []
@@ -26,6 +27,7 @@ struct DeletedTasksView: View {
 
     // MARK: - View Body
     var body: some View {
+        NavigationStack {
         ZStack(alignment: .bottom) {
             if allItemsEmpty {
                 EmptyStateView(
@@ -49,7 +51,7 @@ struct DeletedTasksView: View {
                             )
                         }
                     }
-
+                    
                     section("Reminders", reminders) { item in
                         CategoryReminderView(
                             settingVModel: settingVModel,
@@ -65,7 +67,7 @@ struct DeletedTasksView: View {
                             )
                         }
                     }
-
+                    
                     section("Spontaneous", spontaneous) { item in
                         CategoryComplatedCellView(settingVModel: settingVModel, activity: item)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -75,7 +77,7 @@ struct DeletedTasksView: View {
                                 )
                             }
                     }
-
+                    
                     section("Categories", categories) { category in
                         CategoryCellsView(settingVModel: settingVModel, category: category)
                             .swipeActions {
@@ -85,7 +87,7 @@ struct DeletedTasksView: View {
                                 )
                             }
                     }
-
+                    
                     // Info row
                     EmptyStateView(
                         title: "Permanent Deletion",
@@ -101,8 +103,16 @@ struct DeletedTasksView: View {
         }
         .navigationTitle("Delete")
         .navigationBarTitleDisplayMode(.inline)
+        .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
         .task { await loadAllDeleted() }
         .reusableAlert($alert)
+        .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                    
+                }
+        }
+    }
     }
 
     // MARK: - Helpers

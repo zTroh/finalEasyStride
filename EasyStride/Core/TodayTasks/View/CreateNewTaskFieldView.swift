@@ -71,7 +71,7 @@ struct CreateNewTaskFieldView: View {
         .navigationBarTitleDisplayMode(.inline)
         .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarLeading) {
                 SubNavigationCloseButtonView(presentationMode: presentationMode,enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
             }
         }
