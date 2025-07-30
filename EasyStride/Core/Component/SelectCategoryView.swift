@@ -57,6 +57,7 @@ struct SelectCategoryView: View {
             // Grid of category icons (or empty state)
             GroupBox {
                 CategorysIconView(
+                    color: settingVModel.selectedAccentColor,
                     addVModal: addVModal,
                     categories: categories,
                     enableVibration: enableVibration,
@@ -71,10 +72,8 @@ struct SelectCategoryView: View {
                 Button {
                     path.append(.createNewCategory)
                 } label: {
-                    MainIconView(iconName: AppConstants.IconNames.pluscircle, color: settingVModel.selectedAccentColor)
-                        .padding(AppConstants.Padding.small)
-                        .background(.ultraThinMaterial )
-                        .clipShape(Circle())
+                    
+                    SubHeaderTitleView(title: "Create", color: settingVModel.selectedAccentColor)
                 }
                 
             }
@@ -107,8 +106,34 @@ struct SelectedCategoryView: View {
     }
 }
 
+private struct CreateNewCategoryButton: View {
+    @Binding var path: [TaskFlowRoute]
+    var color: Color = .gray
+    var enableVibration: Bool = true
+    var body: some View {
+        Button {
+            withAnimation {
+                if enableVibration {
+                    triggerVibration(for: .impactOccurred)
+                }
+                path.append(.createNewCategory)
+            }
+        } label: {
+            VStack(spacing: AppConstants.Spacing.small) {
+                MainAppIconView(iconName: AppConstants.IconNames.pluscircle, color: getTextColor(for: color))
+                MidStringView(title: "Create new category", color: getTextColor(for: color))
+                    .lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding()
+        .background(color)
+    }
+}
+
 // MARK: - Category Icon Grid
 struct CategorysIconView: View {
+    var color: Color
     @Bindable var addVModal: AddActivityModelView
     var categories: [CategoryModel]
     var enableVibration: Bool = true
@@ -122,7 +147,7 @@ struct CategorysIconView: View {
     var body: some View {
         if !categories.isEmpty {
             ScrollView {
-                LazyVGrid(columns: columns, spacing: AppConstants.Spacing.medium) {
+                LazyVGrid(columns: columns, spacing: AppConstants.Spacing.small) {
                     ForEach(categories, id: \.self) { category in
                         Button {
                             withAnimation {
@@ -171,6 +196,8 @@ struct CategorysIconView: View {
                             }
                         }
                     }
+                    CreateNewCategoryButton(path: $path, color: color, enableVibration: enableVibration)
+                        .cornerRadius(AppConstants.Sizes.cornerRadius)
                 }
             }
 

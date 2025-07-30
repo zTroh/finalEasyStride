@@ -88,12 +88,13 @@ struct ReminderView: View {
             }
         }) {
             NavigationStack(path: $path) {
-                VStack {
+                VStack(spacing: 0) {
                     // Input field UI
-                    CreateNewTaskFieldView(addVModal: addVModal, path: $path, presentationMode: _presentationMode, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
+                    CreateNewTaskFieldView(addVModal: addVModal, path: $path, visibleTypes: [.reminder], settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
                     // Submit button: Add or Update
                     SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                         .reusableAlert($alert)
+                        .padding(.bottom)
                 }
                 .padding(.horizontal)
                 
