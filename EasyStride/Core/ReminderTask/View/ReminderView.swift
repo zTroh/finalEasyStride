@@ -18,6 +18,7 @@ struct ReminderView: View {
     
     // MARK: - SwiftData Queries
     @Query(filter:  ActivityTaskModel.returnReminders(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var reminders: [ActivityTaskModel]
+    @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var activities: [ActivityTaskModel]
     
     // MARK: - Bindings
     @Bindable var mainVModel: MainViewModel
@@ -29,7 +30,6 @@ struct ReminderView: View {
     var colorScheme: ColorScheme
     var modelContext: ModelContext
     var notificationsEnabled: Bool
-    let activities: [ActivityTaskModel]
     
     // MARK: - UI State
     @State private var addVModal = AddActivityModelView() // Holds all new/edit input values
@@ -205,9 +205,9 @@ struct ReminderView: View {
             return
         }
         
-        
         // ✅ All validations passed – proceed to edit
         editTodayActivity()
+        updateOrCreateCurrentDay()
     }
     
     
@@ -244,9 +244,23 @@ struct ReminderView: View {
             alert = generatedAlert
         }
         
+        updateOrCreateCurrentDay()
         resetInputItem()
     }
     
+    private func updateOrCreateCurrentDay() {
+        guard let _ = currentDay else {
+            createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in
+                mainVModel.dayStatus = newEasyDay
+            }
+            return
+        }
+        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
+        
+    }
     // MARK: - Delete / Redo Logic
     
     private func deleteActivity(_ reminder: ActivityTaskModel) {

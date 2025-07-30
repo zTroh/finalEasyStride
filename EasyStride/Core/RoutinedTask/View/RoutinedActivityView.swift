@@ -29,7 +29,6 @@ struct RoutinedActivityView: View {
     var colorScheme: ColorScheme
     var modelContext: ModelContext
     var notificationsEnabled: Bool
-    let activities: [ActivityTaskModel]
     
     // MARK: - UI State
     @State private var addVModal = AddActivityModelView()
@@ -145,6 +144,20 @@ struct RoutinedActivityView: View {
             addRoutine()
         }
     }
+    private func updateOrCreateCurrentDay() {
+        guard let _ = currentDay else {
+            createNewCurrentDay(activities: currentActivities, modelContext: modelContext) { newEasyDay in
+                mainVModel.dayStatus = newEasyDay
+            }
+            return
+        }
+        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: currentActivities)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
+        
+    }
+    
     // MARK: - Handle Edit Activity
     /// Validates whether the routine is eligible for editing based on its current values,
     /// start and end dates, and the selected days of the week.
@@ -221,6 +234,7 @@ struct RoutinedActivityView: View {
         // ✅ 6. All validations passed — proceed with update
         
         editTodayActivity()
+        updateOrCreateCurrentDay()
     }
     
     /// Adds a new recurring routine and, if its start date is today, creates a linked ActivityTaskModel.
@@ -339,6 +353,7 @@ struct RoutinedActivityView: View {
             alert = generatedAlert
         }
         
+        updateOrCreateCurrentDay()
         // 🧹 Reset form input
         resetInputItem()
     }
@@ -535,7 +550,7 @@ extension RoutinedActivityView {
     private var routineslist : some View {
         Group {
             ForEach(routines) { routine in
-                CategoryRoutineView(settingVModel: settingVModel, routine: routine,activities: activities, currentActivity: findActivity(routine), modelController: modelContext, mainVModel: mainVModel)
+                CategoryRoutineView(settingVModel: settingVModel, routine: routine,activities: currentActivities, currentActivity: findActivity(routine), modelController: modelContext, mainVModel: mainVModel)
                     .swipeActions {
                         Button(role: .destructive) {
                             withAnimation {

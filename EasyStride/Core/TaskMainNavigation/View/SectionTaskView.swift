@@ -96,9 +96,9 @@ struct SectionTaskView: View {
                 case .todayTask:
                     TodayTasksView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext)
                 case .reminderTask:
-                    ReminderView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
+                    ReminderView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, currentDay: currentDay.first, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled)
                 case .routinesTask:
-                    RoutinedActivityView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
+                    RoutinedActivityView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel,currentDay: currentDay.first, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled)
                 case .deletedTask:
                     DeletedTasksView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
                 case .categoriedTask(let categoryModel):
