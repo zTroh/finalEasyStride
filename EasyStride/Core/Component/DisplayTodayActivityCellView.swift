@@ -134,5 +134,4 @@ struct DisplayTodayActivityCellView: View {
     DisplayTodayActivityCellView(activity: mockActivity, activities: [], currentDay: mockDay, opacity: true, enableVibration: false, weekStart: WeekStart.monday, modelContext: container.mainContext, mainVModel: mainVM)
         .modelContainer(for: [ActivityTaskModel.self, EasyStride.self], inMemory: true)
         .environment(MainViewModel()) // Inject MainViewModel for preview
-        .environment(HistoryViewModel())
 }

@@ -447,3 +447,8 @@ func hasTimePassed(_ time: Date) -> Bool {
     // If for some reason conversion failed, default to false (not passed)
     return false
 }
+
+func removeNotification(for taskID: UUID) {
+    UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [taskID.uuidString])
+    UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [taskID.uuidString])
+}

@@ -29,6 +29,7 @@ struct ReminderView: View {
     var modelContext: ModelContext
     var notificationsEnabled: Bool
     let activities: [ActivityTaskModel]
+    
     // MARK: - UI State
     @State private var addVModal = AddActivityModelView() // Holds all new/edit input values
     @State private var path: [TaskFlowRoute] = []         // For routing inside task creation sheets
@@ -50,7 +51,7 @@ struct ReminderView: View {
                 }
                 .listStyle(.grouped)
                 .scrollContentBackground(.hidden)
-                .contentMargins(.top, 0) // Removes top margin
+                .contentMargins(.top, AppConstants.Padding.small) // Removes top margin
             } else {
                 ContentUnavailableView(
                     AppConstants.AppMessage.noActivity,
@@ -87,18 +88,15 @@ struct ReminderView: View {
             }
         }) {
             NavigationStack(path: $path) {
-                    VStack {
-                        // Input field UI
-                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, presentationMode: _presentationMode, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
-                        
-                        Divider()
-                        
-                        // Submit button: Add or Update
-                        SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
-                            .reusableAlert($alert)
-                    }
-                    .padding()
-
+                VStack {
+                    // Input field UI
+                    CreateNewTaskFieldView(addVModal: addVModal, path: $path, presentationMode: _presentationMode, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
+                    // Submit button: Add or Update
+                    SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
+                        .reusableAlert($alert)
+                }
+                .padding(.horizontal)
+                
                 .navigationDestination(for: TaskFlowRoute.self) { route in
                     switch route {
                     case .selectCategory:
@@ -129,31 +127,11 @@ struct ReminderView: View {
         Group {
             ForEach(reminders) { reminder in
                 CategoryReminderView(settingVModel: settingVModel, reminder: reminder, activities: activities, modelController: modelContext, mainVModel: mainVModel)
-                    .swipeActions {
-                        // Delete reminder
-                        Button(role: .destructive) {
-                            withAnimation {
-                                if settingVModel.inAppHaptics {
-                                    triggerVibration(for: .impactOccurred)
-                                }
-                                deleteActivity(reminder)
-                            }
-                        } label: {
-                            MainIconView(iconName: AppConstants.IconNames.trashCan)
-                        }
-                        
-                        // Edit reminder
-                        Button {
-                            withAnimation {
-                                if settingVModel.inAppHaptics {
-                                    triggerVibration(for: .impactOccurred)
-                                }
-                                editActivity(reminder)
-                            }
-                        } label: {
-                            MainIconView(iconName: AppConstants.IconNames.edit)
-                        }
-                    }
+                    .activitySwipeActions(activity: reminder, settingVModel: settingVModel, deleteAction: {
+                        deleteActivity(reminder)
+                    }, editAction: {
+                        editActivity(reminder)
+                    })
             }
         }
         .listRowBackground(Color.clear)
@@ -260,8 +238,7 @@ struct ReminderView: View {
         addVModal.redoActivity = reminder
         reminder.isDeleted = true
         reminder.isDeletedString = DeleteRull.isDeleted.rawValue
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [reminder.id.uuidString])
-        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [reminder.id.uuidString])
+        removeNotification(for: reminder.id)
         showRedoButtonWithTimer()
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
@@ -370,32 +347,6 @@ extension ReminderView {
         }
         return true
     }
-    // Usage in your scheduling function
-    func scheduleNotification(for activity: ActivityTaskModel, titlle: TaskType) {
-        // Assuming activity.startDate contains the date and activity.startTime contains the time
-        guard let targetDate = Calendar.current.combine(date: activity.startDate, with: activity.startTime) else {
-            print("Error combining date and time")
-            return
-        }
-        
-        let content = UNMutableNotificationContent()
-        content.title = titlle.rawValue.uppercased()
-        content.body = "\(activity.activityText)!"
-        content.sound = .default
-        
-        let triggerDate = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: targetDate)
-        let trigger = UNCalendarNotificationTrigger(dateMatching: triggerDate, repeats: false)
-        
-        let request = UNNotificationRequest(identifier: activity.id.uuidString, content: content, trigger: trigger)
-        
-        let center = UNUserNotificationCenter.current()
-        center.add(request) { error in
-            if let error = error {
-                print("Error scheduling notification: \(error.localizedDescription)")
-            } else {
-                print("Notification scheduled for \(targetDate)")
-            }
-        }
-    }
+    
 }
 

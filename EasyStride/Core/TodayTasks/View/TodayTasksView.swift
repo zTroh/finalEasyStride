@@ -86,7 +86,6 @@ struct TodayTasksView: View {
                     }
                 }, content: {
                     NavigationStack(path: $path) {
-                        ScrollView(.vertical, showsIndicators: false) {
                             VStack {
                                 CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
                                     .navigationDestination(for: TaskFlowRoute.self) { route in
@@ -101,8 +100,8 @@ struct TodayTasksView: View {
                                 SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                                     .reusableAlert($alert)
                             }
-                        }
-                        .padding(.horizontal)
+                            .padding(.horizontal)
+
                     }
                     .accentColor(settingVModel.selectedAccentColor)
                     .presentationDetents([.large])
@@ -185,6 +184,7 @@ struct TodayTasksView: View {
                             SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing,enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                                 .reusableAlert($alert)
                         }
+                        .padding(.horizontal)
                 }
                 .accentColor(settingVModel.selectedAccentColor)
                 .presentationDetents([.large])
@@ -809,10 +809,7 @@ struct TodayTasksView: View {
         routine.routine?.startDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
         routine.routine?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
     }
-    func removeNotification(for taskID: UUID) {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [taskID.uuidString])
-        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [taskID.uuidString])
-    }
+
     // MARK: - Edit Activity
     /// Prepares the UI to edit the selected `ActivityTaskModel`.
     /// Populates the `addVModal` state with the task's current details.

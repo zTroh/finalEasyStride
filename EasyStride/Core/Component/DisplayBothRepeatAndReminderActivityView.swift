@@ -98,7 +98,6 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     // Sample preview data
     let dummyActivities: [ActivityTaskModel] = []
     let dummyColorScheme = ColorScheme.light
-    let dummyDay = EasyStride(date: Date(), dayOfMonth: 1, status: .checked, dateMarked: Date(), stateString: "checked")
     let settingsVM = SettingViewModel()
     // Create a mock in-memory model container
     let container = try! ModelContainer(
