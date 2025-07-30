@@ -76,7 +76,7 @@ struct SectionTaskView: View {
                 case .reminder:
                     ReminderView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
                 case .routine:
-                    RoutinedActivityView(activities: activities)
+                    RoutinedActivityView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
                 case .deleted:
                     DeletedTasksView()
                 case .category(let category):

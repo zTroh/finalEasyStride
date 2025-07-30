@@ -13,9 +13,10 @@ import SwiftData
 /// All reminder tasks are fetched using a SwiftData query and shown in a list.
 /// A redo feature is also included to undo recent deletions.
 struct ReminderView: View {
+    // MARK: - Environment
     @Environment(\.presentationMode) var presentationMode
-    // MARK: - SwiftData Queries
     
+    // MARK: - SwiftData Queries
     @Query(filter:  ActivityTaskModel.returnReminders(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var reminders: [ActivityTaskModel]
     
     // MARK: - Bindings
@@ -80,7 +81,9 @@ struct ReminderView: View {
         }
         .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
         .reusableAlert($alert)
-        
+        .onDisappear{
+            dismissRedoButton()
+        }
         // Sheet for creating or editing reminders
         .sheet(isPresented: $addActivity, onDismiss: {
             if addVModal.isEditing {
@@ -97,7 +100,6 @@ struct ReminderView: View {
                         .padding(.bottom)
                 }
                 .padding(.horizontal)
-                
                 .navigationDestination(for: TaskFlowRoute.self) { route in
                     switch route {
                     case .selectCategory:

@@ -99,6 +99,7 @@ struct TodayTasksView: View {
                                     }
                                 SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                                     .reusableAlert($alert)
+                                    .padding(.bottom)
                             }
                             .padding(.horizontal)
 
@@ -183,6 +184,7 @@ struct TodayTasksView: View {
                                 }
                             SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing,enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                                 .reusableAlert($alert)
+                                .padding(.bottom)
                         }
                         .padding(.horizontal)
                 }
