@@ -102,7 +102,7 @@ struct SectionTaskView: View {
                 case .deletedTask:
                     DeletedTasksView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
                 case .categoriedTask(let categoryModel):
-                    CategoriesMainView(category: categoryModel, activities: activities)
+                    CategoriesMainView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, category: categoryModel,currentDay: currentDay.first,  colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
                 case .createCategory:
                     SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                 }
