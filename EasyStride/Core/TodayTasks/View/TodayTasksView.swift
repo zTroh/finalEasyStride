@@ -46,86 +46,86 @@ struct TodayTasksView: View {
     
     // MARK: - Body
     var body: some View {
-            NavigationStack {
-                ZStack(alignment: .bottom) {
-                    if !filterForIncomplatedActivitied.isEmpty || !currentActivities.isEmpty {
-                        List {
-                            completedActivitiesSection
-                            filteredIncompleteActivitiesSection
-                        }
-                        .listStyle(.grouped)
-                    } else {
-                        ContentUnavailableView(AppConstants.AppMessage.noActivity,
-                                               systemImage: AppConstants.IconNames.taskComplatedTask,
-                                               description: Text("You don't have any activities yet. Click the add button!")
-                        )
-                        .onTapGesture {
-                            withAnimation {
-                                if settingVModel.inAppHaptics {
-                                    triggerVibration(for: .impactOccurred)
-                                }
-                                addActivity.toggle()
-                                
+        NavigationStack {
+            ZStack(alignment: .bottom) {
+                if !filterForIncomplatedActivitied.isEmpty || !currentActivities.isEmpty {
+                    List {
+                        completedActivitiesSection
+                        filteredIncompleteActivitiesSection
+                    }
+                    .listStyle(.grouped)
+                } else {
+                    ContentUnavailableView(AppConstants.AppMessage.noActivity,
+                                           systemImage: AppConstants.IconNames.taskComplatedTask,
+                                           description: Text("You don't have any activities yet. Click the add button!")
+                    )
+                    .onTapGesture {
+                        withAnimation {
+                            if settingVModel.inAppHaptics {
+                                triggerVibration(for: .impactOccurred)
                             }
-                        }
-                    }
-                    // Integrate the RedoButtonView
-                    RedoButtonView(viewState: $viewState, timer: $timer) {
-                        // Define what happens when the redo button is tapped
-                        if settingVModel.inAppHaptics {
-                            triggerVibration(for: .impactOccurred)
-                        }
-                        redoLastAction()
-                    }
-                }
-                .reusableAlert($alert)
-                .sheet(isPresented: $addActivity, onDismiss: {
-                    if addVModal.isEditing {
-                        resetInputItem()
-                    }
-                }, content: {
-                    NavigationStack(path: $path) {
-                            VStack {
-                                CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
-                                    .navigationDestination(for: TaskFlowRoute.self) { route in
-                                        switch route {
-                                        case .selectCategory:
-                                            SelectCategoryView(settingVModel: settingVModel, addVModal: addVModal,path: $path, enableVibration: settingVModel.inAppHaptics, color: addVModal.color)
-                                        case .createNewCategory:
-                                            SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
-                                        }
-                                    }
-                                SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
-                                    .reusableAlert($alert)
-                                    .padding(.bottom)
-                            }
-                            .padding(.horizontal)
-
-                    }
-                    .accentColor(settingVModel.selectedAccentColor)
-                    .presentationDetents([.large])
-                })
-                .onDisappear {
-                    resetInputItem()
-                }
-                .navigationTitle("Today Tasks")
-                .navigationBarTitleDisplayMode(.inline)
-                .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        CreateNewActiviteButtonView(createNewActivity: $addActivity, enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
-                            .onAppear {
-                                if autoOpenAddActivity {
-                                    addActivity.toggle()
-                                 }
-                            }
-                    }
-                        ToolbarItem(placement: .topBarLeading) {
-                            SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                            addActivity.toggle()
                             
                         }
+                    }
+                }
+                // Integrate the RedoButtonView
+                RedoButtonView(viewState: $viewState, timer: $timer) {
+                    // Define what happens when the redo button is tapped
+                    if settingVModel.inAppHaptics {
+                        triggerVibration(for: .impactOccurred)
+                    }
+                    redoLastAction()
                 }
             }
+            .reusableAlert($alert)
+            .sheet(isPresented: $addActivity, onDismiss: {
+                if addVModal.isEditing {
+                    resetInputItem()
+                }
+            }, content: {
+                NavigationStack(path: $path) {
+                    VStack {
+                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
+                            .navigationDestination(for: TaskFlowRoute.self) { route in
+                                switch route {
+                                case .selectCategory:
+                                    SelectCategoryView(settingVModel: settingVModel, addVModal: addVModal,path: $path, enableVibration: settingVModel.inAppHaptics, color: addVModal.color)
+                                case .createNewCategory:
+                                    SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                                }
+                            }
+                        SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
+                            .reusableAlert($alert)
+                            .padding(.bottom)
+                    }
+                    .padding(.horizontal)
+                    
+                }
+                .accentColor(settingVModel.selectedAccentColor)
+                .presentationDetents([.large])
+            })
+            .onDisappear {
+                resetInputItem()
+            }
+            .navigationTitle("Today Tasks")
+            .navigationBarTitleDisplayMode(.inline)
+            .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    CreateNewActiviteButtonView(createNewActivity: $addActivity, enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                        .onAppear {
+                            if autoOpenAddActivity {
+                                addActivity.toggle()
+                            }
+                        }
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                    
+                }
+            }
+        }
         
         
     }
@@ -723,7 +723,7 @@ struct TodayTasksView: View {
         routine.routine?.startDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
         routine.routine?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
     }
-
+    
     // MARK: - Edit Activity
     /// Prepares the UI to edit the selected `ActivityTaskModel`.
     /// Populates the `addVModal` state with the task's current details.

@@ -263,20 +263,21 @@ extension WeekDayView {
                 // Show special status icon if selected and has a custom status
                 background
                     .foregroundStyle(day.status?.color ?? .clear)
-                        .shadow(color: .black.opacity(0.3), radius: 3, x: 1, y: 1) // inner-like shadow
-                        .shadow(color: .black.opacity(0.2), radius: 5, x: 5, y: 5)
-//                .frame(height: 120)
             } else {
-                // Otherwise, show the day number (1,2,3..)
-                ScalableTextView(
-                    bold: true,
-                    text: "\(day.dayOfMonth ?? 0)",
-                    baseFontSize: 25,
-                    sizeMultiplier: 1.0,
-                    maxFontSize: 28
-                )
-                .foregroundStyle(selectedDay == day || (day.isToday && selectedDay == nil) ? settingVModel.selectedAccentColor : textColor)
-                .frame(maxWidth: .infinity, minHeight: 120)
+                ZStack {
+                    background
+                        .foregroundStyle(.clear)
+                    // Otherwise, show the day number (1,2,3..)
+                    ScalableTextView(
+                        bold: true,
+                        text: "\(day.dayOfMonth ?? 0)",
+                        baseFontSize: 25,
+                        sizeMultiplier: 1.0,
+                        maxFontSize: 28
+                    )
+                    .foregroundStyle(selectedDay == day || (day.isToday && selectedDay == nil) ? settingVModel.selectedAccentColor : textColor)
+                    .frame(maxWidth: .infinity, minHeight: 120)
+                }
             }
 
             // Bottom Event Markers (routine + reminder)
@@ -332,7 +333,7 @@ extension WeekDayView {
 
     /// True if only routines exist for the day
     private var hasRoutines: Bool {
-        hasRoutinesOrActivities()
+        hasRoutinesOrActivities() || !spontaneous.isEmpty
     }
     /// ✅ Fix: Ensure a valid icon is always returned
       private var background: some View {
@@ -350,6 +351,12 @@ extension WeekDayView {
     private var routinesOnDay: [ActivityTaskModel] {
         activities.filter {
             $0.taskType == .routine
+        }
+    }
+    /// Filters activities to get only routines
+    private var spontaneous: [ActivityTaskModel] {
+        activities.filter {
+            $0.regular && calendar.isDate($0.startDate, inSameDayAs: day.date)
         }
     }
 

@@ -135,13 +135,9 @@ struct InfiniteWeeklyView: View {
                 if selectedDay != nil {
                     VStack(spacing: 0) {
                         Divider()
-
+                        
                         WeeklyViewActivitySheet(settingVModel: settingVModel,selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
                             autoScrollManager.toggle()
-                        }
-                        
-                        .onAppear() {
-                            print(">>> InfiniteWeeklyView: onAppear")
                         }
                         .overlay(alignment: .topTrailing) {
                             Button {
@@ -273,7 +269,6 @@ struct InfiniteWeeklyView: View {
         }
     }
 }
-
 
 // MARK: - WeekView
 struct WeekView: View {
