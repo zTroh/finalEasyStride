@@ -178,13 +178,6 @@ extension HomeView {
         return HeaderMessage(message: message, color: .white)
             .transition(transition)
             .padding(AppConstants.Padding.small)
-            .background(.black)
-            .overlay(
-                RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                    .stroke(Color.white.opacity(0.15), lineWidth: 0)
-            )
-            .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 4)
-            .cornerRadius(20)
             .id(mainVModel.dayStatus?.status) // Force a new view instance.
             .animation(.easeInOut, value: mainVModel.dayStatus?.status)
     }
