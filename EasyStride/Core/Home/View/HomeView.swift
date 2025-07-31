@@ -102,7 +102,7 @@ struct HomeView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     HapticToolbarButton(iconView: {
                         HeaderIconView(
-                            iconName: AppConstants.IconNames.pluscircle,
+                            iconName: AppConstants.IconNames.CreateActivitePlusIcon,
                             color: settingVModel.selectedAccentColor
                         )
                     }) {
@@ -175,7 +175,7 @@ extension HomeView {
             message = mainVModel.headerMessage
         }
         
-        return HeaderMessage(message: message, color: .white)
+        return HeaderMessage(message: message, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
             .transition(transition)
             .padding(AppConstants.Padding.small)
             .id(mainVModel.dayStatus?.status) // Force a new view instance.
@@ -214,25 +214,6 @@ fileprivate struct HeaderMessage: View {
     }
 }
 
-fileprivate struct HapticToolbarButton<Content: View>: View {
-    @Environment(SettingViewModel.self) private var settingVModel
-    
-    let iconView: () -> Content
-    let action: () -> Void
-    
-    var body: some View {
-        Button {
-            withAnimation {
-                if settingVModel.inAppHaptics {
-                    triggerVibration(for: .impactOccurred)
-                }
-                action()
-            }
-        } label: {
-            iconView()
-        }
-    }
-}
 
 /// Preview for the HomeView, showcasing the integration of dependent environments.
 #Preview {

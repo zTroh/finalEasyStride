@@ -31,9 +31,9 @@ struct CalendarNavePageView: View {
                             }
                         // Highlight underline for the selected page.
                         if page == currentPage {
-                            underlineView(width: selectedWidth)
+//                            underlineView(width: selectedWidth)
                         } else {
-                            underlineClearView(width: selectedWidth)
+//                            underlineClearView(width: selectedWidth)
                         }
                     }
                 }
@@ -47,7 +47,7 @@ struct CalendarNavePageView: View {
     ///   - title: The title of the button.
     ///   - page: The associated navigation page.
     /// - Returns: A view representing the navigation button.
-    func createButton(title: String, page: CalendarNavigationPage) -> some View {
+    func createButton(title: String, page: CalendarNavigationPage, color: Color = .gray) -> some View {
         HeaderTitleView(title: title, color: page == currentPage ? nil : color, bold: true)
     }
     // MARK: - Underline View

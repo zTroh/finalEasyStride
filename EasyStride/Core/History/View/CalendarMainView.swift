@@ -13,99 +13,32 @@ import SwiftUINavigationTransitions
 
 
 struct CalendarMainView: View {
+    
+    // MARK: - Environment Objects
     @Environment(HistoryViewModel.self) private var historyVModel: HistoryViewModel
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
+    @Environment(\.modelContext) private var modelContext: ModelContext    // MARK: - Caching
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
+    
+    // MARK: - State
     @State private var path: [CalendarNavigationPage] = []
     @State private var showTaskViewSheet = false
-    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    @Environment(\.colorScheme) private var colorScheme: ColorScheme
-    @Namespace private var namespace
+    
     var body: some View {
         NavigationStack(path: $path) {
             ZStack {
-               
-                VStack(spacing: AppConstants.Spacing.small) {
-                    CalendarWeeklyMainView(path: $path)
-                }
-                
+            CalendarWeeklyMainView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, path: $path, colorScheme: colorScheme, modelContext: modelContext)
             }
             .navigationDestination(for: CalendarNavigationPage.self) { page in
                 if page == .month {
-                    ZStack {
-                        // Background gradient or animation
-                        if shouldShowDarkBackground {
-                            BackgroundColor()
-                        }
-                        VStack(spacing: AppConstants.Spacing.medium) {
-                            CalendarNavePageView(enableVibration: settingVModel.inAppHaptics, currentPage: .month, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
-                                if selected == .week {
-                                    withAnimation {
-                                        path.removeAll()
-                                    }
-                                }
-                            }
-                            VStack(spacing: AppConstants.Spacing.small) {
-                                headerView()
-                                InfiniteMonthlyView(historyVModel: historyVModel)
-                            }
-                        }
-                        .navigationBarBackButtonHidden(true)
-                    }
+                    CalendarMainMonthView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, path: $path, colorScheme: colorScheme)
                 }
             }
         }
-        .navigationTransition(.fade(.in))
-        
+        .navigationTransition(.slide)
     }
     
-    @ViewBuilder
-    private func headerView() -> some View {
-        HStack {
-            HeaderTitleView(title: historyVModel.headerTitle(navPage: .month), bold: true)
-            Spacer()
-            
-            if historyVModel.currentMonthOffset != 0 {
-                Button(action: resetOffsets) {
-                    HStack(spacing: AppConstants.Spacing.small) {
-                        if historyVModel.currentMonthOffset < 0 {
-                            MidStringView(title: "Back", color: getTextColor(for: settingVModel.selectedAccentColor))
-                                .padding(.leading)
-                            HeaderIconView(iconName: "arrow.uturn.right.circle.fill", color: getTextColor(for: settingVModel.selectedAccentColor))
-                        } else {
-                            HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: getTextColor(for: settingVModel.selectedAccentColor))
-                            MidStringView(title: "Back", color: getTextColor(for: settingVModel.selectedAccentColor))
-                                .padding(.trailing)
-                        }
-                    }
-                    .padding(.horizontal, 4)
-                    .padding(.vertical, 4)
-                    .background(settingVModel.selectedAccentColor)
-                    .clipShape(Capsule())
-                }
-                .transition(.move(edge: .trailing).combined(with: .opacity))
-                .animation(.easeInOut, value: historyVModel.currentMonthOffset)
-            }
-        }
-        .padding(.horizontal)
-        .frame(maxHeight: 50)
-    }
-
-    
-    private func resetOffsets() {
-        withAnimation {
-            if settingVModel.inAppHaptics {
-                triggerVibration(for: .impactOccurred)
-            }
-            historyVModel.resetOffsets()
-        }
-    }
-    var shouldShowDarkBackground: Bool {
-        if settingVModel.selectedBackgroundColor == .system {
-            return colorScheme == .dark
-        } else {
-            return settingVModel.backgroundColor() == .dark
-        }
-    }
-
 }
 
 // MARK: - RoutineCacheItem

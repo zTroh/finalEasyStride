@@ -11,27 +11,24 @@ import SwiftData
 import CoreData
 
 struct CalendarWeeklyMainView: View {
-    @Environment(SettingViewModel.self) private var settingVModel
-    @Environment(MainViewModel.self) private var mainVModel
-    @Environment(HistoryViewModel.self) private var historyVModel
-    @Environment(\.colorScheme) private var colorScheme: ColorScheme
-    @Environment(\.modelContext) private var modelContext
-    @State private var showTaskViewSheet = false
+    
+    // MARK: - Bindings
+    @Bindable var mainVModel: MainViewModel
+    @Bindable var settingVModel: SettingViewModel
+    @Bindable var historyVModel: HistoryViewModel
     @Binding var path: [CalendarNavigationPage]
+    
+    // MARK: - Properties
+    var colorScheme: ColorScheme
+    var modelContext: ModelContext
+    
+    // MARK: - State
+    @State private var showTaskViewSheet = false
 
     var body: some View {
-        ZStack {
             // Background gradient or animation
             if shouldShowDarkBackground {
                 BackgroundColor()
-            }
-        VStack(spacing: AppConstants.Spacing.small) {
-            CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: .week, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
-                if selected == .month {
-                    withAnimation {
-                        path.append(.month)
-                    }
-                }
             }
             InfiniteWeeklyView(
                 weekStart: historyVModel.weekStart,
@@ -40,17 +37,33 @@ struct CalendarWeeklyMainView: View {
                     set: { historyVModel.selectedDay = $0 }
                 )
             )
-        }
-    }
+        
         .sheet(isPresented: $showTaskViewSheet) {
             TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext)
         }
-        .overlay(
-            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
-                .padding()
-            ,
-            alignment: .bottomTrailing
-        )
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            
+            ToolbarItem(placement: .navigationBarTrailing) {
+                HapticToolbarButton(iconView: {
+                    HeaderIconView(
+                        iconName: AppConstants.IconNames.CreateActivitePlusIcon,
+                        color: settingVModel.selectedAccentColor
+                    )
+                }) {
+                    showTaskViewSheet.toggle()
+                }
+            } // END OF TOOLBARITEM
+            ToolbarItem(placement: .principal) {
+                CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: .week, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
+                    if selected == .month {
+                        withAnimation {
+                            path.append(.month)
+                        }
+                    }
+                }
+            }
+        } // END OF TOOLBAR CONTAINER
     }
     var shouldShowDarkBackground: Bool {
         if settingVModel.selectedBackgroundColor == .system {

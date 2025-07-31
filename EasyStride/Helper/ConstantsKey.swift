@@ -321,6 +321,7 @@ struct AppConstants {
         static let squareAndRrrow: String = "square.and.arrow.down"
         static let eraser: String = "eraser.line.dashed"
         static let pluscircle: String = "plus.circle"
+        static let CreateActivitePlusIcon: String = "plus.circle.fill"
         static let chevronDown: String = "chevron.down"
         static let chevronRight: String = "chevron.right"
         static let chevronUpn: String = "chevron.up"

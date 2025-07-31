@@ -20,6 +20,7 @@
 		DAC655AA2DB65C1C0075F129 /* CategoryRoutineDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A92DB65C1C0075F129 /* CategoryRoutineDetailsView.swift */; };
 		DAC655AC2DB664740075F129 /* CategoryComplatedCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655AB2DB664740075F129 /* CategoryComplatedCellView.swift */; };
 		DAC7B33B2D1D530300548C54 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = DAC7B33A2D1D530300548C54 /* Lottie */; };
+		DAD7031F2E3BEFE50063502A /* HapticToolbarButtonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD7031E2E3BEFE50063502A /* HapticToolbarButtonView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -52,6 +53,7 @@
 		DAC655A72DB65B870075F129 /* CategoryRoutineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryRoutineView.swift; sourceTree = "<group>"; };
 		DAC655A92DB65C1C0075F129 /* CategoryRoutineDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryRoutineDetailsView.swift; sourceTree = "<group>"; };
 		DAC655AB2DB664740075F129 /* CategoryComplatedCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryComplatedCellView.swift; sourceTree = "<group>"; };
+		DAD7031E2E3BEFE50063502A /* HapticToolbarButtonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticToolbarButtonView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -117,6 +119,7 @@
 		8BC6AE5B2C9E6662004247AF = {
 			isa = PBXGroup;
 			children = (
+				DAD7031E2E3BEFE50063502A /* HapticToolbarButtonView.swift */,
 				DA639C552E3439740009AB68 /* BackgroundManger.swift */,
 				DA0E86E02E00AF19003FD445 /* HeaderIconGradientView.swift */,
 				DA0E86DE2DFF51C9003FD445 /* MainAppIconView.swift */,
@@ -303,6 +306,7 @@
 				DAC655AC2DB664740075F129 /* CategoryComplatedCellView.swift in Sources */,
 				DA0E86E12E00AF19003FD445 /* HeaderIconGradientView.swift in Sources */,
 				DA2E0CB52DFF7733007287FD /* OnboardingTextView.swift in Sources */,
+				DAD7031F2E3BEFE50063502A /* HapticToolbarButtonView.swift in Sources */,
 				DAC655A82DB65B870075F129 /* CategoryRoutineView.swift in Sources */,
 				DA639C562E3439740009AB68 /* BackgroundManger.swift in Sources */,
 			);
