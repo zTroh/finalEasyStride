@@ -24,19 +24,18 @@ struct CalendarWeeklyMainView: View {
     
     // MARK: - State
     @State private var showTaskViewSheet = false
-
+    
     var body: some View {
-            // Background gradient or animation
-            if shouldShowDarkBackground {
-                BackgroundColor()
-            }
-            InfiniteWeeklyView(
-                weekStart: historyVModel.weekStart,
-                selectedDay: Binding(
-                    get: { historyVModel.selectedDay },
-                    set: { historyVModel.selectedDay = $0 }
-                )
-            )
+        // Background gradient or animation
+        if shouldShowDarkBackground {
+            BackgroundColor()
+        }
+        InfiniteWeeklyView(settingVModel: settingVModel, weekStart: historyVModel.weekStart, modelContext: modelContext,
+                           selectedDay: Binding(
+                            get: { historyVModel.selectedDay },
+                            set: { historyVModel.selectedDay = $0})
+                           
+        )
         
         .sheet(isPresented: $showTaskViewSheet) {
             TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext)
@@ -72,7 +71,7 @@ struct CalendarWeeklyMainView: View {
             return settingVModel.backgroundColor() == .dark
         }
     }
-
+    
 }
 
 //#Preview {
@@ -84,8 +83,12 @@ struct CalendarWeeklyMainView: View {
 /// Fully optimized for SwiftData, memory, and real-time updates.
 struct InfiniteWeeklyView: View {
     // MARK: - Bindings
-    var weekStart: WeekStart
+    @Bindable var settingVModel: SettingViewModel
     @Binding var selectedDay: EasyStride?
+    
+    // MARK: - Properties
+    var weekStart: WeekStart
+    var modelContext: ModelContext
     
     // MARK: - State
     @State private var days: [EasyStride] = []                     // All EasyStride for the current week
@@ -97,16 +100,15 @@ struct InfiniteWeeklyView: View {
     @State private var cachedDaySets: [[EasyStride]] = []          // Groups of 3 days for TabView pages
     @State private var debounceWorkItem: DispatchWorkItem?         // Debounces rapid SwiftData changes
     @State private var userInteracted = false
-    // MARK: - Environment
-    @Environment(\.modelContext) private var modelContext
-    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     
     // MARK: - Private constants
     private let calendar = Calendar.current
     
     // MARK: - Init
-    init(weekStart: WeekStart, selectedDay: Binding<EasyStride?>) {
+    init(settingVModel: SettingViewModel, weekStart: WeekStart,modelContext: ModelContext, selectedDay: Binding<EasyStride?>) {
+        self.settingVModel = settingVModel
         self.weekStart = weekStart
+        self.modelContext = modelContext
         self._selectedDay = selectedDay
     }
     var body: some View {
@@ -133,9 +135,11 @@ struct InfiniteWeeklyView: View {
                 if selectedDay != nil {
                     VStack(spacing: 0) {
                         Divider()
-                        WeeklyViewActivitySheet(selectedDay: $selectedDay, weekStart: weekStart) {
+
+                        WeeklyViewActivitySheet(settingVModel: settingVModel,selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
                             autoScrollManager.toggle()
                         }
+                        
                         .onAppear() {
                             print(">>> InfiniteWeeklyView: onAppear")
                         }
@@ -150,7 +154,7 @@ struct InfiniteWeeklyView: View {
                                 SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
                             }
                             .padding()
-                        
+                            
                         }
                     }
                 }
@@ -287,7 +291,7 @@ struct WeekView: View {
                 WeekDayView(day: dayModel, selectedDay: $selectedDay,activities: activities, routines: routines) {
                     selectDay(dayModel)
                 }
-
+                
             }
         }
     }
@@ -305,25 +309,32 @@ struct WeekView: View {
 }
 
 fileprivate struct WeeklyViewActivitySheet: View {
-    @Environment(\.modelContext) private var modelContext
     @Query var allActivities: [ActivityTaskModel] // ✅ Directly uses @Query for real-time updates
     @Query var allDefaultRoutines: [RoutineDataModel]
+    
+    // MARK: - Bindings
+    @Bindable var settingVModel: SettingViewModel
     @Binding var selectedDay: EasyStride?
+    
+    // MARK: - Properties
+    var modelContext: ModelContext
     var weekStart: WeekStart
+    
     @State private var reminders: [ActivityTaskModel] = []
     @State private var routines: [ActivityTaskModel] = []
     @State private var regularActivities: [ActivityTaskModel] = []
     @State private var defaultRoutines: [RoutineDataModel] = []
-    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @State private var viewState: ActivityViewState = .loading
     
     var callback: () -> Void
     
-    init(selectedDay: Binding<EasyStride?>, weekStart: WeekStart, callback: @escaping () -> Void) {
-        self._selectedDay = selectedDay
-        self.weekStart = weekStart
+    init(settingVModel: SettingViewModel, selectedDay: Binding<EasyStride?>, modelContext: ModelContext, weekStart: WeekStart, callback: @escaping () -> Void) {
         self._allActivities = Query(filter: ActivityTaskModel.returnWeekActivities(for: weekStart))
         self._allDefaultRoutines =  Query(filter: RoutineDataModel.returnAllRoutines())
+        self.settingVModel = settingVModel
+        self._selectedDay = selectedDay
+        self.modelContext = modelContext
+        self.weekStart = weekStart
         self.callback = callback
     }
     
