@@ -19,7 +19,7 @@ struct HomescreenMainContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.colorScheme) private var colorScheme
     // Fetch today's activities from SwiftData
-    @Query(filter: ActivityTaskModel.currentPredicate()) private var activities: [ActivityTaskModel]
+    @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var activities: [ActivityTaskModel]
     
     @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
     @State private var playConfitte: LottiePlaybackMode = .paused
@@ -32,13 +32,15 @@ struct HomescreenMainContentView: View {
     var isCurrrentActivitySizeZero: Bool {
         !activities.isEmpty
     }
-    
+    var currentActiveActivities: [ActivityTaskModel] {
+        activities.filter { !$0.regular }
+    }
     // MARK: - Body
     var body: some View {
         ZStack {
             VStack(spacing: AppConstants.Spacing.small) {
-                if sidePosition  == 0 {
-                    DisplayBothRepeatAndReminderActivityView(colorScheme: colorScheme, activity: activities, currentDay: mainVModel.dayStatus, settingVModel: settingVModel,dragOffset: $dragOffset, sidePosition: $sidePosition)
+                if sidePosition  == 0 && isCurrrentActivitySizeZero {
+                    DisplayBothRepeatAndReminderActivityView(colorScheme: colorScheme, activities: activities, currentDay: mainVModel.dayStatus, settingVModel: settingVModel,dragOffset: $dragOffset, sidePosition: $sidePosition)
                 } else {
                     Spacer()
                 }
@@ -63,15 +65,17 @@ struct HomescreenMainContentView: View {
                                 if settingVModel.inAppHaptics {
                                     triggerVibration(for: .impactOccurred)
                                 }
-                                setStatusToDefault()
+                                maekAllTodayTasksAsPending()
                                 changeStatus()
                                 resetAnimationStates()
+                                attemptSaveContext(context: modelContext) {  generatedAlert in
+                                    alert = generatedAlert
+                                }
                             }
                         } label: {
                             Label("Change", systemImage: "pencil")
                         }
                     }
-                    
                     Spacer()
                 } else {
                     iconRowView
@@ -86,6 +90,7 @@ struct HomescreenMainContentView: View {
         }
         .onAppear {
             playConfettiIfNeeded()
+            
         }
         .onDisappear {
             playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
@@ -123,7 +128,10 @@ struct HomescreenMainContentView: View {
                         if (activities.isEmpty && status != .xmark) || (status == .checked) {
                             playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                         }
-                           
+                        maekAllTodayTasks(with: status)
+                        attemptSaveContext(context: modelContext) {  generatedAlert in
+                            alert = generatedAlert
+                        }
                     }
                 } label: {
                     ScalableImageView(
@@ -207,14 +215,33 @@ struct HomescreenMainContentView: View {
         }
     }
     /// Resets activities to pending.
-    private func setStatusToDefault() {
-        activities.forEach {
-            $0.isComplete = .pending
-            $0.isCompleteString = false
-            $0.complationTime = nil
+    private func maekAllTodayTasks( with status: Status) {
+
+        currentActiveActivities.forEach {
+            switch status {
+            case .checked:
+                $0.isComplete = .complete
+                $0.complationTime = Date()
+                $0.isCompleteString = true
+            case .xmark:
+                $0.isComplete = .xmardown
+                $0.complationTime = nil
+                $0.isCompleteString = false
+            case .neutral: break
+                
+            default:
+                return
+            }
+           
         }
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
+    }
+    /// Resets activities to pending.
+    private func maekAllTodayTasksAsPending() {
+
+        currentActiveActivities.forEach {
+            $0.isComplete = .pending
+            $0.complationTime = nil
+            $0.isCompleteString = false
         }
     }
     
@@ -224,9 +251,6 @@ struct HomescreenMainContentView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             mainVModel.dayStatus?.status = Status.none
             mainVModel.dayStatus?.stateString = Status.none.rawValue
-            attemptSaveContext(context: modelContext) {  generatedAlert in
-                alert = generatedAlert
-            }
         }
     }
     

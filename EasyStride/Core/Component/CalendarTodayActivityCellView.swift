@@ -11,6 +11,7 @@ import SwiftData
 struct CalendarTodayActivityCellView: View {
     @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
     let activity: ActivityTaskModel
+    let activities: [ActivityTaskModel]
     let currentDay: EasyStride?
     let colorScheme: ColorScheme
     @State var mainVModel: MainViewModel
@@ -131,17 +132,23 @@ struct CalendarTodayActivityCellView: View {
                     scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
                 }
             }
-            updateOrCreateCurrentDay()
+           
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
             }
+            updateOrCreateCurrentDay()
         }
     }
 
     private func updateOrCreateCurrentDay() {
         guard let _ = currentDay else {
             createNewCurrentDay(with: activity.isComplete)
+            
             return
+        }
+        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
         }
     }
 
@@ -155,12 +162,15 @@ struct CalendarTodayActivityCellView: View {
         let newDay = EasyStride(
             date: currentDate,
             dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: Status.none,
+            status: evaluateCompletionStatus(for: activities),
             dateMarked: currentDate
         )
         // Insert the new `EasyStride` into the model context
         mainVModel.dayStatus = newDay
         modelContext.insert(newDay)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
     }
     
 }

@@ -34,7 +34,7 @@ struct CategoriesMainView: View {
     @State private var alert: AppAlert?
     // MARK: - Passed-in Category
     @Bindable var category: CategoryModel                             // The category being viewed
-
+    let activities: [ActivityTaskModel]
     // MARK: - View Body
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -167,7 +167,7 @@ extension CategoriesMainView {
                 ForEach(reminders, id: \.self) { reminder in
                     CategoryReminderView(
                         settingVModel: settingVModel,
-                        reminder: reminder,
+                        reminder: reminder,activities: activities,
                         modelController: modelContext,
                         mainVModel: mainVModel
                     )
@@ -196,7 +196,7 @@ extension CategoriesMainView {
                 ForEach(routines, id: \.self) { routine in
                     CategoryRoutineView(
                         settingVModel: settingVModel,
-                        routine: routine,currentActivity: findActivity(routine),
+                        routine: routine, activities: activities, currentActivity: findActivity(routine),
                         modelController: modelContext,
                         mainVModel: mainVModel
                     )

@@ -28,6 +28,7 @@ struct SectionTaskView: View {
     @Environment(\.modelContext) private var modelContext: ModelContext
     @Environment(AddActivityModelView.self) private var addVModal: AddActivityModelView
     @Query(filter: CategoryModel.returnAllCategories()) private var categories: [CategoryModel] // Fetches all categories
+    @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var activities: [ActivityTaskModel]
     
     // MARK: - State
     @State private var path: [SectionTaskRoute] = [] // Navigation stack path
@@ -69,13 +70,13 @@ struct SectionTaskView: View {
                 case .today:
                     TodayTasksView(showExitButton: false)
                 case .reminder:
-                    ReminderView()
+                    ReminderView(activities: activities)
                 case .routine:
-                    RoutinedActivityView()
+                    RoutinedActivityView(activities: activities)
                 case .deleted:
                     DeletedTasksView()
                 case .category(let category):
-                    CategoriesMainView(category: category)
+                    CategoriesMainView(category: category, activities: activities)
                 case .addCategory:
                     SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
                 }

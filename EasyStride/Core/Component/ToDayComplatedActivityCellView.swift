@@ -16,6 +16,7 @@ struct ToDayComplatedActivityCellView: View {
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
     let activity: ActivityTaskModel
+    let activities: [ActivityTaskModel]
     var modelContext: ModelContext
     @Binding var presentationMode: PresentationMode
     @State private var isExpanded: Bool = false
@@ -132,9 +133,42 @@ struct ToDayComplatedActivityCellView: View {
             }
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
             UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
+            
+            
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
             }
+            updateOrCreateCurrentDay()
+        }
+    }
+    private func updateOrCreateCurrentDay() {
+        guard let _ = mainVModel.dayStatus else {
+            createNewCurrentDay(with: activity.isComplete)
+            return
+        }
+        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
+    }
+    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func createNewCurrentDay(with status: CompletionStatus) {
+        // Get the current date
+        let currentDate = Date()
+        
+        // Create a new `EasyStride` instance
+        let newDay = EasyStride(
+            date: currentDate,
+            dayOfMonth: Calendar.current.component(.day, from: currentDate),
+            status: evaluateCompletionStatus(for: activities),
+            dateMarked: currentDate
+        )
+        // Insert the new `EasyStride` into the model context
+        mainVModel.dayStatus = newDay
+        modelContext.insert(newDay)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
         }
     }
 

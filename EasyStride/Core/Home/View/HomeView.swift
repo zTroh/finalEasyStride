@@ -66,6 +66,7 @@ struct HomeView: View {
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                 getUserDefaultMessages()
                 cleanUpOldEasyStride()
+                cleanUpOldActivityTasks()
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -204,27 +205,78 @@ extension HomeView {
         items.forEach { context.delete($0) }
     }
     
+    /// Asynchronously deletes EasyStride entries where stateString == "None" (i.e., unused or irrelevant)
     private func cleanUpOldEasyStride() {
+        // 🚀 Offload the fetch and deletion logic to a background thread
         DispatchQueue.global(qos: .background).async {
-            // 1. Define fetch descriptor for all EasyStride with stateString == "None"
+            
+            // 1️⃣ Build a FetchDescriptor to find all EasyStride items with stateString == "None"
             let fetchDescriptor = FetchDescriptor<EasyStride>(
                 predicate: #Predicate { $0.stateString == "None" }
             )
 
-            // 2. Perform deletions on the main thread to avoid SwiftData crashes
+            // 2️⃣ Dispatch back to the main thread to perform the deletion (required by SwiftData for safety)
             DispatchQueue.main.async {
                 do {
+                    // 📦 Fetch matching EasyStride items
                     let items = try self.modelContext.fetch(fetchDescriptor)
+
+                    // 🗑 Delete each matching item
                     items.forEach { self.modelContext.delete($0) }
+
+                    // 💾 Save the deletion changes to persist them
                     try self.modelContext.save()
 
                     print("🧹 Deleted \(items.count) EasyStride items with state == 'None'.")
                 } catch {
+                    // ⚠️ Catch and report any errors
                     print("❌ Failed to delete EasyStride records: \(error.localizedDescription)")
                 }
             }
         }
     }
+
+    
+    
+    /// Asynchronously deletes ActivityTaskModel entries that are marked as "unused"
+    /// (isCompleteString == true) and have a startDate that is earlier than today.
+    private func cleanUpOldActivityTasks() {
+        // 🚀 Run the fetch in the background to avoid blocking the UI
+        DispatchQueue.global(qos: .background).async {
+            // 📆 Get the start of today to compare against activity dates
+            let today = Calendar.current.startOfDay(for: Date())
+
+            // 1️⃣ Build a FetchDescriptor that filters:
+            // - Activities where isCompleteString == true
+            // - And the startDate is in the past (before today)
+            let fetchDescriptor = FetchDescriptor<ActivityTaskModel>(
+                predicate: #Predicate {
+                    $0.isCompleteString == false && $0.startDate < today
+                }
+            )
+
+            // 2️⃣ Return to the main thread to safely perform deletion in SwiftData
+            DispatchQueue.main.async {
+                do {
+                    // 📦 Fetch the filtered activity tasks
+                    let items = try self.modelContext.fetch(fetchDescriptor)
+
+                    // 🗑 Delete each item from the model context
+                    items.forEach { self.modelContext.delete($0) }
+
+                    // 💾 Save changes to persist the deletion
+                    try self.modelContext.save()
+
+                    // 🧾 Log how many were deleted
+                    print("🧹 Deleted \(items.count) old/unused ActivityTaskModel items.")
+                } catch {
+                    // ⚠️ Log any error encountered during the operation
+                    print("❌ Failed to delete old ActivityTaskModel items: \(error.localizedDescription)")
+                }
+            }
+        }
+    }
+
 
 
     /// The main content of the `HomeView`.

@@ -38,7 +38,7 @@ struct DeletedTasksView: View {
                     section("Routines", routines) { routine in
                         CategoryRoutineView(
                             settingVModel: settingVModel,
-                            routine: routine, currentActivity: nil,
+                            routine: routine, activities: [], currentActivity: nil,
                             modelController: modelContext,
                             mainVModel: mainVModel
                         )
@@ -54,7 +54,7 @@ struct DeletedTasksView: View {
                         CategoryReminderView(
                             settingVModel: settingVModel,
                             reminder: item,
-                            modelController: modelContext,
+                            activities: [], modelController: modelContext,
                             showChecked: false,
                             mainVModel: mainVModel
                         )

@@ -21,7 +21,7 @@ struct RoutinedActivityView: View {
     // MARK: - Query Data
     @Query(filter: RoutineDataModel.returnAllRoutines(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var routines: [RoutineDataModel]
     @Query(filter:  ActivityTaskModel.allCurrentRoutines(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var currentActivities: [ActivityTaskModel]
-    
+    let activities: [ActivityTaskModel]
     // MARK: - UI State
     @State private var addVModal = AddActivityModelView()
     @State private var historyVModel = HistoryViewModel()
@@ -40,7 +40,7 @@ struct RoutinedActivityView: View {
                 List {
                     Section(header: HeaderTitleView(title: "", bold: true)) {
                         ForEach(routines) { routine in
-                            CategoryRoutineView(settingVModel: settingVModel, routine: routine,currentActivity: findActivity(routine), modelController: modelContext, mainVModel: mainVModel)
+                            CategoryRoutineView(settingVModel: settingVModel, routine: routine,activities: activities, currentActivity: findActivity(routine), modelController: modelContext, mainVModel: mainVModel)
                                 .swipeActions {
                                     Button(role: .destructive) {
                                         withAnimation {
@@ -290,12 +290,11 @@ struct RoutinedActivityView: View {
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
-        
+
         // Reset the form after successful insertion
         resetInputItem()
     }
 
-    
     
     /// Soft-deletes the given routine and its associated activity (if found), and stores them for potential redo.
     private func deleteRoutine(_ routine: RoutineDataModel) {
@@ -318,6 +317,7 @@ struct RoutinedActivityView: View {
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
+
     }
 
     /// Finds the ActivityTaskModel that corresponds to the given RoutineDataModel.

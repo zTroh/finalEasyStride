@@ -359,3 +359,22 @@ func userDefaultsDateIsToday() -> Bool {
 
     return false
 }
+
+func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
+    guard !tasks.isEmpty else { return .none }
+
+    let statuses = tasks.map { $0.isComplete }
+
+    let allCheckmark = statuses.allSatisfy { $0 == .complete }
+    let allXmark = statuses.allSatisfy { $0 == .xmardown }
+
+    if allCheckmark {
+        return .checked
+    } else if allXmark {
+        return .xmark
+    } else if statuses.contains(.complete) {
+        return .neutral
+    } else {
+        return .none
+    }
+}

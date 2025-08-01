@@ -22,7 +22,7 @@ struct ActivityItemView: View {
             if activity.taskType == .reminder {
                 DisplayReminderCellView(activity: activity, currentDay: currentDay, opacity: opacity)
             } else {
-                DisplayTodayActivityCellView(activity: activity, currentDay: currentDay, opacity: opacity, enableVibration: enableVibration)
+                DisplayTodayActivityCellView(activity: activity, activities: [], currentDay: currentDay, opacity: opacity, enableVibration: enableVibration)
             }
         }
     }

@@ -11,15 +11,16 @@ struct TaskItemView: View {
     /// The activity data model being displayed.
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     let activity: ActivityTaskModel
+    let activities: [ActivityTaskModel]
     let currentDay: EasyStride?
     var date: Date? = nil
     // MARK: - Body
     var body: some View {
         ZStack {
             if activity.taskType == .reminder {
-                ToDayReminderCellView(settingVModel: settingVModel,activity: activity, currentDay: currentDay)
+                ToDayReminderCellView(settingVModel: settingVModel,activity: activity, activities: activities, currentDay: currentDay)
             } else {
-                TodayRoutineCellView(settingVModel: settingVModel, activity: activity, currentDay: currentDay, date: date)
+                TodayRoutineCellView(settingVModel: settingVModel, activity: activity,activities: activities, currentDay: currentDay, date: date)
             }
         }
     }

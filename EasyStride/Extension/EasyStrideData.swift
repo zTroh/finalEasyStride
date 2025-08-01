@@ -47,6 +47,7 @@ extension EasyStride {
 }
 
 extension ActivityTaskModel {
+    
     static func currentPredicate() -> Predicate<ActivityTaskModel> {
         // Get the start and end of the current day.
         let startOfDay = Calendar.current.startOfDay(for: Date.now)
@@ -54,6 +55,69 @@ extension ActivityTaskModel {
         return #Predicate<ActivityTaskModel> { item in
             // Include items with a date between the start and end of the current day.
             item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeletedString == "notDeleted" && item.regular == false
+        }
+    }
+    /// A predicate that fetches all ActivityTaskModel instances starting from today
+    /// through the end of next month, excluding deleted and regular entries.
+    static func currentAndNextMonthPredicate() -> Predicate<ActivityTaskModel> {
+        let calendar = Calendar.current
+        let now = Date()
+
+        // 📅 Get today's date at 00:00 (start of current day)
+        let today = calendar.startOfDay(for: now)
+
+        // 🔹 Get the first day of next month at 00:00
+        // Step 1: Add one month to today
+        // Step 2: Use only the year and month components to build the first day of next month
+        let startOfNextMonth = calendar.date(
+            from: calendar.dateComponents([.year, .month],
+            from: calendar.date(byAdding: .month, value: 1, to: now)!)
+        )!
+
+        // 🔹 Get the last second of the current month
+        // This is 1 second before the first day of next month
+        let endOfCurrentMonth = calendar.date(byAdding: .second, value: -1, to: startOfNextMonth)!
+
+        // 🔹 Get the last day of next month at 23:59:59
+        // Step 1: Add one month to startOfNextMonth
+        // Step 2: Subtract 1 day to get the final day of next month
+        let endOfNextMonth = calendar.date(
+            byAdding: DateComponents(month: 1, day: -1),
+            to: startOfNextMonth
+        )!
+
+        return #Predicate<ActivityTaskModel> { item in
+            (
+                // ✅ Include tasks whose startDate falls between today and the end of this month
+                (item.startDate >= today && item.startDate <= endOfCurrentMonth)
+
+                ||
+
+                // ✅ Include tasks whose startDate falls within the entire next month
+                (item.startDate >= startOfNextMonth && item.startDate <= endOfNextMonth)
+            )
+
+            &&
+
+            // ✅ Ensure the item is not marked as deleted
+            item.isDeletedString == "notDeleted"
+
+            &&
+
+            // ✅ Only include non-regular (spontaneous or reminder) items
+            item.regular == false
+        }
+    }
+
+    
+    
+    static func allCurrentActivityiesWithSpontaneous() -> Predicate<ActivityTaskModel> {
+        // Get the start and end of the current day.
+        let startOfDay = Calendar.current.startOfDay(for: Date.now)
+        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay
+        return #Predicate<ActivityTaskModel> { item in
+            // Include items with a date between the start and end of the current day.
+            item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeletedString == "notDeleted"
         }
     }
     static func allCurrentRoutines() -> Predicate<ActivityTaskModel> {
@@ -95,7 +159,7 @@ extension ActivityTaskModel {
         }
     }
     
-    /// Predicate to fetch all deleted `EasyStride` items.
+//    /// Predicate to fetch all deleted `EasyStride` items.
     static func allTodayincomplatedActivities() -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: .now)
@@ -104,7 +168,7 @@ extension ActivityTaskModel {
             (item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeletedString == "notDeleted" && item.isCompleteString == false)
         }
     }
-    /// Predicate to fetch all deleted `EasyStride` items.
+    
     static func complatedActivity() -> Predicate<ActivityTaskModel> {
         let startOfDay = Calendar.current.startOfDay(for: Date.now)
         let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)?.addingTimeInterval(-1) ?? startOfDay

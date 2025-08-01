@@ -11,6 +11,7 @@ import SwiftData
 struct TodayRoutineCellView: View {
     @State var settingVModel: SettingViewModel
     let activity: ActivityTaskModel
+    let activities: [ActivityTaskModel]
     let currentDay: EasyStride?
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @Environment(\.modelContext) private  var modelContext: ModelContext
@@ -116,9 +117,40 @@ struct TodayRoutineCellView: View {
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
             }
+            updateOrCreateCurrentDay()
         }
     }
-    
+    private func updateOrCreateCurrentDay() {
+        guard let _ = currentDay else {
+            createNewCurrentDay(with: activity.isComplete)
+            
+            return
+        }
+        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
+    }
+    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func createNewCurrentDay(with status: CompletionStatus) {
+        // Get the current date
+        let currentDate = Date()
+        
+        // Create a new `EasyStride` instance
+        let newDay = EasyStride(
+            date: currentDate,
+            dayOfMonth: Calendar.current.component(.day, from: currentDate),
+            status: evaluateCompletionStatus(for: activities),
+            dateMarked: currentDate
+        )
+        // Insert the new `EasyStride` into the model context
+        mainVModel.dayStatus = newDay
+        modelContext.insert(newDay)
+        attemptSaveContext(context: modelContext) {  generatedAlert in
+            alert = generatedAlert
+        }
+    }
     // MARK: - Conditional Completion Toggle View
     @ViewBuilder
     private func conditionalCheckBox(for activity: ActivityTaskModel, on date: Date?) -> some View {

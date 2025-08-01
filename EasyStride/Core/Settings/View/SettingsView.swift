@@ -16,7 +16,7 @@ struct SettingsView: View {
     @Environment(SettingViewModel.self) private var settingsViewModel
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.colorScheme) private var colorScheme // Environment property for detecting color scheme (light/dark mode)
-    @Query(filter: ActivityTaskModel.currentPredicate()) private var activities: [ActivityTaskModel]
+    @Query(filter: ActivityTaskModel.currentAndNextMonthPredicate()) private var activities: [ActivityTaskModel]
     
     @State private var alert: AppAlert?
     // MARK: - Body

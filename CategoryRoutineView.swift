@@ -13,6 +13,7 @@ struct CategoryRoutineView: View {
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @State var settingVModel: SettingViewModel
     let routine: RoutineDataModel
+    let activities: [ActivityTaskModel]
     var currentActivity: ActivityTaskModel?
     let modelController: ModelContext
     @State var mainVModel: MainViewModel
@@ -92,9 +93,42 @@ extension CategoryRoutineView {
             attemptSaveContext(context: modelController) {  generatedAlert in
                 alert = generatedAlert
             }
-            
+            updateOrCreateCurrentDay()
         }
     }
+    private func updateOrCreateCurrentDay() {
+        guard let _ = mainVModel.dayStatus else {
+            createNewCurrentDay(with: routine.status)
+            
+            return
+        }
+        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+        attemptSaveContext(context: modelController) {  generatedAlert in
+            alert = generatedAlert
+        }
+    }
+
+    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func createNewCurrentDay(with status: CompletionStatus) {
+        // Get the current date
+        let currentDate = Date()
+        
+        // Create a new `EasyStride` instance
+        let newDay = EasyStride(
+            date: currentDate,
+            dayOfMonth: Calendar.current.component(.day, from: currentDate),
+            status: evaluateCompletionStatus(for: activities),
+            dateMarked: currentDate
+        )
+        // Insert the new `EasyStride` into the model context
+        mainVModel.dayStatus = newDay
+        modelController.insert(newDay)
+        attemptSaveContext(context: modelController) {  generatedAlert in
+            alert = generatedAlert
+        }
+    }
+    
     private var resolvedColor: Color {
         Color(hex: routine.colorHex) ?? .gray
     }

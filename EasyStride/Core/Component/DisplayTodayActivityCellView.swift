@@ -12,11 +12,13 @@ import SwiftData
 struct DisplayTodayActivityCellView: View {
     // MARK: - Input
     let activity: ActivityTaskModel
+    let activities: [ActivityTaskModel]
     let currentDay: EasyStride?
     let opacity: Bool // Determines whether to apply reduced background opacity
     var enableVibration: Bool
     
     // MARK: - Dependencies
+    @Environment(HistoryViewModel.self) private var historyVModel: HistoryViewModel
     @Environment(MainViewModel.self) private var mainVModel
     @Environment(\.modelContext) private var modelContext
     @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
@@ -41,7 +43,7 @@ struct DisplayTodayActivityCellView: View {
                 // Completion checkbox
                 CheckBoxIconView(iconName: activity.isComplete)
                     .onTapGesture {
-                        if isSameDate(firstDate: activity.startDate) {
+                        if isSameDate(firstDate: activity.startDate), activity.taskType != .today {
                             toggleCompletion()
                         } else {
                             if !userDefaultsDateIsToday() {
@@ -77,12 +79,12 @@ struct DisplayTodayActivityCellView: View {
         // Fetch routines, reminders, and activity tasks sequentially
         let routines = await fetchRoutinesForToday(using: modelContext)
         let activityTasks = await fetchActivityTasksForToday(using: modelContext)
-        let easyStride = await fetchEasyStrideModelForToday(using: modelContext)
+        _ = await fetchEasyStrideModelForToday(using: modelContext)
         
         // Ensure modelContext is used safely inside the main actor context
         await withTaskGroup(of: Void.self) { group in
             group.addTask { @MainActor in
-                synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext)
+                synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext, weekStart: historyVModel.weekStart)
             }
         }
     }
@@ -102,7 +104,7 @@ struct DisplayTodayActivityCellView: View {
     private var taskTypeColor: Color {
         activity.taskType == .reminder
         ? AppConstants.Colors.reminder
-        : AppConstants.Colors.routine
+        : activity.taskType == .routine ? AppConstants.Colors.routine : Color.gray
     }
     
     // MARK: - Logic
@@ -124,9 +126,34 @@ struct DisplayTodayActivityCellView: View {
                scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
             }
         }
+        updateOrCreateCurrentDay()
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
+    }
+    private func updateOrCreateCurrentDay() {
+        guard let _ = currentDay else {
+            createNewCurrentDay(with: activity.isComplete)
+            return
+        }
+        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+    }
+    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func createNewCurrentDay(with status: CompletionStatus) {
+        // Get the current date
+        let currentDate = Date()
+        
+        // Create a new `EasyStride` instance
+        let newDay = EasyStride(
+            date: currentDate,
+            dayOfMonth: Calendar.current.component(.day, from: currentDate),
+            status: evaluateCompletionStatus(for: activities),
+            dateMarked: currentDate
+        )
+        // Insert the new `EasyStride` into the model context
+        mainVModel.dayStatus = newDay
+        modelContext.insert(newDay)
     }
     
 }
@@ -158,7 +185,7 @@ struct DisplayTodayActivityCellView: View {
     )
     
     DisplayTodayActivityCellView(
-        activity: mockActivity,
+        activity: mockActivity, activities: [],
         currentDay: mockDay,
         opacity: false, enableVibration: true
     )

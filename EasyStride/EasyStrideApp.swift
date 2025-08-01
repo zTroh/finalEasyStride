@@ -87,7 +87,7 @@ struct EasyStrideApp: App {
         // Ensure modelContext is used safely inside the main actor context
         await withTaskGroup(of: Void.self) { group in
             group.addTask { @MainActor in
-                synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext)
+                synchronizeActivityTasks(routines: routines, activityTasks: activityTasks, modelContext: modelContext, weekStart: historyVModel.weekStart)
             }
         }
         

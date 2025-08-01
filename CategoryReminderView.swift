@@ -12,6 +12,7 @@ struct CategoryReminderView: View {
     @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
     @State var settingVModel: SettingViewModel
     let reminder: ActivityTaskModel
+    let activities: [ActivityTaskModel]
     let modelController: ModelContext
     var showChecked: Bool = true
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
@@ -95,7 +96,38 @@ extension CategoryReminderView {
             attemptSaveContext(context: modelController) {  generatedAlert in
                 alert = generatedAlert
             }
+            updateOrCreateCurrentDay()
 
+        }
+    }
+    private func updateOrCreateCurrentDay() {
+        guard let _ = mainVModel.dayStatus else {
+            createNewCurrentDay(with: reminder.isComplete)
+            return
+        }
+        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+        attemptSaveContext(context: modelController) {  generatedAlert in
+            alert = generatedAlert
+        }
+    }
+    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
+    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
+    private func createNewCurrentDay(with status: CompletionStatus) {
+        // Get the current date
+        let currentDate = Date()
+        
+        // Create a new `EasyStride` instance
+        let newDay = EasyStride(
+            date: currentDate,
+            dayOfMonth: Calendar.current.component(.day, from: currentDate),
+            status: evaluateCompletionStatus(for: activities),
+            dateMarked: currentDate
+        )
+        // Insert the new `EasyStride` into the model context
+        mainVModel.dayStatus = newDay
+        modelController.insert(newDay)
+        attemptSaveContext(context: modelController) {  generatedAlert in
+            alert = generatedAlert
         }
     }
     // MARK: - Background Logic

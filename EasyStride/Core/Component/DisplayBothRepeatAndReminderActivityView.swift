@@ -9,7 +9,7 @@ import UIKit
 struct DisplayBothRepeatAndReminderActivityView: View {
     // MARK: - Properties
     let colorScheme: ColorScheme
-    var activity: [ActivityTaskModel]
+    var activities: [ActivityTaskModel]
     let currentDay: EasyStride?
     
 //    var mainVModel: MainViewModel
@@ -19,13 +19,16 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     @State private var isDragging = false
     @State private var isOffScreen: Bool = true // Determines if the view starts off-screen.
 
+//    var currentActiveActivities: [ActivityTaskModel] {
+//        activities.filter { !$0.regular }
+//    }
     // MARK: - Body
     var body: some View {
         ZStack {
             ScrollView(showsIndicators: false) {
                 LazyVStack {
-                    ForEach(activity) { activity in
-                        DisplayTodayActivityCellView(activity: activity, currentDay: currentDay, opacity: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? true : false : settingVModel.backgroundColor() == .dark ? true : false, enableVibration: settingVModel.inAppHaptics)
+                    ForEach(activities) { activity in
+                        DisplayTodayActivityCellView(activity: activity, activities: activities, currentDay: currentDay, opacity: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? true : false : settingVModel.backgroundColor() == .dark ? true : false, enableVibration: settingVModel.inAppHaptics)
                     }
                 }
                 .padding()
@@ -35,9 +38,9 @@ struct DisplayBothRepeatAndReminderActivityView: View {
         .gesture(dragGesture)
         .shadow(radius: isDragging ? 10 : 5)
         .onAppear(perform: evaluateOffScreenState)
-        .onChange(of: activity.isEmpty) {
+        .onChange(of: activities.isEmpty) {
             withAnimation {
-                isOffScreen = activity.isEmpty
+                isOffScreen = activities.isEmpty
             }
         }
     }
@@ -68,7 +71,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     // MARK: - Helpers
     /// Evaluates if the view should start off-screen.
     private func evaluateOffScreenState() {
-        isOffScreen = activity.isEmpty
+        isOffScreen = activities.isEmpty
     }
     
 }

@@ -13,7 +13,6 @@ import SwiftData
 /// All reminder tasks are fetched using a SwiftData query and shown in a list.
 /// A redo feature is also included to undo recent deletions.
 struct ReminderView: View {
-    
     // MARK: - Dependencies & Context
     @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
 
@@ -27,6 +26,7 @@ struct ReminderView: View {
     /// Fetches EasyStride models for today only (used for background data reference)
     @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
     @Query(filter:  ActivityTaskModel.returnReminders(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var reminders: [ActivityTaskModel]
+    let activities: [ActivityTaskModel]
     // MARK: - UI State
     @State private var addVModal = AddActivityModelView() // Holds all new/edit input values
     @State private var path: [TaskFlowRoute] = []         // For routing inside task creation sheets
@@ -132,7 +132,7 @@ struct ReminderView: View {
     private var filteredIncompleteActivitiesSection: some View {
         Section(header: HeaderTitleView(title: "", bold: true)) {
             ForEach(reminders) { reminder in
-                CategoryReminderView(settingVModel: settingVModel, reminder: reminder, modelController: modelContext, mainVModel: mainVModel)
+                CategoryReminderView(settingVModel: settingVModel, reminder: reminder, activities: activities, modelController: modelContext, mainVModel: mainVModel)
                     .swipeActions {
                         // Delete reminder
                         Button(role: .destructive) {
@@ -254,6 +254,7 @@ struct ReminderView: View {
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
+
         resetInputItem()
     }
     
