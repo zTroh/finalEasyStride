@@ -59,6 +59,7 @@ struct AppConstants {
             static let accentColorKey = "selectedAccentColor"
             static let inAppSoundKey = "inAppSound"
             static let inAppHapticsKey = "inAppHaptics"
+            static let isAutoScrollEnabled = "isAutoScrollEnabled"
             static let selectedLayoutKey = "selectedLayout"
             static let selectedBackgroundColorKey = "selectedBackgroundColor"
             
@@ -280,6 +281,9 @@ struct AppConstants {
     }
     // MARK: - Icon Names
     struct IconNames {
+        static let isAutoScrollOff: String = "rectangle.split.3x1"
+        static let isAutoScrollOn: String = "arrow.triangle.2.circlepath"
+        
         static let restore: String = "arrow.uturn.backward"
         static let urgent: String = "exclamationmark.triangle"
         static let minus: String = "minus.circle"

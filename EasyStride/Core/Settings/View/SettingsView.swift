@@ -14,6 +14,7 @@ struct SettingsView: View {
     // MARK: - Environment and State Properties
     @AppStorage("notificationsEnabled") private var notificationsEnabled = false
     @Environment(SettingViewModel.self) private var settingsViewModel
+    @Environment(HistoryViewModel.self) private var historyViewModel
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.colorScheme) private var colorScheme // Environment property for detecting color scheme (light/dark mode)
     @Query(filter: ActivityTaskModel.currentAndNextMonthPredicate()) private var activities: [ActivityTaskModel]
@@ -27,6 +28,7 @@ struct SettingsView: View {
                     //                    appSection
                     generalSection
                     soundEffectsSection
+                    calendar
                     supportSection
                     supportEasyStrideSection
                 }
@@ -185,6 +187,42 @@ extension SettingsView {
                 }
 
             
+        }
+    }
+    /// A section for toggling sound and haptic feedback options.
+    private var calendar: some View {
+
+        Section(header: Text("Calender"),
+                footer: MidStringView(title: "Sounds & haptics might not play based on your system settings.",color: .gray)
+        ) {
+                Toggle(isOn: Binding<Bool>(
+                    get: { settingsViewModel.isAutoScrollEnabled },
+                    set: { settingsViewModel.isAutoScrollEnabled = $0 }
+                )) {
+                    HStack {
+                        MainIconView(
+                            iconName: settingsViewModel.isAutoScrollEnabled ? AppConstants.IconNames.isAutoScrollOn : AppConstants.IconNames.isAutoScrollOff,
+                            color: settingsViewModel.selectedBackgroundColor == .system
+                                ? (colorScheme == .dark ? .white : .black)
+                                : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                        )
+                        MidStringView(
+                            title: "Auto-Scroll",
+                            color: settingsViewModel.selectedBackgroundColor == .system
+                                ? (colorScheme == .dark ? .white : .black)
+                                : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                        )
+                    }
+                }
+                .toggleStyle(
+                    CustomToggleStyle(
+                        onTintColor: UIColor.systemGreen,
+                        thumbColor: UIColor(settingsViewModel.selectedAccentColor)
+                    )
+                )
+                .onChange(of: settingsViewModel.isAutoScrollEnabled) {
+                    settingsViewModel.saveWeeklyAutoScroll()
+                }
         }
     }
     

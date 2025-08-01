@@ -14,6 +14,7 @@ import UIKit
     var selectedAccentColor: Color
     var inAppSound: Bool
     var inAppHaptics: Bool
+    var isAutoScrollEnabled: Bool
     var selectedLayout: String
     var selectedBackgroundColor: ColorSchemeOption
     
@@ -23,6 +24,7 @@ import UIKit
         self.selectedAccentColor = SettingViewModel.loadColor(forKey: AppConstants.UserDefault.AppStorage.accentColorKey) ?? AppConstants.Colors.defaultAccentColors.randomElement()!
         self.inAppSound = UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.inAppSoundKey)
         self.inAppHaptics = UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.inAppHapticsKey)
+        self.isAutoScrollEnabled = UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled)
         self.selectedLayout = UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.selectedLayoutKey) ?? "Minimal"
         self.selectedBackgroundColor = ColorSchemeOption(rawValue:
             UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey) ?? ""
@@ -62,6 +64,7 @@ import UIKit
         self.inAppSound = true
         self.inAppHaptics = true
         self.selectedLayout = "Minimal"
+        self.isAutoScrollEnabled = true
         self.selectedBackgroundColor = .light
 
         // Optionally, delete saved settings from UserDefaults.
@@ -76,6 +79,7 @@ import UIKit
         deleteInAppHaptics()
         deleteSelectedLayout()
         deleteSelectedBackgroundColor()
+        deleteWeeklyAutoScroll()
     }
 
     // MARK: - Save Other Settings
@@ -88,7 +92,10 @@ import UIKit
     func saveInAppHaptics() {
         UserDefaults.standard.set(inAppHaptics, forKey: AppConstants.UserDefault.AppStorage.inAppHapticsKey)
     }
-
+    /// Saves the in-app haptics setting to UserDefaults.
+    func saveWeeklyAutoScroll() {
+        UserDefaults.standard.set(inAppHaptics, forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled)
+    }
     /// Saves the selected layout setting to UserDefaults.
     func saveSelectedLayout() {
         UserDefaults.standard.set(selectedLayout, forKey: AppConstants.UserDefault.AppStorage.selectedLayoutKey)
@@ -152,6 +159,10 @@ import UIKit
     /// Deletes the stored in-app haptics sņtting from UserDefaults.
     func deleteInAppHaptics() {
         UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.inAppHapticsKey)
+    }
+    /// Deletes the stored in-app haptics sņtting from UserDefaults.
+    func deleteWeeklyAutoScroll() {
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled)
     }
 
     /// Deletes the stored layout setting from UserDefaults.

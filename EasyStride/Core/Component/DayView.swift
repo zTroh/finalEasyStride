@@ -52,16 +52,6 @@ extension MonthlyDayView {
                 ZStack(alignment: .bottom) {
                     if selected && hasStatus {
                         // Show background image when status is set
-                        background
-                            .foregroundStyle(day.status?.color ?? .clear)
-                            .shadow(color: .black.opacity(0.3), radius: 3, x: 1, y: 1) // inner-like shadow
-                            .shadow(color: .black.opacity(0.2), radius: 3, x: 3, y: 3)
-                            .overlay(
-                                Circle()
-                                    .stroke(day.isToday ? settingVModel.selectedAccentColor : .clear, lineWidth: 1)
-                            )
-                        
-                    } else {
                         ScalableTextView(
                             bold: true,
                             text: "\(dayNum)",
@@ -70,10 +60,31 @@ extension MonthlyDayView {
                             maxFontSize: 28
                         )
                         .lineLimit(1)
-                        .foregroundStyle(selectedDay == day || (isSelected) ? settingVModel.selectedAccentColor : textColor)
-//                        .padding(5)
-//                        .background(Color.green)
-//                        .cornerRadius(AppConstants.Sizes.cornerRadius)
+                        .foregroundStyle(.clear)
+                        background
+                            .foregroundStyle(day.status?.color ?? .clear)
+                            .overlay(
+                                Circle()
+                                    .stroke(day.isToday ? settingVModel.selectedAccentColor : .clear, lineWidth: 1)
+                            )
+                        
+                    } else {
+                        ZStack {
+                            background
+                                .foregroundStyle(Color.clear)
+                            ScalableTextView(
+                                bold: true,
+                                text: "\(dayNum)",
+                                baseFontSize: 25,
+                                sizeMultiplier: 1.0,
+                                maxFontSize: 28
+                            )
+                            .lineLimit(1)
+                            .foregroundStyle(selectedDay == day || (isSelected) ? settingVModel.selectedAccentColor : textColor)
+    //                        .padding(5)
+    //                        .background(Color.green)
+    //                        .cornerRadius(AppConstants.Sizes.cornerRadius)
+                        }
                     }
                 }
                 // Small capsule below to indicate a reminder or routine on that day
@@ -135,7 +146,7 @@ extension MonthlyDayView {
     }
     /// True if only routines exist for the day
     private var hasRoutines: Bool {
-        hasRoutinesOrActivities()
+        hasRoutinesOrActivities() || !spontaneous.isEmpty
     }
     /// True if only reminders exist for the day
     private var hasReminders: Bool {
@@ -146,6 +157,12 @@ extension MonthlyDayView {
     private var remindersOnDay: [ActivityTaskModel] {
         activities.filter {
             $0.taskType == .reminder && calendar.isDate($0.startDate, inSameDayAs: day.date)
+        }
+    }
+    /// Filters activities to get only routines
+    private var spontaneous: [ActivityTaskModel] {
+        activities.filter {
+            $0.regular && calendar.isDate($0.startDate, inSameDayAs: day.date)
         }
     }
 

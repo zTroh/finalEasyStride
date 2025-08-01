@@ -30,7 +30,7 @@ struct CalendarWeeklyMainView: View {
         if shouldShowDarkBackground {
             BackgroundColor()
         }
-        InfiniteWeeklyView(settingVModel: settingVModel, weekStart: historyVModel.weekStart, modelContext: modelContext,
+        InfiniteWeeklyView(settingVModel: settingVModel, historyVModel: historyVModel, weekStart: historyVModel.weekStart, modelContext: modelContext, colorScheme: colorScheme,
                            selectedDay: Binding(
                             get: { historyVModel.selectedDay },
                             set: { historyVModel.selectedDay = $0})
@@ -78,65 +78,112 @@ struct CalendarWeeklyMainView: View {
 //    CalendarWeeklyMainView(path: [.week])
 //}
 
-// MARK: - InfiniteWeeklyView
-/// Displays a dynamically scrolling weekly calendar view with auto-scroll and activity markers.
-/// Fully optimized for SwiftData, memory, and real-time updates.
+// InfiniteWeeklyView.swift
+import SwiftUI
+import SwiftData
+
 struct InfiniteWeeklyView: View {
     // MARK: - Bindings
     @Bindable var settingVModel: SettingViewModel
+    @Bindable var historyVModel: HistoryViewModel
     @Binding var selectedDay: EasyStride?
-    
+
     // MARK: - Properties
     var weekStart: WeekStart
     var modelContext: ModelContext
-    
+    var colorScheme: ColorScheme
+
     // MARK: - State
-    @State private var days: [EasyStride] = []                     // All EasyStride for the current week
-    @State private var activities: [ActivityTaskModel] = []        // Activities (routines/reminders) for current week
+    @State private var days: [EasyStride] = []
+    @State private var activities: [ActivityTaskModel] = []
     @State private var routines: [RoutineDataModel] = []
-    @State private var showSheet: Bool = false                     // Controls WeeklyViewActivitySheet visibility
-    @State private var currentDaySetIndex: Int = 0                 // Tracks current TabView index
-    @State private var autoScrollManager = AutoScrollManager()     // Controls auto-scrolling between sets
-    @State private var cachedDaySets: [[EasyStride]] = []          // Groups of 3 days for TabView pages
-    @State private var debounceWorkItem: DispatchWorkItem?         // Debounces rapid SwiftData changes
+    @State private var showSheet: Bool = false
+    @State private var currentDaySetIndex: Int = 0
+    @State private var autoScrollManager = AutoScrollManager()
+    @State private var cachedDaySets: [[EasyStride]] = []
+    @State private var debounceWorkItem: DispatchWorkItem?
     @State private var userInteracted = false
-    
+
     // MARK: - Private constants
     private let calendar = Calendar.current
-    
-    // MARK: - Init
-    init(settingVModel: SettingViewModel, weekStart: WeekStart,modelContext: ModelContext, selectedDay: Binding<EasyStride?>) {
+
+    init(settingVModel: SettingViewModel, historyVModel: HistoryViewModel, weekStart: WeekStart, modelContext: ModelContext,colorScheme: ColorScheme, selectedDay: Binding<EasyStride?>) {
         self.settingVModel = settingVModel
+        self.historyVModel = historyVModel
         self.weekStart = weekStart
         self.modelContext = modelContext
+        self.colorScheme = colorScheme
         self._selectedDay = selectedDay
     }
+
     var body: some View {
         GeometryReader { geometry in
             VStack(spacing: AppConstants.Spacing.small) {
-                TabView(selection: $currentDaySetIndex) {
-                    ForEach(cachedDaySets.indices, id: \.self) { index in
-                        WeekView(
-                            showSheet: $showSheet,
-                            selectedDay: $selectedDay,
-                            activities: activities,
-                            routines: routines,
-                            days: cachedDaySets[index], enableVibration: settingVModel.inAppHaptics,
-                            onDayTapped: autoScrollManager.pause
-                        )
-                        .tag(index)
+                if settingVModel.isAutoScrollEnabled {
+                    TabView(selection: $currentDaySetIndex) {
+                        ForEach(cachedDaySets.indices, id: \.self) { index in
+                            WeekView(
+                                showSheet: $showSheet,
+                                selectedDay: $selectedDay,
+                                activities: activities,
+                                routines: routines,
+                                days: cachedDaySets[index],
+                                enableVibration: settingVModel.inAppHaptics,
+                                onDayTapped: autoScrollManager.pause
+                            )
+                            .tag(index)
+                        }
                     }
+                    .tabViewStyle(.page(indexDisplayMode: .never))
+                    .frame(height: geometry.size.height * 0.26)
+                    .offset(y: selectedDay == nil ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0)
+                    .animation(.easeInOut, value: selectedDay)
+                } else {
+                    // Display all 7 days in one horizontal row
+                    HStack(spacing: AppConstants.Spacing.small) {
+                        ForEach(getCurrentWeekDays(), id: \.id) { day in
+                            VStack {
+                                dayOfWeekShort(day: day,selectedDay: selectedDay, textColor: textColor(day: day) )
+                                WeekView(
+                                    showSheet: $showSheet,
+                                    selectedDay: $selectedDay,
+                                    activities: activities,
+                                    routines: routines,
+                                    days: [day],
+                                    enableVibration: settingVModel.inAppHaptics,
+                                    isAutoScrollEnabled: false,
+                                    onDayTapped: autoScrollManager.pause
+                                )
+                                .onAppear {
+                                    if day.isToday {
+                                        selectedDay = day
+                                    }
+                                }
+                            }
+                            .onTapGesture {
+                                if settingVModel.inAppHaptics {
+                                    triggerVibration(for: .impactOccurred)
+                                }
+                                selectedDay = day
+                            }
+                            
+                        }
+                    }
+                    .frame(width: geometry.size.width)
+                    .padding(.top, AppConstants.Padding.medium)
+                    
                 }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                .frame(height: geometry.size.height * 0.26)
-                .offset(y: selectedDay == nil ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0)
-                .animation(.easeInOut, value: selectedDay)
-                // Show the sheet when a day is selected
-                if selectedDay != nil {
+                if !settingVModel.isAutoScrollEnabled {
                     VStack(spacing: 0) {
                         Divider()
-                        
-                        WeeklyViewActivitySheet(settingVModel: settingVModel,selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
+                        WeeklyViewActivitySheet(settingVModel: settingVModel, selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
+                            autoScrollManager.toggle()
+                        }
+                    }
+                } else if selectedDay != nil {
+                    VStack(spacing: 0) {
+                        Divider()
+                        WeeklyViewActivitySheet(settingVModel: settingVModel, selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
                             autoScrollManager.toggle()
                         }
                         .overlay(alignment: .topTrailing) {
@@ -150,118 +197,143 @@ struct InfiniteWeeklyView: View {
                                 SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
                             }
                             .padding()
-                            
                         }
                     }
                 }
+
             }
             .frame(maxHeight: .infinity, alignment: .top)
             .onAppear {
                 fetchWeekData()
                 prepareCachedDays()
-                if selectedDay == nil {
+                if selectedDay == nil && settingVModel.isAutoScrollEnabled {
                     autoScrollManager.start {
                         updateDaySetIndex()
                     }
                 }
             }
-            // ✅ SwiftData listener: Refresh when activities change
-            .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange)) { notification in
-                handleSwiftDataChanges(notification: notification)
-            }            // ✅ Listen for changes in the SwiftData database (specifically inserts and updates)
             .onDisappear {
                 autoScrollManager.stop()
             }
+            .onChange(of: settingVModel.isAutoScrollEnabled) {
+                if settingVModel.isAutoScrollEnabled {
+                    autoScrollManager.start {
+                        updateDaySetIndex()
+                    }
+                } else {
+                    autoScrollManager.stop()
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange)) { notification in
+                handleSwiftDataChanges(notification: notification)
+            }
+
         }
     }
     
-    // MARK: - Fetch Activities and EasyStride Together
+    /// Displays the abbreviated day of the week ("Mon", "Tue", etc.)
+    private func dayOfWeekShort(day: EasyStride,selectedDay: EasyStride?, textColor: Color ) -> some View {
+        ScalableTextView(
+            bold: true,
+            text: day.dayOfWeekShort,
+            baseFontSize: 20,
+            sizeMultiplier: 1.0,
+            maxFontSize: 21
+        )
+        .foregroundStyle(selectedDay == day || day.isToday ? settingVModel.selectedAccentColor : textColor)
+    }
+    /// Dynamic text color depending on the theme, weekend, or today
+    private func textColor(day: EasyStride) -> Color {
+        if day.isToday {
+            return .red
+        } else if isDateOder(firstDate: day.date) && day.isWeekend {
+            return .red
+        } else if isDateOder(firstDate: day.date) {
+            return .gray
+        } else if day.isWeekend {
+            return .red
+        }
+        return settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
+    }
+    /// Handles selection logic with optimized animations
+    private func selectDay(_ day: EasyStride) {
+        guard selectedDay != day else { return } // Prevents unnecessary updates
+        if settingVModel.inAppHaptics {
+            triggerVibration(for: .impactOccurred)
+        }
+        selectedDay = day
+        showSheet.toggle()
+        autoScrollManager.pause()
+    }
+
+    // MARK: - Fetch Data
     private func fetchWeekData() {
-        print(">>> InfiniteWeeklyView: fetchWeekData")
-        // --- Fetch Routines () ---
         let routinesDescriptor = FetchDescriptor<RoutineDataModel>(
             predicate: RoutineDataModel.returnAllRoutines(),
             sortBy: [SortDescriptor(\.startDate, order: .forward)]
         )
-        // --- Fetch Activities (reminders/routines) ---
         let activitiesDescriptor = FetchDescriptor<ActivityTaskModel>(
             predicate: ActivityTaskModel.returnWeekActivities(for: weekStart),
             sortBy: [SortDescriptor(\.startDate, order: .forward)]
         )
-        
-        // --- Fetch EasyStride days ---
         let easyStrideDescriptor = FetchDescriptor<EasyStride>(
             predicate: EasyStride.currentWeekPredicate(for: weekStart),
             sortBy: [SortDescriptor(\.date, order: .forward)]
         )
-        
         do {
             activities = try modelContext.fetch(activitiesDescriptor)
             routines = try modelContext.fetch(routinesDescriptor)
             days = try modelContext.fetch(easyStrideDescriptor)
         } catch {
-            print("Failed to fetch activities or easystride: \(error.localizedDescription)")
+            print("Failed to fetch data: \(error.localizedDescription)")
         }
     }
-    
-    // MARK: - Handle SwiftData Changes
+
+    // MARK: - SwiftData Changes
     private func handleSwiftDataChanges(notification: Notification) {
         guard let userInfo = notification.userInfo else { return }
-        
         let inserted = userInfo[NSInsertedObjectsKey] as? Set<NSManagedObject> ?? []
         let updated = userInfo[NSUpdatedObjectsKey] as? Set<NSManagedObject> ?? []
         let allChanges = inserted.union(updated)
-        
-        let relevantChange = allChanges.contains { object in
-            object.entity.name == "ActivityTaskModel"
-        }
-        
+        let relevantChange = allChanges.contains { $0.entity.name == "ActivityTaskModel" }
+
         if relevantChange {
             debounceWorkItem?.cancel()
-            
             let workItem = DispatchWorkItem {
                 fetchWeekData()
                 prepareCachedDays()
             }
-            
             debounceWorkItem = workItem
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: workItem)
         }
     }
-    
-    // MARK: - Prepare Cached Days
+
+    // MARK: - Cached Day Groups for Auto-Scroll
     private func prepareCachedDays() {
         let currentWeek = getCurrentWeekDays()
         cachedDaySets = stride(from: 0, to: currentWeek.count, by: 3).map {
             Array(currentWeek[$0..<min($0 + 3, currentWeek.count)])
         }
     }
-    
-    // MARK: - Generate the 7 days of current week
+
     private func getCurrentWeekDays() -> [EasyStride] {
         let startOfWeek = getStartOfWeek()
-        
         return (0..<7).map { offset in
             let date = calendar.date(byAdding: .day, value: offset, to: startOfWeek)!
-            
-            // Look up existing EasyStride or create a fallback one
             return days.first(where: { calendar.isDate($0.date, inSameDayAs: date) }) ??
-            EasyStride(date: date,
-                       dayOfMonth: calendar.component(.day, from: date),
-                       status: Status.none,
-                       dateMarked: date)
+                EasyStride(date: date,
+                           dayOfMonth: calendar.component(.day, from: date),
+                           status: Status.none,
+                           dateMarked: date)
         }
     }
-    
-    
-    // MARK: - Get the start of the week based on user settings
+
     private func getStartOfWeek() -> Date {
         var calendar = Calendar.current
         calendar.firstWeekday = (weekStart == .sunday) ? 1 : 2
         return calendar.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
     }
-    
-    // MARK: - Auto scroll between day sets
+
     private func updateDaySetIndex() {
         guard !cachedDaySets.isEmpty else { return }
         withAnimation {
@@ -269,6 +341,7 @@ struct InfiniteWeeklyView: View {
         }
     }
 }
+
 
 // MARK: - WeekView
 struct WeekView: View {
@@ -278,15 +351,23 @@ struct WeekView: View {
     let routines: [RoutineDataModel]
     let days: [EasyStride]
     var enableVibration: Bool
+    var isAutoScrollEnabled: Bool = true
     var onDayTapped: (() -> Void)? = nil
     
     var body: some View {
-        HStack() {
-            ForEach(days, id: \.self) { dayModel in
-                WeekDayView(day: dayModel, selectedDay: $selectedDay,activities: activities, routines: routines) {
-                    selectDay(dayModel)
+        if isAutoScrollEnabled {
+            HStack() {
+                ForEach(days, id: \.self) { dayModel in
+                    WeekDayView(day: dayModel, selectedDay: $selectedDay,activities: activities, routines: routines) {
+                        selectDay(dayModel)
+                    }
+                    
                 }
-                
+            }
+
+        } else {
+            if let day = days.first {
+                MonthlyDayView(day: day, selectedDay: $selectedDay, routines: routines, activities: activities)
             }
         }
     }
