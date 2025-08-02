@@ -271,7 +271,7 @@ struct ReusableDayView: View {
             sizeMultiplier: 1.0,
             maxFontSize: 21
         )
-        .foregroundStyle(selectedDay == day || (day.isToday && selectedDay == nil) ? settingVModel.selectedAccentColor : textColor)
+        .foregroundStyle(selectedDay == day || (day.isToday) ? settingVModel.selectedAccentColor : textColor)
     }
     
     /// Main content layout for day cell
@@ -305,7 +305,7 @@ struct ReusableDayView: View {
                                 maxFontSize: 28
                             )
                             .lineLimit(1)
-                            .foregroundStyle(isSelected ? settingVModel.selectedAccentColor : textColor)
+                            .foregroundStyle(isSelected || selectedDay == day ? settingVModel.selectedAccentColor : textColor)
                         }
                     }
                 }
