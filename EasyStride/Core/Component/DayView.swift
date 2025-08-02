@@ -265,7 +265,7 @@ struct ReusableDayView: View {
     /// Displays the abbreviated day of the week ("Mon", "Tue", etc.)
     private var dayOfWeekShort: some View {
         ScalableTextView(
-            bold: true,
+            bold: false,
             text: day.dayOfWeekShort,
             baseFontSize: 20,
             sizeMultiplier: 1.0,

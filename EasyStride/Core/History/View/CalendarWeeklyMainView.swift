@@ -117,42 +117,77 @@ struct InfiniteWeeklyView: View {
     }
     
     var body: some View {
-        GeometryReader { geometry in
-            VStack(spacing: AppConstants.Spacing.small) {
-                // MARK: - Auto Scroll View Mode
-                if settingVModel.isAutoScrollEnabled {
-                    TabView(selection: $currentDaySetIndex) {
-                        ForEach(cachedDaySets.indices, id: \.self) { index in
-                            WeekView(
-                                showSheet: $showSheet,
-                                selectedDay: $selectedDay,
-                                activities: activities,
-                                routines: routines,
-                                days: cachedDaySets[index],
-                                enableVibration: settingVModel.inAppHaptics,
-                                onDayTapped: autoScrollManager.pause
-                            )
-                            .tag(index)
-                        }
-                    }
-                    .tabViewStyle(.page(indexDisplayMode: .never))
-                    .frame(height: geometry.size.height * 0.26)
-                    .offset(y: selectedDay == nil ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0)
-                    .animation(.easeInOut, value: selectedDay)
-                } else {
-                    // Display all 7 days in one horizontal row
-                    HStack(spacing: AppConstants.Spacing.small) {
-                        ForEach(getCurrentWeekDays(), id: \.id) { day in
-                            VStack {
-                                NonAutoScrollWeekView(
+        ZStack {
+            
+            if settingVModel.isAutoScrollEnabled {
+                GeometryReader { geometry in
+                    VStack {
+                        TabView(selection: $currentDaySetIndex) {
+                            ForEach(cachedDaySets.indices, id: \.self) { index in
+                                WeekView(
                                     showSheet: $showSheet,
                                     selectedDay: $selectedDay,
                                     activities: activities,
                                     routines: routines,
-                                    day: day,
-                                    enableVibration: settingVModel.inAppHaptics
+                                    days: cachedDaySets[index],
+                                    enableVibration: settingVModel.inAppHaptics,
+                                    onDayTapped: autoScrollManager.pause
                                 )
+                                .tag(index)
                             }
+                        }
+                        .tabViewStyle(.page(indexDisplayMode: .never))
+                        .frame(height: geometry.size.height * 0.26)
+                        .offset(y: selectedDay == nil ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0)
+                        .animation(.easeInOut, value: selectedDay)
+                        if selectedDay != nil {
+                            Divider()
+                            WeeklyViewActivitySheet(settingVModel: settingVModel, selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
+                                autoScrollManager.toggle()
+                            }
+                            .overlay(alignment: .topTrailing) {
+                                Button {
+                                    if settingVModel.inAppHaptics {
+                                        triggerVibration(for: .impactOccurred)
+                                    }
+                                    selectedDay = nil
+                                    autoScrollManager.start {
+                                        updateDaySetIndex()
+                                    }
+                                } label: {
+                                    SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
+                                }
+                                .padding()
+                            }
+                        }
+                    }
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .onAppear {
+                        prepareCachedDays()
+                        if selectedDay == nil {
+                            autoScrollManager.start {
+                                updateDaySetIndex()
+                            }
+                        }
+                    }
+                    .onDisappear {
+                        autoScrollManager.stop()
+                    }
+                }
+                
+            } else {
+                VStack {
+                    HStack {
+                        ForEach(getCurrentWeekDays(), id: \.id) { day in
+                            NonAutoScrollWeekView(
+                                showSheet: $showSheet,
+                                selectedDay: $selectedDay,
+                                activities: activities,
+                                routines: routines,
+                                day: day,
+                                enableVibration: settingVModel.inAppHaptics
+                            )
+                            
                             .onTapGesture {
                                 if settingVModel.inAppHaptics {
                                     triggerVibration(for: .impactOccurred)
@@ -162,75 +197,32 @@ struct InfiniteWeeklyView: View {
                             
                         }
                     }
-                    .padding(.top, AppConstants.Spacing.medium)
-                    .padding(.horizontal)
-                    .frame(width: geometry.size.width)
-                    
-                }
-                if !settingVModel.isAutoScrollEnabled {
-                    VStack(spacing: 0) {
-                        Divider()
-                        WeeklyViewActivitySheet(settingVModel: settingVModel, selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
-                            autoScrollManager.pause()
-                        }
+                    Divider()
+                    WeeklyViewActivitySheet(settingVModel: settingVModel, selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
+                        autoScrollManager.pause()
                     }
                     .onDisappear {
                         autoScrollManager.stop()
+                        selectedDay = nil
                     }
                     .onAppear {
                         if selectedDay != nil {
                             autoScrollManager.stop()
                         }
                     }
-                } else if selectedDay != nil {
-                    VStack(spacing: 0) {
-                        Divider()
-                        WeeklyViewActivitySheet(settingVModel: settingVModel, selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
-                            autoScrollManager.toggle()
-                        }
-                        .overlay(alignment: .topTrailing) {
-                            Button {
-                                if settingVModel.inAppHaptics {
-                                    triggerVibration(for: .impactOccurred)
-                                }
-                                selectedDay = nil
-                                autoScrollManager.resume()
-                            } label: {
-                                SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
-                            }
-                            .padding()
-                        }
-                    }
                 }
-                
+                .padding(.top, AppConstants.Spacing.medium)
+                .padding(.horizontal)
             }
-            .frame(maxHeight: .infinity, alignment: .top)
-            .onAppear {
-                fetchWeekData()
-                prepareCachedDays()
-                if selectedDay == nil && settingVModel.isAutoScrollEnabled {
-                    autoScrollManager.start {
-                        updateDaySetIndex()
-                    }
-                }
-            }
-            .onDisappear {
-                autoScrollManager.stop()
-            }
-            .onChange(of: settingVModel.isAutoScrollEnabled) {
-                if settingVModel.isAutoScrollEnabled {
-                    autoScrollManager.start {
-                        updateDaySetIndex()
-                    }
-                } else {
-                    autoScrollManager.stop()
-                }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange)) { notification in
-                handleSwiftDataChanges(notification: notification)
-            }
-            
         }
+        .onAppear {
+            fetchWeekData()
+        }
+        
+        .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange)) { notification in
+            handleSwiftDataChanges(notification: notification)
+        }
+        
     }
     
     /// Handles selection logic with optimized animations
@@ -372,146 +364,3 @@ struct NonAutoScrollWeekView: View {
     
 }
 
-fileprivate struct WeeklyViewActivitySheet: View {
-    @Query var allActivities: [ActivityTaskModel] // ✅ Directly uses @Query for real-time updates
-    @Query var allDefaultRoutines: [RoutineDataModel]
-    
-    // MARK: - Bindings
-    @Bindable var settingVModel: SettingViewModel
-    @Binding var selectedDay: EasyStride?
-    
-    // MARK: - Properties
-    var modelContext: ModelContext
-    var weekStart: WeekStart
-    
-    @State private var reminders: [ActivityTaskModel] = []
-    @State private var routines: [ActivityTaskModel] = []
-    @State private var regularActivities: [ActivityTaskModel] = []
-    @State private var defaultRoutines: [RoutineDataModel] = []
-    @State private var viewState: ActivityViewState = .loading
-    
-    var callback: () -> Void
-    
-    init(settingVModel: SettingViewModel, selectedDay: Binding<EasyStride?>, modelContext: ModelContext, weekStart: WeekStart, callback: @escaping () -> Void) {
-        self._allActivities = Query(filter: ActivityTaskModel.returnWeekActivities(for: weekStart))
-        self._allDefaultRoutines =  Query(filter: RoutineDataModel.returnAllRoutines())
-        self.settingVModel = settingVModel
-        self._selectedDay = selectedDay
-        self.modelContext = modelContext
-        self.weekStart = weekStart
-        self.callback = callback
-    }
-    
-    var body: some View {
-        ZStack {
-            switch viewState {
-            case .loading:
-                ProgressView("Loading activities...")
-                    .progressViewStyle(CircularProgressViewStyle())
-            case .empty:
-                Spacer()
-                ContentUnavailableView("No activities \(selectedDay?.date.formatMonthDay() ?? "")",
-                                       systemImage: "tray.and.arrow.down.fill",
-                                       description: Text("Tap to hide sheet")).foregroundStyle(settingVModel.selectedAccentColor)
-                    .onTapGesture {
-                        if settingVModel.inAppHaptics {
-                            triggerVibration(for: .impactOccurred)
-                        }
-                        selectedDay = nil
-                        callback()
-                    }
-                
-            case .loaded:
-                ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(spacing: 10) {
-                        if !reminders.isEmpty {
-                            CalendarActivitySectionView(title: "Reminders", activities: reminders, type: .reminder, date: selectedDay?.date, color: settingVModel.selectedAccentColor, calendarNagivationPage: .week)
-                        }
-                        VStack(spacing: 0) {
-                            if !routines.isEmpty {
-                                CalendarActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor, calendarNagivationPage: .week)
-                                
-                            }
-                            if !defaultRoutines.isEmpty {
-                                CalendarDefaultSectionView(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
-                            }
-                        }
-                        if !regularActivities.isEmpty {
-                            CalendarActivitySectionView(title: "Spontaneous activities", activities: regularActivities, type: .today, date: selectedDay?.date,color: settingVModel.selectedAccentColor,calendarNagivationPage: .week)
-                        }
-                    }
-                    .padding()
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear(perform: fetchData)
-        .onChange(of: selectedDay) { _, _ in fetchData() }  // ✅ Reload when selectedDay changes
-        .onChange(of: allActivities) { _, _ in fetchData() } // ✅ Reload when new items are added instantly
-    }
-    
-    // MARK: - Fetch All Activity Types
-    @MainActor
-    private func fetchData() {
-        guard let selectedDate = selectedDay?.date else {
-            clearActivities()
-            return
-        }
-        
-        viewState = .loading
-        let calendar = Calendar.current
-        let weekdayString = "\(calendar.component(.weekday, from: selectedDate))"
-        let selectedDayStart = calendar.startOfDay(for: selectedDate)
-        
-        // ✅ Filter reminders
-        reminders = allActivities.filter {
-            calendar.isDate($0.startDate, inSameDayAs: selectedDate) &&
-            $0.isDeleted == false &&
-            $0.taskType == .reminder
-        }
-        
-        // ✅ Filter actual routines (ActivityTaskModel type == .routine)
-        routines = allActivities.filter {
-            $0.isDeleted == false &&
-            $0.taskType == .routine &&
-            calendar.isDate(calendar.startOfDay(for: $0.startDate), inSameDayAs: selectedDayStart)
-        }
-        
-        // ✅ Filter spontaneous/regular activities
-        regularActivities = allActivities.filter {
-            $0.isDeleted == false &&
-            $0.regular == true &&
-            calendar.isDate($0.startDate, inSameDayAs: selectedDate)
-        }
-        .sorted { ($0.complationTime ?? .distantPast) < ($1.complationTime ?? .distantPast) }
-        
-        // ✅ Filter default routines: only show if valid and not already in scheduled list
-        defaultRoutines = allDefaultRoutines.filter { routine in
-            let start = calendar.startOfDay(for: routine.startDate)
-            let end = calendar.startOfDay(for: routine.endDate ?? .distantFuture)
-            let isInRange = selectedDayStart >= start && selectedDayStart <= end
-            let matchesWeekday = routine.selectedDays.contains(weekdayString)
-            return isInRange && matchesWeekday
-        }
-        .filter { defaultRoutine in
-            !routines.contains(where: { $0.activityText == defaultRoutine.activityText })
-        }
-        
-        // ✅ Set UI state
-        viewState = (
-            reminders.isEmpty &&
-            routines.isEmpty &&
-            regularActivities.isEmpty &&
-            defaultRoutines.isEmpty
-        ) ? .empty : .loaded
-    }
-    
-    // MARK: - Reset View State
-    private func clearActivities() {
-        reminders = []
-        routines = []
-        regularActivities = []
-        defaultRoutines = []
-        viewState = .empty
-    }
-}
