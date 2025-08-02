@@ -24,6 +24,7 @@
 		DAD703212E3E661B0063502A /* WeeklyViewActivitySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD703202E3E661B0063502A /* WeeklyViewActivitySheet.swift */; };
 		DAD703232E3E67B40063502A /* NonAutoScrollWeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD703222E3E67B40063502A /* NonAutoScrollWeekView.swift */; };
 		DAD703252E3E68860063502A /* AutoScrollWeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD703242E3E68860063502A /* AutoScrollWeekView.swift */; };
+		DAD703292E3E6C190063502A /* ReusableDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD703282E3E6C190063502A /* ReusableDayView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -60,6 +61,7 @@
 		DAD703202E3E661B0063502A /* WeeklyViewActivitySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyViewActivitySheet.swift; sourceTree = "<group>"; };
 		DAD703222E3E67B40063502A /* NonAutoScrollWeekView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NonAutoScrollWeekView.swift; sourceTree = "<group>"; };
 		DAD703242E3E68860063502A /* AutoScrollWeekView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoScrollWeekView.swift; sourceTree = "<group>"; };
+		DAD703282E3E6C190063502A /* ReusableDayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReusableDayView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -128,6 +130,7 @@
 				DAD703202E3E661B0063502A /* WeeklyViewActivitySheet.swift */,
 				DAD703222E3E67B40063502A /* NonAutoScrollWeekView.swift */,
 				DAD703242E3E68860063502A /* AutoScrollWeekView.swift */,
+				DAD703282E3E6C190063502A /* ReusableDayView.swift */,
 				DAD7031E2E3BEFE50063502A /* HapticToolbarButtonView.swift */,
 				DA639C552E3439740009AB68 /* BackgroundManger.swift */,
 				DA0E86E02E00AF19003FD445 /* HeaderIconGradientView.swift */,
@@ -316,6 +319,7 @@
 				DA0E86E12E00AF19003FD445 /* HeaderIconGradientView.swift in Sources */,
 				DAD703212E3E661B0063502A /* WeeklyViewActivitySheet.swift in Sources */,
 				DA2E0CB52DFF7733007287FD /* OnboardingTextView.swift in Sources */,
+				DAD703292E3E6C190063502A /* ReusableDayView.swift in Sources */,
 				DAD7031F2E3BEFE50063502A /* HapticToolbarButtonView.swift in Sources */,
 				DAD703232E3E67B40063502A /* NonAutoScrollWeekView.swift in Sources */,
 				DAD703252E3E68860063502A /* AutoScrollWeekView.swift in Sources */,

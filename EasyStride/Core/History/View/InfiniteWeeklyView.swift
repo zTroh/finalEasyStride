@@ -90,6 +90,7 @@ struct InfiniteWeeklyView: View {
                             }
                         }
                     }
+                    .padding(.top, AppConstants.Spacing.medium)
                     .frame(maxHeight: .infinity, alignment: .top)
                     .onAppear {
                         prepareCachedDays()
