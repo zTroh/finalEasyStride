@@ -237,7 +237,8 @@ struct MonthView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
                 ForEach(computedDaysInMonth, id: \.id) { dayModel in
                     
-                    MonthlyDayView(day: dayModel, selectedDay: $selectedDay, routines: routines, activities: activities)
+                    ReusableDayView(day: dayModel, selectedDay: $selectedDay, activities: activities, routines: routines,useCircleIndicator: true,
+                                    allowDeselectOnTap: true)
                 }
             }
             .padding(.horizontal)

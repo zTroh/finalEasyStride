@@ -23,8 +23,6 @@ struct HeaderIconView: View {
         )
         .foregroundStyle(color ?? Color.white)
         .padding(5)
-        .background(.ultraThinMaterial )
-        .clipShape(Circle())
     }
 }
 
