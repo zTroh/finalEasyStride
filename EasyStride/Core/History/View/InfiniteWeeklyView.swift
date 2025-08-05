@@ -50,7 +50,7 @@ struct InfiniteWeeklyView: View {
             
             if settingVModel.isAutoScrollEnabled {
                 GeometryReader { geometry in
-                    VStack {
+                    VStack(spacing: AppConstants.Spacing.small) {
                         TabView(selection: $currentDaySetIndex) {
                             ForEach(cachedDaySets.indices, id: \.self) { index in
                                 AutoScrollWeekView(
@@ -70,25 +70,14 @@ struct InfiniteWeeklyView: View {
                         .offset(y: selectedDay == nil ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0)
                         .animation(.easeInOut, value: selectedDay)
                         if selectedDay != nil {
-                            Divider()
                             WeeklyViewActivitySheet(settingVModel: settingVModel, selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
                                 autoScrollManager.toggle()
                             }
-                            .overlay(alignment: .topTrailing) {
-                                Button {
-                                    if settingVModel.inAppHaptics {
-                                        triggerVibration(for: .impactOccurred)
-                                    }
-                                    selectedDay = nil
-                                    autoScrollManager.start {
-                                        updateDaySetIndex()
-                                    }
-                                } label: {
-                                    SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
-                                }
-                                .padding()
-                            }
+                            .padding(.horizontal)
                         }
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        closeSheet()
                     }
                     .padding(.top, AppConstants.Spacing.medium)
                     .frame(maxHeight: .infinity, alignment: .top)
@@ -106,7 +95,7 @@ struct InfiniteWeeklyView: View {
                 }
                 
             } else {
-                VStack {
+                VStack(spacing: AppConstants.Spacing.small) {
                     HStack {
                         ForEach(getCurrentWeekDays(), id: \.id) { day in
                             NonAutoScrollWeekView(
@@ -127,7 +116,6 @@ struct InfiniteWeeklyView: View {
                             
                         }
                     }
-                    Divider()
                     WeeklyViewActivitySheet(settingVModel: settingVModel, selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
                         autoScrollManager.pause()
                     }
@@ -148,7 +136,9 @@ struct InfiniteWeeklyView: View {
         .onAppear {
             fetchWeekData()
         }
-        
+        .onDisappear {
+            print(" InfiniteWeeklyView disappeared")
+        }
         .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange)) { notification in
             handleSwiftDataChanges(notification: notification)
         }
@@ -164,6 +154,26 @@ struct InfiniteWeeklyView: View {
         selectedDay = day
         showSheet.toggle()
         autoScrollManager.pause()
+    }
+    private func closeSheet() ->  some View {
+        ZStack {
+            if selectedDay != nil {
+                Button {
+                    if settingVModel.inAppHaptics {
+                        triggerVibration(for: .impactOccurred)
+                    }
+                    selectedDay = nil
+                    autoScrollManager.start {
+                        updateDaySetIndex()
+                    }
+                } label: {
+                    SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
+                        .padding()
+                        .modifier(GlassEffectIfAvailableModifier(color: .clear))
+                }
+                .padding()
+            }
+        }
     }
     
     // MARK: - Fetch Data

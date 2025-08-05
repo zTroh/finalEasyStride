@@ -59,24 +59,23 @@ struct WeeklyViewActivitySheet: View {
                 
             case .loaded:
                 ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(spacing: 10) {
+                    LazyVStack(spacing: AppConstants.Spacing.small) {
                         if !reminders.isEmpty {
-                            CalendarActivitySectionView(title: "Reminders", activities: reminders, type: .reminder, date: selectedDay?.date, color: settingVModel.selectedAccentColor, calendarNagivationPage: .week)
+                            CalendarActivitySectionView(title: "\((selectedDay?.date.formatMonthDay() ?? "") + " Reminders")", activities: reminders, type: .reminder, date: selectedDay?.date, color: settingVModel.selectedAccentColor, calendarNagivationPage: .week)
                         }
                         VStack(spacing: 0) {
                             if !routines.isEmpty {
-                                CalendarActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor, calendarNagivationPage: .week)
+                                CalendarActivitySectionView(title: "\((selectedDay?.date.formatMonthDay() ?? "") + " Routines")", activities: routines, type: .routine, date: selectedDay?.date, color: settingVModel.selectedAccentColor, calendarNagivationPage: .week)
                                 
                             }
                             if !defaultRoutines.isEmpty {
-                                CalendarDefaultSectionView(title: "Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
+                                CalendarDefaultSectionView(title: "\((selectedDay?.date.formatMonthDay() ?? "") + " Routines")", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
                             }
                         }
                         if !regularActivities.isEmpty {
-                            CalendarActivitySectionView(title: "Spontaneous activities", activities: regularActivities, type: .today, date: selectedDay?.date,color: settingVModel.selectedAccentColor,calendarNagivationPage: .week)
+                            CalendarActivitySectionView(title: "\((selectedDay?.date.formatMonthDay() ?? "") + " Spontaneous")", activities: regularActivities, type: .today, date: selectedDay?.date, color: settingVModel.selectedAccentColor, calendarNagivationPage: .week)
                         }
                     }
-                    .padding()
                 }
             }
         }
@@ -172,3 +171,4 @@ struct WeeklyViewActivitySheet: View {
     let historyVM = HistoryViewModel()
     WeeklyViewActivitySheet(settingVModel: settingVM, selectedDay: .constant(mockDay), modelContext: container.mainContext, weekStart: .monday, callback: {})
 }
+

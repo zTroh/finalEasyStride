@@ -17,17 +17,25 @@ struct SubHeaderIconView: View {
     var color: Color?
     
     var body: some View {
-        // A scalable image view to ensure accessibility compliance.
-        ScalableImageView(
-            imageName: iconName, // The system name of the icon.
-            baseSize: 30, // The default base size of the icon.
-            sizeMultiplier: 0.8, // Multiplier for scaling the icon size.
-            maxSize: 35 // The maximum allowed size of the icon.
-        )
-        .foregroundStyle(color ?? Color.white)
-        .padding(AppConstants.Padding.small)
-        .background(.ultraThinMaterial )
-        .clipShape(Circle())
+        if #available(iOS 26.0, *) {
+            ScalableImageView(
+                imageName: iconName,
+                baseSize: 30,
+                sizeMultiplier: 0.8,
+                maxSize: 35
+            )
+        } else {
+            ScalableImageView(
+                imageName: iconName,
+                baseSize: 30,
+                sizeMultiplier: 0.8,
+                maxSize: 35
+            )
+            .foregroundStyle(color ?? Color.white)
+            .padding(AppConstants.Padding.small)
+            .background(.ultraThinMaterial)
+            .clipShape(Circle())
+        }
     }
 }
 

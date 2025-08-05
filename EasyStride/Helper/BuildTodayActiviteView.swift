@@ -116,7 +116,7 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
                 }
             }
             
-            RedoButtonView(viewState: Binding(
+            RedoButtonView(settingVModel: settingVModel , colorScheme: colorScheme, viewState: Binding(
                 get: { addVModal.viewState },
                 set: { addVModal.viewState = $0 }
             ), timer: Binding(

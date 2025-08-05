@@ -130,8 +130,10 @@ private struct CreateNewCategoryButton: View {
         .frame(maxWidth: .infinity)
         .padding()
         .background(color)
+        
     }
 }
+
 
 // MARK: - Category Icon Grid
 struct CategorysIconView: View {
@@ -235,3 +237,4 @@ struct CategorysIconView: View {
         }
     }
 }
+

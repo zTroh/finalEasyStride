@@ -24,22 +24,39 @@ struct SelectDaysOfTheWeekView: View {
             // Iterate through all cases of `DayOfWeek` to create a button for each day
             
             ForEach(DayOfWeek.ordered(by: .sunday))  { day in
-                Button(action: {
-                    if enableVibration {
-                        triggerVibration(for: .impactOccurred)
+                if #available(iOS 26.0, *) {
+                    Button(action: {
+                        if enableVibration {
+                            triggerVibration(for: .impactOccurred)
+                        }
+                        toggleDaySelection(day)
+                    }) {
+                        SmallStringButtonView(
+                            title: day.shortDayNames.capitalized)
+                        .padding(.vertical)
+                        .frame(maxWidth: .infinity)
+                        .modifier(GlassEffectIfAvailableModifier(color: selectedDays.contains(day) ? color : .clear))
+                        .foregroundStyle(selectedDays.contains(day) ? getTextColor(for:  color): colorTheBox)
                     }
-                    toggleDaySelection(day)
-                }) {
-                    SmallStringButtonView(
-                        title: day.shortDayNames.capitalized, // Display the name of the day
-                        color: selectedDays.contains(day) ? getTextColor(for:  color) : colorTheBox // Highlight if selected
-                    )
-                    .padding(.vertical)
-                    .frame(maxWidth: .infinity) // Ensure even spacing
-                    .background(selectedDays.contains(day) ? color : Color.gray.opacity(0.2))
-                    .cornerRadius(AppConstants.Sizes.cornerRadius) // Rounded corners for better UI
+                } else {
+                    Button(action: {
+                                        if enableVibration {
+                                            triggerVibration(for: .impactOccurred)
+                                        }
+                                        toggleDaySelection(day)
+                                    }) {
+                                        SmallStringButtonView(
+                                            title: day.shortDayNames.capitalized, // Display the name of the day
+                                            color: selectedDays.contains(day) ? getTextColor(for:  color) : colorTheBox // Highlight if selected
+                                        )
+                                        .padding(.vertical)
+                                        .frame(maxWidth: .infinity) // Ensure even spacing
+                                        .background(selectedDays.contains(day) ? color : Color.gray.opacity(0.2))
+                                        .cornerRadius(AppConstants.Sizes.cornerRadius) // Rounded corners for better UI
+                                    }
+                                    .buttonStyle(BorderlessButtonStyle()) // Avoid default button styling
                 }
-                .buttonStyle(BorderlessButtonStyle()) // Avoid default button styling
+
             }
         }
     }

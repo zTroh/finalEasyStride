@@ -67,6 +67,7 @@ struct CreateNewTaskFieldView: View {
                 noteField
             }
             .padding(.top, AppConstants.Spacing.medium)
+            .padding(.horizontal)
         }
         .navigationTitle(addVModal.taskType.rawValue.capitalized)
         .navigationBarTitleDisplayMode(.inline)
@@ -184,10 +185,22 @@ extension CreateNewTaskFieldView {
                 path.append(.createNewCategory)
             } label: {
                 MainIconView(iconName: AppConstants.IconNames.pluscircle, color: addVModal.color)
+                    .padding(AppConstants.Padding.small)
+                    .background(
+                        Group {
+                            if #available(iOS 26.0, *) {
+                                Color.clear
+                            } else {
+                                Color(.clear)
+                                    .background(.ultraThinMaterial)
+                                    .clipShape(Circle())
+                            }
+                        }
+                    )
+                    .modifier(GlassEffectIfAvailableModifier(color: addVModal.color))
             }
-            .padding(AppConstants.Padding.small)
-            .background(.ultraThinMaterial )
-            .clipShape(Circle())
+
+
         }
     }
     private var colorField : some View {
@@ -212,6 +225,20 @@ extension CreateNewTaskFieldView {
     }
 }
 
+fileprivate struct ConditionalCircleBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .glassEffect()
+        } else {
+            content
+                .background(.ultraThinMaterial)
+                .clipShape(Circle())
+        }
+    }
+}
+
 //#Preview {
 //    CreateNewTaskFieldView(addVModal: AddActivityModelView(), showRequiredText: true, showRoutineRequiredText: false, modelContext: ModelContext )
 //}
+

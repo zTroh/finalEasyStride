@@ -21,6 +21,18 @@ struct SubNavigationCloseButtonView: View {
             SubHeaderIconView(iconName: AppConstants.IconNames.plus, color: (color != nil) ? color : color)
                 .rotationEffect(.degrees(45))
         }
+        
+    }
+    
+    struct ConditionalBackground: ViewModifier {
+        func body(content: Content) -> some View {
+            if #available(iOS 2026, *) {
+                content
+            } else {
+                content
+                    .background(.ultraThinMaterial).clipShape(Circle())
+            }
+        }
     }
 }
 
@@ -28,3 +40,4 @@ struct SubNavigationCloseButtonView: View {
 //    var presentationMode: PresentationMode
 //    SubNavigationCloseButtonView(presentationMode: .constant(), rouitne: nil, reminder: nil)
 //}
+

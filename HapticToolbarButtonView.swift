@@ -9,7 +9,7 @@ import SwiftUI
 
 struct HapticToolbarButton<Content: View>: View {
     @Environment(SettingViewModel.self) private var settingVModel
-    
+    let color: Color
     let iconView: () -> Content
     let action: () -> Void
     

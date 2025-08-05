@@ -89,7 +89,7 @@ struct HomeView: View {
             
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    HapticToolbarButton(iconView: {
+                    HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
                         HeaderIconView(
                             iconName: AppConstants.IconNames.settings,
                             color: settingVModel.selectedAccentColor
@@ -100,7 +100,7 @@ struct HomeView: View {
                 } // END OF TOOLBARITEM
                 
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    HapticToolbarButton(iconView: {
+                    HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
                         HeaderIconView(
                             iconName: AppConstants.IconNames.CreateActivitePlusIcon,
                             color: settingVModel.selectedAccentColor
@@ -214,6 +214,16 @@ fileprivate struct HeaderMessage: View {
     }
 }
 
+private struct GlassEffectIfAvailable: ViewModifier {
+    let color: Color
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular.tint(color).interactive())
+        } else {
+            content
+        }
+    }
+}
 
 /// Preview for the HomeView, showcasing the integration of dependent environments.
 #Preview {
@@ -224,4 +234,3 @@ fileprivate struct HeaderMessage: View {
         .environment(MainViewModel()) // Inject the mainView environment.
     //        .modelContainer(container)
 }
-

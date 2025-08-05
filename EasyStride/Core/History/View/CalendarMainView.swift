@@ -10,8 +10,6 @@ import SwiftData
 import CoreData
 import SwiftUINavigationTransitions
 
-
-
 struct CalendarMainView: View {
     
     // MARK: - Environment Objects

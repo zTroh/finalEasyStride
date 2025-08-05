@@ -73,7 +73,12 @@ struct ReminderView: View {
             
             
             // Redo button overlay — only shown when a deletion happens
-            RedoButtonView(viewState: $viewState, timer: $timer) {
+            RedoButtonView(
+                settingVModel: settingVModel,
+                colorScheme: colorScheme,
+                viewState: $viewState,
+                timer: $timer
+            ) {
                 withAnimation {
                     triggerVibration(for: .impactOccurred)
                     redoLastAction()
@@ -111,9 +116,9 @@ struct ReminderView: View {
                     // Submit button: Add or Update
                     SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                         .reusableAlert($alert)
-                        .padding(.bottom)
+                        .padding([.bottom, .horizontal])
+                        
                 }
-                .padding(.horizontal)
                 .navigationDestination(for: TaskFlowRoute.self) { route in
                     switch route {
                     case .selectCategory:
@@ -126,7 +131,6 @@ struct ReminderView: View {
             .accentColor(settingVModel.selectedAccentColor)
             .presentationDetents([.large])
         }
-        
         .onDisappear { dismissRedoButton() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

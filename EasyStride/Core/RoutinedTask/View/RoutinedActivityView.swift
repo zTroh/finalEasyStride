@@ -68,7 +68,7 @@ struct RoutinedActivityView: View {
                     }
                 }
                 
-                RedoButtonView(viewState: $viewState, timer: $timer) {
+                RedoButtonView(settingVModel: settingVModel, colorScheme: colorScheme,viewState: $viewState, timer: $timer) {
                     withAnimation {
                         triggerVibration(for: .impactOccurred)
                         redoLastAction()
@@ -103,10 +103,9 @@ struct RoutinedActivityView: View {
                         CreateNewTaskFieldView(addVModal: addVModal, path: $path,visibleTypes: [.routine], settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
                         SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                             .reusableAlert($alert)
-                            .padding(.bottom)
+                            .padding([.bottom, .horizontal])
                         
                     }
-                    .padding(.horizontal)
                     .navigationDestination(for: TaskFlowRoute.self) { route in
                         switch route {
                         case .selectCategory:

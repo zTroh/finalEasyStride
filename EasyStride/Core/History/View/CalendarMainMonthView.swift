@@ -53,7 +53,7 @@ struct CalendarMainMonthView: View {
             Spacer()
             
             if historyVModel.currentMonthOffset != 0 {
-                BackToCurrentMonthButtonView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel)
+                BackToCurrentMonthButtonView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme)
             }
         }
         .padding(.horizontal)

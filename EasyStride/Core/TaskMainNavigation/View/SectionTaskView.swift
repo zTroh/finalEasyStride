@@ -87,7 +87,7 @@ struct SectionTaskView: View {
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 // Floating Redo Button at bottom
-                RedoButtonView(viewState: $viewState, timer: $redoTimer) {
+                RedoButtonView(settingVModel: settingsViewModel, colorScheme: colorScheme, viewState: $viewState, timer: $redoTimer) {
                     undoDeleteCategory()
                 }
             }
@@ -148,6 +148,7 @@ extension SectionTaskView {
             } label: {
                 HeaderIconGradientView(iconName: AppConstants.IconNames.pluscircle)
             }
+            .modifier(GlassEffectIfAvailableModifier(color: .red))
             
         }) {
             if categories.isEmpty {

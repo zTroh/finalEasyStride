@@ -90,6 +90,8 @@ struct ReusableDayView: View {
                         
                         background
                             .foregroundStyle(day.status?.color ?? .clear)
+                        
+                                                        .modifier(GlassEffectIfAvailableModifier(color: Color.clear))
                     } else {
                         ZStack {
                             background

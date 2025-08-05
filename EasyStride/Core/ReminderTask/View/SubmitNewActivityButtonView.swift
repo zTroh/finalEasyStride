@@ -13,19 +13,37 @@ struct SubmitNewActivityButtonView: View {
     var enablevibration: Bool = true
     let action: () -> Void
     var body: some View {
-        Button {
-            if enablevibration {
-                triggerVibration(for: .impactOccurred)
+        if #available(iOS 26.0, *) {
+            Button {
+                if enablevibration {
+                    triggerVibration(for: .impactOccurred)
+                }
+                action()
+            } label: {
+                HStack() {
+                    MidStringView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
+                }
+                .padding()
+                .frame(maxWidth: .infinity)
+
             }
-            action()
-        } label: {
-            HStack() {
-                MainIconView(iconName: AppConstants.IconNames.squareAndRrrow,color: getTextColor(for: color))
-                MidStringView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
+            .modifier(GlassEffectIfAvailableModifier(color: color))
+        } else {
+            Button {
+                if enablevibration {
+                    triggerVibration(for: .impactOccurred)
+                }
+                action()
+            } label: {
+                HStack() {
+                    MidStringView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
+                }
+                .padding()
+                .frame(maxWidth: .infinity)
+                .background(color)
+                .clipShape(Capsule())
             }
-            .frame(maxWidth: .infinity)
         }
-        .customButtonStyle(color: nil, backGroundColor: color)
         
     }
 }

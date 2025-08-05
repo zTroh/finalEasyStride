@@ -23,15 +23,26 @@ struct SubHeaderTitleView: View {
     var color: Color?
     
     var body: some View {
-        // A scalable text view to ensure accessibility compliance.
-        ScalableTextView(
-            bold: true, // Makes the text bold for emphasis.
-            text: title, // The displayed text.
-            baseFontSize: 16, // The default font size.
-            sizeMultiplier: 1.5, // Multiplier for scaling.
-            maxFontSize: 20 // The maximum allowed font size.
-        )
-        .foregroundStyle(color ?? Color.white) // Sets the text color, defaulting to white.
+        if #available(iOS 26.0, *) {
+            // A scalable text view to ensure accessibility compliance.
+            ScalableTextView(
+                bold: true, // Makes the text bold for emphasis.
+                text: title, // The displayed text.
+                baseFontSize: 16, // The default font size.
+                sizeMultiplier: 1.5, // Multiplier for scaling.
+                maxFontSize: 20 // The maximum allowed font size.
+            )
+        } else {
+            // A scalable text view to ensure accessibility compliance.
+            ScalableTextView(
+                bold: true, // Makes the text bold for emphasis.
+                text: title, // The displayed text.
+                baseFontSize: 16, // The default font size.
+                sizeMultiplier: 1.5, // Multiplier for scaling.
+                maxFontSize: 20 // The maximum allowed font size.
+            )
+            .foregroundStyle(color ?? Color.white) // Sets the text color, defaulting to white.
+        }
     }
 }
 

@@ -139,19 +139,19 @@ struct HomescreenMainContentView: View {
                     }
                 } label: {
                     ScalableImageView(
-                        imageName: mainVModel.convert(dayStatus: status),
-                        baseSize: UIDevice.current.userInterfaceIdiom == .phone ? 80 : 120,
-                        sizeMultiplier: 1.5,
-                        maxSize: UIDevice.current.userInterfaceIdiom == .phone ? 100 : 200
-                    )
+                                            imageName: mainVModel.convert(dayStatus: status),
+                                            baseSize: UIDevice.current.userInterfaceIdiom == .phone ? 80 : 120,
+                                            sizeMultiplier: 1.5,
+                                            maxSize: UIDevice.current.userInterfaceIdiom == .phone ? 100 : 200
+                                        )
                     .scaleEffect(scale)
                     .offset(y: offset)
                     .transition(.scale)
                     .foregroundStyle(
-                        settingVModel.returnStatusColor(dayStatus: status)
-                            .shadow(.inner(color: .white.opacity(0.3), radius: 3, x: 1, y: 1))
+                        settingVModel.returnStatusColor(dayStatus: status).shadow(.inner(color: .white.opacity(0.3), radius: 3, x: 1, y: 1))
                             .shadow(.drop(radius: 5, x: 5, y: 5))
                     )
+                    .modifier(GlassEffectIfAvailableModifier(color: Color.clear))
                 }
             }
         } // END OF GRUOP
@@ -249,18 +249,19 @@ fileprivate struct AnswerStatus: View {
     
     var body: some View {
         let baseSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? 90 : 250
-        let maxSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? 140 : 300
-        
-        ScalableImageView(
-            imageName: image,
-            baseSize: isCurrrentActivitySizeZero ? baseSize : baseSize + 50,
-            sizeMultiplier: 2.0,
-            maxSize: isCurrrentActivitySizeZero ? maxSize : maxSize + 50
-        )
-        .foregroundStyle(
-            color.shadow(.inner(color: .black.opacity(0.3), radius: 3, x: 1, y: 1))
-                .shadow(.drop(radius: 5, x: 5, y: 5))
-        )
+                let maxSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? 140 : 300
+                
+                ScalableImageView(
+                    imageName: image,
+                    baseSize: isCurrrentActivitySizeZero ? baseSize : baseSize + 50,
+                    sizeMultiplier: 2.0,
+                    maxSize: isCurrrentActivitySizeZero ? maxSize : maxSize + 50
+                )
+                .foregroundStyle(
+                    color.shadow(.inner(color: .black.opacity(0.3), radius: 3, x: 1, y: 1))
+                        .shadow(.drop(radius: 5, x: 5, y: 5))
+                )
+        .modifier(GlassEffectIfAvailableModifier(color: Color.clear))
     }
 }
 

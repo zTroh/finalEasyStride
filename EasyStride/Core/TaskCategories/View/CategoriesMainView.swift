@@ -69,7 +69,7 @@ struct CategoriesMainView: View {
                 .contentMargins(.top, AppConstants.Padding.small) // Removes top margin
                 
                 // Redo (Undo) Button
-                RedoButtonView(viewState: $viewState, timer: $redoTimer) {
+                RedoButtonView(settingVModel: settingVModel, colorScheme: colorScheme,viewState: $viewState, timer: $redoTimer) {
                     if settingVModel.inAppHaptics {
                         triggerVibration(for: .impactOccurred)
                     }
@@ -101,10 +101,10 @@ struct CategoriesMainView: View {
                                     }
                                 }
                             // Submit button: Add or Update
-                            SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
+                            SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                                 .reusableAlert($alert)
-                                .padding(.bottom)
-                        }.padding(.horizontal)
+                                .padding([.bottom, .horizontal])
+                        }
                     .navigationDestination(for: TaskFlowRoute.self) { route in
                         switch route {
                         case .selectCategory:
@@ -756,3 +756,4 @@ fileprivate struct SubmitButton: View {
         
     }
 }
+

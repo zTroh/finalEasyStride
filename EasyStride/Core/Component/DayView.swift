@@ -73,6 +73,7 @@ extension WeekDayView {
                     .frame(maxWidth: .infinity, minHeight: 120)
                     background
                         .foregroundStyle(day.status?.color ?? .clear)
+                        .modifier(GlassEffectIfAvailableModifier(color: Color.clear))
                 }
             } else {
                 ZStack {

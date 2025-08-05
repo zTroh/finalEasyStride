@@ -1,4 +1,3 @@
-
 import SwiftUI
 import SwiftData
 
@@ -70,13 +69,13 @@ struct TodayTasksView: View {
                     }
                 }
                 // Integrate the RedoButtonView
-                RedoButtonView(viewState: $viewState, timer: $timer) {
+                RedoButtonView(settingVModel: settingVModel, colorScheme: colorScheme, viewState: $viewState, timer: $timer, redoAction: {
                     // Define what happens when the redo button is tapped
                     if settingVModel.inAppHaptics {
                         triggerVibration(for: .impactOccurred)
                     }
                     redoLastAction()
-                }
+                })
             }
             .reusableAlert($alert)
             .sheet(isPresented: $addActivity, onDismiss: {
@@ -85,7 +84,7 @@ struct TodayTasksView: View {
                 }
             }, content: {
                 NavigationStack(path: $path) {
-                    VStack {
+                    VStack(spacing: 0) {
                         CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
                             .navigationDestination(for: TaskFlowRoute.self) { route in
                                 switch route {
@@ -97,9 +96,8 @@ struct TodayTasksView: View {
                             }
                         SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                             .reusableAlert($alert)
-                            .padding(.bottom)
+                            .padding([.bottom, .horizontal])
                     }
-                    .padding(.horizontal)
                     
                 }
                 .accentColor(settingVModel.selectedAccentColor)
@@ -127,7 +125,25 @@ struct TodayTasksView: View {
             }
         }
         
+    }
+    /// Displays the redo button for 5 seconds before automatically dismissing it.
+    func showRedoButtonWithTimer() {
+        viewState = .showRedoButton
         
+        // Cancel any existing timer before starting a new one
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { _ in
+            withAnimation {
+                self.dismissRedoButton()
+            }
+        }
+    }
+    /// Dismisses the redo button and clears redo-related state.
+    func dismissRedoButton() {
+        viewState = .idle
+        timer?.invalidate()
+        addVModal.redoActivity = nil
+        addVModal.redoActivityIndex = nil
     }
     // MARK: - Redo Logic
     private func redoLastAction() {
@@ -149,7 +165,7 @@ struct TodayTasksView: View {
             if notificationsEnabled {
                 scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
             }
-            addVModal.dismissRedoButton()
+            dismissRedoButton()
         }
     }
     // MARK: - Sections
@@ -524,7 +540,6 @@ struct TodayTasksView: View {
             return
         }
         
-        
         // 🕒 Check if endDate is today and the selected time has already passed
         if isSameDate(firstDate: addVModal.endDate), hasTimePassed(addVModal.selectedTime) {
             alert = AppAlert(
@@ -657,7 +672,7 @@ struct TodayTasksView: View {
             activity.isDeletedString = DeleteRull.isDeleted.rawValue
             
             // Show redo button and auto-dismiss after a short delay
-            addVModal.showRedoButtonWithTimer()
+            showRedoButtonWithTimer()
             // Persist changes to the model context
             removeNotification(for: activity.id)
             attemptSaveContext(context: modelContext) {  generatedAlert in
@@ -765,3 +780,4 @@ struct TodayTasksView: View {
     TodayTasksView(mainVModel: mainVM, settingVModel: settingVM, historyVModel: historyVM, colorScheme: .dark, modelContext: container.mainContext)
     
 }
+

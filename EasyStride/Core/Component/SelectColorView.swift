@@ -39,11 +39,13 @@ struct SelectColorView: View {
                                 .padding(2)
                         )
                 }
-                .buttonStyle(BorderlessButtonStyle()) // Avoid button padding
+                .buttonStyle(BorderlessButtonStyle())
+                .modifier(GlassEffectIfAvailableModifier(color: colorItem))
             }
         }
     }
 }
+
 
 // MARK: - Preview
 #Preview {

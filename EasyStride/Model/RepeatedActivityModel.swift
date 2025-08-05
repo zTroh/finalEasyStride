@@ -74,7 +74,7 @@ enum DayOfWeek: Int, CaseIterable, Codable, Identifiable {
         case .monday: return "mon"
         case .tuesday: return "tue"
         case .wednesday: return "wed"
-        case .thursday: return "thur"
+        case .thursday: return "thu"
         case .friday: return "fri"
         case .saturday: return "sat"
         }

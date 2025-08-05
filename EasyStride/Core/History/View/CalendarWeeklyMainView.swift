@@ -44,7 +44,7 @@ struct CalendarWeeklyMainView: View {
         .toolbar {
             
             ToolbarItem(placement: .navigationBarTrailing) {
-                HapticToolbarButton(iconView: {
+                HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
                     HeaderIconView(
                         iconName: AppConstants.IconNames.CreateActivitePlusIcon,
                         color: settingVModel.selectedAccentColor
