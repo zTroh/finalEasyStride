@@ -22,6 +22,7 @@ struct CalendarMainView: View {
     // MARK: - State
     @State private var path: [CalendarNavigationPage] = []
     @State private var showTaskViewSheet = false
+    @State private var monthManager = MonthManager()
     
     var body: some View {
         NavigationStack(path: $path) {
@@ -31,6 +32,7 @@ struct CalendarMainView: View {
             .navigationDestination(for: CalendarNavigationPage.self) { page in
                 if page == .month {
                     CalendarMainMonthView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, path: $path, colorScheme: colorScheme)
+                        .environment(monthManager)
                 }
             }
         }
@@ -50,7 +52,7 @@ private struct ActivityCacheItem {
 struct InfiniteMonthlyView: View {
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
     @State var historyVModel: HistoryViewModel
-    @State private var monthManager = MonthManager()
+    @Environment(MonthManager.self) private var monthManager: MonthManager
     @State private var showTaskViewSheet = false
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext    // MARK: - Caching
@@ -59,7 +61,7 @@ struct InfiniteMonthlyView: View {
     @State private var activitiesCache: [Int: ActivityCacheItem] = [:] // [MonthOffset: RoutineCacheItem]
     @State private var isFetching = false
     @State private var selectedOffset: Int? = nil
-    private let maxCacheSize = 7
+    private let maxCacheSize = 10
     var body: some View {
         VStack {
             dayHeaderView()
@@ -67,13 +69,16 @@ struct InfiniteMonthlyView: View {
                 ForEach(monthManager.months, id: \.self) { offset in
                     MonthView(monthOffset: offset, weekStart: historyVModel.weekStart, routines: routines, activities: avtivitiesForMonth(offset: offset))
                         .onAppear {
-                            monthManager.handleMonthAppearance(offset: offset)
+                            print("what is this")
                             prefetchActivitiesIfNeeded(for: offset)
                         }
                 }
             }
-           
             .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+            .onChange(of: historyVModel.currentMonthOffset) { _, newValue in
+                monthManager.handleMonthAppearance(offset: newValue)
+                prefetchActivitiesIfNeeded(for: newValue)
+            }
             .overlay(
                 CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
                     .padding()
@@ -234,7 +239,6 @@ struct MonthView: View {
         VStack {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
                 ForEach(computedDaysInMonth, id: \.id) { dayModel in
-                    
                     ReusableDayView(day: dayModel, selectedDay: $selectedDay, activities: activities, routines: routines,useCircleIndicator: true,
                                     allowDeselectOnTap: true)
                 }
@@ -247,7 +251,6 @@ struct MonthView: View {
         .customBottomSheet(isPresented: $showSheet, title:selectedDay != nil ? "" : "Complated activities") {
             MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
         }
-        .zIndex(999)
     }
     
     // MARK: - Compute Days in Background
@@ -609,3 +612,5 @@ fileprivate struct EmptyStateView: View {
 }
 
 // MARK: - View State Enum
+
+

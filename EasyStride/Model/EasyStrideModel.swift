@@ -61,7 +61,7 @@ enum Status: String, CaseIterable,Codable {
     }
     var getStatusIconName: String {
         switch self {
-        case .none: return ""
+            case .none: return AppConstants.IconNames.bell
         case .checked:
             return AppConstants.IconNames.check
         case .xmark:

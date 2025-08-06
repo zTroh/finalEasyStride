@@ -120,7 +120,7 @@ import SwiftData
 
 /// Manages the months dynamically for the InfiniteMonthlyView
 @Observable class MonthManager {
-    var months: [Int] = Array(-5...5) // Initial optimized range
+    var months: [Int] = Array(-10...10) // Initial optimized range
     private let batchSize: Int = 5 // Optimized batch size for reduced memory usage
 
     /// Handles dynamic month loading when scrolling reaches the edges
