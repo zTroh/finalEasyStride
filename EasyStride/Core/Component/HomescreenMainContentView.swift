@@ -32,7 +32,7 @@ struct HomescreenMainContentView: View {
     var modelContext: ModelContext
     @State private var playConfitte: LottiePlaybackMode = .paused
     @State private var alert: AppAlert?
-    
+    @Namespace private var namespace
     // MARK: - Activity Status Utilities
     
     /// Checks if there are any activities scheduled for today.
@@ -108,14 +108,51 @@ struct HomescreenMainContentView: View {
     
     /// Animated icon row (appears when no status is selected)
     private var iconRowView: some View {
-        HStack {
-            ForEach(0..<animationStates.count, id: \.self) { index in
-                imageView(for: index)
-                if index < animationStates.count - 1 { Spacer() }
+        ZStack {
+            if #available(iOS 20.6, *) {
+                
+                let bellColors: [Color] = [.blue, .green, .orange]
+                GlassEffectContainer(
+                    spacing: AppConstants.Spacing.small) {
+                        HStack {
+                            ForEach(0..<animationStates.count, id: \.self) { index in
+                                let status: Status = index == 0 ? .checked : (index == 1 ? .xmark : .neutral)
+                                Button {
+                                    withAnimation {
+                                        if settingVModel.inAppHaptics {
+                                            triggerVibration(for: .impactOccurred)
+                                        }
+                                        updateOrCreateCurrentDay(status)
+                                        if activities.isEmpty && status != .xmark || status == .checked {
+                                            playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                                        }
+                                        updateTasks(with: status)
+                                        attemptSaveContext(context: modelContext) { alert = $0 }
+                                    }
+                                } label: {
+                                    Image(systemName: mainVModel.convert(dayStatus: status))
+                                        .frame(width: 80.0, height: 80.0)
+                                        .font(.system(size: 36))
+                                        .foregroundStyle(settingVModel.returnStatusColor(dayStatus: status))
+                                        .glassEffect()
+                                        .glassEffectUnion(id: "1", namespace: namespace)
+                                }
+                            }
+                        } // END OG HSTACK
+                        .padding(.horizontal)
+                                .onAppear { startAnimationSequence() }
+                    }
+            } else {
+                HStack {
+                    ForEach(0..<animationStates.count, id: \.self) { index in
+                        imageView(for: index)
+                        if index < animationStates.count - 1 { Spacer() }
+                    }
+                } // END OG HSTACK
+                .padding(.horizontal)
+                        .onAppear { startAnimationSequence() }
             }
-        } // END OG HSTACK
-        .padding(.horizontal)
-                .onAppear { startAnimationSequence() }
+        }
     }
     
     /// Status icon (animated scale/offset)
@@ -151,8 +188,8 @@ struct HomescreenMainContentView: View {
                         settingVModel.returnStatusColor(dayStatus: status).shadow(.inner(color: .white.opacity(0.3), radius: 3, x: 1, y: 1))
                             .shadow(.drop(radius: 5, x: 5, y: 5))
                     )
-                    .modifier(GlassEffectIfAvailableModifier(color: Color.clear))
                 }
+                
             }
         } // END OF GRUOP
     }
