@@ -27,7 +27,7 @@ struct CalendarMainView: View {
     var body: some View {
         NavigationStack(path: $path) {
             ZStack {
-            CalendarWeeklyMainView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, path: $path, colorScheme: colorScheme, modelContext: modelContext)
+                CalendarWeeklyMainView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, path: $path, colorScheme: colorScheme, modelContext: modelContext)
             }
             .navigationDestination(for: CalendarNavigationPage.self) { page in
                 if page == .month {
@@ -86,11 +86,11 @@ struct InfiniteMonthlyView: View {
                 alignment: .bottomTrailing
             )
             .sheet(isPresented: $showTaskViewSheet) {
-               
+                
             } content: {
                 TodayTasksView( mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext)
             }
-
+            
         }
     }
     @ViewBuilder
@@ -113,7 +113,7 @@ struct InfiniteMonthlyView: View {
     
     private func prefetchActivitiesIfNeeded(for offset: Int) {
         // ✅ Skip if cache is fresh
-        if let cached = activitiesCache[offset], !isCacheStale(cached.timestamp) {
+        if let cached = activitiesCache[offset], !Self.isCacheStale(cached.timestamp) {
             return
         }
         
@@ -121,11 +121,10 @@ struct InfiniteMonthlyView: View {
         guard !isFetching else { return }
         isFetching = true
         
-        // ✅ Run in background using detached Task
         Task(priority: .background) {
             let calendar = Calendar.current
             guard let startOfMonth = calendar.date(byAdding: .month, value: offset, to: Date()) else {
-                await MainActor.run { isFetching = false }
+                await MainActor.run { self.isFetching = false }
                 return
             }
             
@@ -145,37 +144,48 @@ struct InfiniteMonthlyView: View {
             
             do {
                 // ✅ Perform SwiftData fetch on background thread
-                let fetchedActivities = try  modelContext.fetch(activityDescriptor)
-                let fetchedRoutines = try  modelContext.fetch(routinesDescriptor)
+                let fetchedActivities = try self.modelContext.fetch(activityDescriptor)
+                let fetchedRoutines = try self.modelContext.fetch(routinesDescriptor)
                 
                 let item = ActivityCacheItem(activities: fetchedActivities, timestamp: Date())
                 
-                // ✅ Safely update UI state from main thread
+                // ✅ Safely update UI state from main thread only if data changed
                 await MainActor.run {
-                    routines = fetchedRoutines
-                    if activitiesCache.count >= maxCacheSize {
-                        removeOldestCacheEntry()
+                    if self.routines != fetchedRoutines {
+                        self.routines = fetchedRoutines
                     }
-                    activitiesCache[offset] = item
-                    isFetching = false
+                    if let cached = self.activitiesCache[offset] {
+                        if cached.activities != item.activities {
+                            if self.activitiesCache.count >= self.maxCacheSize {
+                                Self.removeOldestCacheEntry(from: &self.activitiesCache)
+                            }
+                            self.activitiesCache[offset] = item
+                        }
+                    } else {
+                        if self.activitiesCache.count >= self.maxCacheSize {
+                            Self.removeOldestCacheEntry(from: &self.activitiesCache)
+                        }
+                        self.activitiesCache[offset] = item
+                    }
+                    self.isFetching = false
                 }
             } catch {
                 await MainActor.run {
                     print("❌ Failed to fetch activities: \(error.localizedDescription)")
-                    isFetching = false
+                    self.isFetching = false
                 }
             }
         }
     }
     
     
-    private func isCacheStale(_ timestamp: Date) -> Bool {
+    private static func isCacheStale(_ timestamp: Date) -> Bool {
         Date().timeIntervalSince(timestamp) > 60 * 60 * 24 // older than 1 day
     }
     
-    private func removeOldestCacheEntry() {
-        if let oldestKey = activitiesCache.min(by: { $0.value.timestamp < $1.value.timestamp })?.key {
-            activitiesCache.removeValue(forKey: oldestKey)
+    private static func removeOldestCacheEntry(from cache: inout [Int: ActivityCacheItem]) {
+        if let oldestKey = cache.min(by: { $0.value.timestamp < $1.value.timestamp })?.key {
+            cache.removeValue(forKey: oldestKey)
         }
     }
     private func avtivitiesForMonth(offset: Int) -> [ActivityTaskModel] {
@@ -612,5 +622,4 @@ fileprivate struct EmptyStateView: View {
 }
 
 // MARK: - View State Enum
-
 
