@@ -24,6 +24,7 @@ struct SubHeaderIconView: View {
                 sizeMultiplier: 0.8,
                 maxSize: 35
             )
+            .foregroundStyle(color ?? Color.white)
         } else {
             ScalableImageView(
                 imageName: iconName,
@@ -32,7 +33,7 @@ struct SubHeaderIconView: View {
                 maxSize: 35
             )
             .foregroundStyle(color ?? Color.white)
-            .padding(AppConstants.Padding.small)
+            .padding()
             .background(.ultraThinMaterial)
             .clipShape(Circle())
         }

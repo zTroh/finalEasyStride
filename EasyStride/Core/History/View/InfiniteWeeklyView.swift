@@ -158,24 +158,39 @@ struct InfiniteWeeklyView: View {
     private func closeSheet() ->  some View {
         ZStack {
             if selectedDay != nil {
-                Button {
-                    if settingVModel.inAppHaptics {
-                        triggerVibration(for: .impactOccurred)
+                if #available(iOS 20.6, *) {
+                    Button {
+                        if settingVModel.inAppHaptics {
+                            triggerVibration(for: .impactOccurred)
+                        }
+                        selectedDay = nil
+                        autoScrollManager.start {
+                            updateDaySetIndex()
+                        }
+                    } label: {
+                        SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color:  settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+                            .padding()
+                            .modifier(GlassEffectIfAvailableModifier(color: .clear))
                     }
-                    selectedDay = nil
-                    autoScrollManager.start {
-                        updateDaySetIndex()
+                    .padding()
+                } else {
+                    Button {
+                        if settingVModel.inAppHaptics {
+                            triggerVibration(for: .impactOccurred)
+                        }
+                        selectedDay = nil
+                        autoScrollManager.start {
+                            updateDaySetIndex()
+                        }
+                    } label: {
+                        SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
                     }
-                } label: {
-                    SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
-                        .padding()
-                        .modifier(GlassEffectIfAvailableModifier(color: .clear))
+                    .padding()
                 }
-                .padding()
             }
         }
     }
-    
+
     // MARK: - Fetch Data
     private func fetchWeekData() {
         let routinesDescriptor = FetchDescriptor<RoutineDataModel>(
