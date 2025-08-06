@@ -131,9 +131,11 @@ struct HomescreenMainContentView: View {
                                     }
                                 } label: {
                                     Image(systemName: mainVModel.convert(dayStatus: status))
-                                        .frame(width: 80.0, height: 80.0)
+                                        .resizable()
+                                        .frame(width: 50, height: 50)
                                         .font(.system(size: 36))
                                         .foregroundStyle(settingVModel.returnStatusColor(dayStatus: status))
+                                        .padding()
                                         .glassEffect()
                                         .glassEffectUnion(id: "1", namespace: namespace)
                                 }
