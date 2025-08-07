@@ -11,38 +11,45 @@ import CoreData
 
 struct InfiniteWeeklyView: View {
     // MARK: - ViewModels
-    @Bindable var settingVModel: SettingViewModel
-    @Bindable var historyVModel: HistoryViewModel
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    
+    // MARK: - SwiftData Queries
+    @Query  var activities: [ActivityTaskModel]
+    @Query  var routines: [RoutineDataModel]
+    @Query  var days: [EasyStride]
     
     // MARK: - Bindings
     @Binding var selectedDay: EasyStride?
+    @Binding var weekStart: WeekStart
     
     // MARK: - External Dependencies
-    var weekStart: WeekStart
     var modelContext: ModelContext
     var colorScheme: ColorScheme
     
     // MARK: - State
-    @State private var days: [EasyStride] = []
-    @State private var activities: [ActivityTaskModel] = []
-    @State private var routines: [RoutineDataModel] = []
     @State private var showSheet: Bool = false
     @State private var currentDaySetIndex: Int = 0
     @State private var autoScrollManager = AutoScrollManager()
-    @State private var cachedDaySets: [[EasyStride]] = []
-    @State private var debounceWorkItem: DispatchWorkItem?
+    //    @State private var debounceWorkItem: DispatchWorkItem?
     @State private var userInteracted = false
+    @State private var cachedDaySets: [[EasyStride]] = []
     
     // MARK: - Private constants
     private let calendar = Calendar.current
     
-    init(settingVModel: SettingViewModel, historyVModel: HistoryViewModel, weekStart: WeekStart, modelContext: ModelContext,colorScheme: ColorScheme, selectedDay: Binding<EasyStride?>) {
-        self.settingVModel = settingVModel
-        self.historyVModel = historyVModel
-        self.weekStart = weekStart
+    init(weekStart: Binding<WeekStart>, modelContext: ModelContext,colorScheme: ColorScheme, selectedDay: Binding<EasyStride?>) {
+        self._days = Query(filter:  EasyStride.currentWeekPredicate(for: weekStart.wrappedValue), animation: .bouncy)
+        self._routines = Query(filter: RoutineDataModel.returnAllRoutines(), animation: .bouncy)
+        self._activities = Query(
+            filter:  ActivityTaskModel
+                .returnWeekActivities(for: weekStart.wrappedValue),
+            animation: .bouncy
+        )
+        self._weekStart = weekStart
         self.modelContext = modelContext
         self.colorScheme = colorScheme
         self._selectedDay = selectedDay
+        self.prepareCachedDays()
     }
     
     var body: some View {
@@ -124,37 +131,15 @@ struct InfiniteWeeklyView: View {
                         selectedDay = nil
                     }
                     .onAppear {
-                        if selectedDay != nil {
-                            autoScrollManager.stop()
-                        }
+                        autoScrollManager.stop()
                     }
                 }
                 .padding(.top, AppConstants.Spacing.medium)
                 .padding(.horizontal)
             }
         }
-        .onAppear {
-            fetchWeekData()
-        }
-        .onDisappear {
-            print(" InfiniteWeeklyView disappeared")
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange)) { notification in
-            handleSwiftDataChanges(notification: notification)
-        }
-        
     }
     
-    /// Handles selection logic with optimized animations
-    private func selectDay(_ day: EasyStride) {
-        guard selectedDay != day else { return } // Prevents unnecessary updates
-        if settingVModel.inAppHaptics {
-            triggerVibration(for: .impactOccurred)
-        }
-        selectedDay = day
-        showSheet.toggle()
-        autoScrollManager.pause()
-    }
     private func closeSheet() ->  some View {
         ZStack {
             if selectedDay != nil {
@@ -190,56 +175,6 @@ struct InfiniteWeeklyView: View {
             }
         }
     }
-
-    // MARK: - Fetch Data
-    private func fetchWeekData() {
-        let routinesDescriptor = FetchDescriptor<RoutineDataModel>(
-            predicate: RoutineDataModel.returnAllRoutines(),
-            sortBy: [SortDescriptor(\.startDate, order: .forward)]
-        )
-        let activitiesDescriptor = FetchDescriptor<ActivityTaskModel>(
-            predicate: ActivityTaskModel.returnWeekActivities(for: weekStart),
-            sortBy: [SortDescriptor(\.startDate, order: .forward)]
-        )
-        let easyStrideDescriptor = FetchDescriptor<EasyStride>(
-            predicate: EasyStride.currentWeekPredicate(for: weekStart),
-            sortBy: [SortDescriptor(\.date, order: .forward)]
-        )
-        do {
-            activities = try modelContext.fetch(activitiesDescriptor)
-            routines = try modelContext.fetch(routinesDescriptor)
-            days = try modelContext.fetch(easyStrideDescriptor)
-        } catch {
-            print("Failed to fetch data: \(error.localizedDescription)")
-        }
-    }
-    
-    // MARK: - SwiftData Changes
-    private func handleSwiftDataChanges(notification: Notification) {
-        guard let userInfo = notification.userInfo else { return }
-        let inserted = userInfo[NSInsertedObjectsKey] as? Set<NSManagedObject> ?? []
-        let updated = userInfo[NSUpdatedObjectsKey] as? Set<NSManagedObject> ?? []
-        let allChanges = inserted.union(updated)
-        let relevantChange = allChanges.contains { $0.entity.name == "ActivityTaskModel" }
-        
-        if relevantChange {
-            debounceWorkItem?.cancel()
-            let workItem = DispatchWorkItem {
-                fetchWeekData()
-                prepareCachedDays()
-            }
-            debounceWorkItem = workItem
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: workItem)
-        }
-    }
-    
-    // MARK: - Cached Day Groups for Auto-Scroll
-    private func prepareCachedDays() {
-        let currentWeek = getCurrentWeekDays()
-        cachedDaySets = stride(from: 0, to: currentWeek.count, by: 3).map {
-            Array(currentWeek[$0..<min($0 + 3, currentWeek.count)])
-        }
-    }
     
     private func getCurrentWeekDays() -> [EasyStride] {
         let startOfWeek = getStartOfWeek()
@@ -265,6 +200,13 @@ struct InfiniteWeeklyView: View {
             currentDaySetIndex = (currentDaySetIndex + 1) % cachedDaySets.count
         }
     }
+    
+    private func prepareCachedDays() {
+        let currentWeek = getCurrentWeekDays()
+        cachedDaySets = stride(from: 0, to: currentWeek.count, by: 3).map {
+            Array(currentWeek[$0..<min($0 + 3, currentWeek.count)])
+        }
+    }
 }
 
 #Preview {
@@ -272,7 +214,7 @@ struct InfiniteWeeklyView: View {
     let container = try! ModelContainer(
         for: ActivityTaskModel.self, EasyStride.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+    )
     
     // Create a mock EasyStride for the current day
     let mockDay = EasyStride(
@@ -281,9 +223,11 @@ struct InfiniteWeeklyView: View {
         status: .neutral,
         dateMarked: Date()
     )
-    // Create mock view models
-    let settingVM = SettingViewModel()
     let mainVM = MainViewModel()
-    let historyVM = HistoryViewModel()
-        InfiniteWeeklyView(settingVModel: settingVM, historyVModel: historyVM, weekStart: .sunday, modelContext: container.mainContext, colorScheme: .dark, selectedDay: .constant(mockDay))
+    InfiniteWeeklyView(
+        weekStart: .constant(.sunday),
+        modelContext: container.mainContext,
+        colorScheme: .dark,
+        selectedDay: .constant(mockDay)
+    )
 }

@@ -30,7 +30,7 @@ struct CalendarWeeklyMainView: View {
         if shouldShowDarkBackground {
             BackgroundColor()
         }
-        InfiniteWeeklyView(settingVModel: settingVModel, historyVModel: historyVModel, weekStart: historyVModel.weekStart, modelContext: modelContext, colorScheme: colorScheme,
+        InfiniteWeeklyView( weekStart: $historyVModel.weekStart, modelContext: modelContext, colorScheme: colorScheme,
                            selectedDay: Binding(
                             get: { historyVModel.selectedDay },
                             set: { historyVModel.selectedDay = $0})
