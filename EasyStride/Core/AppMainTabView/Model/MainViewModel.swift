@@ -20,6 +20,8 @@ class MainViewModel {
     var partiallyAccomplishedMessages: String = ""
     var dayStatus: EasyStride?
     /// The SwiftData model context injected from the parent view or environment.
+    var complatedTodayActivityCount: Int = 0
+    /// Count the atcivity the user complated today
     init() {
         getUserDefaultMessages()
     }

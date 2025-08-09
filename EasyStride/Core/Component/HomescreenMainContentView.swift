@@ -20,7 +20,7 @@ struct HomescreenMainContentView: View {
     
     // MARK: - Bindings
     @Bindable var mainVModel: MainViewModel
-    @Bindable var settingVModel: SettingViewModel
+    @Bindable var settingVModel: SettingViewModel 
     @Bindable var historyVModel: HistoryViewModel
     @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
     @Binding var dragOffset: CGSize
@@ -45,7 +45,19 @@ struct HomescreenMainContentView: View {
     
     // MARK: - Body
     var body: some View {
-        ZStack {
+        ZStack()  {
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             VStack(spacing: AppConstants.Spacing.small) {
                 // Show both routines + reminders if screen is not offset
                 if sidePosition  == 0 && isCurrrentActivitySizeZero {
@@ -84,14 +96,19 @@ struct HomescreenMainContentView: View {
                         }
                     }
                     Spacer()
-                } else {
-                    iconRowView
                 }
             } // END OF CONTAINER VSTACK
             .animation(.easeInOut, value: mainVModel.dayStatus)
             // 🎉 Lottie confetti animation
+            
             CreateLottieView(playConfitte: $playConfitte)
+            
         } // END OF ZSTACK
+        .overlay(alignment: .bottom, content: {
+            if mainVModel.dayStatus == nil || mainVModel.dayStatus?.status == Status.none {
+                iconRowView
+            }
+        })
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             playConfettiIfNeeded()
         }
