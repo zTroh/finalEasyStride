@@ -153,6 +153,21 @@ struct TodayTasksView: View {
             if activity.taskType == .routine {
                 activity.routine?.isDeleted = false
                 activity.isDeletedString = DeleteRull.notDeleted.rawValue
+                
+                if let allActivities = activity.routine?.activityTaskModel {
+                    for allActivity in allActivities {
+                        allActivity.isDeletedString = DeleteRull.notDeleted.rawValue
+                        allActivity.isDeleted = false
+                        
+                        if notificationsEnabled {
+                            scheduleNotification(
+                                for: allActivity,
+                                titlle: allActivity.taskType ?? .routine
+                            )
+                        }
+                    }
+                }
+                
             }
             
             activity.isDeleted = false
@@ -665,6 +680,14 @@ struct TodayTasksView: View {
             if activity.taskType == .routine {
                 activity.routine?.isDeleted = true
                 activity.routine?.isDeletedString = DeleteRull.isDeleted.rawValue
+                
+                if let allActivities = activity.routine?.activityTaskModel {
+                    for allActivity in allActivities {
+                        allActivity.isDeletedString = DeleteRull.isDeleted.rawValue
+                        allActivity.isDeleted = true
+                        removeNotification(for: allActivity.id)
+                    }
+                }
             }
             
             // Soft-delete the activity task itself
@@ -725,18 +748,58 @@ struct TodayTasksView: View {
         // ✅ 5. Reset form and state after add or update
         resetInputItem()
     }
-    func editRoutine(_ routine: ActivityTaskModel,nextStartDate: Date) {
+    func editRoutine(_ routine: ActivityTaskModel, nextStartDate: Date) {
         routine.endDate = addVModal.endDate
         routine.startDate = nextStartDate
-        routine.daysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
+        let selectedDays = addVModal.selectedDays
+        let selectedDaysString = selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
+        routine.daysOfWeek = selectedDaysString
         routine.routine?.endDate = addVModal.endDate
         routine.routine?.category = addVModal.allSeletedCategories
         routine.routine?.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         routine.routine?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
-        routine.routine?.selectedDays = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
+        routine.routine?.selectedDays = selectedDaysString
         routine.routine?.time = addVModal.selectedTime
-        routine.routine?.startDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
+        routine.routine?.startDate = nextValidWeekday(from: selectedDays, weekStart: historyVModel.weekStart)
         routine.routine?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+
+        if let allActivities = routine.routine?.activityTaskModel {
+            let calendar = Calendar.current
+            let today = calendar.startOfDay(for: Date())
+            var generatedDates: [Date] = []
+            var offset = 0
+            // Only add dates that match selected weekdays, up to the count of activities
+            while generatedDates.count < allActivities.count && offset < 14 { // 14 to avoid infinite loop
+                guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { offset += 1; continue }
+                var weekday = calendar.component(.weekday, from: date)
+                if historyVModel.weekStart == .monday { weekday = weekday == 1 ? 7 : weekday - 1 }
+                if selectedDays.contains(where: { $0.rawValue == weekday }) {
+                    generatedDates.append(date)
+                }
+                offset += 1
+            }
+            // Now assign each activity its new date, by index
+            for (index, allActivity) in allActivities.enumerated() {
+                if generatedDates.indices.contains(index) {
+                    allActivity.startDate = generatedDates[index]
+                }
+                allActivity.endDate = addVModal.endDate
+                allActivity.category = addVModal.allSeletedCategories
+                allActivity.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
+                allActivity.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
+                allActivity.daysOfWeek = selectedDaysString
+                allActivity.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+                allActivity.startTime = addVModal.selectedTime
+                
+                removeNotification(for: allActivity.id)
+                if notificationsEnabled {
+                    scheduleNotification(
+                        for: allActivity,
+                        titlle: allActivity.taskType ?? .routine
+                    )
+                }
+            }
+        }
     }
     
     // MARK: - Edit Activity
@@ -780,4 +843,3 @@ struct TodayTasksView: View {
     TodayTasksView(mainVModel: mainVM, settingVModel: settingVM, historyVModel: historyVM, colorScheme: .dark, modelContext: container.mainContext)
     
 }
-

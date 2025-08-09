@@ -33,7 +33,7 @@ struct SubHeaderIconView: View {
                 maxSize: 35
             )
             .foregroundStyle(color ?? Color.white)
-            .padding()
+            .padding(AppConstants.Padding.small)
             .background(.ultraThinMaterial)
             .clipShape(Circle())
         }

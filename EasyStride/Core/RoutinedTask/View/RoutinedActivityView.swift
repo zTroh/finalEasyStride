@@ -363,14 +363,16 @@ struct RoutinedActivityView: View {
         // Store the routine for redo in case the user taps 'Undo'
         addVModal.redoRoutine = routine
         // Try to find the associated ActivityTaskModel by ID first, then fall back to activityText match
-        if let activity = currentActivities.first(where: { $0.id == routine.id })
-            ?? currentActivities.first(where: { $0.activityText == routine.activityText }) {
-            activity.isDeleted = true
-            activity.isDeletedString = DeleteRull.isDeleted.rawValue
-            addVModal.redoActivity = activity
-            removeNotification(for: routine.id)
-        }
         
+        // Mark related models as deleted based on task type
+        if let allActivities = routine.activityTaskModel {
+                for allActivity in allActivities {
+                    allActivity.isDeletedString = DeleteRull.isDeleted.rawValue
+                    allActivity.isDeleted = true
+                    removeNotification(for: allActivity.id)
+                }
+            }
+
         routine.isDeleted = true
         routine.isDeletedString = DeleteRull.isDeleted.rawValue
         // Show the redo button and persist changes
@@ -405,12 +407,18 @@ struct RoutinedActivityView: View {
             if let routine = addVModal.redoRoutine {
                 routine.isDeleted = false
                 routine.isDeletedString = DeleteRull.notDeleted.rawValue
-                if let activity = addVModal.redoActivity {
-                    activity.isDeleted = false
-                    activity.isDeletedString = DeleteRull.notDeleted.rawValue
-                    activity.routine = routine
-                    if notificationsEnabled {
-                        scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+                
+                if let allActivities = routine.activityTaskModel {
+                    for allActivity in allActivities {
+                        allActivity.isDeletedString = DeleteRull.notDeleted.rawValue
+                        allActivity.isDeleted = false
+                        
+                        if notificationsEnabled {
+                            scheduleNotification(
+                                for: allActivity,
+                                titlle: allActivity.taskType ?? .routine
+                            )
+                        }
                     }
                 }
             }
@@ -444,6 +452,9 @@ struct RoutinedActivityView: View {
         let nextStartDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
         let isToday = isSameDate(firstDate: nextStartDate)
         
+        let selectedDays = addVModal.selectedDays
+        let selectedDaysString = selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
+        
         // --- Update the RoutineDataModel ---
         routine.startDate = nextStartDate
         routine.endDate = addVModal.endDate
@@ -454,27 +465,50 @@ struct RoutinedActivityView: View {
         routine.time = addVModal.selectedTime
         routine.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
         
+        if let allActivities = routine.activityTaskModel {
+            let calendar = Calendar.current
+            let today = calendar.startOfDay(for: Date())
+            var generatedDates: [Date] = []
+            var offset = 0
+            // Only add dates that match selected weekdays, up to the count of activities
+            while generatedDates.count < allActivities.count && offset < 14 { // 14 to avoid infinite loop
+                guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { offset += 1; continue }
+                var weekday = calendar.component(.weekday, from: date)
+                if historyVModel.weekStart == .monday { weekday = weekday == 1 ? 7 : weekday - 1 }
+                if selectedDays.contains(where: { $0.rawValue == weekday }) {
+                    generatedDates.append(date)
+                }
+                offset += 1
+            }
+            // Now assign each activity its new date, by index
+            for (index, allActivity) in allActivities.enumerated() {
+                if generatedDates.indices.contains(index) {
+                    allActivity.startDate = generatedDates[index]
+                }
+                allActivity.endDate = addVModal.endDate
+                allActivity.category = addVModal.allSeletedCategories
+                allActivity.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
+                allActivity.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
+                allActivity.daysOfWeek = selectedDaysString
+                allActivity.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+                allActivity.startTime = addVModal.selectedTime
+                
+                removeNotification(for: allActivity.id)
+                if notificationsEnabled {
+                    scheduleNotification(
+                        for: allActivity,
+                        titlle: allActivity.taskType ?? .routine
+                    )
+                }
+            }
+        }
+        
         // --- Handle the associated ActivityTaskModel ---
         if let activity = addVModal.redoActivity {
             if !isToday {
                 // If the updated routine no longer applies to today, delete the old activity
                 modelContext.delete(activity)
                 removeNotification(for: activity.id)
-            } else {
-                print("Updating existing activity for today")
-                // Update the linked ActivityTaskModel with the latest routine values
-                activity.activityText = routine.activityText
-                activity.colorHex = routine.colorHex
-                activity.startTime = routine.time ?? Date()
-                activity.notes = routine.notes
-                activity.startDate = routine.startDate
-                activity.endDate = routine.endDate
-                activity.daysOfWeek = routine.selectedDays
-                activity.category = routine.category
-                removeNotification(for: activity.id)
-                if notificationsEnabled {
-                    scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
-                }
             }
         } else if isToday {
             print("Creating new activity for today")

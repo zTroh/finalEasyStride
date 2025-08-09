@@ -59,7 +59,7 @@ struct DeletedTasksView: View {
                                 mainVModel: mainVModel
                             )
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                swipeButtons(
+                                swipeButtons(showDeleteButton: false,
                                     deleteAction: { deleteRoutine(routine) },
                                     restoreAction: { restoreRoutine(routine) }
                                 )
@@ -75,7 +75,7 @@ struct DeletedTasksView: View {
                                 mainVModel: mainVModel
                             )
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                swipeButtons(
+                                swipeButtons(showDeleteButton: false,
                                     deleteAction: { deleteActivity(item) },
                                     restoreAction: { restoreActivity(item) }
                                 )
@@ -85,7 +85,7 @@ struct DeletedTasksView: View {
                         section("Spontaneous", spontaneous) { item in
                             CategoryComplatedCellView(settingVModel: settingVModel, activity: item)
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                    swipeButtons(
+                                    swipeButtons(showDeleteButton: false,
                                         deleteAction: { deleteActivity(item) },
                                         restoreAction: { restoreActivity(item) }
                                     )
@@ -95,7 +95,7 @@ struct DeletedTasksView: View {
                         section("Categories", categories) { category in
                             CategoryCellsView(settingVModel: settingVModel, category: category)
                                 .swipeActions {
-                                    swipeButtons(
+                                    swipeButtons( showDeleteButton: false,
                                         deleteAction: { deleteCategory(category) },
                                         restoreAction: { restoreCategory(category) }
                                     )
@@ -136,23 +136,24 @@ struct DeletedTasksView: View {
     
     // MARK: - Swipe Buttons
     @ViewBuilder
-    private func swipeButtons(deleteAction: @escaping ()  -> Void, restoreAction: @escaping ()  -> Void) -> some View {
-        Button(role: .destructive) {
-            withAnimation {
-                if settingVModel.inAppHaptics {
-                    triggerVibration(for: .impactOccurred)
+    private func swipeButtons(showDeleteButton: Bool = true, deleteAction: @escaping ()  -> Void, restoreAction: @escaping ()  -> Void) -> some View {
+        if showDeleteButton {
+            Button(role: .destructive) {
+                withAnimation {
+                    if settingVModel.inAppHaptics {
+                        triggerVibration(for: .impactOccurred)
+                    }
+                    
+                    deleteAction()
+                    
                 }
-                
-                deleteAction()
-                
-            }
-        } label: {
-            VStack(spacing: AppConstants.Spacing.medium) {
-                MainIconView(iconName: AppConstants.IconNames.trashCan)
-                MidStringView(title: "Delete")
+            } label: {
+                VStack(spacing: AppConstants.Spacing.medium) {
+                    MainIconView(iconName: AppConstants.IconNames.trashCan)
+                    MidStringView(title: "Delete")
+                }
             }
         }
-        
         Button {
             withAnimation {
                 if settingVModel.inAppHaptics {
@@ -186,19 +187,18 @@ struct DeletedTasksView: View {
         .listRowSeparator(.hidden)
     }
     
-    // MARK: - Deletion + Restore Logic
-    
-    /// Deletes a routine and its associated activity for the current day, if it exists.
+//    // MARK: - Deletion + Restore Logic
+//    
+//    /// Deletes a routine and its associated activity for the current day, if it exists.
     @MainActor
     private func deleteRoutine(_ routine: RoutineDataModel) {
         // 1. Delete the routine object from the model context
         modelContext.delete(routine)
         
-        // 2. Attempt to find today's activity associated with this routine
-        if let currentActivity = routine.activityTaskModel?.first(where: { isSameDate(firstDate: $0.startDate) }) {
-            // 3. If found, delete the matching activity task
-            removeNotification(for: currentActivity.id)
-            modelContext.delete(currentActivity)
+        if let allActivities = routine.activityTaskModel {
+            for allActivity in allActivities {
+                modelContext.delete(allActivity)
+            }
         }
         
         // 4. Persist the changes
@@ -215,13 +215,17 @@ struct DeletedTasksView: View {
         routine.isDeleted = false
         routine.isDeletedString = DeleteRull.notDeleted.rawValue
         
-        // 2. Look for today's associated ActivityTaskModel, if any
-        if let currentActivity = routine.activityTaskModel?.first(where: { isSameDate(firstDate: $0.startDate) }) {
-            // 3. Mark the found activity as not deleted
-            currentActivity.isDeleted = false
-            currentActivity.isDeletedString = DeleteRull.notDeleted.rawValue
-            if notificationsEnabled {
-                scheduleNotification(for: currentActivity, titlle: currentActivity.taskType ?? .routine)
+        if let allActivities = routine.activityTaskModel {
+            for allActivity in allActivities {
+                allActivity.isDeletedString = DeleteRull.notDeleted.rawValue
+                allActivity.isDeleted = false
+                
+                if notificationsEnabled {
+                    scheduleNotification(
+                        for: allActivity,
+                        titlle: allActivity.taskType ?? .routine
+                    )
+                }
             }
         }
         
