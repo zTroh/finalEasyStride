@@ -20,11 +20,12 @@ struct HomescreenMainContentView: View {
     
     // MARK: - Bindings
     @Bindable var mainVModel: MainViewModel
-    @Bindable var settingVModel: SettingViewModel 
+    @Bindable var settingVModel: SettingViewModel
     @Bindable var historyVModel: HistoryViewModel
     @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
     @Binding var dragOffset: CGSize
     @Binding var sidePosition: CGFloat
+    @Binding  var showTaskViewSheet: Bool
     
     
     // MARK: - State
@@ -49,7 +50,7 @@ struct HomescreenMainContentView: View {
     // MARK: - Body
     var body: some View {
         ZStack()  {
-
+            
             
             // Show both routines + reminders if screen is not offset
             if sidePosition  == 0 && isCurrrentActivitySizeZero {
@@ -87,17 +88,17 @@ struct HomescreenMainContentView: View {
                     }
                 }
             }
-
+            
             CreateLottieView(playConfitte: $playConfitte)
             
         }
         .ignoresSafeArea()
         // END OF ZSTACK
         .overlay(alignment: .bottom, content: {
-            if mainVModel.dayStatus == nil || mainVModel.dayStatus?.status == Status.none {
-                iconRowView
-                    .padding(.bottom)
-            }
+                if mainVModel.dayStatus == nil || mainVModel.dayStatus?.status == Status.none {
+                    iconRowView
+                        .padding(.bottom)
+                }
         })
         .animation(.easeInOut, value: mainVModel.dayStatus)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
@@ -118,8 +119,6 @@ struct HomescreenMainContentView: View {
     private var iconRowView: some View {
         ZStack {
             if #available(iOS 20.6, *) {
-                
-                let bellColors: [Color] = [.blue, .green, .orange]
                 GlassEffectContainer(
                     spacing: AppConstants.Spacing.small) {
                         HStack {
@@ -137,20 +136,42 @@ struct HomescreenMainContentView: View {
                                         updateTasks(with: status)
                                         attemptSaveContext(context: modelContext) { alert = $0 }
                                     }
+                                    
+                                    if status != .none {
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                                            withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                                                sidePosition = UIScreen.main.bounds.width
+                                            }
+                                        }
+                                        
+                                        if !settingVModel.removeComplatedActivities {
+                                                DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
+                                                    withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                                                        sidePosition = 0
+                                                        dragOffset = .zero
+                                                    }
+                                                }
+                                        }
+                                    }
+                                    
+ 
+
                                 } label: {
-                                    Image(systemName: mainVModel.convert(dayStatus: status))
-                                        .resizable()
-                                        .frame(width: 50, height: 50)
-                                        .font(.system(size: 36))
-                                        .foregroundStyle(settingVModel.returnStatusColor(dayStatus: status))
-                                        .padding(AppConstants.Spacing.small)
-                                        .glassEffect()
-                                        .glassEffectUnion(id: "1", namespace: namespace)
+                                    ScalableImageView(
+                                        imageName: mainVModel.convert(dayStatus: status),
+                                        baseSize: UIDevice.current.userInterfaceIdiom == .phone ? 50 : 60,
+                                        sizeMultiplier: 1.5,
+                                        maxSize: UIDevice.current.userInterfaceIdiom == .phone ? 60 : 70
+                                    )
+                                    .foregroundStyle(settingVModel.returnStatusColor(dayStatus: status))
+                                    .padding(AppConstants.Spacing.small)
+                                    .glassEffect()
+                                    .glassEffectUnion(id: "1", namespace: namespace)
                                 }
                             }
                         } // END OG HSTACK
                         .padding(.horizontal)
-                                .onAppear { startAnimationSequence() }
+                        .onAppear { startAnimationSequence() }
                     }
             } else {
                 HStack {
@@ -160,7 +181,7 @@ struct HomescreenMainContentView: View {
                     }
                 } // END OG HSTACK
                 .padding(.horizontal)
-                        .onAppear { startAnimationSequence() }
+                .onAppear { startAnimationSequence() }
             }
         }
     }
@@ -184,13 +205,29 @@ struct HomescreenMainContentView: View {
                         updateTasks(with: status)
                         attemptSaveContext(context: modelContext) { alert = $0 }
                     }
+                    if status != .none {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                            withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                                sidePosition = UIScreen.main.bounds.width
+                            }
+                        }
+                        
+                        if !settingVModel.removeComplatedActivities {
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
+                                    withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                                        sidePosition = 0
+                                        dragOffset = .zero
+                                    }
+                                }
+                        }
+                    }
                 } label: {
                     ScalableImageView(
-                                            imageName: mainVModel.convert(dayStatus: status),
-                                            baseSize: UIDevice.current.userInterfaceIdiom == .phone ? 80 : 120,
-                                            sizeMultiplier: 1.5,
-                                            maxSize: UIDevice.current.userInterfaceIdiom == .phone ? 100 : 200
-                                        )
+                        imageName: mainVModel.convert(dayStatus: status),
+                        baseSize: UIDevice.current.userInterfaceIdiom == .phone ? 80 : 120,
+                        sizeMultiplier: 1.5,
+                        maxSize: UIDevice.current.userInterfaceIdiom == .phone ? 100 : 200
+                    )
                     .scaleEffect(scale)
                     .offset(y: offset)
                     .transition(.scale)
@@ -248,16 +285,16 @@ struct HomescreenMainContentView: View {
     private func updateTasks(with status: Status) {
         currentActiveActivities.forEach {
             switch status {
-            case .checked:
-                $0.isComplete = .complete
-                $0.complationTime = Date()
-                $0.isCompleteString = true
-            case .xmark:
-                $0.isComplete = .xmardown
-                $0.complationTime = nil
-                $0.isCompleteString = false
-            default:
-                break
+                case .checked:
+                    $0.isComplete = .complete
+                    $0.complationTime = Date()
+                    $0.isCompleteString = true
+                case .xmark:
+                    $0.isComplete = .xmardown
+                    $0.complationTime = nil
+                    $0.isCompleteString = false
+                default:
+                    break
             }
         }
     }
@@ -296,18 +333,18 @@ fileprivate struct AnswerStatus: View {
     
     var body: some View {
         let baseSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? 90 : 250
-                let maxSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? 140 : 300
-                
-                ScalableImageView(
-                    imageName: image,
-                    baseSize: isCurrrentActivitySizeZero ? baseSize : baseSize + 50,
-                    sizeMultiplier: 2.0,
-                    maxSize: isCurrrentActivitySizeZero ? maxSize : maxSize + 50
-                )
-                .foregroundStyle(
-                    color.shadow(.inner(color: .black.opacity(0.3), radius: 3, x: 1, y: 1))
-                        .shadow(.drop(radius: 5, x: 5, y: 5))
-                )
+        let maxSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? 140 : 300
+        
+        ScalableImageView(
+            imageName: image,
+            baseSize: isCurrrentActivitySizeZero ? baseSize : baseSize + 50,
+            sizeMultiplier: 2.0,
+            maxSize: isCurrrentActivitySizeZero ? maxSize : maxSize + 50
+        )
+        .foregroundStyle(
+            color.shadow(.inner(color: .black.opacity(0.3), radius: 3, x: 1, y: 1))
+                .shadow(.drop(radius: 5, x: 5, y: 5))
+        )
         .modifier(GlassEffectIfAvailableModifier(color: Color.clear))
     }
 }
@@ -324,26 +361,31 @@ fileprivate struct AnswerStatus: View {
     let mainVM = MainViewModel()
     let historyVM = HistoryViewModel()
     
-
+    
     // Manually inject sample data if needed
     // let mockActivity = ActivityTaskModel(...) // Optional for preview realism
     // container.mainContext.insert(mockActivity)
-
+    
     HomescreenMainContentView(
         mainVModel: mainVM,
         settingVModel: settingVM,
-        historyVModel: historyVM, animationStates: .constant([
+        historyVModel: historyVM,
+ animationStates: .constant([
             (scale: 0.5, offset: -200, visible: false),
             (scale: 0.5, offset: -200, visible: false),
             (scale: 0.5, offset: -200, visible: false)
         ]),
         dragOffset: .constant(.zero),
         sidePosition: .constant(0),
-        colorScheme: .light, // 👈 Specify .light or .dark
+        showTaskViewSheet:
+                .constant(
+                    true
+                ),
+        colorScheme: .light,
+        // 👈 Specify .light or .dark
         modelContext: container.mainContext // 👈 Pass the context from the container
     )
     .environment(settingVM)
     .environment(mainVM)
     .modelContainer(container)
 }
-

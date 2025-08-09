@@ -36,7 +36,17 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     mainContent
                         .padding(.top)
-                    HomescreenMainContentView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, animationStates: $animationStates,dragOffset: $dragOffset, sidePosition: $sidePosition, colorScheme: colorScheme, modelContext: modelContext)
+                    HomescreenMainContentView(
+                        mainVModel: mainVModel,
+                        settingVModel: settingVModel,
+                        historyVModel: historyVModel,
+                        animationStates: $animationStates,
+                        dragOffset: $dragOffset,
+                        sidePosition: $sidePosition,
+                        showTaskViewSheet: $showTaskViewSheet,
+                        colorScheme: colorScheme,
+                        modelContext: modelContext
+                    )
                     
                 } // END OF MAIN CONTENT VSTACK
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -47,6 +57,12 @@ struct HomeView: View {
                     TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
                 }
             } // END OF CONTAINER ZSTACK
+            .overlay(alignment: .bottomTrailing, content: {
+                if #available(iOS 20.6, *) {
+                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
+                        .padding()
+                }
+            })
             .gesture(dragGesture)
             .sheet(isPresented: $showSettingsView){
                 SettingsView()
@@ -97,17 +113,18 @@ struct HomeView: View {
                         showSettingsView.toggle()
                     }
                 } // END OF TOOLBARITEM
-                
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
-                        HeaderIconView(
-                            iconName: AppConstants.IconNames.CreateActivitePlusIcon,
-                            color: settingVModel.selectedAccentColor
-                        )
-                    }) {
-                        showTaskViewSheet.toggle()
-                    }
-                } // END OF TOOLBARITEM
+                if #unavailable(iOS 20.6) {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+                            HeaderIconView(
+                                iconName: AppConstants.IconNames.CreateActivitePlusIcon,
+                                color: settingVModel.selectedAccentColor
+                            )
+                        }) {
+                            showTaskViewSheet.toggle()
+                        }
+                    } // END OF TOOLBARITEM
+                }
             } // END OF TOOLBAR CONTAINER
         } // END OF NAVIGATIONSTACK
     } // END OF BODY
@@ -233,3 +250,4 @@ private struct GlassEffectIfAvailable: ViewModifier {
         .environment(MainViewModel()) // Inject the mainView environment.
     //        .modelContainer(container)
 }
+
