@@ -39,7 +39,6 @@ struct HomeView: View {
                     HomescreenMainContentView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, animationStates: $animationStates,dragOffset: $dragOffset, sidePosition: $sidePosition, colorScheme: colorScheme, modelContext: modelContext)
                     
                 } // END OF MAIN CONTENT VSTACK
-                .padding(.bottom)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .onChange(of: mainVModel.dayStatus) { _, newValue in
                     animationDirection = getAnimationDirection(for: newValue?.status ?? Status.none)

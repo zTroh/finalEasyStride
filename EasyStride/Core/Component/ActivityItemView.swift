@@ -28,7 +28,17 @@ struct ActivityItemView: View {
                 DisplayReminderCellView(activity: activity, currentDay: currentDay, opacity: opacity)
             } else {
 //                DisplayTodayActivityCellView(activity: activity, activities: [], currentDay: currentDay, opacity: opacity, enableVibration: enableVibration)
-                DisplayTodayActivityCellView(activity: activity, activities: [], currentDay: currentDay, opacity: opacity, enableVibration: enableVibration, weekStart: weekStart, modelContext: modelContext, mainVModel: mainVModel)
+                DisplayTodayActivityCellView(
+                    activity: activity,
+                    activities: [],
+                    currentDay: currentDay,
+                    opacity: opacity,
+                    enableVibration: enableVibration,
+                    weekStart: weekStart,
+                    modelContext: modelContext,
+                    activityStrikethrough: false,
+                    mainVModel: mainVModel
+                )
             }
         }
     }

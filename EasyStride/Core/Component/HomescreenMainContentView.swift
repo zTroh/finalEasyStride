@@ -43,72 +43,63 @@ struct HomescreenMainContentView: View {
     /// - Returns: An array of ActivityTaskModel where regular is false.
     var currentActiveActivities: [ActivityTaskModel] { activities.filter { !$0.regular } }
     
+    var isAllActivitiesComplated: Bool {
+        settingVModel.removeComplatedActivities && activities.allSatisfy { $0.isCompleteString == true } && !activities.isEmpty
+    }
     // MARK: - Body
     var body: some View {
         ZStack()  {
+
             
-            
-            
-            
-            
-            
-            
-            
-            
-            
-            
-            
-            VStack(spacing: AppConstants.Spacing.small) {
-                // Show both routines + reminders if screen is not offset
-                if sidePosition  == 0 && isCurrrentActivitySizeZero {
-                    DisplayBothRepeatAndReminderActivityView(settingVModel: settingVModel, colorScheme: colorScheme, activities: activities,currentDay: mainVModel.dayStatus, modelContext: modelContext, historyVModel: historyVModel, mainVModel: mainVModel, dragOffset:$dragOffset, sidePosition: $sidePosition)
-                    
-                } else {
-                    Spacer()
-                }
+            // Show both routines + reminders if screen is not offset
+            if sidePosition  == 0 && isCurrrentActivitySizeZero {
+                DisplayBothRepeatAndReminderActivityView(settingVModel: settingVModel, colorScheme: colorScheme, activities: activities,currentDay: mainVModel.dayStatus, modelContext: modelContext, historyVModel: historyVModel, mainVModel: mainVModel, dragOffset:$dragOffset, sidePosition: $sidePosition)
                 
-                if let dayStatus = mainVModel.dayStatus, let status = dayStatus.status, status != .none {
-                    // Show AnswerStatus icon if user already selected status
-                    AnswerStatus(
-                        image: mainVModel.convert(dayStatus: status),
-                        color: settingVModel.returnStatusColor(dayStatus: status),
-                        isCurrrentActivitySizeZero: !activities.isEmpty
-                    )
-                    .onTapGesture {
-                        withAnimation {
-                            sidePosition = 0
-                            dragOffset = .zero
-                        }
-                    }
-                    .contextMenu {
-                        Button {
-                            withAnimation {
-                                if settingVModel.inAppHaptics {
-                                    triggerVibration(for: .impactOccurred)
-                                }
-                                resetTasksToPending()
-                                clearStatus()
-                                resetAnimationStates()
-                                attemptSaveContext(context: modelContext) { alert = $0 }
-                            }
-                        } label: {
-                            Label("Change", systemImage: "pencil")
-                        }
-                    }
-                    Spacer()
-                }
-            } // END OF CONTAINER VSTACK
-            .animation(.easeInOut, value: mainVModel.dayStatus)
-            // 🎉 Lottie confetti animation
+            }
             
+            if let dayStatus = mainVModel.dayStatus, let status = dayStatus.status, (
+                sidePosition != 0 || isAllActivitiesComplated) {
+                // Show AnswerStatus icon if user already selected status
+                AnswerStatus(
+                    image: mainVModel.convert(dayStatus: status),
+                    color: settingVModel.returnStatusColor(dayStatus: status),
+                    isCurrrentActivitySizeZero: !activities.isEmpty
+                )
+                .onTapGesture {
+                    withAnimation {
+                        sidePosition = 0
+                        dragOffset = .zero
+                    }
+                }
+                .contextMenu {
+                    Button {
+                        withAnimation {
+                            if settingVModel.inAppHaptics {
+                                triggerVibration(for: .impactOccurred)
+                            }
+                            resetTasksToPending()
+                            clearStatus()
+                            resetAnimationStates()
+                            attemptSaveContext(context: modelContext) { alert = $0 }
+                        }
+                    } label: {
+                        Label("Change", systemImage: "pencil")
+                    }
+                }
+            }
+
             CreateLottieView(playConfitte: $playConfitte)
             
-        } // END OF ZSTACK
+        }
+        .ignoresSafeArea()
+        // END OF ZSTACK
         .overlay(alignment: .bottom, content: {
             if mainVModel.dayStatus == nil || mainVModel.dayStatus?.status == Status.none {
                 iconRowView
+                    .padding(.bottom)
             }
         })
+        .animation(.easeInOut, value: mainVModel.dayStatus)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             playConfettiIfNeeded()
         }

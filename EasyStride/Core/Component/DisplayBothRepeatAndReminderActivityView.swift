@@ -1,4 +1,3 @@
-
 import SwiftUI
 import SwiftData
 import Lottie
@@ -22,16 +21,32 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     @State private var isDragging = false
     @State private var isOffScreen = true // Tracks if the view should appear off-screen initially.
 
+    private var filterOutCompleted: [ActivityTaskModel] {
+        settingVModel.removeComplatedActivities
+            ? activities.filter { !$0.isCompleteString }
+            : activities
+    }
     // MARK: - Body
     var body: some View {
         ZStack {
             ScrollView(showsIndicators: false) {
                 LazyVStack(spacing: AppConstants.Spacing.small) {
-                    ForEach(activities) { activity in
-                        DisplayTodayActivityCellView(activity: activity, activities: activities, currentDay: currentDay, opacity: shouldUseDarkBackground, enableVibration: settingVModel.inAppHaptics, weekStart: historyVModel.weekStart, modelContext: modelContext, mainVModel: mainVModel )
+                    ForEach(filterOutCompleted) { activity in
+                        DisplayTodayActivityCellView(
+                            activity: activity,
+                            activities: activities,
+                            currentDay: currentDay,
+                            opacity: shouldUseDarkBackground,
+                            enableVibration: settingVModel.inAppHaptics,
+                            weekStart: historyVModel.weekStart,
+                            modelContext: modelContext,
+                            activityStrikethrough: settingVModel.activityStrikethrough,
+                            mainVModel: mainVModel
+                        )
                     }
                 } // END OF LAZY VSTACK
                 .padding()
+                .animation(.bouncy(duration: 0.9), value: filterOutCompleted)
             } // END OF SCROLLVIEW
         } // END OF ZSTACK
         // Offset the view horizontally based on swipe state
@@ -107,3 +122,4 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     DisplayBothRepeatAndReminderActivityView(settingVModel: settingsVM, colorScheme: dummyColorScheme, activities: dummyActivities, modelContext: container.mainContext, historyVModel:  HistoryViewModel(), mainVModel: MainViewModel(), dragOffset: .constant(.zero),sidePosition: .constant(0))
     .environment(SettingViewModel())
 }
+

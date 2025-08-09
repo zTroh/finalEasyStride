@@ -17,6 +17,8 @@ import UIKit
     var isAutoScrollEnabled: Bool
     var selectedLayout: String
     var selectedBackgroundColor: ColorSchemeOption
+    var removeComplatedActivities: Bool = false
+    var activityStrikethrough = true
     
     // MARK: - Initializer
     init() {

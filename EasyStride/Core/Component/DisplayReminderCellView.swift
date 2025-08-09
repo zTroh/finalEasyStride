@@ -22,7 +22,15 @@ struct DisplayReminderCellView: View {
         VStack {
         HStack(spacing: AppConstants.Spacing.small) {
             StatusIndicatorView(color: AppConstants.Colors.reminder)
-            DisplayTodayActivityDetailView(title: activity.activityText, note: activity.notes, status: activity.isComplete, date: activity.startTime, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,color: opacity ? .white : getTextColor(for: resolvedColor))
+            DisplayTodayActivityDetailView(
+                title: activity.activityText,
+                note: activity.notes,
+                status: activity.isComplete,
+                date: activity.startTime,
+                time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,
+                color: opacity ? .white : getTextColor(for: resolvedColor),
+                activityStrikethrough: false
+            )
             CheckBoxIconView(iconName: activity.isComplete)
                 .onTapGesture {
                     toggleCompletion()
