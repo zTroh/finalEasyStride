@@ -22,6 +22,7 @@ struct HeaderIconView: View {
                 sizeMultiplier: 1.0,
                 maxSize: 35
             )
+            .foregroundStyle(color ?? Color.white)
             
         } else {
             ScalableImageView(

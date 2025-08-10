@@ -6,6 +6,13 @@ import SwiftData
 /// - Displays a background with a header and main content.
 /// - Manages navigation to other views such as the `InspectorView`.
 struct HomeView: View {
+    // MARK: - Query
+    // SwiftData query to fetch current day's activities including spontaneous ones.
+    @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous())
+    private var activities: [ActivityTaskModel]
+    @Query(filter: EasyStride.currentPredicate())
+    private var easyDay: [EasyStride]
+    
     // MARK: - Environment Objects
     @Environment(SettingViewModel.self) private var settingVModel
     @Environment(MainViewModel.self) private var mainVModel
@@ -20,11 +27,15 @@ struct HomeView: View {
     @State private var dragOffset: CGSize = .zero
     @State private var animationDirection: Edge = .leading
     @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
-    
+    @State private var alert: AppAlert?
     // MARK: - Body
     /// The main body of the `HomeView`.
     /// - Combines a background, main content, and navigation to the inspector sheet.
     /// - Monitors application lifecycle events such as entering the background or becoming active.
+    
+    // MARK: - Activity Status Utilities
+    var currentActiveActivities: [ActivityTaskModel] { activities.filter { !$0.regular } }
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -43,7 +54,7 @@ struct HomeView: View {
                         animationStates: $animationStates,
                         dragOffset: $dragOffset,
                         sidePosition: $sidePosition,
-                        showTaskViewSheet: $showTaskViewSheet,
+                        showTaskViewSheet: $showTaskViewSheet, easyDay: easyDay.first, activities: activities,
                         colorScheme: colorScheme,
                         modelContext: modelContext
                     )
@@ -53,10 +64,51 @@ struct HomeView: View {
                 .onChange(of: mainVModel.dayStatus) { _, newValue in
                     animationDirection = getAnimationDirection(for: newValue?.status ?? Status.none)
                 }
-                .sheet(isPresented: $showTaskViewSheet) {
+                .sheet(isPresented: $showTaskViewSheet, onDismiss: {
+                    if let easyDay = easyDay.first, let status = easyDay.status, status != .none {
+                        sidePosition = UIScreen.main.bounds.width
+                        guard status != .checked && status != .xmark else { return }
+                        withAnimation {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                                withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                                    sidePosition = 0
+                                    dragOffset = .zero
+                                }
+                            }
+                        }
+                    }
+                }, content: {
                     TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
-                }
+                })
+
+
             } // END OF CONTAINER ZSTACK
+            .overlay(
+                alignment: .bottomLeading,
+                content: {
+                    if #available(iOS 20.6, *) {
+                        if let easyday = easyDay.first, easyday.status != Status.none {
+                            HeaderIconView(
+                                iconName: AppConstants.IconNames.edit,
+                                color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
+                            )
+                            .padding()
+                            .modifier(
+                                GlassEffectIfAvailableModifier(color: Color.clear)
+                            )
+                            .padding()
+                            .onTapGesture {
+                                withAnimation {
+                                    resetTasksToPending()
+                                    clearStatus()
+                                    sidePosition = 0
+                                    attemptSaveContext(context: modelContext) { alert = $0 }
+                                    
+                                }
+                            }
+                        }
+                    }
+                })
             .overlay(alignment: .bottomTrailing, content: {
                 if #available(iOS 20.6, *) {
                     CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
@@ -113,6 +165,28 @@ struct HomeView: View {
                         showSettingsView.toggle()
                     }
                 } // END OF TOOLBARITEM
+                
+                if #unavailable(iOS 20.6)  {
+                    
+                    if let easyday = easyDay.first, easyday.status != Status.none {
+                        ToolbarItem(placement: .navigationBarTrailing) {
+                            HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+                                HeaderIconView(
+                                    iconName: AppConstants.IconNames.edit,
+                                    color: settingVModel.selectedAccentColor
+                                )
+                            }) {
+                                resetTasksToPending()
+                                clearStatus()
+                                resetAnimationStates()
+                                sidePosition = 0
+                                attemptSaveContext(context: modelContext) { alert = $0 }
+                                
+                                
+                            }
+                        }
+                    }
+                }
                 if #unavailable(iOS 20.6) {
                     ToolbarItem(placement: .navigationBarTrailing) {
                         HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
@@ -134,6 +208,26 @@ struct HomeView: View {
 
 /// Extension for `HomeView` to organize subviews and helper methods.
 extension HomeView {
+    /// Resets spontaneous activities to pending.
+    private func resetTasksToPending() {
+        currentActiveActivities.forEach {
+            $0.isComplete = .pending
+            $0.complationTime = nil
+            $0.isCompleteString = false
+        }
+    }
+    /// Sets current day's status to `.none`.
+    private func clearStatus() {
+        mainVModel.dayStatus?.status = Status.none
+        mainVModel.dayStatus?.stateString = Status.none.rawValue
+        easyDay.first?.status = Status.none
+        easyDay.first?.stateString = Status.none.rawValue
+        
+    }
+    //    /// Resets all animation icons to hidden state.
+    private func resetAnimationStates() {
+        animationStates = Array(repeating: (3.0, -300, false), count: 3)
+    }
     
     // MARK: - Gesture
     /// Handles drag gestures to update position.
@@ -181,14 +275,14 @@ extension HomeView {
         )
         
         switch mainVModel.dayStatus?.status {
-        case .checked:
-            message = mainVModel.accomplishedGoalMessages
-        case .xmark:
-            message = mainVModel.incompleteGoalMessages
-        case .neutral:
-            message = mainVModel.partiallyAccomplishedMessages
-        default:
-            message = mainVModel.headerMessage
+            case .checked:
+                message = mainVModel.accomplishedGoalMessages
+            case .xmark:
+                message = mainVModel.incompleteGoalMessages
+            case .neutral:
+                message = mainVModel.partiallyAccomplishedMessages
+            default:
+                message = mainVModel.headerMessage
         }
         
         return HeaderMessage(message: message, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
@@ -200,19 +294,19 @@ extension HomeView {
     /// Returns the opposite direction of a given edge
     private func oppositeDirection(for edge: Edge) -> Edge {
         switch edge {
-        case .top: return .bottom
-        case .bottom: return .top
-        case .leading: return .trailing
-        case .trailing: return .leading
+            case .top: return .bottom
+            case .bottom: return .top
+            case .leading: return .trailing
+            case .trailing: return .leading
         }
     }
     /// Returns the direction for the animation based on the status
     private func getAnimationDirection(for status: Status) -> Edge {
         switch status {
-        case .checked: return .leading
-        case .xmark: return .trailing
-        case .neutral: return .leading
-        case .none: return .trailing
+            case .checked: return .leading
+            case .xmark: return .trailing
+            case .neutral: return .leading
+            case .none: return .trailing
         }
     }
 }
@@ -243,11 +337,13 @@ private struct GlassEffectIfAvailable: ViewModifier {
 
 /// Preview for the HomeView, showcasing the integration of dependent environments.
 #Preview {
-
+    let container = try! ModelContainer(for: ActivityTaskModel.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    
+    
     HomeView()
         .environment(SettingViewModel()) // Inject the settings environment.
         .environment(HistoryViewModel()) // Inject the history environment.
         .environment(MainViewModel()) // Inject the mainView environment.
-    //        .modelContainer(container)
+        .modelContainer(container)
 }
 
