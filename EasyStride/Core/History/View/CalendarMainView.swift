@@ -50,18 +50,26 @@ private struct ActivityCacheItem {
 
 // MARK: - InfiniteMonthlyView
 struct InfiniteMonthlyView: View {
+    // MARK: - Environment Objects
     @Environment(MainViewModel.self) private var mainVModel: MainViewModel
-    @State var historyVModel: HistoryViewModel
-    @Environment(MonthManager.self) private var monthManager: MonthManager
-    @State private var showTaskViewSheet = false
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    @Environment(\.modelContext) private var modelContext: ModelContext    // MARK: - Caching
+    @Environment(MonthManager.self) private var monthManager: MonthManager
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
+    @Environment(\.modelContext) private var modelContext: ModelContext    // MARK: - Caching
+    
+    // MARK: - Bindings
+    @Binding var showTaskViewSheet: Bool
+    
+    // MARK: - State
+    @State var historyVModel: HistoryViewModel
     @State private var routines: [RoutineDataModel] = []
     @State private var activitiesCache: [Int: ActivityCacheItem] = [:] // [MonthOffset: RoutineCacheItem]
     @State private var isFetching = false
     @State private var selectedOffset: Int? = nil
+    
+    // MARK: - Properties
     private let maxCacheSize = 10
+    
     var body: some View {
         VStack {
             dayHeaderView()
@@ -69,7 +77,6 @@ struct InfiniteMonthlyView: View {
                 ForEach(monthManager.months, id: \.self) { offset in
                     MonthView(monthOffset: offset, weekStart: historyVModel.weekStart, routines: routines, activities: avtivitiesForMonth(offset: offset))
                         .onAppear {
-                            print("what is this")
                             prefetchActivitiesIfNeeded(for: offset)
                         }
                 }
@@ -258,7 +265,10 @@ struct MonthView: View {
             Spacer()
         }
         .onAppear(perform: computeDaysInBackground)
-        .customBottomSheet(isPresented: $showSheet, title:selectedDay != nil ? "" : "Complated activities") {
+        .customBottomSheet(
+            isPresented: $showSheet,
+            title:selectedDay != nil ? "\(selectedDay?.date.formatMonthDay() ?? "") activities" : "Complated activities"
+        ) {
             MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
         }
     }
@@ -318,19 +328,19 @@ struct MonthView: View {
     }
 }
 
-fileprivate struct HomeIcon: View {
-    @Environment(\.dismiss) var dismiss
-    var body: some View {
-        Button {
-            dismiss()
-        } label: {
-            HeaderIconView(iconName: AppConstants.IconNames.home)
-        }
-        
-        ScalableImageView(imageName: AppConstants.IconNames.history, baseSize: 43, sizeMultiplier: 0.8, maxSize: 43)
-            .foregroundColor(Color.white)
-    }
-}
+//fileprivate struct HomeIcon: View {
+//    @Environment(\.dismiss) var dismiss
+//    var body: some View {
+//        Button {
+//            dismiss()
+//        } label: {
+//            HeaderIconView(iconName: AppConstants.IconNames.home)
+//        }
+//        
+//        ScalableImageView(imageName: AppConstants.IconNames.history, baseSize: 43, sizeMultiplier: 0.8, maxSize: 43)
+//            .foregroundColor(Color.white)
+//    }
+//}
 
 
 #Preview {

@@ -14,6 +14,8 @@ struct CalendarMainMonthView: View {
     @Bindable var historyVModel: HistoryViewModel
     @Binding var path: [CalendarNavigationPage]
     
+    @State private var showTaskViewSheet = false
+    
     // MARK: - Properties
     var colorScheme: ColorScheme
     
@@ -23,7 +25,30 @@ struct CalendarMainMonthView: View {
             if shouldShowDarkBackground {
                 BackgroundColor()
             }
-            VStack(spacing: AppConstants.Spacing.medium) {
+                VStack(spacing: AppConstants.Spacing.small) {
+                    headerView()
+                    InfiniteMonthlyView(
+                        showTaskViewSheet: $showTaskViewSheet,
+                        historyVModel: historyVModel
+                    )
+                }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            if #unavailable(iOS 20.6) {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+                        HeaderIconView(
+                            iconName: AppConstants.IconNames.CreateActivitePlusIcon,
+                            color: settingVModel.selectedAccentColor
+                        )
+                    }) {
+                        showTaskViewSheet.toggle()
+                    }
+                } // END OF TOOLBARITEM
+            }
+            ToolbarItem(placement: .principal) {
                 CalendarNavePageView(enableVibration: settingVModel.inAppHaptics, currentPage: .month, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
                     if selected == .week {
                         withAnimation {
@@ -31,13 +56,8 @@ struct CalendarMainMonthView: View {
                         }
                     }
                 }
-                VStack(spacing: AppConstants.Spacing.small) {
-                    headerView()
-                    InfiniteMonthlyView(historyVModel: historyVModel)
-                }
             }
-            .navigationBarBackButtonHidden(true)
-        }
+        } // END OF TOOLBAR CONTAINER
     }
     var shouldShowDarkBackground: Bool {
         if settingVModel.selectedBackgroundColor == .system {
