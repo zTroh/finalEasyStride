@@ -55,7 +55,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
         .shadow(radius: isDragging ? 10 : 5)
         .onAppear(perform: evaluateOffScreenState)
         .onChange(of: activities.isEmpty) { _ , _ in
-            withAnimation {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
                 isOffScreen = activities.isEmpty
             }
         }
@@ -78,13 +78,15 @@ struct DisplayBothRepeatAndReminderActivityView: View {
     private var dragGesture: some Gesture {
         DragGesture()
             .onChanged { gesture in
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
                 if currentDay?.status != Status.none {
                     dragOffset = gesture.translation
                     isDragging = true
                 }
             }
+            }
             .onEnded { _ in
-                withAnimation(.spring()) {
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
                     if abs(dragOffset.width) > 150 {
                         sidePosition = dragOffset.width > 0
                             ? UIScreen.main.bounds.width
@@ -102,7 +104,9 @@ struct DisplayBothRepeatAndReminderActivityView: View {
 
     /// Determines if the view should appear off-screen based on activity content.
     private func evaluateOffScreenState() {
-        isOffScreen = activities.isEmpty
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+            isOffScreen = activities.isEmpty
+        }
     }
 }
 

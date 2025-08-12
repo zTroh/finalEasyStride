@@ -57,6 +57,13 @@ struct InfiniteWeeklyView: View {
             
             if settingVModel.isAutoScrollEnabled {
                 GeometryReader { geometry in
+                    let overlayAlignment: Alignment = {
+                        if #available(iOS 20.6, *) {
+                            return .bottomLeading
+                        } else {
+                            return .bottomTrailing
+                        }
+                    }()
                     VStack(spacing: AppConstants.Spacing.small) {
                         TabView(selection: $currentDaySetIndex) {
                             ForEach(cachedDaySets.indices, id: \.self) { index in
@@ -83,9 +90,11 @@ struct InfiniteWeeklyView: View {
                             .padding(.horizontal)
                         }
                     }
-                    .overlay(alignment: .bottomTrailing) {
-                        closeSheet()
-                    }
+                    .overlay(
+                        closeSheet(),
+                        alignment: overlayAlignment
+                    )
+                    
                     .padding(.top, AppConstants.Spacing.medium)
                     .frame(maxHeight: .infinity, alignment: .top)
                     .onAppear {
@@ -140,40 +149,39 @@ struct InfiniteWeeklyView: View {
         }
     }
     
-    private func closeSheet() ->  some View {
-        ZStack {
-            if selectedDay != nil {
-                if #available(iOS 20.6, *) {
-                    Button {
-                        if settingVModel.inAppHaptics {
-                            triggerVibration(for: .impactOccurred)
-                        }
-                        selectedDay = nil
-                        autoScrollManager.start {
-                            updateDaySetIndex()
-                        }
-                    } label: {
-                        SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color:  settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
-                            .padding()
-                            .modifier(GlassEffectIfAvailableModifier(color: .clear))
+    private func closeSheet() -> some View {
+        if selectedDay != nil {
+            if #available(iOS 20.6, *) {
+                return AnyView(Button {
+                    if settingVModel.inAppHaptics {
+                        triggerVibration(for: .impactOccurred)
                     }
-                    .padding()
-                } else {
-                    Button {
-                        if settingVModel.inAppHaptics {
-                            triggerVibration(for: .impactOccurred)
-                        }
-                        selectedDay = nil
-                        autoScrollManager.start {
-                            updateDaySetIndex()
-                        }
-                    } label: {
-                        SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
+                    selectedDay = nil
+                    autoScrollManager.start {
+                        updateDaySetIndex()
                     }
-                    .padding()
+                } label: {
+                    SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color:  settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+                        .padding()
+                        .modifier(GlassEffectIfAvailableModifier(color: .clear))
                 }
+                .padding())
+            } else {
+                return AnyView(Button {
+                    if settingVModel.inAppHaptics {
+                        triggerVibration(for: .impactOccurred)
+                    }
+                    selectedDay = nil
+                    autoScrollManager.start {
+                        updateDaySetIndex()
+                    }
+                } label: {
+                    SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color: settingVModel.selectedAccentColor)
+                }
+                .padding())
             }
         }
+        return AnyView(EmptyView())
     }
     
     private func getCurrentWeekDays() -> [EasyStride] {
@@ -231,3 +239,4 @@ struct InfiniteWeeklyView: View {
         selectedDay: .constant(mockDay)
     )
 }
+

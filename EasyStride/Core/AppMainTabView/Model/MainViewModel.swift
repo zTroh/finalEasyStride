@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import Lottie
 
 @Observable
 class MainViewModel {
@@ -20,9 +21,17 @@ class MainViewModel {
     var partiallyAccomplishedMessages: String = ""
     var dayStatus: EasyStride?
     /// The SwiftData model context injected from the parent view or environment.
-
+    var playConfitte: LottiePlaybackMode = .paused
     init() {
         getUserDefaultMessages()
+    }
+    /// Triggers the confetti animation based on status
+    func playConfettiIfNeeded(activities: [ActivityTaskModel]) {
+        guard let status = dayStatus?.status else { return }
+        if (status == .checked || status == .neutral) && activities.isEmpty {
+            triggerVibration(for: .success)
+            playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+        }
     }
     // MARK: - Fetch User Default Messages
     /// Fetches or generates default messages for the current date.

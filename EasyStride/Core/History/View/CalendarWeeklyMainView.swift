@@ -40,19 +40,27 @@ struct CalendarWeeklyMainView: View {
         .sheet(isPresented: $showTaskViewSheet) {
             TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext)
         }
+        .overlay(alignment: .bottomTrailing, content: {
+            if #available(iOS 20.6, *) {
+                CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
+                    .padding()
+            }
+        })
+        
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            
-            ToolbarItem(placement: .navigationBarTrailing) {
-                HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
-                    HeaderIconView(
-                        iconName: AppConstants.IconNames.CreateActivitePlusIcon,
-                        color: settingVModel.selectedAccentColor
-                    )
-                }) {
-                    showTaskViewSheet.toggle()
-                }
-            } // END OF TOOLBARITEM
+            if #unavailable(iOS 20.6) {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+                        HeaderIconView(
+                            iconName: AppConstants.IconNames.CreateActivitePlusIcon,
+                            color: settingVModel.selectedAccentColor
+                        )
+                    }) {
+                        showTaskViewSheet.toggle()
+                    }
+                } // END OF TOOLBARITEM
+            }
             ToolbarItem(placement: .principal) {
                 CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: .week, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
                     if selected == .month {
@@ -93,5 +101,6 @@ struct CalendarWeeklyMainView: View {
     let mainVM = MainViewModel()
     let historyVM = HistoryViewModel()
     CalendarWeeklyMainView(mainVModel: mainVM, settingVModel: settingVM, historyVModel: historyVM, path: .constant(path), colorScheme: .dark, modelContext: container.mainContext)
+        .modelContainer(container)
 }
 

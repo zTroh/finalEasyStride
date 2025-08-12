@@ -82,6 +82,7 @@ struct HomeView: View {
                 })
 
 
+
             } // END OF CONTAINER ZSTACK
             .overlay(
                 alignment: .bottomLeading,
@@ -119,9 +120,15 @@ struct HomeView: View {
             .sheet(isPresented: $showSettingsView){
                 SettingsView()
             }
+            .onAppear {
+                mainVModel.playConfettiIfNeeded(activities: activities)
+            }
+            .onDisappear {
+                mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
+            }
             .onChange(of: scenePhase) { _, newPhase in
                 guard newPhase == .active else { return } // ✅ Exit early for non-active phases
-                
+                mainVModel.playConfettiIfNeeded(activities: activities)
                 Task(priority: .background) {
                     print("🌅 App became active — starting background sync... HomeView")
                     
@@ -201,6 +208,12 @@ struct HomeView: View {
                 }
             } // END OF TOOLBAR CONTAINER
         } // END OF NAVIGATIONSTACK
+        .overlay {
+            CreateLottieView(playConfitte: Binding(
+                get: { mainVModel.playConfitte },
+                set: { mainVModel.playConfitte = $0 }
+            ))
+        }
     } // END OF BODY
 }
 
@@ -234,7 +247,7 @@ extension HomeView {
     private var dragGesture: some Gesture {
         DragGesture()
             .onEnded { gesture in
-                withAnimation(.spring()) {
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
                     if abs(gesture.translation.width) > 50  {
                         sidePosition = 0
                         dragOffset = .zero

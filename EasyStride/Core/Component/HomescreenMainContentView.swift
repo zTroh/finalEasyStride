@@ -8,7 +8,7 @@
 import SwiftUI
 import SwiftData
 import UIKit
-import Lottie
+
 
 /// Main content view for the Home screen.
 /// Displays daily reminders, repeated routines, and status icons with animations.
@@ -29,7 +29,6 @@ struct HomescreenMainContentView: View {
     var activities: [ActivityTaskModel]
     var colorScheme: ColorScheme
     var modelContext: ModelContext
-    @State private var playConfitte: LottiePlaybackMode = .paused
     @Namespace private var namespace
     
     // MARK: - Activity Status Utilities
@@ -52,17 +51,21 @@ struct HomescreenMainContentView: View {
         ZStack {
             // Show both routines + reminders if screen is not offset
             if sidePos == 0 && hasActivities {
-                DisplayBothRepeatAndReminderActivityView(
-                    settingVModel: settingVModel,
-                    colorScheme: colorScheme,
-                    activities: activities,
-                    currentDay: currentDayStatus,
-                    modelContext: modelContext,
-                    historyVModel: historyVModel,
-                    mainVModel: mainVModel,
-                    dragOffset: $dragOffset,
-                    sidePosition: $sidePosition
-                )
+               
+                    DisplayBothRepeatAndReminderActivityView(
+                        settingVModel: settingVModel,
+                        colorScheme: colorScheme,
+                        activities: activities,
+                        currentDay: currentDayStatus,
+                        modelContext: modelContext,
+                        historyVModel: historyVModel,
+                        mainVModel: mainVModel,
+                        dragOffset: $dragOffset,
+                        sidePosition: $sidePosition
+                    )
+                    .animation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2), value: sidePos)
+                
+               
             }
             
             if let dayStatus = easyDay, let status = dayStatus.status, status != .none {
@@ -81,8 +84,10 @@ struct HomescreenMainContentView: View {
                     }
                 }
             }
-            
-            CreateLottieView(playConfitte: $playConfitte)
+            CreateLottieView(playConfitte: Binding(
+                get: { mainVModel.playConfitte },
+                set: { mainVModel.playConfitte = $0 }
+            ))
         }
         .ignoresSafeArea()
         // END OF ZSTACK
@@ -93,12 +98,9 @@ struct HomescreenMainContentView: View {
             }
         }
         .animation(.easeInOut, value: currentDayStatus)
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            playConfettiIfNeeded()
-        }
+        
         .onAppear {
-            playConfettiIfNeeded()
-            
+    
             if let easyDay, let status = easyDay.status, status != .none {
                 sidePosition = UIScreen.main.bounds.width
                 guard status != .checked && status != .xmark else { return }
@@ -110,9 +112,6 @@ struct HomescreenMainContentView: View {
                     }
                 
             }
-        }
-        .onDisappear {
-            playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
         }
     }
     
@@ -127,13 +126,13 @@ struct HomescreenMainContentView: View {
                         ForEach(0..<3, id: \.self) { index in
                             let status: Status = index == 0 ? .checked : (index == 1 ? .xmark : .neutral)
                             Button {
-                                withAnimation {
+                                withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
                                     if settingVModel.inAppHaptics {
                                         triggerVibration(for: .impactOccurred)
                                     }
                                     updateOrCreateCurrentDay(status)
                                     if activities.isEmpty && status != .xmark || status == .checked {
-                                        playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                                        mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                                     }
                                     updateTasks(with: status)
                                     attemptSaveContext(context: modelContext) { _ in }
@@ -173,20 +172,6 @@ struct HomescreenMainContentView: View {
                         }
                     } // END OG HSTACK
                     .padding(.horizontal)
-                    .onAppear {
-                        let delays: [Double] = [0.1, 0.2, 0.3]
-                        for (index, delay) in delays.enumerated() {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                                withAnimation {
-                                    animationStates[index].visible = true
-                                }
-                                withAnimation(.easeIn(duration: 0.3)) {
-                                    animationStates[index].scale = 1.0
-                                    animationStates[index].offset = 0
-                                }
-                            }
-                        }
-                    }
                 }
             } else {
                 HStack {
@@ -200,7 +185,7 @@ struct HomescreenMainContentView: View {
                     let delays: [Double] = [0.1, 0.2, 0.3]
                     for (index, delay) in delays.enumerated() {
                         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                            withAnimation {
+                            withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
                                 animationStates[index].visible = true
                             }
                             withAnimation(.easeIn(duration: 0.3)) {
@@ -228,7 +213,7 @@ struct HomescreenMainContentView: View {
                         }
                         updateOrCreateCurrentDay(status)
                         if activities.isEmpty && status != .xmark || status == .checked {
-                            playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                            mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                         }
                         updateTasks(with: status)
                         attemptSaveContext(context: modelContext) { _ in }
@@ -274,16 +259,7 @@ struct HomescreenMainContentView: View {
     }
     
     // MARK: - Animation Helpers
-    
-    /// Triggers the confetti animation based on status
-    private func playConfettiIfNeeded() {
-        guard let status = mainVModel.dayStatus?.status else { return }
-        if (status == .checked || status == .neutral) && activities.isEmpty {
-            triggerVibration(for: .success)
-            playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-        }
-    }
-    
+
     // MARK: - Logic
     /// Updates or creates EasyStride with a given status.
     private func updateOrCreateCurrentDay(_ status: Status) {
