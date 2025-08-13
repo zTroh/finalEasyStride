@@ -94,6 +94,7 @@ struct CustomBottomSheet<Content: View>: View {
                 )
             }
         }
+        .ignoresSafeArea(edges: .all)
     }
 
     // Convenience

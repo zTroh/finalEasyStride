@@ -6,18 +6,20 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct CalendarMainMonthView: View {
+    // MARK: - Environment Objects
+    @Environment(HistoryViewModel.self) private var historyVModel: HistoryViewModel
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
+    @Environment(\.modelContext) private var modelContext: ModelContext    // MARK: - Caching
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
+    
     // MARK: - Bindings
-    @Bindable var mainVModel: MainViewModel
-    @Bindable var settingVModel: SettingViewModel
-    @Bindable var historyVModel: HistoryViewModel
     @Binding var path: [CalendarNavigationPage]
     
     @State private var showTaskViewSheet = false
-    
-    // MARK: - Properties
-    var colorScheme: ColorScheme
     
     var body: some View {
         ZStack {
@@ -25,13 +27,16 @@ struct CalendarMainMonthView: View {
             if shouldShowDarkBackground {
                 BackgroundColor()
             }
-                VStack(spacing: AppConstants.Spacing.small) {
-                    headerView()
-                    InfiniteMonthlyView(
-                        showTaskViewSheet: $showTaskViewSheet,
-                        historyVModel: historyVModel
-                    )
-                }
+            ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: AppConstants.Spacing.small) {
+                headerView()
+                InfiniteMonthlyView(
+                    showTaskViewSheet: $showTaskViewSheet,
+                    historyVModel: historyVModel
+                )
+            }
+            .padding(.top, AppConstants.Padding.small)
+        }
         }
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
@@ -84,11 +89,7 @@ struct CalendarMainMonthView: View {
 
 #Preview {
     // Create mock view models
-    let settingVM = SettingViewModel()
-    let mainVM = MainViewModel()
-    let historyVM = HistoryViewModel()
-   let path: [CalendarNavigationPage] = []
-    let colorScheme: ColorScheme = .light
+    let path: [CalendarNavigationPage] = []
     
-    CalendarMainMonthView(mainVModel: mainVM, settingVModel: settingVM, historyVModel: historyVM, path: .constant(path), colorScheme: colorScheme)
+    CalendarMainMonthView(path: .constant(path))
 }

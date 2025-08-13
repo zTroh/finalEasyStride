@@ -11,17 +11,16 @@ import SwiftData
 import CoreData
 
 struct CalendarWeeklyMainView: View {
+    // MARK: - Environment Objects
+    @Environment(HistoryViewModel.self) private var historyVModel: HistoryViewModel
+    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
+    @Environment(\.modelContext) private var modelContext: ModelContext    // MARK: - Caching
+    @Environment(\.colorScheme) private var colorScheme: ColorScheme
     
     // MARK: - Bindings
-    @Bindable var mainVModel: MainViewModel
-    @Bindable var settingVModel: SettingViewModel
-    @Bindable var historyVModel: HistoryViewModel
     @Binding var path: [CalendarNavigationPage]
-    
-    // MARK: - Properties
-    var colorScheme: ColorScheme
-    var modelContext: ModelContext
-    
+
     // MARK: - State
     @State private var showTaskViewSheet = false
     
@@ -30,19 +29,20 @@ struct CalendarWeeklyMainView: View {
         if shouldShowDarkBackground {
             BackgroundColor()
         }
-        InfiniteWeeklyView( weekStart: $historyVModel.weekStart, modelContext: modelContext, colorScheme: colorScheme,
-                           selectedDay: Binding(
-                            get: { historyVModel.selectedDay },
-                            set: { historyVModel.selectedDay = $0})
-                           
+        InfiniteWeeklyView(
+            weekStart: Binding(get: { historyVModel.weekStart }, set: { historyVModel.weekStart = $0 }),
+            modelContext: modelContext, colorScheme: colorScheme,
+            selectedDay: Binding(
+                get: { historyVModel.selectedDay },
+                set: { historyVModel.selectedDay = $0 })
         )
         
         .sheet(isPresented: $showTaskViewSheet) {
-            TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext)
+            TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
         }
         .overlay(alignment: .bottomTrailing, content: {
             if #available(iOS 20.6, *) {
-                CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
+                CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor, )
                     .padding()
             }
         })
@@ -89,18 +89,8 @@ struct CalendarWeeklyMainView: View {
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
     let path: [CalendarNavigationPage] = [CalendarNavigationPage.week]
-    // Create a mock EasyStride for the current day
-    let mockDay = EasyStride(
-        date: Date(),
-        dayOfMonth: Calendar.current.component(.day, from: Date()),
-        status: .neutral,
-        dateMarked: Date()
-    )
-    // Create mock view models
-    let settingVM = SettingViewModel()
-    let mainVM = MainViewModel()
-    let historyVM = HistoryViewModel()
-    CalendarWeeklyMainView(mainVModel: mainVM, settingVModel: settingVM, historyVModel: historyVM, path: .constant(path), colorScheme: .dark, modelContext: container.mainContext)
+
+    CalendarWeeklyMainView( path: .constant(path))
         .modelContainer(container)
 }
 

@@ -81,9 +81,9 @@ struct ReusableDayView: View {
                         ScalableTextView(
                             bold: true,
                             text: "\(dayNum)",
-                            baseFontSize: 25,
+                            baseFontSize: 20,
                             sizeMultiplier: 1.0,
-                            maxFontSize: 28
+                            maxFontSize: 23
                         )
                         .lineLimit(1)
                         .foregroundStyle(.clear)
@@ -100,9 +100,9 @@ struct ReusableDayView: View {
                             ScalableTextView(
                                 bold: true,
                                 text: "\(dayNum)",
-                                baseFontSize: 25,
+                                baseFontSize: 20,
                                 sizeMultiplier: 1.0,
-                                maxFontSize: 28
+                                maxFontSize: 23
                             )
                             .lineLimit(1)
                             .foregroundStyle(isSelected || selectedDay == day ? settingVModel.selectedAccentColor : textColor)
@@ -122,7 +122,7 @@ struct ReusableDayView: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: 80)
+        .frame(maxWidth: .infinity, maxHeight: 60)
     }
     
     // MARK: - Indicator color logic

@@ -42,9 +42,11 @@ struct EasyStrideApp: App {
                         MainView()
                             .environment(mainVModel)
                             .environment(historyVModel)
-                            .environment(settingsViewModel) // Inject settings view model
+                            .environment(settingsViewModel)
+                            .environment(\.modelContext, modelContainer.mainContext)
                     } else {
                         OnboardingViewText(testing: $testing)
+                            .environment(\.modelContext, modelContainer.mainContext)
                     }
                 }
             }
