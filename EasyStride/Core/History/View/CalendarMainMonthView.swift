@@ -27,7 +27,6 @@ struct CalendarMainMonthView: View {
             if shouldShowDarkBackground {
                 BackgroundColor()
             }
-            ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: AppConstants.Spacing.small) {
                 headerView()
                 InfiniteMonthlyView(
@@ -35,8 +34,6 @@ struct CalendarMainMonthView: View {
                     historyVModel: historyVModel
                 )
             }
-            .padding(.top, AppConstants.Padding.small)
-        }
         }
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
@@ -88,8 +85,12 @@ struct CalendarMainMonthView: View {
 
 
 #Preview {
-    // Create mock view models
+    let container = try! ModelContainer(for: ActivityTaskModel.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     let path: [CalendarNavigationPage] = []
     
     CalendarMainMonthView(path: .constant(path))
+        .environment(SettingViewModel()) // Inject the settings environment.
+        .environment(HistoryViewModel()) // Inject the history environment.
+        .environment(MainViewModel()) // Inject the mainView environment.
+        .modelContainer(container)
 }

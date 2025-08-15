@@ -77,6 +77,7 @@ struct WeeklyViewActivitySheet: View {
                         }
                     }
                 }
+                .padding(.horizontal)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

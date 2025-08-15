@@ -39,7 +39,7 @@ struct CalendarNavePageView: View {
                         }
                     }
                     .padding(.horizontal)
-                    .padding(.vertical, AppConstants.Padding.small)
+                    .padding(.vertical, 5)
                     .modifier(GlassEffectIfAvailableModifier(color: Color.clear))
                 } else {
                     Button {

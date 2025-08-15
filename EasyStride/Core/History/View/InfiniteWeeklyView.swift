@@ -87,7 +87,6 @@ struct InfiniteWeeklyView: View {
                             WeeklyViewActivitySheet(settingVModel: settingVModel, selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
                                 autoScrollManager.toggle()
                             }
-                            .padding(.horizontal)
                         }
                     }
                     .overlay(
@@ -144,7 +143,6 @@ struct InfiniteWeeklyView: View {
                     }
                 }
                 .padding(.top, AppConstants.Spacing.medium)
-                .padding(.horizontal)
             }
         }
     }

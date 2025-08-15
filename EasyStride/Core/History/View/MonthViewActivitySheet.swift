@@ -51,7 +51,7 @@ struct MonthViewActivitySheet: View {
                         
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
-                            LazyVStack(alignment: .leading, spacing: 0) {
+                            LazyVStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
                                 ForEach(groupedActivities, id: \.key) { date, activities in
                                     CalendarActivitySectionView(
                                         title: date.formatDay(),
@@ -62,6 +62,10 @@ struct MonthViewActivitySheet: View {
                                         calendarNagivationPage: .month
                                     )
                                 }
+                                RoundedRectangle(cornerRadius: 22)
+                                    .fill(.clear)
+                                    .frame(
+                                        height: (UIApplication.shared.windows.first?.safeAreaInsets.bottom ?? 0) + 120) // space for safe area / interaction buffer
                             }
                             .padding(.top)
                         }
@@ -72,7 +76,7 @@ struct MonthViewActivitySheet: View {
                         Spacer()
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
-                            LazyVStack(spacing: 0) {
+                            LazyVStack(spacing: AppConstants.Spacing.small) {
                                 CalendarActivitySectionView(
                                     title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Reminders",
                                     activities: reminders,
@@ -80,7 +84,7 @@ struct MonthViewActivitySheet: View {
                                     date: selectedDay?.date,
                                     color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month
                                 )
-                                VStack(spacing: 0) {
+                                VStack(spacing: AppConstants.Spacing.small) {
                                     if !routines.isEmpty {
                                         CalendarActivitySectionView(title: " \(selectedDay?.date.formatMonthDay() ?? "Date()") Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month)
                                         
@@ -88,6 +92,7 @@ struct MonthViewActivitySheet: View {
                                     if !defaultRoutines.isEmpty {
                                         CalendarDefaultSectionView(title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
                                     }
+
                                 }
                                 CalendarActivitySectionView(
                                     title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Spontaneous Activities",
@@ -96,8 +101,13 @@ struct MonthViewActivitySheet: View {
                                     date: selectedDay?.date,
                                     color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month
                                 )
+                                RoundedRectangle(cornerRadius: 22)
+                                    .fill(.clear)
+                                    .frame(
+                                        height: (UIApplication.shared.windows.first?.safeAreaInsets.bottom ?? 0) + 120) // space for safe area / interaction buffer
                             }
                             .padding(.top, AppConstants.Spacing.small)
+                            
                         }
                     }
                 }

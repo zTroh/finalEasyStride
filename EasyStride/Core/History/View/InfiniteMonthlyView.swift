@@ -16,7 +16,8 @@ struct InfiniteMonthlyView: View {
     @Environment(MonthManager.self) private var monthManager: MonthManager
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @Environment(\.modelContext) private var modelContext: ModelContext    // MARK: - Caching
-    
+  
+
     // MARK: - Bindings
     @Binding var showTaskViewSheet: Bool
     
@@ -31,34 +32,40 @@ struct InfiniteMonthlyView: View {
     private let maxCacheSize = 10
     
     var body: some View {
-        VStack {
-            dayHeaderView()
-            TabView(selection: $historyVModel.currentMonthOffset) {
-                ForEach(monthManager.months, id: \.self) { offset in
-                    MonthView(monthOffset: offset, weekStart: historyVModel.weekStart, routines: routines, activities: avtivitiesForMonth(offset: offset))
-                        .onAppear {
-                            prefetchActivitiesIfNeeded(for: offset)
-                        }
+        ZStack {
+            VStack {
+                dayHeaderView()
+                TabView(selection: $historyVModel.currentMonthOffset) {
+                    ForEach(monthManager.months, id: \.self) { offset in
+                        MonthView(monthOffset: offset, weekStart: historyVModel.weekStart, routines: routines, activities: avtivitiesForMonth(offset: offset))
+                            .onAppear {
+                                prefetchActivitiesIfNeeded(for: offset)
+                            }
+                    }
                 }
-            }
-            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-            .onChange(of: historyVModel.currentMonthOffset) { _, newValue in
-                monthManager.handleMonthAppearance(offset: newValue)
-                prefetchActivitiesIfNeeded(for: newValue)
-            }
-            .overlay(
-                CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
-                    .padding()
-                ,
-                alignment: .bottomTrailing
-            )
-            .sheet(isPresented: $showTaskViewSheet) {
+                .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+                .onChange(of: historyVModel.currentMonthOffset) { _, newValue in
+                    monthManager.handleMonthAppearance(offset: newValue)
+                    prefetchActivitiesIfNeeded(for: newValue)
+                }
+
+                .sheet(isPresented: $showTaskViewSheet) {
+                    
+                } content: {
+                    TodayTasksView( mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
+                }
                 
-            } content: {
-                TodayTasksView( mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
             }
-            
+            .ignoresSafeArea(edges: .bottom)
         }
+        .overlay(
+            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
+                .padding()
+                
+            ,
+            alignment: .bottomTrailing
+        )
+        
     }
     @ViewBuilder
     private func dayHeaderView() -> some View {
@@ -192,3 +199,4 @@ private struct ActivityCacheItem {
     let activities: [ActivityTaskModel]
     let timestamp: Date
 }
+

@@ -1,9 +1,3 @@
-//
-//  MonthView.swift
-//  EasyStride
-//
-//  Created by Zlanny on 8/13/25.
-//
 
 import SwiftUI
 import SwiftData
@@ -17,6 +11,9 @@ struct MonthView: View {
     @State private var selectedDay: EasyStride?
     @State private var computedDaysInMonth: [EasyStride] = [] // ✅ Computed month days
     @State private var showSheet = true
+    @State private var startingOffset: CGFloat = 0
+    @State private var currentDragOffset: CGFloat = 0
+    @State private var endingDragOffset: CGFloat = 0
     
     @Query private var days: [EasyStride] // ✅ Live query for saved EasyStride
     
@@ -39,26 +36,30 @@ struct MonthView: View {
     
     // MARK: - Body
     var body: some View {
-        VStack {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
-                ForEach(computedDaysInMonth, id: \.id) { dayModel in
-                    ReusableDayView(day: dayModel, selectedDay: $selectedDay, activities: activities, routines: routines,useCircleIndicator: true,
-                                    allowDeselectOnTap: true)
+        ZStack {
+        
+            GeometryReader { geometry in
+                
+           
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
+                    ForEach(computedDaysInMonth, id: \.id) { dayModel in
+                        ReusableDayView(day: dayModel, selectedDay: $selectedDay, activities: activities, routines: routines,useCircleIndicator: true,
+                                        allowDeselectOnTap: true)
+                    }
                 }
+                .padding(.horizontal)
+                .frame(maxWidth: .infinity, alignment: .top)
+
+            
             }
-            .padding(.horizontal)
-            .frame(maxWidth: .infinity, alignment: .top)
-            Spacer()
+            .customBottomSheet(isPresented: $showSheet, title:selectedDay != nil ? "" : "Complated activities") {
+                        MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
+                    }
+            
+
         }
         .onAppear(perform: computeDaysInBackground)
-        .customBottomSheet(
-            isPresented: $showSheet,
-            title:selectedDay != nil ? "\(selectedDay?.date.formatMonthDay() ?? "") activities" : "Complated activities"
-        ) {
-            MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
-        }
-        
-        
+        .ignoresSafeArea(edges: .bottom)
     }
     
     // MARK: - Compute Days in Background
@@ -124,3 +125,4 @@ struct MonthView: View {
         activities: []
     )
 }
+
