@@ -52,7 +52,10 @@ struct MonthView: View {
 
             
             }
-            .customBottomSheet(isPresented: $showSheet, title:selectedDay != nil ? "" : "Complated activities") {
+            .customBottomSheet(
+                isPresented: $showSheet,
+                title:selectedDay != nil ? "\(selectedDay?.date.formatMonthDay() ?? "") activities" : "Complated activities"
+            ) {
                         MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
                     }
             

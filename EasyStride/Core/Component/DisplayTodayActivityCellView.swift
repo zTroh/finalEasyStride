@@ -30,41 +30,76 @@ struct DisplayTodayActivityCellView: View {
     //    @State private var checkBoxSize: CGSize = .zero
     @State private var alert: AppAlert?
     var body: some View {
-        VStack(alignment: .leading) {
-            HStack(spacing: AppConstants.Spacing.small) {
-                // Leading indicator to show whether this is a reminder or routine
-                StatusIndicatorView(color: taskTypeColor(for: activity.taskType))
-                // Activity title, note, and timing
-                DisplayTodayActivityDetailView(
-                    title: activity.activityText,
-                    note: activity.notes,
-                    status: activity.isComplete,
-                    date: activity.startDate,
-                    time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,
-                    color: opacity ? .white : textColor(for: resolvedColor(for: activity.colorHex)),
-                    activityStrikethrough: activityStrikethrough
-                )
-                
-                // Completion checkbox
-                CheckBoxIconView(iconName: activity.isComplete)
-                    .onTapGesture {
-                        if isSameDate(firstDate: activity.startDate), activity.taskType != .today {
-                            toggleCompletion()
-                        } else if !userDefaultsDateIsToday() {
-                            Task(priority: .background) {
-                                let bgManager = BackgroundManger(modelContainer: modelContext.container)
-                                await bgManager.synchronizeActivityTasks(weekStart: weekStart)
+        if #available(iOS 20.6, *) {
+            VStack(alignment: .leading) {
+                HStack(spacing: AppConstants.Spacing.small) {
+                    // Leading indicator to show whether this is a reminder or routine
+                    StatusIndicatorView(color: taskTypeColor(for: activity.taskType))
+                    // Activity title, note, and timing
+                    DisplayTodayActivityDetailView(
+                        title: activity.activityText,
+                        note: activity.notes,
+                        status: activity.isComplete,
+                        date: activity.startDate,
+                        time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,
+                        color: opacity ? .white : .black,
+                        activityStrikethrough: activityStrikethrough
+                    )
+                    
+                    // Completion checkbox
+                    CheckBoxIconView(iconName: activity.isComplete)
+                        .onTapGesture {
+                            if isSameDate(firstDate: activity.startDate), activity.taskType != .today {
+                                toggleCompletion()
+                            } else if !userDefaultsDateIsToday() {
+                                Task(priority: .background) {
+                                    let bgManager = BackgroundManger(modelContainer: modelContext.container)
+                                    await bgManager.synchronizeActivityTasks(weekStart: weekStart)
+                                }
                             }
                         }
-                    }
-            } // END OF HSTACK
-        } // ENF OF CONTAINER VSTACK
-        .activityBackgroundWithOverlay(
-            resolvedColor: resolvedColor(for: activity.colorHex),
-            strokeColor: resolvedColor(for: activity.colorHex),
-            opacity: opacity ? AppConstants.OpacityTests.background : 9
-        )
-        .cornerRadius(AppConstants.Sizes.cornerRadius)
+                } // END OF HSTACK
+            }
+            .padding()
+            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius))
+            
+        } else {
+            VStack(alignment: .leading) {
+                HStack(spacing: AppConstants.Spacing.small) {
+                    // Leading indicator to show whether this is a reminder or routine
+                    StatusIndicatorView(color: taskTypeColor(for: activity.taskType))
+                    // Activity title, note, and timing
+                    DisplayTodayActivityDetailView(
+                        title: activity.activityText,
+                        note: activity.notes,
+                        status: activity.isComplete,
+                        date: activity.startDate,
+                        time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,
+                        color: opacity ? .white : textColor(for: resolvedColor(for: activity.colorHex)),
+                        activityStrikethrough: activityStrikethrough
+                    )
+                    
+                    // Completion checkbox
+                    CheckBoxIconView(iconName: activity.isComplete)
+                        .onTapGesture {
+                            if isSameDate(firstDate: activity.startDate), activity.taskType != .today {
+                                toggleCompletion()
+                            } else if !userDefaultsDateIsToday() {
+                                Task(priority: .background) {
+                                    let bgManager = BackgroundManger(modelContainer: modelContext.container)
+                                    await bgManager.synchronizeActivityTasks(weekStart: weekStart)
+                                }
+                            }
+                        }
+                } // END OF HSTACK
+            } // ENF OF CONTAINER VSTACK
+            .activityBackgroundWithOverlay(
+                resolvedColor: resolvedColor(for: activity.colorHex),
+                strokeColor: resolvedColor(for: activity.colorHex),
+                opacity: opacity ? AppConstants.OpacityTests.background : 9
+            )
+            .cornerRadius(AppConstants.Sizes.cornerRadius)
+        }
     }
 
     // MARK: - Logic
