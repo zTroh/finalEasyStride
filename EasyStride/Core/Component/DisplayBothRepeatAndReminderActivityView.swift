@@ -44,6 +44,10 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                             mainVModel: mainVModel
                         )
                     }
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(Color.clear)
+                        .frame(height: 175)
+                        
                 } // END OF LAZY VSTACK
                 .padding()
                 .animation(.bouncy(duration: 0.9), value: filterOutCompleted)
