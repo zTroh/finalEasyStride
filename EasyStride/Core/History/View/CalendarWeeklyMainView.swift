@@ -23,7 +23,7 @@ struct CalendarWeeklyMainView: View {
 
     // MARK: - State
     @State private var showTaskViewSheet = false
-    
+    @Namespace private var glassNamespace
     var body: some View {
         // Background gradient or animation
         if shouldShowDarkBackground {
@@ -38,11 +38,17 @@ struct CalendarWeeklyMainView: View {
         )
         
         .sheet(isPresented: $showTaskViewSheet) {
-            TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
+            if #available(iOS 20.6, *) {
+                TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
+                    .navigationTransition(.zoom(sourceID: "taskGlassNamespace", in: glassNamespace))
+            } else {
+                TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
+            }
         }
         .overlay(alignment: .bottomTrailing, content: {
             if #available(iOS 20.6, *) {
                 CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor, )
+                    .matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)
                     .padding()
             }
         })

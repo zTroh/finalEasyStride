@@ -27,6 +27,8 @@ struct HomeView: View {
     @State private var dragOffset: CGSize = .zero
     @State private var animationDirection: Edge = .leading
     @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
+    @Namespace private var glassNamespace
+    
     @State private var alert: AppAlert?
     // MARK: - Body
     /// The main body of the `HomeView`.
@@ -78,7 +80,12 @@ struct HomeView: View {
                         }
                     }
                 }, content: {
-                    TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
+                    if #available(iOS 20.6, *) {
+                        TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
+                            .navigationTransition(.zoom(sourceID: "taskGlassNamespace", in: glassNamespace))
+                    } else {
+                        TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
+                    }
                 })
 
 
@@ -113,12 +120,17 @@ struct HomeView: View {
             .overlay(alignment: .bottomTrailing, content: {
                 if #available(iOS 20.6, *) {
                     CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
-                        .padding()
+                        .matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)
                 }
             })
             .gesture(dragGesture)
-            .sheet(isPresented: $showSettingsView){
-                SettingsView()
+            .sheet(isPresented: $showSettingsView) {
+                if #available(iOS 26.0, *) {
+                    SettingsView()
+                        .navigationTransition(.zoom(sourceID: "settingGlassNamespace", in: glassNamespace))
+                } else {
+                    SettingsView()
+                }
             }
             .onAppear {
                 mainVModel.playConfettiIfNeeded(activities: activities)
@@ -163,13 +175,25 @@ struct HomeView: View {
             
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
-                        HeaderIconView(
-                            iconName: AppConstants.IconNames.settings,
-                            color: settingVModel.selectedAccentColor
-                        )
-                    }) {
-                        showSettingsView.toggle()
+                    if #available(iOS 20.6, *) {
+                        HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+                            HeaderIconView(
+                                iconName: AppConstants.IconNames.settings,
+                                color: settingVModel.selectedAccentColor
+                            )
+                        }) {
+                            showSettingsView.toggle()
+                        }
+                        .matchedTransitionSource(id: "settingGlassNamespace", in: glassNamespace)
+                    } else {
+                        HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+                            HeaderIconView(
+                                iconName: AppConstants.IconNames.settings,
+                                color: settingVModel.selectedAccentColor
+                            )
+                        }) {
+                            showSettingsView.toggle()
+                        }
                     }
                 } // END OF TOOLBARITEM
                 
@@ -298,11 +322,31 @@ extension HomeView {
                 message = mainVModel.headerMessage
         }
         
-        return HeaderMessage(message: message, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
-            .transition(transition)
-            .padding(AppConstants.Padding.small)
-            .id(mainVModel.dayStatus?.status) // Force a new view instance.
-            .animation(.easeInOut, value: mainVModel.dayStatus?.status)
+        
+        if #available(iOS 20.6, *) {
+            return HeaderMessage(message: message, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+                .transition(transition)
+                .padding(AppConstants.Padding.small)
+                .id(mainVModel.dayStatus?.status) // Force a new view instance.
+                .animation(.easeInOut, value: mainVModel.dayStatus?.status)
+                .padding(AppConstants.Padding.small)
+                .glassEffect(
+                    .regular,
+                    in: RoundedRectangle(
+                        cornerRadius: AppConstants.Sizes.cornerRadius
+                    )
+                )
+        } else {
+            return HeaderMessage(message: message, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+                .transition(transition)
+                .padding(AppConstants.Padding.small)
+                .id(mainVModel.dayStatus?.status) // Force a new view instance.
+                .animation(.easeInOut, value: mainVModel.dayStatus?.status)
+                .padding()
+                .background(.ultraThinMaterial)
+                .cornerRadius(AppConstants.Sizes.cornerRadius)
+        }
+        
     }
     /// Returns the opposite direction of a given edge
     private func oppositeDirection(for edge: Edge) -> Edge {

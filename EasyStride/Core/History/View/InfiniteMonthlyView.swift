@@ -27,7 +27,7 @@ struct InfiniteMonthlyView: View {
     @State private var activitiesCache: [Int: ActivityCacheItem] = [:] // [MonthOffset: RoutineCacheItem]
     @State private var isFetching = false
     @State private var selectedOffset: Int? = nil
-    
+    @Namespace private var glassNamespace
     // MARK: - Properties
     private let maxCacheSize = 10
     
@@ -52,19 +52,25 @@ struct InfiniteMonthlyView: View {
                 .sheet(isPresented: $showTaskViewSheet) {
                     
                 } content: {
-                    TodayTasksView( mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
+                    if #available(iOS 20.6, *) {
+                        TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
+                            .navigationTransition(.zoom(sourceID: "taskGlassNamespace", in: glassNamespace))
+                    } else {
+                        TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
+                    }
                 }
                 
             }
             .ignoresSafeArea(edges: .bottom)
         }
-        .overlay(
-            CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
-                .padding()
-                
-            ,
-            alignment: .bottomTrailing
-        )
+        .overlay(alignment: .bottomTrailing, content: {
+            if #available(iOS 20.6, *) {
+                CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
+                    .padding()
+                    .matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)
+            }
+        })
+
         
     }
     @ViewBuilder

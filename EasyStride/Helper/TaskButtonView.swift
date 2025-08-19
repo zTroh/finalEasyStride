@@ -19,9 +19,9 @@ struct TaskButtonView: View {
     var body: some View {
         VStack(spacing: AppConstants.Spacing.small) {
             // Icon View
-            CategoryIconView(iconName: icon, color: getTextColor(for: backgroundColor))
+            CategoryIconView(iconName: icon, color: .black)
             // Title View
-            CategoryTitleView(title: title, color: getTextColor(for: backgroundColor))
+            CategoryTitleView(title: title, color: .black)
         }
         .frame(maxWidth: .infinity, minHeight: 150) // Flexible width and fixed minimum height.
         .background(backgroundColor) // White background for contrast.

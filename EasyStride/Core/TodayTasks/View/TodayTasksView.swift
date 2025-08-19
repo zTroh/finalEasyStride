@@ -35,6 +35,7 @@ struct TodayTasksView: View {
     @State private var showRedoButton = false
     @State private var timer:Timer?
     @State private var alert: AppAlert?
+    @Namespace private var glassNamespace
     
     var filterForCompletedActivities: [ActivityTaskModel] {
         currentActivities.filter { $0.isCompleteString }
@@ -78,30 +79,111 @@ struct TodayTasksView: View {
                 })
             }
             .reusableAlert($alert)
-            .sheet(isPresented: $addActivity, onDismiss: {
+            .sheet(
+isPresented: $addActivity,
+ onDismiss: {
                 if addVModal.isEditing {
                     resetInputItem()
                 }
-            }, content: {
-                NavigationStack(path: $path) {
-                    VStack(spacing: 0) {
-                        CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
-                            .navigationDestination(for: TaskFlowRoute.self) { route in
+            },
+ content: {
+                if #available(iOS 18.0, *) {
+                    NavigationStack(path: $path) {
+                        VStack(spacing: 0) {
+                            CreateNewTaskFieldView(
+                                addVModal: addVModal,
+                                path: $path,
+                                settingVModel: settingVModel,
+                                showRequiredText: showRequiredText,
+                                showRoutineRequiredText: showRoutineRequiredText,
+                                modelContext: modelContext,
+                                colorScheme: colorScheme,
+                                weekStart: historyVModel.weekStart
+                            )
+                            .navigationDestination(
+                                for: TaskFlowRoute.self
+                            ) { route in
                                 switch route {
-                                case .selectCategory:
-                                    SelectCategoryView(settingVModel: settingVModel, addVModal: addVModal,path: $path, enableVibration: settingVModel.inAppHaptics, color: addVModal.color)
-                                case .createNewCategory:
-                                    SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
+                                    case .selectCategory:
+                                        SelectCategoryView(
+                                            settingVModel: settingVModel,
+                                            addVModal: addVModal,
+                                            path: $path,
+                                            enableVibration: settingVModel.inAppHaptics,
+                                            color: addVModal.color
+                                        )
+                                    case .createNewCategory:
+                                        SFCategorySelectionView(
+                                            addVModal: addVModal,
+                                            modelContext: modelContext
+                                        )
                                 }
                             }
-                        SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
+                            SubmitNewActivityButtonView(
+                                color: addVModal.color,
+                                isEditing: addVModal.isEditing,
+                                enablevibration: settingVModel.inAppHaptics,
+                                action: handleAddOrUpdateActivity
+                            )
                             .reusableAlert($alert)
                             .padding([.bottom, .horizontal])
+                        }
+                        
                     }
-                    
+                    .accentColor(settingVModel.selectedAccentColor)
+                    .presentationDetents([.large])
+                    .navigationTransition(
+                        .zoom(
+                            sourceID: "createNewTask",
+                            in: glassNamespace
+                        )
+                    )
+                } else {
+                    NavigationStack(path: $path) {
+                        VStack(spacing: 0) {
+                            CreateNewTaskFieldView(
+                                addVModal: addVModal,
+                                path: $path,
+                                settingVModel: settingVModel,
+                                showRequiredText: showRequiredText,
+                                showRoutineRequiredText: showRoutineRequiredText,
+                                modelContext: modelContext,
+                                colorScheme: colorScheme,
+                                weekStart: historyVModel.weekStart
+                            )
+                            .navigationDestination(
+                                for: TaskFlowRoute.self
+                            ) { route in
+                                switch route {
+                                    case .selectCategory:
+                                        SelectCategoryView(
+                                            settingVModel: settingVModel,
+                                            addVModal: addVModal,
+                                            path: $path,
+                                            enableVibration: settingVModel.inAppHaptics,
+                                            color: addVModal.color
+                                        )
+                                    case .createNewCategory:
+                                        SFCategorySelectionView(
+                                            addVModal: addVModal,
+                                            modelContext: modelContext
+                                        )
+                                }
+                            }
+                            SubmitNewActivityButtonView(
+                                color: addVModal.color,
+                                isEditing: addVModal.isEditing,
+                                enablevibration: settingVModel.inAppHaptics,
+                                action: handleAddOrUpdateActivity
+                            )
+                            .reusableAlert($alert)
+                            .padding([.bottom, .horizontal])
+                        }
+                        
+                    }
+                    .accentColor(settingVModel.selectedAccentColor)
+                    .presentationDetents([.large])
                 }
-                .accentColor(settingVModel.selectedAccentColor)
-                .presentationDetents([.large])
             })
             .onDisappear {
                 resetInputItem()
@@ -111,7 +193,12 @@ struct TodayTasksView: View {
             .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    CreateNewActiviteButtonView(createNewActivity: $addActivity, enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                    CreateNewActiviteButtonView(
+                        createNewActivity: $addActivity,
+                        enablevibration: settingVModel.inAppHaptics,
+                        color: settingVModel.selectedAccentColor,
+                        glassNamespace: glassNamespace
+                    )
                         .onAppear {
                             if autoOpenAddActivity {
                                 addActivity.toggle()

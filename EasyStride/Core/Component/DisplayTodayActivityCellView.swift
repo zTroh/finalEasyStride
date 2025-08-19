@@ -60,7 +60,7 @@ struct DisplayTodayActivityCellView: View {
                         }
                 } // END OF HSTACK
             }
-            .padding()
+            .padding(AppConstants.Spacing.small)
             .glassEffect(.regular, in: RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius))
             
         } else {

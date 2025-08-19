@@ -14,46 +14,88 @@ struct CalendarTodayActivityCellView: View {
     let activities: [ActivityTaskModel]
     let currentDay: EasyStride?
     let colorScheme: ColorScheme
+    var calendarNagivationPage: CalendarNavigationPage
     @State var mainVModel: MainViewModel
     @State var settingVModel: SettingViewModel
     @Environment(\.modelContext) private  var modelContext: ModelContext
     @State private var isExpanded: Bool = false
     @State private var alert: AppAlert?
     var body: some View {
-        VStack(alignment: .leading){
-        VStack {
-            HStack(spacing: AppConstants.Spacing.small) {
-                    StatusIndicatorView(color: activity.taskType == .reminder ? AppConstants.Colors.reminder : AppConstants.Colors.routine)
-                
-                CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime,color: noteMainItemColor())
-                    CheckBoxIconView(iconName: activity.isComplete)
-                        .onTapGesture {
-                                if isSameDate(firstDate: activity.startDate) {
-                                    toggleCompletion()
+        if #available(iOS 20.6, *) {
+            VStack(alignment: .leading){
+            VStack {
+                HStack(spacing: AppConstants.Spacing.small) {
+                        StatusIndicatorView(color: activity.taskType == .reminder ? AppConstants.Colors.reminder : AppConstants.Colors.routine)
+                    
+                    CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime,color: noteMainItemColor2026())
+                        CheckBoxIconView(iconName: activity.isComplete)
+                            .onTapGesture {
+                                    if isSameDate(firstDate: activity.startDate) {
+                                        toggleCompletion()
+                                }
                             }
-                        }
-                
-            }
-            if let category = activity.category, category.count > 0  {
-                CateroyListView(categoryList: category)
-            }
-        }
-        .activityBackgroundWithOverlay(resolvedColor: clearBackground(), strokeColor: resolvedColor, opacity: backgroundOpacity())
-            // Expanded Content
-            if let notes = activity.notes, !notes.isEmpty, isExpanded {
-                SubTextView(title: notes, color: noteColor())
-                    .padding()
-                    .transition(.move(edge: .top).combined(with: .opacity))
-            }
-    }
-        .background(fullBackgroundOpacity())
-        .cornerRadius(AppConstants.Sizes.cornerRadius)
-        .onTapGesture {
-            withAnimation {
-                if settingVModel.inAppHaptics {
-                    triggerVibration(for: .impactOccurred)
+                    
                 }
-                isExpanded.toggle()
+                if let category = activity.category, category.count > 0  {
+                    CateroyListView(categoryList: category)
+                }
+            }
+                // Expanded Content
+                if let notes = activity.notes, !notes.isEmpty, isExpanded {
+                    SubTextView(title: notes, color: noteMainItemColor2026())
+                        Divider()
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+        }.modifier(
+            CalendarGlassEffectModify(
+                color: fullForIos20206(),
+                isGlass: calendarNagivationPage == .week
+            ? true : false)
+        )
+            .onTapGesture {
+                withAnimation {
+                    if settingVModel.inAppHaptics {
+                        triggerVibration(for: .impactOccurred)
+                    }
+                    isExpanded.toggle()
+                }
+            }
+        } else {
+            VStack(alignment: .leading){
+            VStack {
+                HStack(spacing: AppConstants.Spacing.small) {
+                        StatusIndicatorView(color: activity.taskType == .reminder ? AppConstants.Colors.reminder : AppConstants.Colors.routine)
+                    
+                    CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime,color: noteMainItemColor())
+                        CheckBoxIconView(iconName: activity.isComplete)
+                            .onTapGesture {
+                                    if isSameDate(firstDate: activity.startDate) {
+                                        toggleCompletion()
+                                }
+                            }
+                    
+                }
+                if let category = activity.category, category.count > 0  {
+                    CateroyListView(categoryList: category)
+                }
+            }
+            .activityBackgroundWithOverlay(resolvedColor: clearBackground(), strokeColor: resolvedColor, opacity: backgroundOpacity())
+                // Expanded Content
+                if let notes = activity.notes, !notes.isEmpty, isExpanded {
+                    SubTextView(title: notes, color: noteColor())
+                        .padding()
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+        }
+            .background(fullBackgroundOpacity())
+            .cornerRadius(AppConstants.Sizes.cornerRadius)
+            .onTapGesture {
+                withAnimation {
+                    if settingVModel.inAppHaptics {
+                        triggerVibration(for: .impactOccurred)
+                    }
+                    isExpanded.toggle()
+                }
             }
         }
         
@@ -81,6 +123,13 @@ struct CalendarTodayActivityCellView: View {
         // Case 2: System light or custom light → use notepad color
         return Color(AppConstants.Colors.notePadColor)
     }
+    private func fullForIos20206() -> Color {
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDarkMode = colorScheme == .dark
+        let isCustomDark = settingVModel.backgroundColor() == .dark
+        // Case 2: System light or custom light → use notepad color
+        return resolvedColor
+    }
 
     private func backgroundOpacity() -> Double {
         let isSystem = settingVModel.selectedBackgroundColor == .system
@@ -102,6 +151,13 @@ struct CalendarTodayActivityCellView: View {
 
         return isDark ? .white :.black
     }
+    private func noteMainItemColor2026() -> Color {
+        let isSystem = settingVModel.selectedBackgroundColor == .system
+        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
+
+        return calendarNagivationPage == .week ? isDark ? .white : .black : getTextColor(for: resolvedColor)
+    }
+
 
     private func noteMainItemColor() -> Color {
         let isSystem = settingVModel.selectedBackgroundColor == .system

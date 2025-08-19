@@ -166,7 +166,7 @@ struct HomescreenMainContentView: View {
                                 )
                                 .foregroundStyle(settingVModel.returnStatusColor(dayStatus: status))
                                 .padding(AppConstants.Spacing.small)
-                                .glassEffect()
+                                .glassEffect(.regular.interactive())
                                 .glassEffectUnion(id: "1", namespace: namespace)
                             }
                         }

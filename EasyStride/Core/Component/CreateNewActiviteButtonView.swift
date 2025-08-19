@@ -11,6 +11,7 @@ struct CreateNewActiviteButtonView: View {
     @Binding var createNewActivity: Bool
     var enablevibration: Bool
     var color: Color
+    var glassNamespace: Namespace.ID?
     var body: some View {
         Button {
             withAnimation {

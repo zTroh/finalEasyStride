@@ -76,8 +76,9 @@ struct WeeklyViewActivitySheet: View {
                             CalendarActivitySectionView(title: "\((selectedDay?.date.formatMonthDay() ?? "") + " Spontaneous")", activities: regularActivities, type: .today, date: selectedDay?.date, color: settingVModel.selectedAccentColor, calendarNagivationPage: .week)
                         }
                     }
+                    .padding(.horizontal)
                 }
-                .padding(.horizontal)
+                
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -21,17 +21,24 @@ struct SubHeaderTitleView: View {
     let title: String
     /// The color of the text. Defaults to white if not provided.
     var color: Color?
+    var glassNamespace: Namespace.ID?
     
     var body: some View {
-        if #available(iOS 26.0, *) {
-            // A scalable text view to ensure accessibility compliance.
-            ScalableTextView(
+        if #available(iOS 20.6, *) {
+            let scalableText = ScalableTextView(
                 bold: true, // Makes the text bold for emphasis.
                 text: title, // The displayed text.
                 baseFontSize: 16, // The default font size.
                 sizeMultiplier: 1.5, // Multiplier for scaling.
                 maxFontSize: 20 // The maximum allowed font size.
             )
+                .foregroundStyle(color ?? Color.white) // Sets the text color, defaulting to white.
+                
+            if let glassNamespace {
+                scalableText.matchedTransitionSource(id: "createNewTask", in: glassNamespace)
+            } else {
+                scalableText
+            }
         } else {
             // A scalable text view to ensure accessibility compliance.
             ScalableTextView(

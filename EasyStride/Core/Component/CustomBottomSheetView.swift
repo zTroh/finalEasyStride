@@ -107,6 +107,9 @@ struct CustomBottomSheet<Content: View>: View {
                         content
                             .frame(maxHeight: .infinity)
                             .padding(.horizontal)
+                        RoundedRectangle(cornerRadius: 22)
+                            .fill(.clear)
+                            .frame(height: 100) // space for safe area / interaction buffer
 
                     }
                     .frame(width: screenWidth, height: currentHeight)

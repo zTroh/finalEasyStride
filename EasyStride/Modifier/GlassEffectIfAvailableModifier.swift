@@ -18,3 +18,21 @@ struct GlassEffectIfAvailableModifier: ViewModifier {
     }
 }
 
+struct CalendarGlassEffectModify: ViewModifier {
+    let color: Color
+    let isGlass: Bool
+    func body(content: Content) -> some View {
+        if isGlass {
+            if #available(iOS 26.0, *) {
+                content
+                    .padding(AppConstants.Spacing.small)
+                    .glassEffect(.regular, in: RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius))
+            }
+        } else {
+            content
+                .padding(AppConstants.Spacing.small)
+                .background(color)
+                .cornerRadius(AppConstants.Sizes.cornerRadius)
+        }
+    }
+}
