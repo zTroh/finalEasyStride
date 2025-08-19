@@ -155,6 +155,7 @@ extension CategoriesMainView {
             }
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
+            .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
         }
     }
     /// View section for spontaneous tasks
@@ -182,6 +183,7 @@ extension CategoriesMainView {
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+        .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
     }
     
     /// View section for reminder tasks
@@ -214,6 +216,7 @@ extension CategoriesMainView {
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+        .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
     }
     
     /// View section for routines
@@ -246,6 +249,7 @@ extension CategoriesMainView {
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+        .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
     }
     
     /// Empty view shown when no activities exist
@@ -259,6 +263,7 @@ extension CategoriesMainView {
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+        .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
     }
 }
 

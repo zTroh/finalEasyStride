@@ -38,6 +38,7 @@ struct CategoryComplatedCellView: View {
         
         .background(fullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
+        .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
         .onTapGesture {
             withAnimation {
                 if settingVModel.inAppHaptics {

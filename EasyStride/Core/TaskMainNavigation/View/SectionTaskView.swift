@@ -254,6 +254,7 @@ extension SectionTaskView {
                     }
                 }
                 .listRowSeparator(.hidden)
+                .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
     }
 }
 

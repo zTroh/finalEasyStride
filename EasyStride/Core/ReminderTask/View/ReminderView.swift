@@ -155,6 +155,7 @@ struct ReminderView: View {
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+        .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
     }
     
     // MARK: - Action Handlers

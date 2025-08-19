@@ -51,6 +51,7 @@ struct RoutinedActivityView: View {
                     .listStyle(.grouped)
                     .scrollContentBackground(.hidden)
                     .contentMargins(.top, AppConstants.Padding.small) // Removes top margin
+                    
                 } else {
                     ContentUnavailableView(
                         AppConstants.AppMessage.noActivity,
@@ -617,6 +618,7 @@ extension RoutinedActivityView {
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+        .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
     }
 }
 

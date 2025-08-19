@@ -110,10 +110,14 @@ struct DeletedTasksView: View {
                         )
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
+                        .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
+                        
+                        
                     }
                     .listStyle(.grouped)
                     .scrollContentBackground(.hidden)
                     .contentMargins(.top, AppConstants.Padding.small) // Removes top margin
+                   
                 }
             }
             .navigationTitle("Deleted Tasks")
@@ -340,6 +344,7 @@ fileprivate struct CategoryCellsView: View {
         .background(fullBackgroundOpacity())
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .contentShape(Rectangle()) // Expands the tap area
+        .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
     }
     private var resolvedColor: Color {
         Color(hex: category.colorHex) ?? .gray
