@@ -26,7 +26,13 @@ struct CalendarGlassEffectModify: ViewModifier {
             if #available(iOS 26.0, *) {
                 content
                     .padding(AppConstants.Spacing.small)
-                    .glassEffect(.regular, in: RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius))
+                    .glassEffect(
+                        .regular
+                            .tint(color),
+                        in: RoundedRectangle(
+                            cornerRadius: AppConstants.Sizes.cornerRadius
+                        )
+                    )
             }
         } else {
             content

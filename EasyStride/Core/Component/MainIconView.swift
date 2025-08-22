@@ -13,7 +13,7 @@ struct MainIconView: View {
     var body: some View {
         if #available(iOS 26.0, *) {
             ScalableImageView(imageName: iconName, baseSize: 30, sizeMultiplier: 0.8, maxSize: 30)
-                .foregroundStyle( getTextColor(for: color ?? .white))
+                .foregroundStyle(color ?? Color.white)
         } else {
             ScalableImageView(imageName: iconName, baseSize: 30, sizeMultiplier: 0.8, maxSize: 30)
                 .foregroundStyle(color ?? Color.white)

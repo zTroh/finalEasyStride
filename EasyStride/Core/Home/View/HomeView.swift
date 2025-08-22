@@ -120,6 +120,7 @@ struct HomeView: View {
             .overlay(alignment: .bottomTrailing, content: {
                 if #available(iOS 20.6, *) {
                     CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
+                        .padding()
                         .matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)
                 }
             })

@@ -90,8 +90,7 @@ struct ReusableDayView: View {
                         
                         background
                             .foregroundStyle(day.status?.color ?? .clear)
-                        
-                                                        .modifier(GlassEffectIfAvailableModifier(color: Color.clear))
+                        .modifier(GlassEffectIfAvailableModifier(color: Color.clear))
                     } else {
                         ZStack {
                             background
@@ -119,10 +118,12 @@ struct ReusableDayView: View {
                     Capsule()
                         .fill(getCapsuleColor)
                         .frame(maxWidth: .infinity, maxHeight: 5)
+                        .padding(.horizontal, AppConstants.Padding.small)
                 }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: 60)
+        .frame(maxWidth: .infinity, maxHeight: 100)
+        
     }
     
     // MARK: - Indicator color logic

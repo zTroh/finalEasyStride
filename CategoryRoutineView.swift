@@ -17,7 +17,7 @@ struct CategoryRoutineView: View {
     var currentActivity: ActivityTaskModel?
     let modelController: ModelContext
     @State var mainVModel: MainViewModel
-    @State private var isExpanded: Bool = false
+    @State private var isExpanded: Bool = true
     @State private var alert: AppAlert?
     var body: some View {
         VStack(alignment: .leading) {
@@ -26,18 +26,18 @@ struct CategoryRoutineView: View {
                 HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
                     StatusIndicatorView(color: AppConstants.Colors.routine)
                     // Reminder title + notes + time
-                    CategoryRoutineDetailsView(title: routine.activityText, note: routine.notes, selectedDays: routine.selectedDays,endingTime: routine.endDate, color: noteMainItemColor())
+                    CategoryRoutineDetailsView(title: routine.activityText, note: routine.notes, selectedDays: routine.selectedDays,endingTime: routine.endDate, color: getTextColor(for: resolvedColor(for: routine.colorHex)))
                     // Right completion checkbox
                     if userDefaultsDateIsToday() {
                         if currentActivity != nil {
                             CheckBoxIconView(iconName: currentActivity?.isComplete ?? .pending)
                                 .frame(maxHeight: .infinity)
                                 .onTapGesture {
-                                        toggleCompletion()
+                                    toggleCompletion()
                                 }
                         }
                     }
-                   
+                    
                 }
                 // Category pills
                 
@@ -45,19 +45,15 @@ struct CategoryRoutineView: View {
                     CateroyListView(categoryList: category)
                 }
                 
-            }.activityBackgroundWithOverlay(
-                resolvedColor: clearBackground(),
-                strokeColor: resolvedColor,
-                opacity:  backgroundOpacity()
-            ).cornerRadius(AppConstants.Sizes.cornerRadius)
+            }
             // Expanded Content
             if let notes = routine.notes, !notes.isEmpty, isExpanded {
-                SubTextView(title: notes, color: noteColor())
-                    .padding()
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                Divider()
+                SubTextView(title: notes, color: getTextColor(for: resolvedColor(for: routine.colorHex)))
             }
         }
-        .background(fullBackgroundOpacity())
+        .padding(AppConstants.Spacing.small)
+        .background(resolvedColor(for: routine.colorHex))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
         .onTapGesture {
@@ -76,8 +72,8 @@ extension CategoryRoutineView {
             if settingVModel.inAppHaptics {
                 triggerVibration(for: .impactOccurred)
             }
-                currentActivity?.isComplete = (currentActivity?.isComplete == .complete) ? .pending : .complete
-                currentActivity?.isCompleteString = currentActivity?.isComplete == .complete ? true : false
+            currentActivity?.isComplete = (currentActivity?.isComplete == .complete) ? .pending : .complete
+            currentActivity?.isCompleteString = currentActivity?.isComplete == .complete ? true : false
             if currentActivity?.isCompleteString == true {
                 currentActivity?.complationTime = Date()
                 if let activity = currentActivity {
@@ -108,7 +104,7 @@ extension CategoryRoutineView {
             alert = generatedAlert
         }
     }
-
+    
     /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
     /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
     private func createNewCurrentDay(with status: CompletionStatus) {
@@ -130,53 +126,6 @@ extension CategoryRoutineView {
         }
     }
     
-    private var resolvedColor: Color {
-        Color(hex: routine.colorHex) ?? .gray
-    }
-
-    // MARK: - Background Logic
-    private func fullBackgroundOpacity() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDarkMode = colorScheme == .dark
-        let isCustomDark = settingVModel.backgroundColor() == .dark
-
-        // Case 1: System dark or custom dark → use resolved color with opacity
-        if (isSystem && isDarkMode) || (!isSystem && isCustomDark) {
-            return resolvedColor.opacity(AppConstants.OpacityTests.background)
-        }
-
-        // Case 2: System light or custom light → use notepad color
-        return Color(AppConstants.Colors.notePadColor)
-    }
-
-    private func backgroundOpacity() -> Double {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? AppConstants.OpacityTests.background : 9
-    }
-
-    private func clearBackground() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-        
-        return isDark ? .clear : resolvedColor
-    }
-
-    private func noteColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? .white :.black
-    }
-
-    private func noteMainItemColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? .white : getTextColor(for: resolvedColor)
-    }
-
 }
 
 //#Preview {

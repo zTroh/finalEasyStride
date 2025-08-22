@@ -90,7 +90,14 @@ struct MonthViewActivitySheet: View {
                                         
                                     }
                                     if !defaultRoutines.isEmpty {
-                                        CalendarDefaultSectionView(title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Routines", activities: defaultRoutines, date: selectedDay?.date, color: settingVModel.selectedAccentColor, showTitle: routines.isEmpty)
+                                        CalendarDefaultSectionView(
+                                            title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Routines",
+                                            activities: defaultRoutines,
+                                            date: selectedDay?.date,
+                                            color: settingVModel.selectedAccentColor,
+                                            showTitle: routines.isEmpty,
+                                            calendarNagivationPage: .month
+                                        )
                                     }
 
                                 }

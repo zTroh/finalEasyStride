@@ -23,8 +23,8 @@ struct BackToCurrentMonthButtonView: View {
                             .padding(.leading)
                         HeaderIconView(iconName: "arrow.uturn.right.circle.fill", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
                     } else {
-                        HeaderIconView(iconName: "arrow.uturn.backward.circle.fill")
-                            .foregroundStyle(settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+                        HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+                
                         MidStringView(title: "Back", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
                             .padding(.trailing)
                     }

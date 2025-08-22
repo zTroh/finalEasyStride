@@ -60,8 +60,8 @@ struct DeletedTasksView: View {
                             )
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 swipeButtons(showDeleteButton: false,
-                                    deleteAction: { deleteRoutine(routine) },
-                                    restoreAction: { restoreRoutine(routine) }
+                                             deleteAction: { deleteRoutine(routine) },
+                                             restoreAction: { restoreRoutine(routine) }
                                 )
                             }
                         }
@@ -76,8 +76,8 @@ struct DeletedTasksView: View {
                             )
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 swipeButtons(showDeleteButton: false,
-                                    deleteAction: { deleteActivity(item) },
-                                    restoreAction: { restoreActivity(item) }
+                                             deleteAction: { deleteActivity(item) },
+                                             restoreAction: { restoreActivity(item) }
                                 )
                             }
                         }
@@ -86,8 +86,8 @@ struct DeletedTasksView: View {
                             CategoryComplatedCellView(settingVModel: settingVModel, activity: item)
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                     swipeButtons(showDeleteButton: false,
-                                        deleteAction: { deleteActivity(item) },
-                                        restoreAction: { restoreActivity(item) }
+                                                 deleteAction: { deleteActivity(item) },
+                                                 restoreAction: { restoreActivity(item) }
                                     )
                                 }
                         }
@@ -96,8 +96,8 @@ struct DeletedTasksView: View {
                             CategoryCellsView(settingVModel: settingVModel, category: category)
                                 .swipeActions {
                                     swipeButtons( showDeleteButton: false,
-                                        deleteAction: { deleteCategory(category) },
-                                        restoreAction: { restoreCategory(category) }
+                                                  deleteAction: { deleteCategory(category) },
+                                                  restoreAction: { restoreCategory(category) }
                                     )
                                 }
                         }
@@ -117,7 +117,7 @@ struct DeletedTasksView: View {
                     .listStyle(.grouped)
                     .scrollContentBackground(.hidden)
                     .contentMargins(.top, AppConstants.Padding.small) // Removes top margin
-                   
+                    
                 }
             }
             .navigationTitle("Deleted Tasks")
@@ -191,9 +191,9 @@ struct DeletedTasksView: View {
         .listRowSeparator(.hidden)
     }
     
-//    // MARK: - Deletion + Restore Logic
-//    
-//    /// Deletes a routine and its associated activity for the current day, if it exists.
+    //    // MARK: - Deletion + Restore Logic
+    //
+    //    /// Deletes a routine and its associated activity for the current day, if it exists.
     @MainActor
     private func deleteRoutine(_ routine: RoutineDataModel) {
         // 1. Delete the routine object from the model context
@@ -332,43 +332,21 @@ fileprivate struct CategoryCellsView: View {
         HStack(spacing: AppConstants.Spacing.medium) {
             MainIconView(
                 iconName: category.icon,
-                color: noteMainItemColor()
+                color: getTextColor(for: resolvedColor(for: category.colorHex))
             )
             CategoryTitleView(
                 title: category.name,
-                color: noteMainItemColor()
+                color: getTextColor(for: resolvedColor(for: category.colorHex))
             )
         }
-        .padding()
+        .padding(AppConstants.Spacing.small)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(fullBackgroundOpacity())
+        .background(resolvedColor(for: category.colorHex))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .contentShape(Rectangle()) // Expands the tap area
         .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
     }
-    private var resolvedColor: Color {
-        Color(hex: category.colorHex) ?? .gray
-    }
-    // MARK: - Background Logic
-    private func fullBackgroundOpacity() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDarkMode = colorScheme == .dark
-        let isCustomDark = settingVModel.backgroundColor() == .dark
-        
-        // Case 1: System dark or custom dark → use resolved color with opacity
-        if (isSystem && isDarkMode) || (!isSystem && isCustomDark) {
-            return resolvedColor.opacity(AppConstants.OpacityTests.background)
-        }
-        
-        // Case 2: System light or custom light → use notepad color
-        return resolvedColor
-    }
-    private func noteMainItemColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-        
-        return isDark ? .white : getTextColor(for: resolvedColor)
-    }
+    
 }
 
 /// 📌 **Empty State View**

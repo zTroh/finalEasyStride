@@ -342,27 +342,29 @@ fileprivate struct CategoryCellsView: View {
                     MainIconView(
                         iconName: category.icon,
                         color: getTextColor(
-                            for: Color(hex: category.colorHex) ?? .white
+                            for: resolvedColor(for: category.colorHex)
                         )
                     )
                     CategoryTitleView(
                         title: category.name,
                         color: getTextColor(
-                            for: Color(hex: category.colorHex) ?? .white
-                        )
-                    )
+                            for: resolvedColor(for: category.colorHex)
+                    ))
                     Spacer()
                     Image(systemName: AppConstants.IconNames.chevronRight)
                         .foregroundStyle(
                             getTextColor(
-                                for: Color(hex: category.colorHex) ?? .white
-                            )
+                                for: resolvedColor(for: category.colorHex))
                         )
                 }
                 .padding(AppConstants.Padding.medium)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(hex: category.colorHex) ?? .gray)
-                .cornerRadius(AppConstants.Sizes.cornerRadius)
+                .glassEffect(
+                    .regular.tint(Color(hex: category.colorHex) ?? .gray),
+                    in: RoundedRectangle(
+                        cornerRadius: AppConstants.Sizes.cornerRadius
+                    )
+                )
                 .contentShape(Rectangle()) // Expands the tap area
                 .matchedTransitionSource(
                     id: "categoriedTaskGlassNamespace",
@@ -443,7 +445,7 @@ fileprivate struct TaskShortcutButton: View {
             }
             .buttonStyle(.plain)
             .glassEffect(
-                .regular.tint(backgroundColor).interactive(),
+                .regular.tint(backgroundColor),
                 in: RoundedRectangle(
                     cornerRadius: AppConstants.Sizes.cornerRadius
                 )

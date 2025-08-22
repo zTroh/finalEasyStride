@@ -17,7 +17,7 @@ struct CategoryReminderView: View {
     var showChecked: Bool = true
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @State var mainVModel: MainViewModel
-    @State private var isExpanded: Bool = false
+    @State private var isExpanded: Bool = true
     @State private var alert: AppAlert?
     
     var body: some View {
@@ -26,18 +26,18 @@ struct CategoryReminderView: View {
             VStack   {
                 HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
                     StatusIndicatorView(color: AppConstants.Colors.reminder)
-                        // Reminder title + notes + time
-                    CategoryReminderDetailsView(title: reminder.activityText, note: reminder.notes,endingTime: reminder.startDate, startTime: reminder.startTime, color: noteMainItemColor())
-                   if showChecked {
-                       CheckBoxIconView(iconName: reminder.isComplete)
-                           .frame(maxHeight: .infinity)
-                           .onTapGesture {
-                               if isSameDate(firstDate: reminder.startDate) {
-                                   toggleCompletion()
-                               } else {
-                                   alert = AppAlert(title: "Invalid Date", message: "Cant complete task on a date that has passed or is in the future", cancelText: "Got it")
-                               }
-                           }
+                    // Reminder title + notes + time
+                    CategoryReminderDetailsView(title: reminder.activityText, note: reminder.notes,endingTime: reminder.startDate, startTime: reminder.startTime, color: getTextColor(for: resolvedColor(for: reminder.colorHex)))
+                    if showChecked {
+                        CheckBoxIconView(iconName: reminder.isComplete)
+                            .frame(maxHeight: .infinity)
+                            .onTapGesture {
+                                if isSameDate(firstDate: reminder.startDate) {
+                                    toggleCompletion()
+                                } else {
+                                    alert = AppAlert(title: "Invalid Date", message: "Cant complete task on a date that has passed or is in the future", cancelText: "Got it")
+                                }
+                            }
                     }
                 }
                 // Category pills
@@ -45,21 +45,17 @@ struct CategoryReminderView: View {
                     CateroyListView(categoryList: category)
                 }
                 
-            }.activityBackgroundWithOverlay(
-                resolvedColor: clearBackground(),
-                strokeColor: resolvedColor,
-                opacity: backgroundOpacity()
-            )
+            }
             // Expanded Content
             if let notes = reminder.notes, !notes.isEmpty, isExpanded {
-                SubTextView(title: notes, color: noteColor())
-                    .padding()
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                Divider()
+                SubTextView(title: notes, color: getTextColor(for: resolvedColor(for: reminder.colorHex)))
             }
             
         }
         .reusableAlert($alert)
-        .background(fullBackgroundOpacity())
+        .padding(AppConstants.Spacing.small)
+        .background(resolvedColor(for: reminder.colorHex))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
         .onTapGesture {
@@ -70,13 +66,11 @@ struct CategoryReminderView: View {
                 isExpanded.toggle()
             }
         }
-
+        
     }
 }
 extension CategoryReminderView {
-    private var resolvedColor: Color {
-        Color(hex: reminder.colorHex) ?? .gray
-    }
+    
     private func toggleCompletion() {
         withAnimation {
             if settingVModel.inAppHaptics {
@@ -98,7 +92,7 @@ extension CategoryReminderView {
                 alert = generatedAlert
             }
             updateOrCreateCurrentDay()
-
+            
         }
     }
     private func updateOrCreateCurrentDay() {
@@ -131,49 +125,8 @@ extension CategoryReminderView {
             alert = generatedAlert
         }
     }
-    // MARK: - Background Logic
-    private func fullBackgroundOpacity() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDarkMode = colorScheme == .dark
-        let isCustomDark = settingVModel.backgroundColor() == .dark
-
-        // Case 1: System dark or custom dark → use resolved color with opacity
-        if (isSystem && isDarkMode) || (!isSystem && isCustomDark) {
-            return resolvedColor.opacity(AppConstants.OpacityTests.background)
-        }
-
-        // Case 2: System light or custom light → use notepad color
-        return Color(AppConstants.Colors.notePadColor)
-    }
-
-    private func backgroundOpacity() -> Double {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? AppConstants.OpacityTests.background : 9
-    }
-
-    private func clearBackground() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-        
-        return isDark ? .clear : resolvedColor
-    }
-
-    private func noteColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? .white :.black
-    }
-
-    private func noteMainItemColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? .white : getTextColor(for: resolvedColor)
-    }
-
+    
+    
 }
 //#Preview {
 //    CategoryReminderView()

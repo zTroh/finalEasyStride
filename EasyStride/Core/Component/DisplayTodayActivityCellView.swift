@@ -42,7 +42,7 @@ struct DisplayTodayActivityCellView: View {
                         status: activity.isComplete,
                         date: activity.startDate,
                         time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,
-                        color: opacity ? .white : .black,
+                        color: opacity ? .white : textColor(for: resolvedColor(for: activity.colorHex)),
                         activityStrikethrough: activityStrikethrough
                     )
                     
@@ -61,7 +61,15 @@ struct DisplayTodayActivityCellView: View {
                 } // END OF HSTACK
             }
             .padding(AppConstants.Spacing.small)
-            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius))
+            .glassEffect(
+                .regular
+                    .tint(
+                        opacity ? Color.clear :
+                            resolvedColor(for: activity.colorHex)),
+                in: RoundedRectangle(
+                    cornerRadius: AppConstants.Sizes.cornerRadius
+                )
+            )
             
         } else {
             VStack(alignment: .leading) {
