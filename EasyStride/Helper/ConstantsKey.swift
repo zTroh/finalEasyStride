@@ -38,9 +38,12 @@ struct AppConstants {
             static let xmarkColorKey = "selectedXmarkColor"
             static let equalColorKey = "selectedEqualColor"
             
+            
         }
         // MARK: - Colors
         struct AppStorage {
+            static let deleteOncePerDayKey = "deleteOncePerDayKey"
+            static let notificationsEnabled = "notificationsEnabled"
             static let hasSeenOnboarding =  "hasSeen"
             //            static let hasSeenOnboarding =  "hasSeenOnboarding"
             static let accomplishedGoalMessages =  "accomplishedGoalMessages"
@@ -56,6 +59,7 @@ struct AppConstants {
             static let accentColorKey = "selectedAccentColor"
             static let inAppSoundKey = "inAppSound"
             static let inAppHapticsKey = "inAppHaptics"
+            static let isAutoScrollEnabled = "isAutoScrollEnabled"
             static let selectedLayoutKey = "selectedLayout"
             static let selectedBackgroundColorKey = "selectedBackgroundColor"
             
@@ -242,8 +246,8 @@ struct AppConstants {
     }
     // MARK: - Font Sizes
     struct FontSize {
-        static let maxFont: CGFloat = 45
-        static let baseFont: CGFloat = 35
+        static let maxFont: CGFloat = 35
+        static let baseFont: CGFloat = 25
         static let body: CGFloat = 17
         static let caption: CGFloat = 14
     }
@@ -277,6 +281,9 @@ struct AppConstants {
     }
     // MARK: - Icon Names
     struct IconNames {
+        static let isAutoScrollOff: String = "rectangle.split.3x1"
+        static let isAutoScrollOn: String = "arrow.triangle.2.circlepath"
+        
         static let restore: String = "arrow.uturn.backward"
         static let urgent: String = "exclamationmark.triangle"
         static let minus: String = "minus.circle"
@@ -318,6 +325,7 @@ struct AppConstants {
         static let squareAndRrrow: String = "square.and.arrow.down"
         static let eraser: String = "eraser.line.dashed"
         static let pluscircle: String = "plus.circle"
+        static let CreateActivitePlusIcon: String = "plus.circle.fill"
         static let chevronDown: String = "chevron.down"
         static let chevronRight: String = "chevron.right"
         static let chevronUpn: String = "chevron.up"

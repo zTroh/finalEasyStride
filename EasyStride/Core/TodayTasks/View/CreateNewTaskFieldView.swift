@@ -10,138 +10,70 @@ import SwiftUI
 import SwiftData
 
 struct CreateNewTaskFieldView: View {
-    // MARK: - Dependencies
+    // MARK: - Bindings
     @Bindable var addVModal: AddActivityModelView
     @Binding var path: [TaskFlowRoute]
+    @Environment(\.presentationMode) var presentationMode
     
+    // MARK: - State
     var visibleTypes: [TaskType] = TaskType.allCases
     var settingVModel: SettingViewModel
     var showRequiredText: Bool
     var showRoutineRequiredText: Bool
     var modelContext: ModelContext
-    @Environment(\.presentationMode) var presentationMode
-    @Environment(\.colorScheme) private var colorScheme
+    var colorScheme: ColorScheme
+    var weekStart: WeekStart
     // MARK: - Body
     var body: some View {
-        VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
+
+        ScrollView(.vertical, showsIndicators: false) {
             
-            // MARK: - Title Input Field
             VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-                SelectActivityView(
-                    vModel: addVModal,
-                    color: addVModal.color,
-                    title: $addVModal.activityString
-                )
-                .padding(.top, AppConstants.Spacing.medium)
-                .padding(.leading, showRequiredText ? AppConstants.Spacing.small : 0)
-                .background(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(showRequiredText ? Color.red : Color.clear, lineWidth: 2)
-                )
-
-                if showRequiredText {
-                    MidStringView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
+                
+                // MARK: - Title Input Field
+                textField
+                
+                // MARK: - Days of Week (For Routine)
+                routineField
+                
+                // MARK: - Time Picker
+                timePickerField
+                
+                // MARK: - Date Pickers
+                datePickerField
+                // MARK: - Routine End date Pickers
+                endDatePickerField
+                
+                if addVModal.taskType == .reminder || addVModal.taskType == .routine {
                     Divider()
                 }
-            }
-
-            // MARK: - Days of Week (For Routine)
-            if addVModal.taskType == .routine {
-                VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-                    SelectDaysOfTheWeekView(
-                        selectedDays: $addVModal.selectedDays,
-                        color: addVModal.color,
-                        colorTheBox:settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black, enableVibration: settingVModel.inAppHaptics
-                    )
-
-                    if showRoutineRequiredText {
-                        MidStringView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
-                    }
-
-                    Divider()
-                }
-            }
-
-            // MARK: - Time Picker
-            if addVModal.taskType == .reminder || addVModal.taskType == .routine {
-                SelectTimeView(startDate: $addVModal.selectedTime, color: addVModal.color)
-            }
-
-            // MARK: - Date Pickers
-            if addVModal.taskType == .reminder {
+                
+                // MARK: - Task Type Picker
+                TaskPickers
+                
                 Divider()
-                SelectDateView(selectedDate: $addVModal.selectedDate, color: addVModal.color)
-            }
-
-            if addVModal.taskType == .routine {
+                
+                // MARK: - Category Selector
+                categoryField
+                
                 Divider()
-                SelectDateView(startDate: "Ends", selectedDate: $addVModal.endDate, color: addVModal.color)
-            }
-
-            if addVModal.taskType == .reminder || addVModal.taskType == .routine {
+                
+                // MARK: - Color Picker
+                colorField
+                
                 Divider()
+                
+                // MARK: - Notes Field
+                noteField
             }
-
-            // MARK: - Task Type Picker
-            HStack(spacing: AppConstants.Spacing.medium) {
-                MidStringView(title: "Task Type", color: addVModal.color)
-                TaskTypePickerView(selectedTaskType: $addVModal.taskType, visibleTypes: visibleTypes)
-            }
-
-            Divider()
-
-            // MARK: - Category Selector
-            HStack(spacing: AppConstants.Spacing.medium) {
-                // Navigate to SelectCategoryView
-                Button {
-                    path.append(.selectCategory)
-                } label: {
-                    HStack {
-                        MidStringView(title: "Category", color: addVModal.color)
-                    }
-                    CategoryShowingView(addVModal: addVModal, eenableVibration: settingVModel.inAppHaptics)
-                }
-
-                // Navigate to CreateNewCategoryView
-                Button {
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                    path.append(.createNewCategory)
-                } label: {
-                    MainIconView(iconName: AppConstants.IconNames.pluscircle, color: addVModal.color)
-                }
-                .padding(AppConstants.Padding.small)
-                .background(.ultraThinMaterial )
-                .clipShape(Circle())
-            }
-
-            Divider()
-
-            // MARK: - Color Picker
-            HStack(spacing: AppConstants.Spacing.medium) {
-                ColorPicker(selection: $addVModal.color) {
-                    MidStringView(title: "Background", color: addVModal.color)
-                }
-                SelectColorView(color: $addVModal.color, enableVibrationFeedback: settingVModel.inAppHaptics)
-            }
-
-            Divider()
-
-            // MARK: - Notes Field
-            HStack(spacing: AppConstants.Spacing.medium) {
-                MidStringView(title: "Note", color: addVModal.color)
-                AddTaskNoteView(vModel: addVModal, color: addVModal.color, notes: $addVModal.notes)
-                    .safeAreaPadding(.bottom)
-                if !addVModal.notes.isEmpty {
-                    MainIconView(iconName:AppConstants.IconNames.eraser, color: addVModal.color)
-                        .onTapGesture { addVModal.notes = "" }
-                }
-            }
+            .padding(.top, AppConstants.Spacing.medium)
+            .padding(.horizontal)
         }
         .navigationTitle(addVModal.taskType.rawValue.capitalized)
         .navigationBarTitleDisplayMode(.inline)
         .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarLeading) {
                 SubNavigationCloseButtonView(presentationMode: presentationMode,enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
             }
         }
@@ -155,7 +87,7 @@ fileprivate struct CategoryShowingView: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             if !addVModal.allSeletedCategories.isEmpty {
-                HStack(spacing: 12) {
+                HStack(spacing: AppConstants.Spacing.small) {
                     ForEach(addVModal.allSeletedCategories, id: \.self) { category in
                         SelectedCategoryView(category: category) {
                             if eenableVibration {
@@ -176,7 +108,137 @@ fileprivate struct CategoryShowingView: View {
     }
 }
 
+extension CreateNewTaskFieldView {
+    private var textField : some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if showRequiredText {
+                MidStringView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
+            }
+            SelectActivityView(
+                title: $addVModal.activityString, vModel: addVModal,
+                color: showRequiredText ? .red : addVModal.color
+            )
+        }
+    }
+    
+    @ViewBuilder
+    private var routineField : some View {
+        if addVModal.taskType == .routine {
+            if showRoutineRequiredText {
+                MidStringView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
+            }
+            VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
+                SelectDaysOfTheWeekView(
+                    selectedDays: $addVModal.selectedDays, weekStart: weekStart,
+                    color: addVModal.color,
+                    colorTheBox:settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black, enableVibration: settingVModel.inAppHaptics
+                )
+                
+                
+                
+                Divider()
+            }
+        }
+    }
+    @ViewBuilder
+    private var timePickerField : some View {
+        if addVModal.taskType == .reminder || addVModal.taskType == .routine {
+            SelectTimeView(startDate: $addVModal.selectedTime, color: addVModal.color)
+        }
+    }
+    
+    @ViewBuilder
+    private var datePickerField : some View {
+        if addVModal.taskType == .reminder {
+            Divider()
+            SelectDateView(selectedDate: $addVModal.selectedDate, color: addVModal.color)
+        }
+    }
+    @ViewBuilder
+    private var endDatePickerField : some View {
+        if addVModal.taskType == .routine {
+            Divider()
+            SelectDateView(startDate: "Ends", selectedDate: $addVModal.endDate, color: addVModal.color)
+        }
+    }
+    private var TaskPickers : some View {
+        HStack(spacing: AppConstants.Spacing.medium) {
+            MidStringView(title: "Task Type", color: addVModal.color)
+            TaskTypePickerView(selectedTaskType: $addVModal.taskType, visibleTypes: visibleTypes)
+        }
+    }
+    private var categoryField : some View {
+        HStack(spacing: AppConstants.Spacing.medium) {
+            // Navigate to SelectCategoryView
+            Button {
+                path.append(.selectCategory)
+            } label: {
+                HStack {
+                    MidStringView(title: "Category", color: addVModal.color)
+                }
+                CategoryShowingView(addVModal: addVModal, eenableVibration: settingVModel.inAppHaptics)
+            }
+            
+            // Navigate to CreateNewCategoryView
+            Button {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                path.append(.createNewCategory)
+            } label: {
+                MainIconView(iconName: AppConstants.IconNames.pluscircle, color: addVModal.color)
+                    .padding(AppConstants.Padding.small)
+                    .background(
+                        Group {
+                            if #available(iOS 26.0, *) {
+                                Color.clear
+                            } else {
+                                Color(.clear)
+                                    .background(.ultraThinMaterial)
+                                    .clipShape(Circle())
+                            }
+                        }
+                    )
+                    .modifier(GlassEffectIfAvailableModifier(color: addVModal.color))
+            }
+
+
+        }
+    }
+    private var colorField : some View {
+        HStack(spacing: AppConstants.Spacing.medium) {
+            ColorPicker(selection: $addVModal.color) {
+                MidStringView(title: "Background", color: addVModal.color)
+            }
+            
+            SelectColorView(color: $addVModal.color, enableVibrationFeedback: settingVModel.inAppHaptics)
+        }
+    }
+    private var noteField : some View {
+        ZStack(alignment: .topTrailing) {
+            AddTaskNoteView(vModel: addVModal, color: addVModal.color, notes: $addVModal.notes)
+                .safeAreaPadding(.bottom)
+            if !addVModal.notes.isEmpty {
+                MainIconView(iconName:AppConstants.IconNames.eraser, color: addVModal.color)
+                    .padding(AppConstants.Spacing.small)
+                    .onTapGesture { addVModal.notes = "" }
+            }
+        }
+    }
+}
+
+fileprivate struct ConditionalCircleBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .glassEffect()
+        } else {
+            content
+                .background(.ultraThinMaterial)
+                .clipShape(Circle())
+        }
+    }
+}
 
 //#Preview {
 //    CreateNewTaskFieldView(addVModal: AddActivityModelView(), showRequiredText: true, showRoutineRequiredText: false, modelContext: ModelContext )
 //}
+

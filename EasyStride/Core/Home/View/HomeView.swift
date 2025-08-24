@@ -1,34 +1,43 @@
 import SwiftUI
 import SwiftData
-import Shimmer
-//import Lottie
-
 // MARK: - HomeView
-
 /// The main view of the application.
 ///
 /// - Displays a background with a header and main content.
 /// - Manages navigation to other views such as the `InspectorView`.
 struct HomeView: View {
-    // MARK: - State Objects
+    // MARK: - Query
+    // SwiftData query to fetch current day's activities including spontaneous ones.
+    @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous())
+    private var activities: [ActivityTaskModel]
+    @Query(filter: EasyStride.currentPredicate())
+    private var easyDay: [EasyStride]
+    
+    // MARK: - Environment Objects
+    @Environment(SettingViewModel.self) private var settingVModel
+    @Environment(MainViewModel.self) private var mainVModel
+    @Environment(HistoryViewModel.self) private var historyVModel
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.modelContext) private var modelContext
-    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    @Environment(MainViewModel.self)  private var mainVModel: MainViewModel
-    @Environment(\.colorScheme) private var colorScheme: ColorScheme
-    /// Indicates whether the settings view is currently being shown.
+    @Environment(\.scenePhase) private var scenePhase
+    // MARK: - State
     @State private var showSettingsView = false
+    @State private var showTaskViewSheet = false
     @State private var sidePosition: CGFloat = 0
     @State private var dragOffset: CGSize = .zero
     @State private var animationDirection: Edge = .leading
-    @State private var showTaskViewSheet = false
-    /// Array to track animation states for scaling, offsetting, and visibility.
     @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
-    // MARK: - Body
+    @Namespace private var glassNamespace
     
+    @State private var alert: AppAlert?
+    // MARK: - Body
     /// The main body of the `HomeView`.
-    ///
     /// - Combines a background, main content, and navigation to the inspector sheet.
     /// - Monitors application lifecycle events such as entering the background or becoming active.
+    
+    // MARK: - Activity Status Utilities
+    var currentActiveActivities: [ActivityTaskModel] { activities.filter { !$0.regular } }
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -36,73 +45,234 @@ struct HomeView: View {
                 if shouldShowDarkBackground {
                     BackgroundColor()
                 }
-
                 // Main content stack
                 VStack(spacing: 0) {
-                        mainContent
+                    mainContent
                         .padding(.top)
-                    HomescreenMainContentView(animationStates: $animationStates,dragOffset: $dragOffset, sidePosition: $sidePosition
+                    HomescreenMainContentView(
+                        mainVModel: mainVModel,
+                        settingVModel: settingVModel,
+                        historyVModel: historyVModel,
+                        animationStates: $animationStates,
+                        dragOffset: $dragOffset,
+                        sidePosition: $sidePosition,
+                        showTaskViewSheet: $showTaskViewSheet, easyDay: easyDay.first, activities: activities,
+                        colorScheme: colorScheme,
+                        modelContext: modelContext
                     )
                     
-                }
-                .padding(.bottom)
+                } // END OF MAIN CONTENT VSTACK
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .onChange(of: mainVModel.dayStatus) { oldValue, newValue in
-                    if let newValue = newValue {
-                        animationDirection = getAnimationDirection(for: newValue.status ?? Status.none)
-                    } else {
-                        animationDirection = .leading
+                .onChange(of: mainVModel.dayStatus) { _, newValue in
+                    animationDirection = getAnimationDirection(for: newValue?.status ?? Status.none)
+                }
+                .sheet(isPresented: $showTaskViewSheet, onDismiss: {
+                    if let easyDay = easyDay.first, let status = easyDay.status, status != .none {
+                        sidePosition = UIScreen.main.bounds.width
+                        guard status != .checked && status != .xmark else { return }
+                        withAnimation {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                                withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                                    sidePosition = 0
+                                    dragOffset = .zero
+                                }
+                            }
+                        }
                     }
+                }, content: {
+                    if #available(iOS 20.6, *) {
+                        TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
+                            .navigationTransition(.zoom(sourceID: "taskGlassNamespace", in: glassNamespace))
+                    } else {
+                        TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
+                    }
+                })
+
+
+
+            } // END OF CONTAINER ZSTACK
+            .overlay(
+                alignment: .bottomLeading,
+                content: {
+                    if #available(iOS 20.6, *) {
+                        if let easyday = easyDay.first, easyday.status != Status.none {
+                            HeaderIconView(
+                                iconName: AppConstants.IconNames.edit,
+                                color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
+                            )
+                            .padding()
+                            .modifier(
+                                GlassEffectIfAvailableModifier(color: Color.clear)
+                            )
+                            .padding()
+                            .onTapGesture {
+                                withAnimation {
+                                    resetTasksToPending()
+                                    clearStatus()
+                                    sidePosition = 0
+                                    attemptSaveContext(context: modelContext) { alert = $0 }
+                                    
+                                }
+                            }
+                        }
+                    }
+                })
+            .overlay(alignment: .bottomTrailing, content: {
+                if #available(iOS 20.6, *) {
+                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
+                        .padding()
+                        .matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)
                 }
-                .sheet(isPresented: $showTaskViewSheet) {
-                    //            SectionTaskView()
-                    TodayTasksView()
-                }
-                // Enforce dark mode for the view
-                .preferredColorScheme(.light)
-            }
+            })
             .gesture(dragGesture)
-            
-            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-                getUserDefaultMessages()
-                cleanUpOldEasyStride()
-                cleanUpOldActivityTasks()
+            .sheet(isPresented: $showSettingsView) {
+                if #available(iOS 26.0, *) {
+                    SettingsView()
+                        .navigationTransition(.zoom(sourceID: "settingGlassNamespace", in: glassNamespace))
+                } else {
+                    SettingsView()
+                }
             }
+            .onAppear {
+                mainVModel.playConfettiIfNeeded(activities: activities)
+            }
+            .onDisappear {
+                mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                guard newPhase == .active else { return } // ✅ Exit early for non-active phases
+                mainVModel.playConfettiIfNeeded(activities: activities)
+                Task(priority: .background) {
+                    print("🌅 App became active — starting background sync... HomeView")
+                    
+                    let bgManager = BackgroundManger(modelContainer: modelContext.container)
+                    
+                    // 🔄 Cleanup tasks
+                    await bgManager.cleanUpOldActivityTasks()
+                    await bgManager.cleanUpOldEasyStride()
+                    
+                    // 🧠 Fetch default messages
+                    let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
+                    
+                    await MainActor.run {
+                        if !accomplished.isEmpty {
+                            mainVModel.accomplishedGoalMessages = accomplished
+                        }
+                        if !incomplete.isEmpty {
+                            mainVModel.incompleteGoalMessages = incomplete
+                        }
+                        if !partial.isEmpty {
+                            mainVModel.partiallyAccomplishedMessages = partial
+                        }
+                        if !header.isEmpty {
+                            mainVModel.headerMessage = header
+                        }
+                    }
+                    
+                    print("✅ Background sync completed. HomeView")
+                }
+            }
+            
+            
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    NavigationLink(destination: SettingsView()) {
-                        HeaderIconView(iconName: AppConstants.IconNames.settings, color: settingVModel.selectedAccentColor)
+                    if #available(iOS 20.6, *) {
+                        HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+                            HeaderIconView(
+                                iconName: AppConstants.IconNames.settings,
+                                color: settingVModel.selectedAccentColor
+                            )
+                        }) {
+                            showSettingsView.toggle()
+                        }
+                        .matchedTransitionSource(id: "settingGlassNamespace", in: glassNamespace)
+                    } else {
+                        HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+                            HeaderIconView(
+                                iconName: AppConstants.IconNames.settings,
+                                color: settingVModel.selectedAccentColor
+                            )
+                        }) {
+                            showSettingsView.toggle()
+                        }
+                    }
+                } // END OF TOOLBARITEM
+                
+                if #unavailable(iOS 20.6)  {
+                    
+                    if let easyday = easyDay.first, easyday.status != Status.none {
+                        ToolbarItem(placement: .navigationBarTrailing) {
+                            HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+                                HeaderIconView(
+                                    iconName: AppConstants.IconNames.edit,
+                                    color: settingVModel.selectedAccentColor
+                                )
+                            }) {
+                                resetTasksToPending()
+                                clearStatus()
+                                resetAnimationStates()
+                                sidePosition = 0
+                                attemptSaveContext(context: modelContext) { alert = $0 }
+                                
+                                
+                            }
+                        }
                     }
                 }
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        withAnimation {
-                            if settingVModel.inAppHaptics {
-                                triggerVibration(for: .impactOccurred)
-                            }
+                if #unavailable(iOS 20.6) {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+                            HeaderIconView(
+                                iconName: AppConstants.IconNames.CreateActivitePlusIcon,
+                                color: settingVModel.selectedAccentColor
+                            )
+                        }) {
                             showTaskViewSheet.toggle()
                         }
-                    } label: {
-                        // Icon representation of the button.
-                        HeaderIconView(iconName: AppConstants.IconNames.pluscircle, color: settingVModel.selectedAccentColor)
-                    }
+                    } // END OF TOOLBARITEM
                 }
-            }
+            } // END OF TOOLBAR CONTAINER
+        } // END OF NAVIGATIONSTACK
+        .overlay {
+            CreateLottieView(playConfitte: Binding(
+                get: { mainVModel.playConfitte },
+                set: { mainVModel.playConfitte = $0 }
+            ))
         }
-    }
+    } // END OF BODY
 }
 
 // MARK: - Subviews & Helpers
 
 /// Extension for `HomeView` to organize subviews and helper methods.
 extension HomeView {
-
+    /// Resets spontaneous activities to pending.
+    private func resetTasksToPending() {
+        currentActiveActivities.forEach {
+            $0.isComplete = .pending
+            $0.complationTime = nil
+            $0.isCompleteString = false
+        }
+    }
+    /// Sets current day's status to `.none`.
+    private func clearStatus() {
+        mainVModel.dayStatus?.status = Status.none
+        mainVModel.dayStatus?.stateString = Status.none.rawValue
+        easyDay.first?.status = Status.none
+        easyDay.first?.stateString = Status.none.rawValue
+        
+    }
+    //    /// Resets all animation icons to hidden state.
+    private func resetAnimationStates() {
+        animationStates = Array(repeating: (3.0, -300, false), count: 3)
+    }
+    
     // MARK: - Gesture
     /// Handles drag gestures to update position.
     private var dragGesture: some Gesture {
         DragGesture()
             .onEnded { gesture in
-                withAnimation(.spring()) {
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
                     if abs(gesture.translation.width) > 50  {
                         sidePosition = 0
                         dragOffset = .zero
@@ -110,6 +280,14 @@ extension HomeView {
                 }
             }
     }
+    // MARK: - Dynamic Background Style
+    /// Determines whether the app should display a dark background.
+    ///
+    /// Logic:
+    /// - If the user selected the "System" theme in settings:
+    /// → Use the device's current color scheme to decide (dark mode = true).
+    /// - If the user selected a specific theme manually:
+    /// → Use the computed theme color and check if it's dark.
     var shouldShowDarkBackground: Bool {
         if settingVModel.selectedBackgroundColor == .system {
             return colorScheme == .dark
@@ -117,168 +295,7 @@ extension HomeView {
             return settingVModel.backgroundColor() == .dark
         }
     }
-
-    // MARK: - Fetch User Default Messages in Background
-    /// Fetches or generates default messages for the current date.
-    /// Also deletes soft-deleted SwiftData items once per day in the background.
-    private func getUserDefaultMessages() {
-        DispatchQueue.global(qos: .background).async {
-            let userDefaults = UserDefaults.standard
-            let currentDate = Date()
-            let calendar = Calendar.current
-            let today = calendar.startOfDay(for: currentDate)
-
-            // ✅ Skip message regeneration if already done today
-            if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
-               calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
-                return
-            }
-
-            // ✅ Generate fresh motivational messages
-            let newAccomplishedGoalMessages = AppConstants.AppMessage.accomplishedGoalMessages.randomElement() ?? "Keep pushing towards your goals!"
-            let newIncompleteGoalMessages = AppConstants.AppMessage.incompleteGoalMessages.randomElement() ?? "Don't give up, tomorrow is another chance!"
-            let newPartiallyAccomplishedMessages = AppConstants.AppMessage.partiallyAccomplishedMessages.randomElement() ?? "You're making progress, keep it up!"
-            let newHeaderMessage = AppConstants.AppMessage.headerMessage.randomElement() ?? "Stay focused and keep striving!"
-
-            // ✅ Push updates to main thread
-            DispatchQueue.main.async {
-                self.mainVModel.accomplishedGoalMessages = newAccomplishedGoalMessages
-                self.mainVModel.incompleteGoalMessages = newIncompleteGoalMessages
-                self.mainVModel.partiallyAccomplishedMessages = newPartiallyAccomplishedMessages
-                self.mainVModel.headerMessage = newHeaderMessage
-            }
-
-            // ✅ Save new messages to UserDefaults
-            userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
-            userDefaults.set(newAccomplishedGoalMessages, forKey: AppConstants.UserDefault.AppStorage.accomplishedGoalMessages)
-            userDefaults.set(newIncompleteGoalMessages, forKey: AppConstants.UserDefault.AppStorage.incompleteGoalMessages)
-            userDefaults.set(newPartiallyAccomplishedMessages, forKey: AppConstants.UserDefault.AppStorage.partiallyAccomplishedMessages)
-            userDefaults.set(newHeaderMessage, forKey: AppConstants.UserDefault.AppStorage.headerMessage)
-            userDefaults.synchronize()
-
-            // ✅ Perform soft-deletion cleanup only once per day
-            let lastCleanupKey = "lastSoftDeleteCleanupDate"
-            if let lastCleanupDate = userDefaults.object(forKey: lastCleanupKey) as? Date,
-               calendar.isDate(lastCleanupDate, inSameDayAs: today) {
-                return // Already cleaned up today
-            }
-
-            DispatchQueue.main.async {
-                do {
-                    try deleteSoftDeletedActivityTasks(context: self.modelContext)
-                    try deleteSoftDeletedRoutines(context: self.modelContext)
-                    try deleteSoftDeletedCategories(context: self.modelContext)
-
-                    try self.modelContext.save()
-                    userDefaults.set(today, forKey: lastCleanupKey)
-                    print("✅ Soft-deleted items cleaned up.")
-                } catch {
-                    print("❌ Failed to delete old items: \(error.localizedDescription)")
-                }
-            }
-
-
-        }
-    }
     
-    private func deleteSoftDeletedActivityTasks(context: ModelContext) throws {
-        let descriptor = FetchDescriptor<ActivityTaskModel>(
-            predicate: #Predicate<ActivityTaskModel> { $0.isDeletedString == "isDeleted" }
-        )
-        let items = try context.fetch(descriptor)
-        items.forEach { context.delete($0) }
-    }
-
-    private func deleteSoftDeletedRoutines(context: ModelContext) throws {
-        let descriptor = FetchDescriptor<RoutineDataModel>(
-            predicate: #Predicate<RoutineDataModel> { $0.isDeletedString == "isDeleted" }
-        )
-        let items = try context.fetch(descriptor)
-        items.forEach { context.delete($0) }
-    }
-
-    private func deleteSoftDeletedCategories(context: ModelContext) throws {
-        let descriptor = FetchDescriptor<CategoryModel>(
-            predicate: #Predicate<CategoryModel> { $0.isDeletedString == "isDeleted"}
-        )
-        let items = try context.fetch(descriptor)
-        items.forEach { context.delete($0) }
-    }
-    
-    /// Asynchronously deletes EasyStride entries where stateString == "None" (i.e., unused or irrelevant)
-    private func cleanUpOldEasyStride() {
-        // 🚀 Offload the fetch and deletion logic to a background thread
-        DispatchQueue.global(qos: .background).async {
-            
-            // 1️⃣ Build a FetchDescriptor to find all EasyStride items with stateString == "None"
-            let fetchDescriptor = FetchDescriptor<EasyStride>(
-                predicate: #Predicate { $0.stateString == "None" }
-            )
-
-            // 2️⃣ Dispatch back to the main thread to perform the deletion (required by SwiftData for safety)
-            DispatchQueue.main.async {
-                do {
-                    // 📦 Fetch matching EasyStride items
-                    let items = try self.modelContext.fetch(fetchDescriptor)
-
-                    // 🗑 Delete each matching item
-                    items.forEach { self.modelContext.delete($0) }
-
-                    // 💾 Save the deletion changes to persist them
-                    try self.modelContext.save()
-
-                    print("🧹 Deleted \(items.count) EasyStride items with state == 'None'.")
-                } catch {
-                    // ⚠️ Catch and report any errors
-                    print("❌ Failed to delete EasyStride records: \(error.localizedDescription)")
-                }
-            }
-        }
-    }
-
-    
-    
-    /// Asynchronously deletes ActivityTaskModel entries that are marked as "unused"
-    /// (isCompleteString == true) and have a startDate that is earlier than today.
-    private func cleanUpOldActivityTasks() {
-        // 🚀 Run the fetch in the background to avoid blocking the UI
-        DispatchQueue.global(qos: .background).async {
-            // 📆 Get the start of today to compare against activity dates
-            let today = Calendar.current.startOfDay(for: Date())
-
-            // 1️⃣ Build a FetchDescriptor that filters:
-            // - Activities where isCompleteString == true
-            // - And the startDate is in the past (before today)
-            let fetchDescriptor = FetchDescriptor<ActivityTaskModel>(
-                predicate: #Predicate {
-                    $0.isCompleteString == false && $0.startDate < today
-                }
-            )
-
-            // 2️⃣ Return to the main thread to safely perform deletion in SwiftData
-            DispatchQueue.main.async {
-                do {
-                    // 📦 Fetch the filtered activity tasks
-                    let items = try self.modelContext.fetch(fetchDescriptor)
-
-                    // 🗑 Delete each item from the model context
-                    items.forEach { self.modelContext.delete($0) }
-
-                    // 💾 Save changes to persist the deletion
-                    try self.modelContext.save()
-
-                    // 🧾 Log how many were deleted
-                    print("🧹 Deleted \(items.count) old/unused ActivityTaskModel items.")
-                } catch {
-                    // ⚠️ Log any error encountered during the operation
-                    print("❌ Failed to delete old ActivityTaskModel items: \(error.localizedDescription)")
-                }
-            }
-        }
-    }
-
-
-
     /// The main content of the `HomeView`.
     ///
     /// - Retrieves a dynamic message based on the current day's status using the `homeVModel`.
@@ -296,50 +313,58 @@ extension HomeView {
         )
         
         switch mainVModel.dayStatus?.status {
-        case .checked:
-            message = mainVModel.accomplishedGoalMessages
-        case .xmark:
-            message = mainVModel.incompleteGoalMessages
-        case .neutral:
-            message = mainVModel.partiallyAccomplishedMessages
-        default:
-            message = mainVModel.headerMessage
+            case .checked:
+                message = mainVModel.accomplishedGoalMessages
+            case .xmark:
+                message = mainVModel.incompleteGoalMessages
+            case .neutral:
+                message = mainVModel.partiallyAccomplishedMessages
+            default:
+                message = mainVModel.headerMessage
         }
         
-        return HeaderMessage(message: message, color: .white)
-//            .shimmering()
-            .transition(transition)
-            .padding(AppConstants.Padding.small)
-            .background(.black)
-            .overlay(
-                RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-                    .stroke(Color.white.opacity(0.15), lineWidth: 0)
-            )
-            .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 4)
-            .cornerRadius(20)
-            .id(mainVModel.dayStatus?.status) // Force a new view instance.
-            .animation(.easeInOut, value: mainVModel.dayStatus?.status)
+        
+        if #available(iOS 20.6, *) {
+            return HeaderMessage(message: message, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+                .transition(transition)
+                .padding(AppConstants.Padding.small)
+                .id(mainVModel.dayStatus?.status) // Force a new view instance.
+                .animation(.easeInOut, value: mainVModel.dayStatus?.status)
+                .padding(AppConstants.Padding.small)
+                .glassEffect(
+                    .regular,
+                    in: RoundedRectangle(
+                        cornerRadius: AppConstants.Sizes.cornerRadius
+                    )
+                )
+        } else {
+            return HeaderMessage(message: message, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+                .transition(transition)
+                .padding(AppConstants.Padding.small)
+                .id(mainVModel.dayStatus?.status) // Force a new view instance.
+                .animation(.easeInOut, value: mainVModel.dayStatus?.status)
+                .padding()
+                .background(.ultraThinMaterial)
+                .cornerRadius(AppConstants.Sizes.cornerRadius)
+        }
+        
     }
     /// Returns the opposite direction of a given edge
     private func oppositeDirection(for edge: Edge) -> Edge {
         switch edge {
-        case .top: return .bottom
-        case .bottom: return .top
-        case .leading: return .trailing
-        case .trailing: return .leading
+            case .top: return .bottom
+            case .bottom: return .top
+            case .leading: return .trailing
+            case .trailing: return .leading
         }
     }
     /// Returns the direction for the animation based on the status
     private func getAnimationDirection(for status: Status) -> Edge {
         switch status {
-        case .checked:
-            return .leading
-        case .xmark:
-            return .trailing
-        case .neutral:
-            return .leading
-        case .none:
-            return .trailing
+            case .checked: return .leading
+            case .xmark: return .trailing
+            case .neutral: return .leading
+            case .none: return .trailing
         }
     }
 }
@@ -356,19 +381,27 @@ fileprivate struct HeaderMessage: View {
             .padding(.horizontal) // Add horizontal padding.
     }
 }
+
+private struct GlassEffectIfAvailable: ViewModifier {
+    let color: Color
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular.tint(color).interactive())
+        } else {
+            content
+        }
+    }
+}
+
 /// Preview for the HomeView, showcasing the integration of dependent environments.
 #Preview {
-//    let container = PreviewContainer.withSampleData()
-//    let context = container.mainContext
-//
-//    // Sample fetch from in-memory context
-//    let reminders = (try? context.fetch(FetchDescriptor<ReminderDataModel>())) ?? []
-//    let routines = (try? context.fetch(FetchDescriptor<RoutineDataModel>())) ?? []
-//    let currentDay = (try? context.fetch(FetchDescriptor<EasyStride>())) ?? []
-
+    let container = try! ModelContainer(for: ActivityTaskModel.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    
+    
     HomeView()
         .environment(SettingViewModel()) // Inject the settings environment.
         .environment(HistoryViewModel()) // Inject the history environment.
-//        .modelContainer(container)
+        .environment(MainViewModel()) // Inject the mainView environment.
+        .modelContainer(container)
 }
 

@@ -4,7 +4,7 @@ import SwiftUI
 class AddActivityModelView {
     // MARK: - Published Properties
     var taskType: TaskType = .today
-//    var editCurrentActivity: Bool?
+    //    var editCurrentActivity: Bool?
     var activityString: String = "" // Stores the text input from the emoji keyboard.
     var notes: String = ""
     // Limits for characters (screens) and emojis
@@ -36,7 +36,9 @@ class AddActivityModelView {
     var redoEditActivityIndex: Int?
     var redoEditRoutine: RoutineDataModel?
     
-   
+    var viewState: TodayTasksViewState = .idle
+    var timer:Timer?
+    
     var alertMessage = ""
     /// Ensures that text fields adhere to their respective character limits.
     func enforceTextFieldLimits(prefix: Int, textField: InputTypeLimits) {
@@ -59,5 +61,40 @@ class AddActivityModelView {
             }
         }
     }
-
+    
+    /// Displays the redo button for 5 seconds before automatically dismissing it.
+    func showRedoButtonWithTimer() {
+        viewState = .showRedoButton
+        
+        // Cancel any existing timer before starting a new one
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { _ in
+            withAnimation {
+                self.dismissRedoButton()
+            }
+        }
+    }
+    /// Dismisses the redo button and clears redo-related state.
+    func dismissRedoButton() {
+        viewState = .idle
+        timer?.invalidate()
+        redoActivity = nil
+        redoActivityIndex = nil
+    }
+    
+    func assignSelectedActivity(_ activity: ActivityTaskModel) {
+        let filterCategoris = activity.category?.filter { $0.isDeletedString == DeleteRull.notDeleted.rawValue } ?? []
+        isEditing = true
+        // Assign basic fields from the selected activity.
+        activityString = activity.activityText
+        color = Color(hex: activity.colorHex) ?? .gray
+        selectedTime = activity.startTime
+        editActivityID = activity.id
+        taskType = activity.taskType ?? .today
+        notes = activity.notes ?? ""
+        allSeletedCategories = filterCategoris
+    }
+    
+    
+    
 }

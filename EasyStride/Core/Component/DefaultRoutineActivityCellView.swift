@@ -12,80 +12,105 @@ struct DefaultRoutineActivityCellView: View {
     let activity: RoutineDataModel
     let selectedDate: Date
     let colorScheme: ColorScheme
-    @State private var isExpanded: Bool = false
+    var calendarNagivationPage: CalendarNavigationPage
+    @State private var isExpanded: Bool = true
     var body: some View {
-        VStack(alignment: .leading){
-        VStack {
-            HStack(spacing: AppConstants.Spacing.small) {
-                StatusIndicatorView(color: AppConstants.Colors.routine)
-                DefaultRoutineDetailsView(title: activity.activityText, note: activity.notes, time: activity.time, selectedDate: selectedDate, color:  noteMainItemColor())
-                CheckBoxIconView(iconName: .pending)
-        }
-            if let category = activity.category, category.count > 0  {
-                CateroyListView(categoryList: category)
+
+        if #available(iOS 20.6, *) {
+            VStack(alignment: .leading){
+            VStack {
+                HStack(spacing: AppConstants.Spacing.small) {
+                    StatusIndicatorView(color: AppConstants.Colors.routine)
+                    DefaultRoutineDetailsView(title: activity.activityText, note: activity.notes, time: activity.time, selectedDate: selectedDate, color:  noteColor())
+                    CheckBoxIconView(iconName: .pending)
             }
-    }
-        .activityBackgroundWithOverlay(resolvedColor: clearBackground(), strokeColor: resolvedColor, opacity: backgroundOpacity())
-        .cornerRadius(AppConstants.Sizes.cornerRadius)
-        // Expanded Content
-        if let notes = activity.notes, !notes.isEmpty, isExpanded {
-            SubTextView(title: notes, color: noteColor())
-                .padding()
-                .transition(.move(edge: .top).combined(with: .opacity))
+                if let category = activity.category, category.count > 0  {
+                    CateroyListView(categoryList: category)
+                }
         }
-    }
-    .background(fullBackgroundOpacity())
-    .cornerRadius(AppConstants.Sizes.cornerRadius)
-    .onTapGesture {
-        withAnimation {
-            isExpanded.toggle()
+            // Expanded Content
+            if let notes = activity.notes, !notes.isEmpty, isExpanded {
+                SubTextView(title: notes, color: noteColor())
+                Divider()
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }.modifier(
+            CalendarGlassEffectModify(
+                color: glassTintColor(),
+                isGlass: calendarNagivationPage == .week)
+        )
+        .onTapGesture {
+            withAnimation {
+                isExpanded.toggle()
+            }
         }
-    }
-    }
-    private var resolvedColor: Color {
-        Color(hex: activity.colorHex) ?? .gray
-    }
-    // MARK: - Background Logic
-    private func fullBackgroundOpacity() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDarkMode = colorScheme == .dark
-        let isCustomDark = settingVModel.backgroundColor() == .dark
-
-        // Case 1: System dark or custom dark → use resolved color with opacity
-        if (isSystem && isDarkMode) || (!isSystem && isCustomDark) {
-            return resolvedColor.opacity(AppConstants.OpacityTests.background)
+        } else {
+            VStack(alignment: .leading){
+            VStack {
+                HStack(spacing: AppConstants.Spacing.small) {
+                    StatusIndicatorView(color: AppConstants.Colors.routine)
+                    DefaultRoutineDetailsView(title: activity.activityText, note: activity.notes, time: activity.time, selectedDate: selectedDate, color:  noteColor())
+                    CheckBoxIconView(iconName: .pending)
+            }
+                if let category = activity.category, category.count > 0  {
+                    CateroyListView(categoryList: category)
+                }
         }
-
-        // Case 2: System light or custom light → use notepad color
-        return Color(AppConstants.Colors.notePadColor)
+            // Expanded Content
+            if let notes = activity.notes, !notes.isEmpty, isExpanded {
+                Divider()
+                SubTextView(title: notes, color: noteColor())
+            }
+        }
+            .activityBackgroundWithOverlay(
+                resolvedColor: resolvedColor(for: activity.colorHex),
+                strokeColor: resolvedColor(for: activity.colorHex),
+                opacity: backgroundOpacity())
+        .onTapGesture {
+            withAnimation {
+                isExpanded.toggle()
+            }
+        }
+        }
     }
 
     private func backgroundOpacity() -> Double {
         let isSystem = settingVModel.selectedBackgroundColor == .system
         let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? AppConstants.OpacityTests.background : 9
-    }
-
-    private func clearBackground() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
         
-        return isDark ? .clear : resolvedColor
+        if isDark {
+            if calendarNagivationPage == .week {
+                return AppConstants.OpacityTests.background
+            } else {
+                return 9
+            }
+        } else {
+            return 9
+        }
     }
-
+    
     private func noteColor() -> Color {
         let isSystem = settingVModel.selectedBackgroundColor == .system
         let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? .white :.black
+        
+        if isDark {
+            return calendarNagivationPage == .week ? .white : getTextColor(for: resolvedColor(for: activity.colorHex))
+        } else {
+            return getTextColor(for: resolvedColor(for: activity.colorHex))
+        }
     }
-
-    private func noteMainItemColor() -> Color {
+    
+    private func glassTintColor() -> Color {
         let isSystem = settingVModel.selectedBackgroundColor == .system
         let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? .white : getTextColor(for: resolvedColor)
+        
+        
+        if isDark {
+            return calendarNagivationPage == .week ? .clear : resolvedColor(for: activity.colorHex)
+        } else {
+            return resolvedColor(for: activity.colorHex)
+        }
+        
     }
     
 }

@@ -44,3 +44,17 @@ enum CompletionStatus: String, CaseIterable,Codable {
 enum ActivityViewState {
     case loading, loaded, empty
 }
+
+// MARK: - Navigation Routes
+enum TaskFlowRoute: Hashable {
+    case selectCategory
+    case createNewCategory
+}
+
+enum TodayTasksViewState {
+    case idle
+    case showAlert
+    case showRequiredText
+    case showRoutineRequiredText
+    case showRedoButton
+}

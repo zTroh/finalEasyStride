@@ -23,65 +23,66 @@ struct SelectCategoryView: View {
     var color: Color
     
     var body: some View {
-        VStack(spacing: AppConstants.Spacing.medium) {
-
-            // Show selected categories in horizontal scroll
-            if !addVModal.allSeletedCategories.isEmpty {
-                ScrollViewReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: AppConstants.Spacing.small) {
-                            ForEach(addVModal.allSeletedCategories, id: \.self) { category in
-                                SelectedCategoryView(category: category) {
-                                    if enableVibration {
-                                        triggerVibration(for: .impactOccurred)
+        
+            VStack(spacing: AppConstants.Spacing.medium) {
+                
+                // Show selected categories in horizontal scroll
+                if !addVModal.allSeletedCategories.isEmpty {
+                    ScrollViewReader { proxy in
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: AppConstants.Spacing.small) {
+                                ForEach(addVModal.allSeletedCategories, id: \.self) { category in
+                                    SelectedCategoryView(category: category) {
+                                        if enableVibration {
+                                            triggerVibration(for: .impactOccurred)
+                                        }
+                                        addVModal.allSeletedCategories.removeAll { $0.id == category.id }
                                     }
-                                    addVModal.allSeletedCategories.removeAll { $0.id == category.id }
+                                    .id(category.id)
                                 }
-                                .id(category.id)
+                            }
+                            .padding(AppConstants.Spacing.small)
+                        }
+                        .background(Color.black.opacity(0.1))
+                        .cornerRadius(AppConstants.Sizes.cornerRadius)
+                        .onChange(of: lastSelectedSymbol) { newID, _ in
+                            if let id = newID {
+                                withAnimation {
+                                    proxy.scrollTo(id, anchor: .center)
+                                }
                             }
                         }
-                        .padding(AppConstants.Spacing.small)
                     }
-                    .background(Color.black.opacity(0.1))
-                    .cornerRadius(AppConstants.Sizes.cornerRadius)
-                    .onChange(of: lastSelectedSymbol) { newID, _ in
-                        if let id = newID {
-                            withAnimation {
-                                proxy.scrollTo(id, anchor: .center)
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Grid of category icons (or empty state)
-            GroupBox {
-                CategorysIconView(
-                    addVModal: addVModal,
-                    categories: categories,
-                    enableVibration: enableVibration,
-                    lastSelectedSymbol: $lastSelectedSymbol,
-                    path: $path,
-                    modelContext: modelContext
-                )
-            }
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    path.append(.createNewCategory)
-                } label: {
-                    MainIconView(iconName: AppConstants.IconNames.pluscircle, color: settingVModel.selectedAccentColor)
-                        .padding(AppConstants.Padding.small)
-                        .background(.ultraThinMaterial )
-                        .clipShape(Circle())
                 }
                 
+                // Grid of category icons (or empty state)
+                GroupBox {
+                    CategorysIconView(
+                        color: settingVModel.selectedAccentColor,
+                        addVModal: addVModal,
+                        categories: categories,
+                        enableVibration: enableVibration,
+                        lastSelectedSymbol: $lastSelectedSymbol,
+                        path: $path,
+                        modelContext: modelContext
+                    )
+                }
             }
-        }
-        .padding()
-        .navigationTitle("Select Categories")
-        .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        path.append(.createNewCategory)
+                    } label: {
+                        
+                        SubHeaderTitleView(title: "Create", color: settingVModel.selectedAccentColor)
+                    }
+                    
+                }
+            }
+            .padding()
+            .navigationTitle("Select Categories")
+            .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
+        
     }
 }
 
@@ -107,8 +108,36 @@ struct SelectedCategoryView: View {
     }
 }
 
+private struct CreateNewCategoryButton: View {
+    @Binding var path: [TaskFlowRoute]
+    var color: Color = .gray
+    var enableVibration: Bool = true
+    var body: some View {
+        Button {
+            withAnimation {
+                if enableVibration {
+                    triggerVibration(for: .impactOccurred)
+                }
+                path.append(.createNewCategory)
+            }
+        } label: {
+            VStack(spacing: AppConstants.Spacing.small) {
+                MainAppIconView(iconName: AppConstants.IconNames.pluscircle, color: getTextColor(for: color))
+                MidStringView(title: "Create new category", color: getTextColor(for: color))
+                    .lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding()
+        .background(color)
+        
+    }
+}
+
+
 // MARK: - Category Icon Grid
 struct CategorysIconView: View {
+    var color: Color
     @Bindable var addVModal: AddActivityModelView
     var categories: [CategoryModel]
     var enableVibration: Bool = true
@@ -122,7 +151,7 @@ struct CategorysIconView: View {
     var body: some View {
         if !categories.isEmpty {
             ScrollView {
-                LazyVGrid(columns: columns, spacing: AppConstants.Spacing.medium) {
+                LazyVGrid(columns: columns, spacing: AppConstants.Spacing.small) {
                     ForEach(categories, id: \.self) { category in
                         Button {
                             withAnimation {
@@ -171,6 +200,8 @@ struct CategorysIconView: View {
                             }
                         }
                     }
+                    CreateNewCategoryButton(path: $path, color: color, enableVibration: enableVibration)
+                        .cornerRadius(AppConstants.Sizes.cornerRadius)
                 }
             }
 
@@ -206,3 +237,4 @@ struct CategorysIconView: View {
         }
     }
 }
+

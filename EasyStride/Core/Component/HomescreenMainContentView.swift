@@ -8,92 +8,110 @@
 import SwiftUI
 import SwiftData
 import UIKit
-import Lottie
+
 
 /// Main content view for the Home screen.
 /// Displays daily reminders, repeated routines, and status icons with animations.
 struct HomescreenMainContentView: View {
-    // MARK: - Environment + State
-    @Environment(SettingViewModel.self) private var settingVModel
-    @Environment(MainViewModel.self) private var mainVModel
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.colorScheme) private var colorScheme
-    // Fetch today's activities from SwiftData
-    @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var activities: [ActivityTaskModel]
-    
+    // MARK: - Query
+
+    // MARK: - Bindings
+    @Bindable var mainVModel: MainViewModel
+    @Bindable var settingVModel: SettingViewModel
+    @Bindable var historyVModel: HistoryViewModel
     @Binding var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)]
-    @State private var playConfitte: LottiePlaybackMode = .paused
-    @State private var alert: AppAlert?
-    /// Offset for drag gestures.
     @Binding var dragOffset: CGSize
-    /// Position of the content area when dragged.
     @Binding var sidePosition: CGFloat
-    // Check if there are activities today
-    var isCurrrentActivitySizeZero: Bool {
-        !activities.isEmpty
+    @Binding var showTaskViewSheet: Bool
+    
+    // MARK: - State
+    var easyDay: EasyStride?
+    var activities: [ActivityTaskModel]
+    var colorScheme: ColorScheme
+    var modelContext: ModelContext
+    @Namespace private var namespace
+    
+    // MARK: - Activity Status Utilities
+    
+    /// Filters and returns only the non-recurring (non-regular) activities for today.
+    /// - Use this to separate one-time or spontaneous tasks from routines.
+    var currentActiveActivities: [ActivityTaskModel] { activities.filter { !$0.regular } }
+    
+    var isAllActivitiesCompleted: Bool {
+        settingVModel.removeComplatedActivities && activities.allSatisfy { $0.isCompleteString == true } && !activities.isEmpty
     }
-    var currentActiveActivities: [ActivityTaskModel] {
-        activities.filter { !$0.regular }
-    }
+    
     // MARK: - Body
     var body: some View {
+        let hasActivities = !activities.isEmpty
+        let allCompleted = isAllActivitiesCompleted
+        let currentDayStatus = mainVModel.dayStatus
+        let sidePos = sidePosition
+        
         ZStack {
-            VStack(spacing: AppConstants.Spacing.small) {
-                if sidePosition  == 0 && isCurrrentActivitySizeZero {
-                    DisplayBothRepeatAndReminderActivityView(colorScheme: colorScheme, activities: activities, currentDay: mainVModel.dayStatus, settingVModel: settingVModel,dragOffset: $dragOffset, sidePosition: $sidePosition)
-                } else {
-                    Spacer()
-                }
+            // Show both routines + reminders if screen is not offset
+            if sidePos == 0 && hasActivities {
+               
+                    DisplayBothRepeatAndReminderActivityView(
+                        settingVModel: settingVModel,
+                        colorScheme: colorScheme,
+                        activities: activities,
+                        currentDay: currentDayStatus,
+                        modelContext: modelContext,
+                        historyVModel: historyVModel,
+                        mainVModel: mainVModel,
+                        dragOffset: $dragOffset,
+                        sidePosition: $sidePosition
+                    )
+                    .animation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2), value: sidePos)
                 
-                if let firstDay = mainVModel.dayStatus,
-                   let status = firstDay.status,
-                   status != .none {
+               
+            }
+            
+            if let dayStatus = easyDay, let status = dayStatus.status, status != .none {
+                let shouldShow = activities.isEmpty || allCompleted || sidePos != 0
+                if shouldShow {
                     AnswerStatus(
                         image: mainVModel.convert(dayStatus: status),
                         color: settingVModel.returnStatusColor(dayStatus: status),
-                        isCurrrentActivitySizeZero: isCurrrentActivitySizeZero
+                        isCurrrentActivitySizeZero: hasActivities
                     )
                     .onTapGesture {
-                        withAnimation {
+                        withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
                             sidePosition = 0
                             dragOffset = .zero
                         }
                     }
-                    .contextMenu {
-                        Button {
-                            withAnimation {
-                                if settingVModel.inAppHaptics {
-                                    triggerVibration(for: .impactOccurred)
-                                }
-                                maekAllTodayTasksAsPending()
-                                changeStatus()
-                                resetAnimationStates()
-                                attemptSaveContext(context: modelContext) {  generatedAlert in
-                                    alert = generatedAlert
-                                }
-                            }
-                        } label: {
-                            Label("Change", systemImage: "pencil")
-                        }
-                    }
-                    Spacer()
-                } else {
-                    iconRowView
                 }
             }
-            .animation(.easeInOut, value: mainVModel.dayStatus)
-            // 🎉 Lottie confetti animation
-            CreateLottieView(playConfitte: $playConfitte)
+            CreateLottieView(playConfitte: Binding(
+                get: { mainVModel.playConfitte },
+                set: { mainVModel.playConfitte = $0 }
+            ))
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            playConfettiIfNeeded()
+        .ignoresSafeArea()
+        // END OF ZSTACK
+        .overlay(alignment: .bottom) {
+            if currentDayStatus == nil || currentDayStatus?.status == Status.none {
+                iconRowView
+                    .padding(.bottom)
+            }
         }
+        .animation(.easeInOut, value: currentDayStatus)
+        
         .onAppear {
-            playConfettiIfNeeded()
-            
-        }
-        .onDisappear {
-            playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
+    
+            if let easyDay, let status = easyDay.status, status != .none {
+                sidePosition = UIScreen.main.bounds.width
+                guard status != .checked && status != .xmark else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                            sidePosition = 0
+                            dragOffset = .zero
+                        }
+                    }
+                
+            }
         }
     }
     
@@ -101,14 +119,84 @@ struct HomescreenMainContentView: View {
     
     /// Animated icon row (appears when no status is selected)
     private var iconRowView: some View {
-        HStack {
-            ForEach(0..<animationStates.count, id: \.self) { index in
-                imageView(for: index)
-                if index < animationStates.count - 1 { Spacer() }
+        ZStack {
+            if #available(iOS 20.6, *) {
+                GlassEffectContainer(spacing: AppConstants.Spacing.small) {
+                    HStack {
+                        ForEach(0..<3, id: \.self) { index in
+                            let status: Status = index == 0 ? .checked : (index == 1 ? .xmark : .neutral)
+                            Button {
+                                withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                                    if settingVModel.inAppHaptics {
+                                        triggerVibration(for: .impactOccurred)
+                                    }
+                                    updateOrCreateCurrentDay(status)
+                                    if activities.isEmpty && status != .xmark || status == .checked {
+                                        mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                                    }
+                                    updateTasks(with: status)
+                                    attemptSaveContext(context: modelContext) { _ in }
+                                }
+                                
+                                guard status != .none else { return }
+                                
+                                let delay: Double = (status == .neutral) ? 0.1 : 1.5
+                                DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(Int(delay * 1000))) {
+                                    withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                                        sidePosition = UIScreen.main.bounds.width
+                                    }
+                                }
+                                
+                                guard status != .checked && status != .xmark else { return }
+                                
+                                if !settingVModel.removeComplatedActivities, !activities.isEmpty {
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                                        withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                                            sidePosition = 0
+                                            dragOffset = .zero
+                                        }
+                                    }
+                                }
+                            } label: {
+                                ScalableImageView(
+                                    imageName: mainVModel.convert(dayStatus: status),
+                                    baseSize: UIDevice.current.userInterfaceIdiom == .phone ? 50 : 60,
+                                    sizeMultiplier: 1.5,
+                                    maxSize: UIDevice.current.userInterfaceIdiom == .phone ? 60 : 70
+                                )
+                                .foregroundStyle(settingVModel.returnStatusColor(dayStatus: status))
+                                .padding(AppConstants.Spacing.small)
+                                .glassEffect(.regular.interactive())
+                                .glassEffectUnion(id: "1", namespace: namespace)
+                            }
+                        }
+                    } // END OG HSTACK
+                    .padding(.horizontal)
+                }
+            } else {
+                HStack {
+                    ForEach(0..<animationStates.count, id: \.self) { index in
+                        imageView(for: index)
+                        if index < animationStates.count - 1 { Spacer() }
+                    }
+                } // END OG HSTACK
+                .padding(.horizontal)
+                .onAppear {
+                    let delays: [Double] = [0.1, 0.2, 0.3]
+                    for (index, delay) in delays.enumerated() {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                            withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                                animationStates[index].visible = true
+                            }
+                            withAnimation(.easeIn(duration: 0.3)) {
+                                animationStates[index].scale = 1.0
+                                animationStates[index].offset = 0
+                            }
+                        }
+                    }
+                }
             }
         }
-        .padding(.horizontal)
-        .onAppear { startAnimationSequence() }
     }
     
     /// Status icon (animated scale/offset)
@@ -123,14 +211,31 @@ struct HomescreenMainContentView: View {
                         if settingVModel.inAppHaptics {
                             triggerVibration(for: .impactOccurred)
                         }
-                        saveEasyStride(dayStatus: status)
-                        
-                        if (activities.isEmpty && status != .xmark) || (status == .checked) {
-                            playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+                        updateOrCreateCurrentDay(status)
+                        if activities.isEmpty && status != .xmark || status == .checked {
+                            mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
                         }
-                        maekAllTodayTasks(with: status)
-                        attemptSaveContext(context: modelContext) {  generatedAlert in
-                            alert = generatedAlert
+                        updateTasks(with: status)
+                        attemptSaveContext(context: modelContext) { _ in }
+                    }
+                    
+                    guard status != .none else { return }
+                    
+                    let delay: Double = (status == .neutral) ? 0.1 : 1.5
+                    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(Int(delay * 1000))) {
+                        withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                            sidePosition = UIScreen.main.bounds.width
+                        }
+                    }
+                    
+                    guard status != .checked && status != .xmark else { return }
+                    
+                    if !settingVModel.removeComplatedActivities, !activities.isEmpty {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                            withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                                sidePosition = 0
+                                dragOffset = .zero
+                            }
                         }
                     }
                 } label: {
@@ -154,69 +259,22 @@ struct HomescreenMainContentView: View {
     }
     
     // MARK: - Animation Helpers
-    
-    /// Begins the icon row's scale/slide animation with delays
-    private func startAnimationSequence() {
-        let delays: [Double] = [0.1, 0.2, 0.3]
-        
-        for index in delays.indices {
-            DispatchQueue.main.asyncAfter(deadline: .now() + delays[index]) {
-                withAnimation {
-                    animationStates[index].visible = true
-                }
-                withAnimation(.easeIn(duration: 0.3)) {
-                    animationStates[index].scale = 1.0
-                    animationStates[index].offset = 0
-                }
-            }
-        }
-    }
-    
-    /// Triggers the confetti animation based on status
-    private func playConfettiIfNeeded() {
-        guard let status = mainVModel.dayStatus?.status else { return }
-        if (status == .checked || status == .neutral) && activities.isEmpty {
-            triggerVibration(for: .success)
-            playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-        }
-    }
-    
-    // MARK: - Logic
-    
-    /// Saves or updates the `EasyStride` with a given status.
-    private func saveEasyStride(dayStatus: Status) {
-        if mainVModel.dayStatus == nil {
-            createNewEasyStride(with: dayStatus)
-        } else {
-            updateExistingEasyStride(with: dayStatus)
-        }
-    }
-    
-    /// Creates a new `EasyStride` entry.
-    private func createNewEasyStride(with dayStatus: Status) {
-        let currentDate = Date()
-        let newItem = EasyStride(
-            date: currentDate,
-            dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: dayStatus,
-            dateMarked: currentDate,
-            stateString: dayStatus.rawValue
-        )
-        mainVModel.dayStatus = newItem
-        modelContext.insert(newItem)
-    }
-    
-    /// Updates the current day’s status.
-    private func updateExistingEasyStride(with dayStatus: Status) {
-        mainVModel.dayStatus?.status = dayStatus
-        mainVModel.dayStatus?.stateString = dayStatus.rawValue
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
-    }
-    /// Resets activities to pending.
-    private func maekAllTodayTasks( with status: Status) {
 
+    // MARK: - Logic
+    /// Updates or creates EasyStride with a given status.
+    private func updateOrCreateCurrentDay(_ status: Status) {
+        if mainVModel.dayStatus == nil {
+            createNewCurrentDay(activities: activities, modelContext: modelContext, status: status) { newEasyDay in
+                mainVModel.dayStatus = newEasyDay
+            }
+        } else {
+            mainVModel.dayStatus?.status = status
+            mainVModel.dayStatus?.stateString = status.rawValue
+        }
+    }
+    
+    /// Updates all spontaneous activities to the selected status.
+    private func updateTasks(with status: Status) {
         currentActiveActivities.forEach {
             switch status {
             case .checked:
@@ -227,47 +285,11 @@ struct HomescreenMainContentView: View {
                 $0.isComplete = .xmardown
                 $0.complationTime = nil
                 $0.isCompleteString = false
-            case .neutral: break
-                
             default:
-                return
+                break
             }
-           
         }
     }
-    /// Resets activities to pending.
-    private func maekAllTodayTasksAsPending() {
-
-        currentActiveActivities.forEach {
-            $0.isComplete = .pending
-            $0.complationTime = nil
-            $0.isCompleteString = false
-        }
-    }
-    
-    /// Updates current day status to `.none`.
-    private func changeStatus() {
-        // ⚠️ Delay the update slightly to give time for the context menu to dismiss
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            mainVModel.dayStatus?.status = Status.none
-            mainVModel.dayStatus?.stateString = Status.none.rawValue
-        }
-    }
-    
-    
-    /// Resets all animation icons to hidden state.
-    private func resetAnimationStates() {
-        animationStates = Array(repeating: (3.0, -300, false), count: 3)
-    }
-    
-    /// Resets the side position to zero, returning the content to its default location.
-    private func resetSidePosition() {
-        withAnimation(.spring()) {
-            sidePosition = 0
-            dragOffset = .zero
-        }
-    }
-    
 }
 
 // MARK: - AnswerStatus View (large icon that appears after selection)
@@ -278,29 +300,61 @@ fileprivate struct AnswerStatus: View {
     let color: Color
     let isCurrrentActivitySizeZero: Bool
     
+    private static let baseSizePhone: CGFloat = 90
+    private static let baseSizePad: CGFloat = 250
+    private static let maxSizePhone: CGFloat = 140
+    private static let maxSizePad: CGFloat = 300
+    
     var body: some View {
-        let baseSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? 90 : 250
-        let maxSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? 140 : 300
+        let baseSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? Self.baseSizePhone : Self.baseSizePad
+        let maxSize: CGFloat = UIDevice.current.userInterfaceIdiom == .phone ? Self.maxSizePhone : Self.maxSizePad
         
         ScalableImageView(
             imageName: image,
-            baseSize: isCurrrentActivitySizeZero ? baseSize : baseSize + 50,
+            baseSize: baseSize + 50,
             sizeMultiplier: 2.0,
-            maxSize: isCurrrentActivitySizeZero ? maxSize : maxSize + 50
+            maxSize: maxSize + 50
         )
         .foregroundStyle(
-            color.shadow(.inner(color: .black.opacity(0.3), radius: 3, x: 1, y: 1))
+            color
+                .shadow(.inner(color: .black.opacity(0.3), radius: 3, x: 1, y: 1))
                 .shadow(.drop(radius: 5, x: 5, y: 5))
         )
+        .modifier(GlassEffectIfAvailableModifier(color: Color.clear))
     }
 }
 
 #Preview {
+    // Create a mock in-memory model container
+    let container = try! ModelContainer(
+        for: ActivityTaskModel.self, EasyStride.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    
+    // Create mock view models
+    let settingVM = SettingViewModel()
+    let mainVM = MainViewModel()
+    let historyVM = HistoryViewModel()
+    
     HomescreenMainContentView(
+        mainVModel: mainVM,
+        settingVModel: settingVM,
+        historyVModel: historyVM,
         animationStates: .constant([
             (scale: 0.5, offset: -200, visible: false),
             (scale: 0.5, offset: -200, visible: false),
             (scale: 0.5, offset: -200, visible: false)
-        ]), dragOffset: .constant(.zero), sidePosition: .constant(0)
+        ]),
+        dragOffset: .constant(.zero),
+        sidePosition: .constant(0),
+        showTaskViewSheet: .constant(true),
+        activities: [],
+        colorScheme: .light,
+        // 👈 Specify .light or .dark
+        modelContext: container.mainContext // 👈 Pass the context from the container
     )
+    .environment(settingVM)
+    .environment(mainVM)
+    .modelContainer(container)
 }
+

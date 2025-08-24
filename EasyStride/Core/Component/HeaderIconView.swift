@@ -15,16 +15,27 @@ struct HeaderIconView: View {
 
     // MARK: - Body
     var body: some View {
-        ScalableImageView(
-            imageName: iconName,   // Name of the icon to render
-            baseSize: 30,         // Default size for the icon
-            sizeMultiplier: 1.0,  // Multiplier to adjust the icon's size
-            maxSize: 35           // Maximum allowable size for the icon
-        )
-        .foregroundStyle(color ?? Color.white)
-        .padding(5)
-        .background(.ultraThinMaterial )
-        .clipShape(Circle())
+        if #available(iOS 20.0, *) { // iOS 2026+
+            ScalableImageView(
+                imageName: iconName,
+                baseSize: 30,
+                sizeMultiplier: 1.0,
+                maxSize: 35
+            )
+            .foregroundStyle(color ?? Color.white)
+            
+        } else {
+            ScalableImageView(
+                imageName: iconName,
+                baseSize: 30,
+                sizeMultiplier: 1.0,
+                maxSize: 35
+            )
+            .foregroundStyle(color ?? Color.white)
+            .padding(5)
+            .background(.ultraThinMaterial)
+            .clipShape(Circle())
+        }
     }
 }
 

@@ -19,7 +19,7 @@ struct ToDayComplatedActivityCellView: View {
     let activities: [ActivityTaskModel]
     var modelContext: ModelContext
     @Binding var presentationMode: PresentationMode
-    @State private var isExpanded: Bool = false
+    @State private var isExpanded: Bool = true
     @State private var checkBoxSize: CGSize = .zero
     @State private var alert: AppAlert?
     // MARK: - View Body
@@ -31,43 +31,46 @@ struct ToDayComplatedActivityCellView: View {
                     if activity.taskType != .today {
                         StatusIndicatorView(color: indicatorColor)
                     }
-
+                    
                     // Main details column
                     VStack(alignment: .leading) {
                         VStack(alignment: .leading, spacing: 0) {
-                            MainTextView(title: activity.activityText, color: textColor())
+                            MainTextView(
+                                title: activity.activityText,
+                                color: getTextColor(for: resolvedColor(for: activity.colorHex))
+                            )
                             if let notes = activity.notes, !notes.isEmpty {
-                                SmallImageView(iconName: AppConstants.IconNames.textAppend, color: textColor())
+                                SmallImageView(iconName: AppConstants.IconNames.textAppend, color: getTextColor(for: resolvedColor(for: activity.colorHex)))
                             }
                         }
                         .padding(.bottom, AppConstants.Spacing.small)
-
+                        
                         // Subtext: Dates and Days
                         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
                             if activity.taskType == .reminder {
                                 SubTextView(
                                     title: "Ending: Today - \(getMonthAndYear(from: activity.startDate))",
-                                    color: textColor()
+                                    color: getTextColor(for: resolvedColor(for: activity.colorHex))
                                 )
                             }
-
+                            
                             if activity.taskType == .routine, let daysOfWeek = activity.daysOfWeek {
                                 SubTextView(
                                     title: sortedAndFormattedSelectedDays(daysOfWeek),
-                                    color: textColor()
+                                    color: getTextColor(for: resolvedColor(for: activity.colorHex))
                                 )
                             }
-
+                            
                             if let endDate = activity.endDate {
                                 SubTextView(
                                     title: "Ending: \(dayOfWeek(from: activity.startDate)) - \(getMonthAndYear(from: endDate))",
-                                    color: textColor()
+                                    color: getTextColor(for: resolvedColor(for: activity.colorHex))
                                 )
                             }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-
+                    
                     // Right completion checkbox
                     if activity.taskType != .today {
                         CheckBoxIconView(iconName: .complete)
@@ -81,26 +84,21 @@ struct ToDayComplatedActivityCellView: View {
                             }
                     }
                 }
-
+                
                 // Category list if available
                 if let category = activity.category, !category.isEmpty {
                     CateroyListView(categoryList: category)
                 }
             }
-            .activityBackgroundWithOverlay(
-                resolvedColor: clearOverlayBackground(),
-                strokeColor: resolvedColor,
-                opacity: backgroundOpacity()
-            )
-
+            
             // Expanded notes
             if let notes = activity.notes, !notes.isEmpty, isExpanded {
-                SubTextView(title: notes, color: textColor())
-                    .padding()
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                Divider()
+                SubTextView(title: notes, color: getTextColor(for: resolvedColor(for: activity.colorHex)))
             }
         }
-        .background(containerBackgroundColor())
+        .padding(AppConstants.Padding.small)
+        .background(resolvedColor(for: activity.colorHex))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
             withAnimation {
@@ -111,10 +109,11 @@ struct ToDayComplatedActivityCellView: View {
                 isExpanded.toggle()
             }
         }
+        
     }
-
+    
     // MARK: - Actions
-
+    
     /// Toggles activity completion back to pending and updates status model.
     private func toggleCompletion() {
         withAnimation {
@@ -125,12 +124,7 @@ struct ToDayComplatedActivityCellView: View {
             activity.isComplete = .pending
             activity.isCompleteString = false
             activity.complationTime = nil
-
-            if mainVModel.dayStatus == nil {
-                createNewCurrentDay()
-            } else {
-                mainVModel.dayStatus?.status = updatedDayStatus()
-            }
+            
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
             UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
             
@@ -171,84 +165,15 @@ struct ToDayComplatedActivityCellView: View {
             alert = generatedAlert
         }
     }
-
-    /// Creates a new `EasyStride` entry for the current day.
-    private func createNewCurrentDay() {
-        let now = Date()
-        let newDay = EasyStride(
-            date: now,
-            dayOfMonth: Calendar.current.component(.day, from: now),
-            status: updatedDayStatus(),
-            dateMarked: now
-        )
-        mainVModel.dayStatus = newDay
-        modelContext.insert(newDay)
-    }
-
-    /// Returns the correct status for the current day based on activity completion.
-    private func updatedDayStatus() -> Status {
-        mainVModel.decrementComplatedActivity()
-        return mainVModel.isActivitiesCompleted()
-            ? .checked
-            : mainVModel.complatedActivity == 0 ? .none : .neutral
-    }
-
+    
     // MARK: - UI Helpers
-
-    /// Returns the resolved main activity color.
-    private var resolvedColor: Color {
-        Color(hex: activity.colorHex) ?? .gray
-    }
-   
-    /// Chooses the correct background container color.
-    private func containerBackgroundColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDarkMode = colorScheme == .dark
-        let isCustomDark = settingVModel.backgroundColor() == .dark
-
-        // Case 1: System dark or custom dark → use resolved color with opacity
-        if (isSystem && isDarkMode) || (!isSystem && isCustomDark) {
-            return resolvedColor.opacity(AppConstants.OpacityTests.background)
-        }
-
-        // Case 2: System light or custom light → use notepad color
-        return Color(AppConstants.Colors.notePadColor)
-    }
-
-
-    /// Calculates background overlay opacity (0.0–1.0 range).
-    private func backgroundOpacity() -> Double {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? AppConstants.OpacityTests.background : 9
-    }
-
-    /// Background overlay fallback color.
-    /// Returns `.clear` in dark mode, otherwise uses resolvedColor.
-    private func clearOverlayBackground() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-        
-        return isDark ? .clear : resolvedColor
-    }
-
-    /// Color for subtext and labels.
-    /// Returns white in dark mode, otherwise derives a suitable text color from `resolvedColor`.
-    private func textColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? .white : getTextColor(for: resolvedColor)
-    }
-
 
     /// Returns status color based on task type.
     private var indicatorColor: Color {
         switch activity.taskType {
-        case .reminder: return AppConstants.Colors.reminder
-        case .routine: return AppConstants.Colors.routine
-        default: return .clear
+            case .reminder: return AppConstants.Colors.reminder
+            case .routine: return AppConstants.Colors.routine
+            default: return .clear
         }
     }
 }

@@ -16,73 +16,132 @@ fileprivate enum SectionTaskRoute: Hashable {
     case deleted
     case category(CategoryModel) // Navigate into a specific category
     case addCategory
-
+    
+}
+enum SheetType: Identifiable {
+    case todayTask, reminderTask, routinesTask, categoriedTask(CategoryModel), deletedTask, createCategory
+    
+    var id: Int {
+        switch self {
+            case .todayTask:
+                return 1
+            case .reminderTask:
+                return 2
+            case .routinesTask:
+                return 3
+            case .categoriedTask:
+                return 4
+            case .deletedTask:
+                return 5
+            case .createCategory:
+                return 6
+        }
+    }
 }
 
 // MARK: - SectionTaskView
 /// The main view displaying quick access shortcuts and a list of categories.
 struct SectionTaskView: View {
-    // MARK: - Environment & Data
-    @Environment(\.presentationMode) var presentationMode
+    // MARK: - AppStorage
+    @AppStorage(AppConstants.UserDefault.AppStorage.notificationsEnabled) var notificationsEnabled: Bool = true
+    
+    // MARK: - Environment Objects
+    @Environment(MainViewModel.self) private var mainVModel
+    @Environment(HistoryViewModel.self) private var historyVModel
     @Environment(SettingViewModel.self) private var settingsViewModel
     @Environment(\.modelContext) private var modelContext: ModelContext
-    @Environment(AddActivityModelView.self) private var addVModal: AddActivityModelView
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.presentationMode) var presentationMode
+    
+    /// Fetches EasyStride models for today only (used for background data reference)
+    @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
     @Query(filter: CategoryModel.returnAllCategories()) private var categories: [CategoryModel] // Fetches all categories
     @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var activities: [ActivityTaskModel]
     
     // MARK: - State
+    @State private var addVModal: AddActivityModelView = .init()
     @State private var path: [SectionTaskRoute] = [] // Navigation stack path
     @State private var redoCategory: CategoryModel? // Temporarily holds a deleted category for undo
     @State private var redoTimer: Timer? // Timer to auto-dismiss redo option
     @State private var viewState: TodayTasksViewState = .idle // View state for redo UI
     @State private var alert: AppAlert?
-
+    
+    @State private var activeSheet: SheetType?
+    @Namespace private var glassNamespace
+    
     private let gridItems = Array(repeating: GridItem(.flexible(), spacing: AppConstants.Spacing.medium), count: 2)
-
+    
     // MARK: - Body
     var body: some View {
-        NavigationStack(path: $path) {
-            ZStack(alignment: .bottom) {
-                List {
-                    quickAccessSection
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                    
-                    categoriesSection
-                        .onDisappear {
-                            viewState = .idle
-                            redoTimer?.invalidate()
-                        }
-                }
-                .listStyle(.grouped)
-                .scrollContentBackground(.hidden)
-                
-                // Floating Redo Button at bottom
-                RedoButtonView(viewState: $viewState, timer: $redoTimer) {
-                    undoDeleteCategory()
-                }
+        ZStack(alignment: .bottom) {
+            List {
+                quickAccessSection
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                categoriesSection
+                    .onDisappear {
+                        viewState = .idle
+                        redoTimer?.invalidate()
+                    }
             }
-            .navigationTitle("Tasks")
-            
-            .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
-            .navigationDestination(for: SectionTaskRoute.self) { route in
-                switch route {
-                case .today:
-                    TodayTasksView(showExitButton: false)
-                case .reminder:
-                    ReminderView(activities: activities)
-                case .routine:
-                    RoutinedActivityView(activities: activities)
-                case .deleted:
-                    DeletedTasksView()
-                case .category(let category):
-                    CategoriesMainView(category: category, activities: activities)
-                case .addCategory:
-                    SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
-                }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            // Floating Redo Button at bottom
+            RedoButtonView(settingVModel: settingsViewModel, colorScheme: colorScheme, viewState: $viewState, timer: $redoTimer) {
+                undoDeleteCategory()
             }
         }
-        .accentColor( settingsViewModel.selectedAccentColor)
+        .sheet(item: $activeSheet, onDismiss: {
+        }, content: { sheetType in
+            if #available(iOS 20.6, *) {
+                switch sheetType {
+                    case .todayTask:
+                        TodayTasksView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext)
+                            .navigationTransition(.zoom(sourceID: "TodayGlassNamespace", in: glassNamespace))
+                    case .reminderTask:
+                        ReminderView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, currentDay: currentDay.first, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled)
+                            .navigationTransition(.zoom(sourceID: "ReminderGlassNamespace", in: glassNamespace))
+                    case .routinesTask:
+                        RoutinedActivityView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel,currentDay: currentDay.first, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled)
+                            .navigationTransition(.zoom(sourceID: "RoutineGlassNamespace", in: glassNamespace))
+                    case .deletedTask:
+                        DeletedTasksView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
+                            .navigationTransition(.zoom(sourceID: "DeleteGlassNamespace", in: glassNamespace))
+                    case .categoriedTask(let categoryModel):
+                        CategoriesMainView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, category: categoryModel,currentDay: currentDay.first,  colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled)
+                            .matchedTransitionSource(id: "categoriedTaskGlassNamespace", in: glassNamespace)
+                    case .createCategory:
+                        NavigationStack {
+                            SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext, showExitButton: true)
+                            
+                            
+                        }
+                        .presentationDetents([.medium])
+                        .navigationTransition(.zoom(sourceID: "CategoriesGlassNamespace", in: glassNamespace))
+                }
+            } else {
+                switch sheetType {
+                    case .todayTask:
+                        TodayTasksView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext)
+                    case .reminderTask:
+                        ReminderView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, currentDay: currentDay.first, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled)
+                    case .routinesTask:
+                        RoutinedActivityView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel,currentDay: currentDay.first, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled)
+                    case .deletedTask:
+                        DeletedTasksView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled, activities: activities)
+                    case .categoriedTask(let categoryModel):
+                        CategoriesMainView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, category: categoryModel,currentDay: currentDay.first,  colorScheme: colorScheme, modelContext: modelContext, notificationsEnabled: notificationsEnabled)
+                    case .createCategory:
+                        NavigationStack {
+                            SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext, showExitButton: true)
+                                
+                            
+                        }
+                        .presentationDetents([.medium])
+                       
+                }
+            }
+        })
         
     }
 }
@@ -92,17 +151,18 @@ extension SectionTaskView {
     private var quickAccessSection: some View {
         Section {
             LazyVGrid(columns: gridItems, spacing: AppConstants.Spacing.medium) {
-                TaskShortcutButton(icon: AppConstants.IconNames.star, title: "Today", color: .yellow, backgroundColor: .yellow, enableVibration: settingsViewModel.inAppHaptics) {
-                    path.append(.today)
+                TaskShortcutButton(icon: AppConstants.IconNames.star, title: "Today", color: .yellow, backgroundColor: .yellow, enableVibration: settingsViewModel.inAppHaptics, glassNamespace: glassNamespace) {
+                    activeSheet = .todayTask
                 }
-                TaskShortcutButton(icon: AppConstants.IconNames.calendar, title: "Reminder", color: .purple, backgroundColor: AppConstants.Colors.reminder, enableVibration: settingsViewModel.inAppHaptics) {
-                    path.append(.reminder)
+                
+                TaskShortcutButton(icon: AppConstants.IconNames.calendar, title: "Reminder", color: .purple, backgroundColor: AppConstants.Colors.reminder, enableVibration: settingsViewModel.inAppHaptics,  glassNamespace: glassNamespace) {
+                    activeSheet = .reminderTask
                 }
-                TaskShortcutButton(icon: AppConstants.IconNames.clipboard, title: "Routine", color: .green, backgroundColor: AppConstants.Colors.routine, enableVibration: settingsViewModel.inAppHaptics) {
-                    path.append(.routine)
+                TaskShortcutButton(icon: AppConstants.IconNames.clipboard, title: "Routine", color: .green, backgroundColor: AppConstants.Colors.routine, enableVibration: settingsViewModel.inAppHaptics, glassNamespace: glassNamespace) {
+                    activeSheet = .routinesTask
                 }
-                TaskShortcutButton(icon: AppConstants.IconNames.trashCan, title: "Delete", color: .red, backgroundColor: .red, enableVibration: settingsViewModel.inAppHaptics) {
-                    path.append(.deleted)
+                TaskShortcutButton(icon: AppConstants.IconNames.trashCan, title: "Delete", color: .red, backgroundColor: .red, enableVibration: settingsViewModel.inAppHaptics, glassNamespace: glassNamespace) {
+                    activeSheet = .deletedTask
                 }
             }
         }
@@ -112,66 +172,93 @@ extension SectionTaskView {
 // MARK: - Dynamic Categories Section
 extension SectionTaskView {
     private var categoriesSection: some View {
-        Section(header:
-                    HStack {
-            HeaderTitleView(title: "Categories", bold: true)
-            Spacer()
-            Button {
-                path.append(.addCategory)
-            } label: {
-                HeaderIconGradientView(iconName: AppConstants.IconNames.pluscircle)
-            }
-
-        }) {
-            if categories.isEmpty {
-                // Display when no categories exist
-                ContentUnavailableView(
-                    "No Categories Available",
-                    systemImage: "square.stack.3d.up.slash",
-                    description: Text("Tap to add a new category.")
-                )
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                .onTapGesture {
-                    path.append(.addCategory)
-                }
-            } else {
-                // List each category with swipe-to-delete
-                ForEach(categories) { category in
-                    CategoryCellsView(category: category, path: $path, enbleVibration: settingsViewModel.inAppHaptics)
-                        .swipeActions {
-                            Button(role: .destructive) {
-                                withAnimation {
-                                    if settingsViewModel.inAppHaptics {
-                                        triggerVibration(for: .impactOccurred)
-                                    }
-                                    deleteCategory(category)
-                                }
-                            } label: {
-                                HStack {
-                                    MainIconView(iconName: AppConstants.IconNames.trashCan)
-                                }
-                            }
-                            // Edit reminder
-                            Button {
-                                withAnimation {
-                                    if settingsViewModel.inAppHaptics {
-                                        triggerVibration(for: .impactOccurred)
-                                    }
-                                    editieCategory(category)
-                                }
-                            } label: {
-                                HStack {
-                                    MainIconView(iconName: AppConstants.IconNames.edit)
-                                }
-                            }
+        Section(
+            header:
+                HStack {
+                    HeaderTitleView(title: "Categories", bold: true)
+                    Spacer()
+                    
+                    if #available(iOS 20.6, *) {
+                        Button {
+                            activeSheet = .createCategory
+                        } label: {
+                            HeaderIconGradientView(iconName: AppConstants.IconNames.pluscircle)
+                                .matchedTransitionSource(id: "CategoriesGlassNamespace", in: glassNamespace)
                         }
-
+                        
+                        .modifier(
+                            GlassEffectIfAvailableModifier(
+                                color: settingsViewModel.selectedAccentColor)
+                        )
+                        
+                    } else {
+                        Button {
+                            activeSheet = .createCategory
+                        } label: {
+                            HeaderIconGradientView(iconName: AppConstants.IconNames.pluscircle)
+                        }
+                        
+                    }
+                    
+                }) {
+                    if categories.isEmpty {
+                        // Display when no categories exist
+                        ContentUnavailableView(
+                            "No Categories Available",
+                            systemImage: "square.stack.3d.up.slash",
+                            description: Text("Tap to add a new category.")
+                        )
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
+                        .onTapGesture {
+                            path.append(.addCategory)
+                        }
+                    } else {
+                        // List each category with swipe-to-delete
+                        ForEach(categories) { category in
+                            if #available(iOS 20.6, *) {
+                                CategoryCellsView(
+                                    category: category,
+                                    activeSheet: $activeSheet,
+                                    enbleVibration: settingsViewModel.inAppHaptics, glassNamespace: glassNamespace
+                                )
+                                
+                                .cateogrySwipeActions(
+                                    category: category,
+                                    settingVModel: settingsViewModel,
+                                    deleteAction: { category in deleteCategory(
+                                        category
+                                    )
+                                    },
+                                    editAction: {
+                                        category in editieCategory(category)
+                                    })
+                                
+                                .listRowBackground(Color.clear)
+                            } else {
+                                CategoryCellsView(
+                                    category: category,
+                                    activeSheet: $activeSheet,
+                                    enbleVibration: settingsViewModel.inAppHaptics, glassNamespace: glassNamespace
+                                )
+                                .cateogrySwipeActions(
+                                    category: category,
+                                    settingVModel: settingsViewModel,
+                                    deleteAction: { category in deleteCategory(
+                                        category
+                                    )
+                                    },
+                                    editAction: {
+                                        category in editieCategory(category)
+                                    })
+                                .listRowBackground(Color.clear)
+                            }
+                            
+                        }
+                    }
                 }
-            }
-        }
+                .listRowSeparator(.hidden)
+                .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
     }
 }
 
@@ -184,20 +271,20 @@ extension SectionTaskView {
             if settingsViewModel.inAppHaptics {
                 triggerVibration(for: .impactOccurred)
             }
-
+            
             // Save the category in case user taps undo
             redoCategory = category
-
+            
             // Soft-delete the category
             category.isDeleted = true
             category.isDeletedString = DeleteRull.isDeleted.rawValue
             
             // Persist changes to the model context
-//            saveContext(modelContext: modelContext)
+            //            saveContext(modelContext: modelContext)
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
             }
-
+            
             // Show redo button with auto-dismissal timer
             showRedoButtonWithTimer()
         }
@@ -206,9 +293,9 @@ extension SectionTaskView {
     private func editieCategory(_ category: CategoryModel) {
         addVModal.editCategorie = category
         path.append(.addCategory)
-       
+        
     }
-
+    
     
     /// Restores a previously deleted category if undo is triggered.
     private func undoDeleteCategory() {
@@ -243,35 +330,99 @@ extension SectionTaskView {
 /// A button styled as a colorful rounded rectangle representing a category.
 fileprivate struct CategoryCellsView: View {
     let category: CategoryModel
-    @Binding var path: [SectionTaskRoute]
+    @Binding var activeSheet: SheetType?
     var enbleVibration: Bool
+    var glassNamespace: Namespace.ID
     var body: some View {
-        Button {
-            if enbleVibration {
-                triggerVibration(for: .impactOccurred)
-            }
-            path.append(.category(category))
-        } label: {
-            HStack(spacing: AppConstants.Spacing.medium) {
-                MainIconView(
-                    iconName: category.icon,
-                    color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
+        
+        if #available(iOS 20.6, *) {
+            Button {
+                if enbleVibration {
+                    triggerVibration(for: .impactOccurred)
+                }
+                activeSheet = .categoriedTask(category)
+            } label: {
+                HStack(spacing: AppConstants.Spacing.medium) {
+                    MainIconView(
+                        iconName: category.icon,
+                        color: getTextColor(
+                            for: resolvedColor(for: category.colorHex)
+                        )
+                    )
+                    CategoryTitleView(
+                        title: category.name,
+                        color: getTextColor(
+                            for: resolvedColor(for: category.colorHex)
+                    ))
+                    Spacer()
+                    Image(systemName: AppConstants.IconNames.chevronRight)
+                        .foregroundStyle(
+                            getTextColor(
+                                for: resolvedColor(for: category.colorHex))
+                        )
+                }
+                .padding(AppConstants.Padding.medium)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .glassEffect(
+                    .regular.tint(Color(hex: category.colorHex) ?? .gray),
+                    in: RoundedRectangle(
+                        cornerRadius: AppConstants.Sizes.cornerRadius
+                    )
                 )
-                CategoryTitleView(
-                    title: category.name,
-                    color: getTextColor(for: Color(hex: category.colorHex) ?? .white)
+                .contentShape(Rectangle()) // Expands the tap area
+                .matchedTransitionSource(
+                    id: "categoriedTaskGlassNamespace",
+                    in: glassNamespace
                 )
-                Spacer()
-                Image(systemName: AppConstants.IconNames.chevronRight)
-                    .foregroundStyle(getTextColor(for: Color(hex: category.colorHex) ?? .white))
+                
             }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(hex: category.colorHex) ?? .gray)
-            .cornerRadius(AppConstants.Sizes.cornerRadius)
-            .contentShape(Rectangle()) // Expands the tap area
+            .buttonStyle(.plain) // Prevents default blue flash on tap
+        } else {
+            Button {
+                if enbleVibration {
+                    triggerVibration(for: .impactOccurred)
+                }
+                activeSheet = .categoriedTask(category)
+            } label: {
+                
+                HStack(spacing: AppConstants.Spacing.medium) {
+                    MainIconView(
+                        iconName: category.icon,
+                        color: getTextColor(
+                            for: Color(hex: category.colorHex) ?? .white
+                        )
+                    )
+                    CategoryTitleView(
+                        title: category.name,
+                        color: getTextColor(
+                            for: Color(hex: category.colorHex) ?? .white
+                        )
+                    )
+                    Spacer()
+                    Image(systemName: AppConstants.IconNames.chevronRight)
+                        .foregroundStyle(
+                            getTextColor(
+                                for: Color(hex: category.colorHex) ?? .white
+                            )
+                        )
+                }
+                .padding(AppConstants.Padding.medium)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(hex: category.colorHex) ?? .gray)
+                .cornerRadius(AppConstants.Sizes.cornerRadius)
+                .contentShape(Rectangle()) // Expands the tap area
+                
+                
+            }
+            .buttonStyle(.plain) // Prevents default blue flash on tap
         }
-        .buttonStyle(.plain) // Prevents default blue flash on tap
+        
+        
+        
+        
+        
+        
+        
     }
 }
 
@@ -283,17 +434,38 @@ fileprivate struct TaskShortcutButton: View {
     let color: Color
     let backgroundColor: Color
     var enableVibration: Bool
+    var glassNamespace: Namespace.ID
     let action: () -> Void
-
+    
     var body: some View {
-        Button {
-            if enableVibration {
-                triggerVibration(for: .impactOccurred)
+        if #available(iOS 20.6, *) {
+            Button {
+                if enableVibration {
+                    triggerVibration(for: .impactOccurred)
+                }
+                action()
+            } label: {
+                TaskButtonView(icon: icon, iconColor: color, backgroundColor: backgroundColor, title: title)
             }
-            action()
-        } label: {
-            TaskButtonView(icon: icon, iconColor: color, backgroundColor: backgroundColor, title: title)
+            .buttonStyle(.plain)
+            .glassEffect(
+                .regular.tint(backgroundColor),
+                in: RoundedRectangle(
+                    cornerRadius: AppConstants.Sizes.cornerRadius
+                )
+            )
+            .matchedTransitionSource(id: "\(title)GlassNamespace", in: glassNamespace)
+        } else {
+            Button {
+                if enableVibration {
+                    triggerVibration(for: .impactOccurred)
+                }
+                action()
+            } label: {
+                TaskButtonView(icon: icon, iconColor: color, backgroundColor: backgroundColor, title: title)
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
     }
 }
+

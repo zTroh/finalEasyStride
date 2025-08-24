@@ -27,7 +27,7 @@ struct SmallStringButtonView: View {
             sizeMultiplier: 1.5,     // Multiplier to adjust text size based on the environment.
             maxFontSize: 16          // The maximum font size the text can scale to.
         )
-        .foregroundStyle(color ?? Color.white) // Apply the specified or default color.
+//        .foregroundStyle(color ?? Color.white) // Apply the specified or default color.
     }
 }
 

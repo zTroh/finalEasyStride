@@ -37,11 +37,14 @@ struct CalendarActivitySectionView: View {
                     
                     // 🔹 Uses `LazyVStack` for better performance with large lists
                     if type == .today {
-                        CalendarComplatedActivityListView(currentActivities: activities)
+                        CalendarComplatedActivityListView(
+                            currentActivities: activities,
+                            calendarNagivationPage: calendarNagivationPage
+                        )
                             .padding(.bottom)
                             .transition(.opacity)
                     } else {
-                        CalendarSelectedListView(currentActivities: activities, date: date)
+                        CalendarSelectedListView(currentActivities: activities, date: date, calendarNagivationPage: calendarNagivationPage)
                             .padding(.bottom)
                             .transition(.opacity)
                     }

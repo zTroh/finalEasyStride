@@ -1,41 +1,31 @@
-
 import SwiftUI
 import SwiftData
 
-
-
-// MARK: - Navigation Routes
-enum TaskFlowRoute: Hashable {
-    case selectCategory
-    case createNewCategory
-}
-
-enum TodayTasksViewState {
-    case idle
-    case showAlert
-    case showRequiredText
-    case showRoutineRequiredText
-    case showRedoButton
-}
-
 /// A view to display today's tasks, divided into completed and incomplete sections based on the task type.
 struct TodayTasksView: View {
-    // MARK: - Properties
-    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
-    @Environment(AddActivityModelView.self) private var addVModal: AddActivityModelView
-    @Environment(HistoryViewModel.self) private var historyVModel: HistoryViewModel
-    @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
-    @Environment(MainViewModel.self) private var mainVModel: MainViewModel
+    // MARK: - AppStorage
+    @AppStorage(AppConstants.UserDefault.AppStorage.notificationsEnabled) var notificationsEnabled: Bool = true
+    
+    // MARK: - Environment Objects
     @Environment(\.presentationMode) var presentationMode
-    @Environment(\.modelContext) private var modelContext: ModelContext
-    @Environment(\.colorScheme) private var colorScheme: ColorScheme
+    
+    // MARK: - Query
     @Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
     @Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var currentActivities: [ActivityTaskModel]
-//    @Query(filter: ActivityTaskModel.allTodayincomplatedActivities()) private var incomplatedActivities: [ActivityTaskModel]
     
+    // MARK: - Bindings
+    @Bindable var mainVModel: MainViewModel
+    @Bindable var settingVModel: SettingViewModel
+    @Bindable var historyVModel: HistoryViewModel
+    
+    // MARK: - Properties
+    var colorScheme: ColorScheme
+    var modelContext: ModelContext
+    var autoOpenAddActivity: Bool = false
+    
+    // MARK: - State
     @State private var path: [TaskFlowRoute] = []
-    
-    
+    @State private var addVModal = AddActivityModelView()
     @State private var viewState: TodayTasksViewState = .idle
     @State private var addActivity = false
     @State private var showAlert = false
@@ -44,8 +34,8 @@ struct TodayTasksView: View {
     @State private var showRCategorySheet = false
     @State private var showRedoButton = false
     @State private var timer:Timer?
-    var showExitButton: Bool = true
     @State private var alert: AppAlert?
+    @Namespace private var glassNamespace
     
     var filterForCompletedActivities: [ActivityTaskModel] {
         currentActivities.filter { $0.isCompleteString }
@@ -56,93 +46,8 @@ struct TodayTasksView: View {
     
     // MARK: - Body
     var body: some View {
-        if showExitButton {
-            NavigationStack {
-                ZStack(alignment: .bottom) {
-                    
-                    if !filterForIncomplatedActivitied.isEmpty || !currentActivities.isEmpty {
-                        List {
-                            completedActivitiesSection
-                            filteredIncompleteActivitiesSection
-                        }
-                        .listStyle(.grouped)
-                    } else {
-                        ContentUnavailableView(AppConstants.AppMessage.noActivity,
-                                               systemImage: AppConstants.IconNames.taskComplatedTask,
-                                               description: Text("You don't have any activities yet. Click the add button!")
-                        )
-                        .onTapGesture {
-                            withAnimation {
-                                if settingVModel.inAppHaptics {
-                                    triggerVibration(for: .impactOccurred)
-                                }
-                                
-                                addActivity.toggle()
-                            }
-                        }
-                    }
-                    // Integrate the RedoButtonView
-                    RedoButtonView(viewState: $viewState, timer: $timer) {
-                        // Define what happens when the redo button is tapped
-                        triggerVibration(for: .impactOccurred)
-                        redoLastAction()
-                    }
-                }
-                .reusableAlert($alert)
-                .sheet(isPresented: $addActivity, onDismiss: {
-                    if addVModal.isEditing {
-                        resetInputItem()
-                    }
-                }, content: {
-                    NavigationStack(path: $path) {
-                        ScrollView(.vertical, showsIndicators: false) {
-                            VStack {
-                                CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
-                                    .navigationDestination(for: TaskFlowRoute.self) { route in
-                                        switch route {
-                                        case .selectCategory:
-                                            SelectCategoryView(settingVModel: settingVModel, addVModal: addVModal,path: $path, enableVibration: settingVModel.inAppHaptics, color: addVModal.color)
-                                        case .createNewCategory:
-                                            SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
-                                            
-                                        }
-                                    }
-                                SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
-                                    .reusableAlert($alert)
-                            }
-                        }
-                        .padding(.horizontal)
-                    }
-                    .accentColor(settingVModel.selectedAccentColor)
-                    .presentationDetents([.large])
-                })
-                .onDisappear {
-                    resetInputItem()
-                }
-                .navigationTitle("Today Tasks")
-                .navigationBarTitleDisplayMode(.inline)
-                .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        AddButton(createNewActivity: $addActivity, enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
-                            .onAppear {
-                                if showExitButton {
-                                    addActivity  = true
-                                }
-                            }
-                    }
-                    if showExitButton {
-                        ToolbarItem(placement: .topBarLeading) {
-                            SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
-                            
-                        }
-                    }
-                    
-                }
-            }
-        } else {
+        NavigationStack {
             ZStack(alignment: .bottom) {
-                
                 if !filterForIncomplatedActivitied.isEmpty || !currentActivities.isEmpty {
                     List {
                         completedActivitiesSection
@@ -159,159 +64,239 @@ struct TodayTasksView: View {
                             if settingVModel.inAppHaptics {
                                 triggerVibration(for: .impactOccurred)
                             }
-                            
                             addActivity.toggle()
+                            
                         }
                     }
                 }
                 // Integrate the RedoButtonView
-                RedoButtonView(viewState: $viewState, timer: $timer) {
+                RedoButtonView(settingVModel: settingVModel, colorScheme: colorScheme, viewState: $viewState, timer: $timer, redoAction: {
                     // Define what happens when the redo button is tapped
                     if settingVModel.inAppHaptics {
                         triggerVibration(for: .impactOccurred)
                     }
                     redoLastAction()
-                }
+                })
             }
             .reusableAlert($alert)
-            .sheet(isPresented: $addActivity, onDismiss: {
+            .sheet(
+isPresented: $addActivity,
+ onDismiss: {
                 if addVModal.isEditing {
                     resetInputItem()
                 }
-            }, content: {
-                NavigationStack(path: $path) {
-                    ScrollView(.vertical, showsIndicators: false) {
-                        VStack {
-                            CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText,showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext)
-                                .navigationDestination(for: TaskFlowRoute.self) { route in
-                                    switch route {
+            },
+ content: {
+                if #available(iOS 18.0, *) {
+                    NavigationStack(path: $path) {
+                        VStack(spacing: 0) {
+                            CreateNewTaskFieldView(
+                                addVModal: addVModal,
+                                path: $path,
+                                settingVModel: settingVModel,
+                                showRequiredText: showRequiredText,
+                                showRoutineRequiredText: showRoutineRequiredText,
+                                modelContext: modelContext,
+                                colorScheme: colorScheme,
+                                weekStart: historyVModel.weekStart
+                            )
+                            .navigationDestination(
+                                for: TaskFlowRoute.self
+                            ) { route in
+                                switch route {
                                     case .selectCategory:
-                                        SelectCategoryView(settingVModel: settingVModel,addVModal: addVModal,path: $path,enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                                        SelectCategoryView(
+                                            settingVModel: settingVModel,
+                                            addVModal: addVModal,
+                                            path: $path,
+                                            enableVibration: settingVModel.inAppHaptics,
+                                            color: addVModal.color
+                                        )
                                     case .createNewCategory:
-                                        SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext)
-                                    }
+                                        SFCategorySelectionView(
+                                            addVModal: addVModal,
+                                            modelContext: modelContext
+                                        )
                                 }
-                            SubmitButton(color: addVModal.color, isEditing: addVModal.isEditing,enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
-                                .reusableAlert($alert)
+                            }
+                            SubmitNewActivityButtonView(
+                                color: addVModal.color,
+                                isEditing: addVModal.isEditing,
+                                enablevibration: settingVModel.inAppHaptics,
+                                action: handleAddOrUpdateActivity
+                            )
+                            .reusableAlert($alert)
+                            .padding([.bottom, .horizontal])
                         }
+                        
                     }
-                    .padding(.horizontal)
-                    
+                    .accentColor(settingVModel.selectedAccentColor)
+                    .presentationDetents([.large])
+                    .navigationTransition(
+                        .zoom(
+                            sourceID: "createNewTask",
+                            in: glassNamespace
+                        )
+                    )
+                } else {
+                    NavigationStack(path: $path) {
+                        VStack(spacing: 0) {
+                            CreateNewTaskFieldView(
+                                addVModal: addVModal,
+                                path: $path,
+                                settingVModel: settingVModel,
+                                showRequiredText: showRequiredText,
+                                showRoutineRequiredText: showRoutineRequiredText,
+                                modelContext: modelContext,
+                                colorScheme: colorScheme,
+                                weekStart: historyVModel.weekStart
+                            )
+                            .navigationDestination(
+                                for: TaskFlowRoute.self
+                            ) { route in
+                                switch route {
+                                    case .selectCategory:
+                                        SelectCategoryView(
+                                            settingVModel: settingVModel,
+                                            addVModal: addVModal,
+                                            path: $path,
+                                            enableVibration: settingVModel.inAppHaptics,
+                                            color: addVModal.color
+                                        )
+                                    case .createNewCategory:
+                                        SFCategorySelectionView(
+                                            addVModal: addVModal,
+                                            modelContext: modelContext
+                                        )
+                                }
+                            }
+                            SubmitNewActivityButtonView(
+                                color: addVModal.color,
+                                isEditing: addVModal.isEditing,
+                                enablevibration: settingVModel.inAppHaptics,
+                                action: handleAddOrUpdateActivity
+                            )
+                            .reusableAlert($alert)
+                            .padding([.bottom, .horizontal])
+                        }
+                        
+                    }
+                    .accentColor(settingVModel.selectedAccentColor)
+                    .presentationDetents([.large])
                 }
-                .accentColor(settingVModel.selectedAccentColor)
-                .presentationDetents([.large])
             })
             .onDisappear {
                 resetInputItem()
             }
             .navigationTitle("Today Tasks")
             .navigationBarTitleDisplayMode(.inline)
+            .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    AddButton(createNewActivity: $addActivity,enablevibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                    CreateNewActiviteButtonView(
+                        createNewActivity: $addActivity,
+                        enablevibration: settingVModel.inAppHaptics,
+                        color: settingVModel.selectedAccentColor,
+                        glassNamespace: glassNamespace
+                    )
                         .onAppear {
-                            if showExitButton {
-                                addActivity = true
+                            if autoOpenAddActivity {
+                                addActivity.toggle()
                             }
                         }
                 }
-                if showExitButton {
-                    ToolbarItem(placement: .topBarLeading) {
-                        SubNavigationCloseButtonView(presentationMode: presentationMode,enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
-                        
-                    }
+                ToolbarItem(placement: .topBarLeading) {
+                    SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor)
+                    
                 }
-                
             }
-            
         }
         
     }
-    // MARK: - Redo Action
-    /// Restores the most recently deleted activity and its linked model (routine or reminder), if available.
-    /// Triggers animation and persists the change.
-    private func redoLastAction() {
-        withAnimation(.spring()) {
-            guard let activity = addVModal.redoActivity else { return }
-            
-            // Restore soft-deleted linked model based on task type
-            if activity.taskType == .routine {
-                activity.routine?.isDeleted = false
-                activity.isDeletedString = DeleteRull.notDeleted.rawValue
-            }
-            
-            // Restore main activity
-            activity.isDeleted = false
-            activity.isDeletedString = DeleteRull.notDeleted.rawValue
-            
-            // Persist the change and remove redo prompt
-            attemptSaveContext(context: modelContext) {  generatedAlert in
-                alert = generatedAlert
-            }
-           if notificationsEnabled {
-               scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
-            }
-            dismissRedoButton()
-        }
-    }
-    
     /// Displays the redo button for 5 seconds before automatically dismissing it.
-    private func showRedoButtonWithTimer() {
+    func showRedoButtonWithTimer() {
         viewState = .showRedoButton
         
         // Cancel any existing timer before starting a new one
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { _ in
             withAnimation {
-                dismissRedoButton()
+                self.dismissRedoButton()
             }
         }
     }
-    
     /// Dismisses the redo button and clears redo-related state.
-    private func dismissRedoButton() {
+    func dismissRedoButton() {
         viewState = .idle
         timer?.invalidate()
         addVModal.redoActivity = nil
         addVModal.redoActivityIndex = nil
     }
-    
+    // MARK: - Redo Logic
+    private func redoLastAction() {
+        withAnimation(.spring()) {
+            guard let activity = addVModal.redoActivity else { return }
+            
+            if activity.taskType == .routine {
+                activity.routine?.isDeleted = false
+                activity.isDeletedString = DeleteRull.notDeleted.rawValue
+                
+                if let allActivities = activity.routine?.activityTaskModel {
+                    for allActivity in allActivities {
+                        allActivity.isDeletedString = DeleteRull.notDeleted.rawValue
+                        allActivity.isDeleted = false
+                        
+                        if notificationsEnabled {
+                            scheduleNotification(
+                                for: allActivity,
+                                titlle: allActivity.taskType ?? .routine
+                            )
+                        }
+                    }
+                }
+                
+            }
+            
+            activity.isDeleted = false
+            activity.isDeletedString = DeleteRull.notDeleted.rawValue
+            
+            attemptSaveContext(context: modelContext) { generatedAlert in
+                alert = generatedAlert
+            }
+            
+            if notificationsEnabled {
+                scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+            }
+            dismissRedoButton()
+        }
+    }
     // MARK: - Sections
     private var completedActivitiesSection: some View {
         Group {
-            if !currentActivities.isEmpty {
-                Section(header: HeaderTitleView(title: "Completed", bold: true)) {
-                    ForEach(filterForCompletedActivities) { activity in
-                        ToDayComplatedActivityCellView(settingVModel: settingVModel,activity: activity,activities:currentActivities,  modelContext: modelContext, presentationMode: presentationMode)
-                            .swipeActions {
-                                Button(role: .destructive) { withAnimation {
-                                    if settingVModel.inAppHaptics {
-                                        triggerVibration(for: .impactOccurred)
-                                    }
-                                    deleteActivity(activity)
-                                }} label: {
-                                    MainIconView(iconName: AppConstants.IconNames.trashCan)
-                                }
-                                Button {withAnimation{
-                                    if settingVModel.inAppHaptics {
-                                        triggerVibration(for: .impactOccurred)
-                                    }
-                                    editActivity(activity)} } label: {
-                                        MainIconView(iconName: AppConstants.IconNames.edit)
-                                    }
-                            }
-                    }
-                    
-                }
-            } else {
+            if filterForCompletedActivities.isEmpty {
                 ContentUnavailableView(AppConstants.AppMessage.completedActivities,
                                        systemImage: AppConstants.IconNames.taskComplatedTask,
                                        description: Text("You have not completed any of your activities yet.")
                 )
+                
+            } else {
+                
+                Section(header: HeaderTitleView(title: "Completed", bold: true)) {
+                    ForEach(filterForCompletedActivities) { activity in
+                        ToDayComplatedActivityCellView(settingVModel: settingVModel,activity: activity,activities:currentActivities,  modelContext: modelContext, presentationMode: presentationMode)
+                            .activitySwipeActions(activity: activity, settingVModel: settingVModel, deleteAction: {
+                                deleteActivity(activity)
+                            }, editAction: {
+                                editActivity(activity)
+                            })
+                    }
+                    
+                }
             }
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+        .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
     }
     
     private var filteredIncompleteActivitiesSection: some View {
@@ -320,19 +305,11 @@ struct TodayTasksView: View {
                 Section(header: HeaderTitleView(title: "Incomplete", bold: true)) {
                     ForEach(filterForIncomplatedActivitied) { activity in
                         TaskItemView(activity: activity,activities:currentActivities, currentDay: currentDay.first, date: nil)
-                            .swipeActions {
-                                Button(role: .destructive) { withAnimation {
-                                    triggerVibration(for: .impactOccurred)
-                                    deleteActivity(activity)
-                                }} label: {
-                                    MainIconView(iconName: AppConstants.IconNames.trashCan)
-                                }
-                                Button {withAnimation{
-                                    triggerVibration(for: .impactOccurred)
-                                    editActivity(activity)} } label: {
-                                        MainIconView(iconName: AppConstants.IconNames.edit)
-                                    }
-                            }
+                            .activitySwipeActions(activity: activity, settingVModel: settingVModel, deleteAction: {
+                                deleteActivity(activity)
+                            }, editAction: {
+                                editActivity(activity)
+                            })
                     }
                 }
             } else if filterForIncomplatedActivitied.isEmpty {
@@ -352,6 +329,7 @@ struct TodayTasksView: View {
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+        .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
     }
     
     // MARK: - Add or Update Activity
@@ -364,7 +342,7 @@ struct TodayTasksView: View {
             showRequiredText = true
             return
         }
-        
+        showRequiredText = false
         // ✅ 2. Validate routine-specific requirement: at least one day selected
         if addVModal.taskType == .routine,
            addVModal.selectedDays.isEmpty {
@@ -380,10 +358,13 @@ struct TodayTasksView: View {
             switch addVModal.taskType {
             case .reminder:
                 addReminder()
+                updateOrCreateCurrentDay()
             case .routine:
                 addRoutine()
+                updateOrCreateCurrentDay()
             case .today:
                 addTodayActivity()
+                updateOrCreateCurrentDay()
             }
         }
     }
@@ -441,6 +422,7 @@ struct TodayTasksView: View {
             
             // ✅ All checks passed — allow editing
             editTodayActivity()
+            updateOrCreateCurrentDay()
             
         case .routine:
             // ✅ Ensure the routine has days assigned
@@ -452,6 +434,16 @@ struct TodayTasksView: View {
                 )
                 return
             }
+            // 🕒 Check if endDate is today and the selected time has already passed
+            if isSameDate(firstDate: addVModal.endDate), hasTimePassed(addVModal.selectedTime) {
+                alert = AppAlert(
+                    title: "Time Already Passed",
+                    message: "The selected time for today has already passed. Please choose a future time.",
+                    cancelText: "Okay"
+                )
+                return
+            }
+            
             
             // ✅ Build a comparable selected days string and check the end date
             let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
@@ -465,6 +457,17 @@ struct TodayTasksView: View {
                 )
                 return
             }
+            // ✅ Condition B: Allow editing if today is a selected day for a completed routine
+            let isTodaySelected = isCurrentWeekDay(weeks: selectedDaysString)
+            // 🕒 Check if endDate is today and the selected time has already passed
+            if isSameDate(firstDate: addVModal.endDate), !isTodaySelected {
+                alert = AppAlert(
+                    title: "Invalid end date",
+                    message: "You can only edit a routine that has today as one of its assigned days....",
+                    cancelText: "Okay"
+                )
+                return
+            }
             
             // ✅ Condition A: Allow editing if same days or incomplete
             let isEligibleDueToMatchOrPending =
@@ -472,17 +475,20 @@ struct TodayTasksView: View {
             
             if isEligibleDueToMatchOrPending {
                 editTodayActivity()
+                updateOrCreateCurrentDay()
                 return
             }
             
-            // ✅ Condition B: Allow editing if today is a selected day for a completed routine
-            let isTodaySelected = isCurrentWeekDay(weeks: selectedDaysString)
+            
             
             if activity.isComplete == .complete,
                isTodaySelected {
                 editTodayActivity()
+                updateOrCreateCurrentDay()
                 return
             }
+            
+            
             
             // ❌ Otherwise, editing is blocked
             alert = AppAlert(
@@ -494,6 +500,7 @@ struct TodayTasksView: View {
         default:
             // ✅ For any other task type, editing is allowed
             editTodayActivity()
+            updateOrCreateCurrentDay()
         }
     }
     
@@ -586,7 +593,7 @@ struct TodayTasksView: View {
             isReminder: true
         )
         
-
+        
         // ✅ 6. Insert into model context and save
         modelContext.insert(newActivityTask)
         
@@ -596,68 +603,37 @@ struct TodayTasksView: View {
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
-        if isSameDate(firstDate: newActivityTask.startDate) {
-            updateOrCreateCurrentDayDelete(with: newActivityTask.isComplete)
-        }
-
-        
         // ✅ 7. Reset state
         resetInputItem()
     }
-    private func updateOrCreateCurrentDay(with status: CompletionStatus) {
+    private func updateOrCreateCurrentDay() {
         guard let _ = currentDay.first else {
-            createNewCurrentDay(with: .complete)
+            createNewCurrentDay(activities: currentActivities, modelContext: modelContext) { newEasyDay in
+                mainVModel.dayStatus = newEasyDay
+            }
             return
         }
         mainVModel.dayStatus?.status = evaluateCompletionStatus(for: currentActivities)
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
-    }
-    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
-    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func createNewCurrentDay(with status: CompletionStatus) {
-        // Get the current date
-        let currentDate = Date()
         
-        // Create a new `EasyStride` instance
-        let newDay = EasyStride(
-            date: currentDate,
-            dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: evaluateCompletionStatus(for: currentActivities),
-            dateMarked: currentDate
-        )
-        // Insert the new `EasyStride` into the model context
-        mainVModel.dayStatus = newDay
-        modelContext.insert(newDay)
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
-    }
-    private func updateOrCreateCurrentDayDelete(with status: CompletionStatus) {
-        guard let _ = currentDay.first else {
-            return
-        }
-        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: currentActivities)
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
     }
     
     private func addRoutine() {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date()) // Get today at midnight
-
+        
         // 🧼 Clean and prepare form input
         let cleanedTitle = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
         let cleanedNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
         let selectedDays = addVModal.selectedDays
         let selectedDaysString = selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-
+        //        let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
         // 🔍 Find the first valid weekday match (needed for date validation)
         let firstValidStart = nextValidWeekday(from: selectedDays, weekStart: historyVModel.weekStart)
-
+        
         // ❌ Reject if the end date is earlier than the first matching weekday
         guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: firstValidStart) else {
             alert = AppAlert(
@@ -667,7 +643,28 @@ struct TodayTasksView: View {
             )
             return
         }
-
+        
+        // 🕒 Check if endDate is today and the selected time has already passed
+        if isSameDate(firstDate: addVModal.endDate), hasTimePassed(addVModal.selectedTime) {
+            alert = AppAlert(
+                title: "Time Already Passed",
+                message: "The selected time for today has already passed. Please choose a future time.",
+                cancelText: "Okay"
+            )
+            return
+        }
+        // ✅ Condition B: Allow editing if today is a selected day for a completed routine
+        let isTodaySelected = isCurrentWeekDay(weeks: selectedDaysString)
+        
+        // 🕒 Check if
+        if isSameDate(firstDate: addVModal.endDate), !isTodaySelected {
+            alert = AppAlert(
+                title: "Invalid end date",
+                message: "You can only edit a routine that has today as one of its assigned days.",
+                cancelText: "Okay"
+            )
+            return
+        }
         // 🧩 Create one RoutineDataModel to link the ActivityTaskModels to
         let routineID = UUID()
         let newRoutine = RoutineDataModel(
@@ -683,26 +680,26 @@ struct TodayTasksView: View {
             notes: cleanedNotes
         )
         modelContext.insert(newRoutine)
-
+        
         // 🗓 Create 7 ActivityTaskModels for the week
         for offset in 0..<7 {
             // 🔁 Get each day of the next 7 days starting from today
             guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
-
+            
             // 🧠 Get the weekday component of the date (1 = Sunday, 2 = Monday, ..., 7 = Saturday)
             var weekday = calendar.component(.weekday, from: date)
-
+            
             // 📅 Adjust based on user’s week start (convert Sunday=1 to 7 if weekStart == .monday)
             if historyVModel.weekStart == .monday {
                 weekday = weekday == 1 ? 7 : weekday - 1
             }
-
+            
             // ✅ Only create task for days matching selectedDays
             guard selectedDays.contains(where: { $0.rawValue == weekday }) else { continue }
-
+            
             // 🆔 Generate consistent ID for linking (or separate if needed)
             let taskID = UUID()
-
+            
             // 📝 Create the ActivityTaskModel
             let newTask = ActivityTaskModel(
                 id: taskID,
@@ -717,106 +714,28 @@ struct TodayTasksView: View {
                 endDate: addVModal.endDate,
                 category: addVModal.allSeletedCategories
             )
-
+            
             // 🔗 Link task to the single routine
             newTask.routine = newRoutine
             newRoutine.activityTaskModel?.append(newTask)
-
+            
             // 💾 Insert the task into the SwiftData context
             modelContext.insert(newTask)
-
+            
             // 🔔 Schedule a notification for the task if enabled
             if notificationsEnabled {
                 scheduleNotification(for: newTask, titlle: newTask.taskType ?? .routine)
             }
         }
-
+        
         // 💾 Save all changes
         attemptSaveContext(context: modelContext) { generatedAlert in
             alert = generatedAlert
         }
-        if isSameDate(firstDate: firstValidStart) {
-            updateOrCreateCurrentDayDelete(with: .pending)
-        }
+        
         // 🧹 Reset form input
         resetInputItem()
     }
-
-
-
-    // MARK: - Add or Update Routine
-    /// Creates and inserts a recurring routine task along with its linked `RoutineDataModel`.
-    /// Validates required fields and ensures the end date is appropriate before saving.
-//    private func addRoutine() {
-//        // Compute the next valid weekday date from the selected days
-//        let firstValidStart = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
-//        
-//        // Ensure end date is not before the next valid start
-//        guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: firstValidStart) else {
-//            alert = AppAlert(
-//                title: "Invalid End Date",
-//                message: "Please choose an end date that comes on or after the current date.",
-//                cancelText: "Okay"
-//            )
-//            return
-//        }
-//        
-//        // Format selected days into a string
-//        let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-//        
-//        // Prepare common formatted data
-//        let cleanedTitle = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
-//        let cleanedNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
-//        let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
-//        let generatedID = UUID()
-//        
-//        // Create RoutineDataModel
-//        let newRoutine = RoutineDataModel(
-//            id: generatedID,
-//            startDate: firstValidStart,
-//            time: addVModal.selectedTime,
-//            statusString: "pending",
-//            title: cleanedTitle,
-//            selectedDays: selectedDaysString,
-//            colorHex: hexColor,
-//            endDate: addVModal.endDate,
-//            category: addVModal.allSeletedCategories,
-//            notes: cleanedNotes
-//        )
-//        
-//        if isSameDate(firstDate: firstValidStart) {
-//            // Create associated ActivityTaskModel
-//            let newActivityTask = ActivityTaskModel(
-//                id: generatedID,
-//                name: cleanedTitle,
-//                colorHex: hexColor,
-//                startDate: firstValidStart,
-//                startTime: addVModal.selectedTime,
-//                complationTime: nil,
-//                daysOfWeek: selectedDaysString,
-//                taskType: .routine,
-//                notes: cleanedNotes,
-//                endDate: addVModal.endDate,
-//                category: addVModal.allSeletedCategories
-//            )
-//            newActivityTask.routine = newRoutine
-//            newRoutine.activityTaskModel?.append(newActivityTask)
-//            modelContext.insert(newActivityTask)
-//            if notificationsEnabled {
-//                scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
-//            }
-//        }
-//        // Insert both models into SwiftData and persist
-//        modelContext.insert(newRoutine)
-//        attemptSaveContext(context: modelContext) {  generatedAlert in
-//            alert = generatedAlert
-//        }
-//        
-
-//
-//        // ✅ 5. Reset form and state after add or update
-//        resetInputItem()
-//    }
     
     // MARK: - Add or Update Today Activity
     /// Creates and inserts a one-time task marked as completed for today.
@@ -830,11 +749,10 @@ struct TodayTasksView: View {
         if notificationsEnabled {
             scheduleNotification(for: newActivity, titlle: newActivity.taskType ?? .routine)
         }
+        
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
-        updateOrCreateCurrentDay(with: .complete)
-
         // ✅ 5. Reset form and state after add or update
         resetInputItem()
     }
@@ -851,6 +769,14 @@ struct TodayTasksView: View {
             if activity.taskType == .routine {
                 activity.routine?.isDeleted = true
                 activity.routine?.isDeletedString = DeleteRull.isDeleted.rawValue
+                
+                if let allActivities = activity.routine?.activityTaskModel {
+                    for allActivity in allActivities {
+                        allActivity.isDeletedString = DeleteRull.isDeleted.rawValue
+                        allActivity.isDeleted = true
+                        removeNotification(for: allActivity.id)
+                    }
+                }
             }
             
             // Soft-delete the activity task itself
@@ -860,12 +786,11 @@ struct TodayTasksView: View {
             // Show redo button and auto-dismiss after a short delay
             showRedoButtonWithTimer()
             // Persist changes to the model context
-            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
-            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
+            removeNotification(for: activity.id)
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
             }
-            updateOrCreateCurrentDayDelete(with: .pending)
+            updateOrCreateCurrentDay()
         } else {
             if settingVModel.inAppHaptics {
                 triggerVibration(for: .impactOccurred)
@@ -881,20 +806,7 @@ struct TodayTasksView: View {
         let isToday = isSameDate(firstDate: nextStartDate)
         if activity.taskType == .routine {
             // Compute the next valid start date based on selected days and app config
-            activity.endDate = addVModal.endDate
-            activity.startDate = nextStartDate
-            activity.daysOfWeek = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-            activity.routine?.endDate = addVModal.endDate
-            activity.routine?.category = addVModal.allSeletedCategories
-            activity.routine?.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
-            activity.routine?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
-            activity.routine?.selectedDays = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-            activity.routine?.time = addVModal.selectedTime
-            activity.routine?.startDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
-            activity.routine?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
-            
-            
-            
+            editRoutine(activity, nextStartDate: nextStartDate)
         } else if  activity.taskType  == .reminder {
             activity.startDate = addVModal.selectedDate
         }
@@ -918,13 +830,65 @@ struct TodayTasksView: View {
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
-        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
+        removeNotification(for: activity.id)
         if notificationsEnabled {
             scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
         }
         // ✅ 5. Reset form and state after add or update
         resetInputItem()
+    }
+    func editRoutine(_ routine: ActivityTaskModel, nextStartDate: Date) {
+        routine.endDate = addVModal.endDate
+        routine.startDate = nextStartDate
+        let selectedDays = addVModal.selectedDays
+        let selectedDaysString = selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
+        routine.daysOfWeek = selectedDaysString
+        routine.routine?.endDate = addVModal.endDate
+        routine.routine?.category = addVModal.allSeletedCategories
+        routine.routine?.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
+        routine.routine?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
+        routine.routine?.selectedDays = selectedDaysString
+        routine.routine?.time = addVModal.selectedTime
+        routine.routine?.startDate = nextValidWeekday(from: selectedDays, weekStart: historyVModel.weekStart)
+        routine.routine?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+
+        if let allActivities = routine.routine?.activityTaskModel {
+            let calendar = Calendar.current
+            let today = calendar.startOfDay(for: Date())
+            var generatedDates: [Date] = []
+            var offset = 0
+            // Only add dates that match selected weekdays, up to the count of activities
+            while generatedDates.count < allActivities.count && offset < 14 { // 14 to avoid infinite loop
+                guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { offset += 1; continue }
+                var weekday = calendar.component(.weekday, from: date)
+                if historyVModel.weekStart == .monday { weekday = weekday == 1 ? 7 : weekday - 1 }
+                if selectedDays.contains(where: { $0.rawValue == weekday }) {
+                    generatedDates.append(date)
+                }
+                offset += 1
+            }
+            // Now assign each activity its new date, by index
+            for (index, allActivity) in allActivities.enumerated() {
+                if generatedDates.indices.contains(index) {
+                    allActivity.startDate = generatedDates[index]
+                }
+                allActivity.endDate = addVModal.endDate
+                allActivity.category = addVModal.allSeletedCategories
+                allActivity.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
+                allActivity.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
+                allActivity.daysOfWeek = selectedDaysString
+                allActivity.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+                allActivity.startTime = addVModal.selectedTime
+                
+                removeNotification(for: allActivity.id)
+                if notificationsEnabled {
+                    scheduleNotification(
+                        for: allActivity,
+                        titlle: allActivity.taskType ?? .routine
+                    )
+                }
+            }
+        }
     }
     
     // MARK: - Edit Activity
@@ -932,18 +896,9 @@ struct TodayTasksView: View {
     /// Populates the `addVModal` state with the task's current details.
     private func editActivity(_ activity: ActivityTaskModel) {
         // Begin editing mode and present the add/edit sheet.
-        let filterCategoris = activity.category?.filter { $0.isDeletedString == DeleteRull.notDeleted.rawValue } ?? []
-        addVModal.isEditing = true
-        addActivity = true
-        // Assign basic fields from the selected activity.
-        addVModal.activityString = activity.activityText
-        addVModal.color = Color(hex: activity.colorHex) ?? .gray
-        addVModal.selectedTime = activity.startTime
-        addVModal.editActivityID = activity.id
-        addVModal.taskType = activity.taskType ?? .today
-        addVModal.notes = activity.notes ?? ""
-        addVModal.allSeletedCategories = filterCategoris
         
+        addActivity = true
+        addVModal.assignSelectedActivity(activity)
         // Handle routine-specific setup: convert stored days string to a Set of DayOfWeek enums.
         if activity.taskType == .routine,
            let daysOfWeek = activity.daysOfWeek {
@@ -959,77 +914,21 @@ struct TodayTasksView: View {
         // Store a reference to the current activity for redo tracking.
         addVModal.redoActivity = activity
     }
-    // Usage in your scheduling function
-    func scheduleNotification(for activity: ActivityTaskModel, titlle: TaskType) {
-        // Assuming activity.startDate contains the date and activity.startTime contains the time
-        guard let targetDate = Calendar.current.combine(date: activity.startDate, with: activity.startTime) else {
-            print("Error combining date and time")
-            return
-        }
-
-        let content = UNMutableNotificationContent()
-        content.title = titlle.rawValue.uppercased()
-        content.body = "\(activity.activityText)!"
-        content.sound = .default
-
-        let triggerDate = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: targetDate)
-        let trigger = UNCalendarNotificationTrigger(dateMatching: triggerDate, repeats: false)
-
-        let request = UNNotificationRequest(identifier: activity.id.uuidString, content: content, trigger: trigger)
-
-        let center = UNUserNotificationCenter.current()
-        center.add(request) { error in
-            if let error = error {
-                print("Error scheduling notification: \(error.localizedDescription)")
-            } else {
-                print("Notification scheduled for \(targetDate)")
-            }
-        }
-    }
     
 }
 
-fileprivate struct SubmitButton: View {
-    let color: Color
-    let isEditing: Bool
-    var enablevibration: Bool = true
-    let action: () -> Void
-    var body: some View {
-        Button {
-            if enablevibration {
-                triggerVibration(for: .impactOccurred)
-            }
-            action()
-        } label: {
-            HStack {
-                MidStringView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .customButtonStyle(color: nil, backGroundColor: color)
-        
-    }
-}
-
-fileprivate struct AddButton: View {
-    @Binding var createNewActivity: Bool
-    var enablevibration: Bool
-    var color: Color
-    var body: some View {
-        Button {
-            withAnimation {
-                if enablevibration {
-                    triggerVibration(for: .impactOccurred)
-                }
-                
-                createNewActivity.toggle()
-            }
-        } label: {
-            SubHeaderTitleView(title: createNewActivity ?  "Cancel" : "Add", color: color)
-        }
-    }
-}
-
 #Preview {
-    TodayTasksView()
+    // Create a mock in-memory model container
+    let container = try! ModelContainer(
+        for: ActivityTaskModel.self, EasyStride.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    
+    // Create mock view models
+    let settingVM = SettingViewModel()
+    let mainVM = MainViewModel()
+    let historyVM = HistoryViewModel()
+    
+    TodayTasksView(mainVModel: mainVM, settingVModel: settingVM, historyVModel: historyVM, colorScheme: .dark, modelContext: container.mainContext)
+    
 }

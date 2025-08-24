@@ -14,6 +14,11 @@ struct ActivityItemView: View {
     let currentDay: EasyStride?
     let opacity: Bool
     var enableVibration: Bool
+    let modelContext: ModelContext
+    let weekStart: WeekStart
+    
+    @Binding var dayStatus: EasyStride?
+    @Bindable var mainVModel: MainViewModel
     /// Tracks the size of the checkbox view for animations.
     @State private var checkBoxSize: CGSize = .zero
     // MARK: - Body
@@ -22,7 +27,18 @@ struct ActivityItemView: View {
             if activity.taskType == .reminder {
                 DisplayReminderCellView(activity: activity, currentDay: currentDay, opacity: opacity)
             } else {
-                DisplayTodayActivityCellView(activity: activity, activities: [], currentDay: currentDay, opacity: opacity, enableVibration: enableVibration)
+//                DisplayTodayActivityCellView(activity: activity, activities: [], currentDay: currentDay, opacity: opacity, enableVibration: enableVibration)
+                DisplayTodayActivityCellView(
+                    activity: activity,
+                    activities: [],
+                    currentDay: currentDay,
+                    opacity: opacity,
+                    enableVibration: enableVibration,
+                    weekStart: weekStart,
+                    modelContext: modelContext,
+                    activityStrikethrough: false,
+                    mainVModel: mainVModel
+                )
             }
         }
     }

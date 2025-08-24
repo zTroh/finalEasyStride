@@ -15,6 +15,7 @@ struct CalendarDefaultSectionView: View {
     let date: Date?
     var color: Color
     var showTitle: Bool = false
+    var calendarNagivationPage: CalendarNavigationPage
     var body: some View {
         if activities.isEmpty { return AnyView(EmptyView()) } // Avoid unnecessary rendering
         
@@ -26,7 +27,13 @@ struct CalendarDefaultSectionView: View {
                     }
 
                     ForEach(activities) { activity in
-                        DefaultRoutineActivityCellView(settingVModel: settingVModel, activity: activity, selectedDate: date ?? Date(), colorScheme: colorScheme)
+                        DefaultRoutineActivityCellView(
+                            settingVModel: settingVModel,
+                            activity: activity,
+                            selectedDate: date ?? Date(),
+                            colorScheme: colorScheme,
+                            calendarNagivationPage: calendarNagivationPage
+                        )
                     }
                 
             }

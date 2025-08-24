@@ -57,6 +57,25 @@ extension ActivityTaskModel {
             item.startDate >= startOfDay && item.startDate <= endOfDay && item.isDeletedString == "notDeleted" && item.regular == false
         }
     }
+    /// A predicate that filters ActivityTaskModel instances to include all non-deleted, non-recurring tasks
+    /// starting from today (inclusive) and into thefuture.
+    ///
+    /// This is useful for views or queries that need to display upcoming tasks or events
+    /// that have not yet occurred and are not marked as deleted or recurring.
+    static func fromTodayOnwardPredicate() -> Predicate<ActivityTaskModel> {
+        // Get the start and end of the current day.
+        let startOfToday = Calendar.current.startOfDay(for: Date.now)
+        return #Predicate<ActivityTaskModel> { item in
+            // Step 2: Return all items that:
+            // ✅ Start today or in the future
+            // ✅ Are not marked as deleted
+            // ✅ Are not recurring tasks (regular == false)
+            item.startDate >= startOfToday &&
+            item.isDeletedString == "notDeleted" &&
+            item.regular == false
+        }
+
+    }
     /// A predicate that fetches all ActivityTaskModel instances starting from today
     /// through the end of next month, excluding deleted and regular entries.
     static func currentAndNextMonthPredicate() -> Predicate<ActivityTaskModel> {

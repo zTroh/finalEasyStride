@@ -17,7 +17,7 @@ struct TodayRoutineCellView: View {
     @Environment(\.modelContext) private  var modelContext: ModelContext
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @Environment(\.presentationMode) var presentationMode
-    @State private var isExpanded: Bool = false
+    @State private var isExpanded: Bool = true
     @State private var checkBoxSize: CGSize = .zero
     @State private var alert: AppAlert?
     
@@ -27,7 +27,7 @@ struct TodayRoutineCellView: View {
             VStack {
                 HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
                     StatusIndicatorView(color: .green)
-                    RoutineDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  noteMainItemColor())
+                    RoutineDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  getTextColor(for: resolvedColor(for: activity.colorHex)))
                     conditionalCheckBox(for: activity, on: date)
                         .frame(maxHeight: .infinity)
                 }
@@ -35,16 +35,15 @@ struct TodayRoutineCellView: View {
                     CateroyListView(categoryList: category)
                 }
             }
-            .activityBackgroundWithOverlay(resolvedColor: clearBackground(), strokeColor: resolvedColor, opacity: backgroundOpacity())
             .cornerRadius(AppConstants.Sizes.cornerRadius)
             // Expanded Content
             if let notes = activity.notes, !notes.isEmpty, isExpanded {
-                SubTextView(title: notes, color: noteColor())
-                    .padding()
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                Divider()
+                SubTextView(title: notes, color: getTextColor(for: resolvedColor(for: activity.colorHex)))
             }
         }
-        .background( fullBackgroundOpacity())
+        .padding(AppConstants.Spacing.small)
+        .background(resolvedColor(for: activity.colorHex))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
             withAnimation {
@@ -55,51 +54,7 @@ struct TodayRoutineCellView: View {
                 isExpanded.toggle()
             }
         }
-    }
-    // MARK: - Background Logic
-    private func fullBackgroundOpacity() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDarkMode = colorScheme == .dark
-        let isCustomDark = settingVModel.backgroundColor() == .dark
-
-        // Case 1: System dark or custom dark → use resolved color with opacity
-        if (isSystem && isDarkMode) || (!isSystem && isCustomDark) {
-            return resolvedColor.opacity(AppConstants.OpacityTests.background)
-        }
-
-        // Case 2: System light or custom light → use notepad color
-        return Color(AppConstants.Colors.notePadColor)
-    }
-
-    private func backgroundOpacity() -> Double {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? AppConstants.OpacityTests.background : 9
-    }
-
-    private func clearBackground() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
         
-        return isDark ? .clear : resolvedColor
-    }
-
-    private func noteColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? .white :.black
-    }
-
-    private func noteMainItemColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-
-        return isDark ? .white : getTextColor(for: resolvedColor)
-    }
-    private var resolvedColor: Color {
-        Color(hex: activity.colorHex) ?? .gray
     }
     
     private func toggleCompletion() {

@@ -1,5 +1,6 @@
 import SwiftUI
 
+
 struct CustomBottomSheet<Content: View>: View {
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
@@ -26,72 +27,139 @@ struct CustomBottomSheet<Content: View>: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            if isPresented {
-                VStack(spacing: 0) {
-                    // MARK: - Drag Handle
-                    Capsule()
-                        .fill(Color.gray.opacity(0.6))
-                        .frame(width: 50, height: 5)
-                        .padding(AppConstants.Spacing.small)
+            if #available(iOS 26.0, *) {
+                if isPresented {
+                    VStack(spacing: 0) {
+                        // MARK: - Drag Handle
+                        Capsule()
+                            .fill(Color.gray.opacity(0.6))
+                            .frame(width: 50, height: 5)
+                            .padding(AppConstants.Spacing.small)
 
-                    // MARK: - Title
-                    SubHeaderTitleView(title: title ?? "", color: settingVModel.selectedAccentColor)
-                        .padding(.bottom, AppConstants.Spacing.small)
+                        // MARK: - Title
+                        SubHeaderTitleView(title: title ?? "", color: settingVModel.selectedAccentColor)
+                            .padding(.bottom, AppConstants.Spacing.small)
 
-                    Divider()
+                        Divider()
 
-                    // MARK: - Content
-                    content
-                        .frame(maxHeight: .infinity)
-                        .padding(.horizontal)
+                        // MARK: - Content
+                        content
+                            .frame(maxHeight: .infinity)
+                            .padding(.horizontal)
 
-                    RoundedRectangle(cornerRadius: 22)
-                        .fill(.clear)
-                        .frame(height: 150) // space for safe area / interaction buffer
+                    }
+                    .frame(width: screenWidth, height: currentHeight)
+                    .background(
+                        RoundedRectangle(cornerRadius: 22)
+                            .glassEffect(
+                                .regular.interactive(),
+                                in: RoundedRectangle(cornerRadius: 22)
+                            )
+                    )
+                    .offset(y: (screenHeight - currentHeight) / 1.5) // position from bottom
+                    
+                    .gesture(
+                        DragGesture()
+                            .updating($dragOffset) { value, state, _ in
+                                state = value.translation.height
+                            }
+                            .onChanged { value in
+                                DispatchQueue.main.async {
+                                    let newHeight = currentHeight - value.translation.height
+                                    let minHeight = screenHeight * midHeightRatio
+                                    let maxHeight = screenHeight * maxHeightRatio
+
+                                    // Clamp to top and middle only
+                                    if newHeight >= minHeight && newHeight <= maxHeight {
+                                        currentHeight = newHeight
+                                    }
+                                }
+                            }
+                            .onEnded { value in
+                                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                                    let newHeight = currentHeight - value.translation.height
+                                    let top = screenHeight * maxHeightRatio
+                                    let mid = screenHeight * midHeightRatio
+
+                                    // Snap to whichever is closer: top or mid
+                                    if abs(newHeight - top) < abs(newHeight - mid) {
+                                        currentHeight = top
+                                    } else {
+                                        currentHeight = mid
+                                    }
+                                }
+                            }
+                    )
                 }
-                .frame(width: screenWidth, height: currentHeight)
-                .background(
-                    RoundedRectangle(cornerRadius: 22)
-                        .fill(
-                            settingVModel.selectedBackgroundColor == .system
-                                ? (colorScheme == .dark ? Color(AppConstants.Colors.lightDarkColor) : .white)
-                                : (settingVModel.backgroundColor() == .dark ? Color(AppConstants.Colors.lightDarkColor) : .white)
-                        )
-                        .shadow(radius: 3)
-                )
-                .offset(y: (screenHeight - currentHeight) / 1.5) // position from bottom
-                .gesture(
-                    DragGesture()
-                        .updating($dragOffset) { value, state, _ in
-                            state = value.translation.height
-                        }
-                        .onChanged { value in
-                            DispatchQueue.main.async {
-                                let newHeight = currentHeight - value.translation.height
-                                let minHeight = screenHeight * midHeightRatio
-                                let maxHeight = screenHeight * maxHeightRatio
+            } else {
+                if isPresented {
+                    VStack(spacing: 0) {
+                        // MARK: - Drag Handle
+                        Capsule()
+                            .fill(Color.gray.opacity(0.6))
+                            .frame(width: 50, height: 5)
+                            .padding(AppConstants.Spacing.small)
 
-                                // Clamp to top and middle only
-                                if newHeight >= minHeight && newHeight <= maxHeight {
-                                    currentHeight = newHeight
+                        // MARK: - Title
+                        SubHeaderTitleView(title: title ?? "", color: settingVModel.selectedAccentColor)
+                            .padding(.bottom, AppConstants.Spacing.small)
+
+                        Divider()
+
+                        // MARK: - Content
+                        content
+                            .frame(maxHeight: .infinity)
+                            .padding(.horizontal)
+                        RoundedRectangle(cornerRadius: 22)
+                            .fill(.clear)
+                            .frame(height: 100) // space for safe area / interaction buffer
+
+                    }
+                    .frame(width: screenWidth, height: currentHeight)
+                    .background(
+                        RoundedRectangle(cornerRadius: 22)
+                            .fill(
+                                settingVModel.selectedBackgroundColor == .system
+                                    ? (colorScheme == .dark ? Color(AppConstants.Colors.lightDarkColor) : .white)
+                                    : (settingVModel.backgroundColor() == .dark ? Color(AppConstants.Colors.lightDarkColor) : .white)
+                            )
+                            .shadow(radius: 3)
+                            
+                    )
+                    .offset(y: (screenHeight - currentHeight) / 1.5) // position from bottom
+                    .gesture(
+                        DragGesture()
+                            .updating($dragOffset) { value, state, _ in
+                                state = value.translation.height
+                            }
+                            .onChanged { value in
+                                DispatchQueue.main.async {
+                                    let newHeight = currentHeight - value.translation.height
+                                    let minHeight = screenHeight * midHeightRatio
+                                    let maxHeight = screenHeight * maxHeightRatio
+
+                                    // Clamp to top and middle only
+                                    if newHeight >= minHeight && newHeight <= maxHeight {
+                                        currentHeight = newHeight
+                                    }
                                 }
                             }
-                        }
-                        .onEnded { value in
-                            withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
-                                let newHeight = currentHeight - value.translation.height
-                                let top = screenHeight * maxHeightRatio
-                                let mid = screenHeight * midHeightRatio
+                            .onEnded { value in
+                                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                                    let newHeight = currentHeight - value.translation.height
+                                    let top = screenHeight * maxHeightRatio
+                                    let mid = screenHeight * midHeightRatio
 
-                                // Snap to whichever is closer: top or mid
-                                if abs(newHeight - top) < abs(newHeight - mid) {
-                                    currentHeight = top
-                                } else {
-                                    currentHeight = mid
+                                    // Snap to whichever is closer: top or mid
+                                    if abs(newHeight - top) < abs(newHeight - mid) {
+                                        currentHeight = top
+                                    } else {
+                                        currentHeight = mid
+                                    }
                                 }
                             }
-                        }
-                )
+                    )
+                }
             }
         }
     }
