@@ -96,7 +96,11 @@ import UIKit
     }
     /// Saves the in-app haptics setting to UserDefaults.
     func saveWeeklyAutoScroll() {
-        UserDefaults.standard.set(inAppHaptics, forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled)
+        UserDefaults.standard
+            .set(
+                isAutoScrollEnabled,
+                forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled
+            )
     }
     /// Saves the selected layout setting to UserDefaults.
     func saveSelectedLayout() {
@@ -114,6 +118,27 @@ import UIKit
     func saveAccentColor() {
         saveColor(selectedAccentColor, forKey: AppConstants.UserDefault.AppStorage.accentColorKey)
     }
+    
+    // MARK: - AppLogoActivityItemSource Class
+    class AppLogoActivityItemSource: NSObject, UIActivityItemSource {
+        let url: URL
+
+        init(url: URL) {
+            self.url = url
+        }
+
+        func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
+            return url
+        }
+
+        func activityViewController(_ activityViewController: UIActivityViewController, itemForActivityType activityType: UIActivity.ActivityType?) -> Any? {
+            return url
+        }
+
+        func activityViewControllerThumbnailImage(_ activityViewController: UIActivityViewController, suggestedSize size: CGSize) -> UIImage? {
+            return UIImage(named: "EasyStride") // Use your asset name here
+        }
+    }
 
     // MARK: - Share the App
       /// Presents a share sheet to allow users to share the app link.
@@ -125,7 +150,8 @@ import UIKit
               return
           }
           
-          let activityViewController = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+          let itemSource = AppLogoActivityItemSource(url: url)
+          let activityViewController = UIActivityViewController(activityItems: [itemSource], applicationActivities: nil)
           
           // Ensure UIActivityViewController is presented on the top-most view controller
           if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
@@ -213,3 +239,4 @@ enum ColorSchemeOption: String, CaseIterable, Identifiable {
     
     var id: String { self.rawValue }  // Return the raw value (used for SwiftUI pickers)
 }
+

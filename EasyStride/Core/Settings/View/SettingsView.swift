@@ -28,7 +28,6 @@ struct SettingsView: View {
     // MARK: - Body
     var body: some View {
         NavigationStack {
-            VStack{
                 List {
                     appSection
                     generalSection
@@ -40,8 +39,7 @@ struct SettingsView: View {
                 .listStyle(InsetGroupedListStyle())
                 .navigationTitle("Settings")
                 .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
-            }
-            .padding(.top)
+
         }
     }
 }
@@ -58,14 +56,31 @@ extension SettingsView {
     // MARK: - App Section
     /// Section for app-specific settings like removing ads.
     private var appSection: some View {
-        VStack {
-            HStack() {
-                SettingSectionIconView(iconName: "lightbulb", color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                MidStringView(title: AppConstants.Titles.appName, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-            }
-            MidStringView(title: "Remove Ads",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-            MidStringView(title: "Already purchased?",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-            MidStringView(title: "Restore Purchase",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+        VStack(spacing: AppConstants.Spacing.small) {
+            SettingsActionButton(
+                title: AppConstants.Titles.appName,
+                iconName: "lightbulb",
+                color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black,
+                action: {}
+            )
+            SettingsActionButton(
+                title: "Remove Ads",
+                iconName: nil,
+                color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black,
+                action: {}
+            )
+            SettingsActionButton(
+                title: "Already purchased?",
+                iconName: nil,
+                color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black,
+                action: {}
+            )
+            SettingsActionButton(
+                title: "Restore Purchase",
+                iconName: nil,
+                color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black,
+                action: {}
+            )
         }
         .frame(maxWidth: .infinity )
     }
@@ -118,7 +133,6 @@ extension SettingsView {
                     }
                 ))
                 .labelsHidden()
-                .toggleStyle(CustomToggleStyle(onTintColor: UIColor.systemGreen, thumbColor: UIColor(settingsViewModel.selectedAccentColor)))
             }
             settingsLink(
                 image: AppConstants.IconNames.advanceGearshape,
@@ -139,12 +153,8 @@ extension SettingsView {
                     set: { settingsViewModel.inAppSound = $0 }
                 )) {
                     HStack {
-                        MainIconView(
-                            iconName: AppConstants.IconNames.musicNote,
-                            color: settingsViewModel.selectedBackgroundColor == .system
-                                ? (colorScheme == .dark ? .white : .black)
-                                : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
-                        )
+                        SettingSectionIconView(iconName: AppConstants.IconNames.musicNote, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+
                         MidStringView(
                             title: "Sound",
                             color: settingsViewModel.selectedBackgroundColor == .system
@@ -153,26 +163,16 @@ extension SettingsView {
                         )
                     }
                 }
-                .toggleStyle(
-                    CustomToggleStyle(
-                        onTintColor: UIColor.systemGreen,
-                        thumbColor: UIColor(settingsViewModel.selectedAccentColor)
-                    )
-                )
                 .onChange(of: settingsViewModel.inAppSound) {
                     settingsViewModel.saveInAppSound()
                 }
+            
                 Toggle(isOn: Binding<Bool>(
                     get: { settingsViewModel.inAppHaptics },
                     set: { settingsViewModel.inAppHaptics = $0 }
                 )) {
                     HStack {
-                        MainIconView(
-                            iconName: AppConstants.IconNames.iphoneRadiowaves,
-                            color: settingsViewModel.selectedBackgroundColor == .system
-                                ? (colorScheme == .dark ? .white : .black)
-                                : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
-                        )
+                        SettingSectionIconView(iconName: AppConstants.IconNames.iphoneRadiowaves, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
                         MidStringView(
                             title: "Haptics",
                             color: settingsViewModel.selectedBackgroundColor == .system
@@ -181,12 +181,6 @@ extension SettingsView {
                         )
                     }
                 }
-                .toggleStyle(
-                    CustomToggleStyle(
-                        onTintColor: UIColor.systemGreen,
-                        thumbColor: UIColor(settingsViewModel.selectedAccentColor)
-                    )
-                )
                 .onChange(of: settingsViewModel.inAppHaptics) {
                     settingsViewModel.saveInAppHaptics()
                 }
@@ -198,7 +192,7 @@ extension SettingsView {
     private var calendar: some View {
 
         Section(header: Text("Calender"),
-                footer: MidStringView(title: "Sounds & haptics might not play based on your system settings.",color: .gray)
+                footer: MidStringView(title: "Weekly calendar view will scroll automatically as you scroll through the days.",color: .gray)
         ) {
                 Toggle(isOn: Binding<Bool>(
                     get: { settingsViewModel.isAutoScrollEnabled },
@@ -219,12 +213,6 @@ extension SettingsView {
                         )
                     }
                 }
-                .toggleStyle(
-                    CustomToggleStyle(
-                        onTintColor: UIColor.systemGreen,
-                        thumbColor: UIColor(settingsViewModel.selectedAccentColor)
-                    )
-                )
                 .onChange(of: settingsViewModel.isAutoScrollEnabled) {
                     settingsViewModel.saveWeeklyAutoScroll()
                 }
@@ -285,8 +273,7 @@ extension SettingsView {
     // MARK: - Footer
     /// Footer view with additional information and actions.
     private var footer: some View {
-        
-        GroupBox {
+      
             VStack(spacing: AppConstants.Spacing.small) {
                 MidStringView(title: "little message to the user",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
                 MidStringView(title: "version 1.0",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
@@ -298,7 +285,7 @@ extension SettingsView {
                 
             }
             
-        }
+        
         .padding(.top, AppConstants.Spacing.large)
     }
     // MARK: - Footer for all tasks
@@ -336,6 +323,29 @@ extension SettingsView {
             openAppSettings()
         })
     }
+
+    // MARK: - SettingsActionButton Subview
+    private struct SettingsActionButton: View {
+        let title: String
+        let iconName: String?
+        let color: Color
+        let action: () -> Void
+
+        var body: some View {
+            Button(action: action) {
+                HStack {
+                    if let icon = iconName {
+                        SettingSectionIconView(iconName: icon, color: color)
+                    }
+                    MidStringView(title: title, color: color)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity )
+            .padding(AppConstants.Padding.small)
+        }
+    }
 }
 func requestNotificationPermission() async -> Bool {
     do {
@@ -363,6 +373,9 @@ func openAppSettings() {
 }
 
 
-//#Preview {
-//    SettingsView()
-//}
+#Preview {
+    SettingsView()
+        .environment(SettingViewModel())
+        .environment(HistoryViewModel())
+}
+
