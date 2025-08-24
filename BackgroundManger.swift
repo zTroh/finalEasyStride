@@ -26,7 +26,7 @@ actor BackgroundManger {
         // - And whose startDate is in the past
         let fetchDescriptor = FetchDescriptor<ActivityTaskModel>(
             predicate: #Predicate {
-                $0.isCompleteString == false && $0.startDate < today
+                $0.isCompleteString == false && !$0.isReminder  && $0.startDate < today
             }
         )
         do {
@@ -156,60 +156,71 @@ actor BackgroundManger {
         items.forEach { modelContext.delete($0) }
     }
     
-    func synchronizeActivityTasks(weekStart:  WeekStart, onError: ((AppAlert) -> Void)? = nil) async {
+    /// Synchronizes routine-based `ActivityTaskModel` entries for the next 7 days based on the routine's selected days.
+    /// If an `ActivityTaskModel` already exists for a routine on a specific date, it will not be duplicated.
+    /// Notifications are scheduled if enabled in UserDefaults.
+    func synchronizeActivityTasks(weekStart: WeekStart, onError: ((AppAlert) -> Void)? = nil) async {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
         let notificationsEnabled = UserDefaults.standard.bool(forKey: "notificationsEnabled")
+
+        // Models to be populated with today's routines and existing tasks
         var routines: [RoutineDataModel] = []
         var activityTasks: [ActivityTaskModel] = []
 
-        // 🧪 Fetch required models safely
+        // 🧪 Attempt to fetch routines and today's existing tasks. Handle any errors gracefully.
         do {
             routines = try fetchRoutinesForToday()
             activityTasks = try fetchActivityTasksForToday()
         } catch {
             print("❌ Error fetching models: \(error.localizedDescription)")
-            onError?(AppAlert(title: "Data Fetch Failed", message: error.localizedDescription, cancelText: "Cancel"))
+            onError?(AppAlert(
+                title: "Data Fetch Failed",
+                message: error.localizedDescription,
+                cancelText: "Cancel"
+            ))
             return
         }
 
+        // 🔁 Iterate through each routine
         for routine in routines {
-            // 🧩 Parse selected days from the routine (e.g., "1,3,5")
+            // 🧩 Convert the selectedDays string (e.g. "1,3,5") into an array of weekday integers
             let selectedDayInts = routine.selectedDays
                 .split(separator: ",")
                 .compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
 
-            // 🔁 Loop through the next 7 days
+            // 🔁 Loop through the next 7 calendar days
             for offset in 0..<7 {
-                // 📆 Get the current date in this loop
+                // 📆 Generate the specific date for this iteration
                 guard let currentDate = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
-                
-                // 📅 Determine the weekday of the current date
+
+                // 📅 Get the weekday number (1 = Sunday, 2 = Monday, ...)
                 var weekday = calendar.component(.weekday, from: currentDate)
-                
-                // ⚙️ Adjust weekday based on weekStart (e.g., turn Sunday = 1 into 7 if week starts on Monday)
+
+                // ⚙️ Adjust weekday if the app uses Monday as the start of the week
                 if weekStart == .monday {
                     weekday = weekday == 1 ? 7 : weekday - 1
                 }
 
-                // ✅ Check if the weekday is one of the selectedDays
+                // ✅ Proceed only if this weekday is part of the routine's selected days
                 guard selectedDayInts.contains(weekday) else { continue }
 
-                // 🚫 Check if this routine already has a task for this date
+                // 🔍 Check if this routine already has a task scheduled on this day to avoid duplicates
                 let alreadyExists = activityTasks.contains {
                     $0.routine?.id == routine.id &&
-                    Calendar.current.isDate($0.startDate, inSameDayAs: currentDate)
+                    calendar.isDate($0.startDate, inSameDayAs: currentDate)
                 }
 
+                // 🚫 Skip creation if a task already exists for this date
                 guard !alreadyExists else { continue }
 
-                // 🆕 Create a new ActivityTaskModel for this date
+                // 🆕 Create a new ActivityTaskModel instance for this day
                 let newTask = ActivityTaskModel(
                     id: UUID(),
                     name: routine.activityText,
                     colorHex: routine.colorHex,
                     startDate: currentDate,
-                    startTime: routine.time ?? Date(),
+                    startTime: routine.time ?? Date(), // Fallback to now if no time is set
                     complationTime: nil,
                     daysOfWeek: routine.selectedDays,
                     taskType: .routine,
@@ -218,26 +229,31 @@ actor BackgroundManger {
                     category: routine.category
                 )
 
-                // 🔗 Link the task to its routine
+                // 🔗 Link the new task back to the routine
                 newTask.routine = routine
                 routine.activityTaskModel?.append(newTask)
 
-                // 💾 Insert task into SwiftData
+                // 💾 Insert the new task into SwiftData
                 modelContext.insert(newTask)
 
-                // 🔔 Schedule notification if enabled
+                // 🔔 If notifications are enabled, schedule one for the new task
                 if notificationsEnabled {
                     let idString = newTask.id.uuidString
+
+                    // 🧼 Clear any pre-existing notifications with the same ID to avoid duplicates
                     UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [idString])
                     UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [idString])
+
+                    // 🔔 Schedule new notification
                     scheduleNotification(for: newTask, titlle: newTask.taskType ?? .routine)
                 }
             }
         }
 
-        // 💾 Save changes
+        // 💾 Save all changes to the data model, handling any errors via provided closure
         attemptSaveContext(context: modelContext, onError: onError)
     }
+
     
     // MARK: - Fetch Routines for Today
     private func fetchRoutinesForToday() throws ->  [RoutineDataModel] {
@@ -251,7 +267,7 @@ actor BackgroundManger {
     // MARK: - Fetch Activity Tasks for Today
     private func fetchActivityTasksForToday() throws ->  [ActivityTaskModel] {
         do {
-            return try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.currentPredicate()))
+            return try modelContext.fetch(FetchDescriptor<ActivityTaskModel>(predicate: ActivityTaskModel.fromTodayOnwardPredicate()))
         } catch {
             return []
         }
