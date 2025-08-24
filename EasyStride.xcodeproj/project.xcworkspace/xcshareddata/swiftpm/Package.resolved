@@ -1,5 +1,5 @@
 {
-  "originHash" : "eb96a6efd67e5e1830dc7b4f3e9313441fd82d9ddbdde81e99abb45a725bcb25",
+  "originHash" : "6a6bc2ed989b197370777d546dcfe98c26884d25cc14d23e7b6d76c45544c8e9",
   "pins" : [
     {
       "identity" : "lottie-ios",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "a004050748dc197c56256a14dca49a035d74726c",
         "version" : "4.5.2"
+      }
+    },
+    {
+      "identity" : "sfsymbolpicker",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/StewartLynch/SFSymbolPicker.git",
+      "state" : {
+        "revision" : "5badece2a78387a37a3c3a3c86b56a7b49f31e52",
+        "version" : "1.2.0"
       }
     },
     {

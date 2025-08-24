@@ -16,16 +16,21 @@ struct SettingsView: View {
     @Environment(SettingViewModel.self) private var settingsViewModel
     @Environment(HistoryViewModel.self) private var historyViewModel
     @Environment(\.presentationMode) var presentationMode
-    @Environment(\.colorScheme) private var colorScheme // Environment property for detecting color scheme (light/dark mode)
-    @Query(filter: ActivityTaskModel.currentAndNextMonthPredicate()) private var activities: [ActivityTaskModel]
+    @Environment(\.colorScheme) private var colorScheme
     
+    // MARK: - Query
+    @Query(filter: ActivityTaskModel.currentAndNextMonthPredicate()) private var activities: [ActivityTaskModel]
+    // MARK: - Bindings
+    
+    // MARK: - State
     @State private var alert: AppAlert?
+    // MARK: - Properties
     // MARK: - Body
     var body: some View {
         NavigationStack {
             VStack{
                 List {
-                    //                    appSection
+                    appSection
                     generalSection
                     soundEffectsSection
                     calendar

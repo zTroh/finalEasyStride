@@ -11,6 +11,8 @@ import SwiftUI
 /// A reusable component representing an individual task button with an icon and title.
 
 struct TaskButtonView: View {
+    @Environment(SettingViewModel.self) private var settingsViewModel
+    @Environment(\.colorScheme) private var colorScheme
     var icon: String // System name for the button's icon.
     var iconColor: Color // Color of the icon.
     var backgroundColor: Color = .white
@@ -19,9 +21,9 @@ struct TaskButtonView: View {
     var body: some View {
         VStack(spacing: AppConstants.Spacing.small) {
             // Icon View
-            CategoryIconView(iconName: icon, color: .black)
+            CategoryIconView(iconName: icon, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingsViewModel.backgroundColor() == .dark ? .black : .white)
             // Title View
-            CategoryTitleView(title: title, color: .black)
+            CategoryTitleView(title: title, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingsViewModel.backgroundColor() == .dark ? .black : .white)
         }
         .frame(maxWidth: .infinity, minHeight: 150) // Flexible width and fixed minimum height.
         .background(backgroundColor) // White background for contrast.
@@ -32,4 +34,5 @@ struct TaskButtonView: View {
 
 #Preview {
     TaskButtonView(icon: AppConstants.IconNames.calendar, iconColor: .checkStatus, title: "Routine")
+        .environment(SettingViewModel())
 }

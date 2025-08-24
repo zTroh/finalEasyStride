@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import SFSymbolPicker
 
 // MARK: - Symbol + Category Creation Screen
 struct SFCategorySelectionView: View {
@@ -7,6 +8,7 @@ struct SFCategorySelectionView: View {
     @Bindable var addVModal: AddActivityModelView
     @State private var searchText: String = ""
     @State private var showRequiredText = false
+    @State private var pickSymbol = false
     @State private var alert: AppAlert?
     @Environment(\.presentationMode) var presentationMode
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
@@ -28,48 +30,53 @@ struct SFCategorySelectionView: View {
             VStack(spacing: AppConstants.Spacing.medium) {
                 
                 // MARK: - Search Bar
-                GroupBox {
-                    SearchFiledView(searchText: $searchText)
-                }
+                //                GroupBox {
+                //                    SearchFiledView(searchText: $searchText)
+                //                }
                 
                 // MARK: - Category Fields (name, note, image preview)
-                GroupBox {
+                ZStack {
                     CreateCatgoryView(
                         addVModal: addVModal,
                         image: addVModal.categoryImage,
                         showRequiredText: showRequiredText,
                         name: $addVModal.categoryName,
-                        note: $addVModal.categoryNote,
+                        note: $addVModal.categoryNote, pickSymbol: $pickSymbol,
                         color: addVModal.categoryColor
                     )
                 }
+                .padding()
+                .background(Color(settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black).opacity(0.6))
+                .cornerRadius(AppConstants.Sizes.cornerRadius)
                 
                 // MARK: - Color Picker
-                GroupBox {
+                ZStack {
                     HStack {
                         ColorPicker(selection: $addVModal.categoryColor) {
-                            MidStringView(title: "Background", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+                            MidStringView(title: "Background", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingVModel.backgroundColor() == .dark ? .black : .white)
                         }
                         SelectColorView(color: $addVModal.categoryColor, enableVibrationFeedback: settingVModel.inAppHaptics)
                     }
                 }
+                .padding()
+                .background(Color(settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black).opacity(0.6))
+                .cornerRadius(AppConstants.Sizes.cornerRadius)
                 
-                // MARK: - Icon Grid
-                GroupBox {
-                    CategoryIconsView(
-                        filteredSymbols: filteredSymbols,
-                        image: $addVModal.categoryImage,
-                        color: addVModal.categoryColor, enableVibration: settingVModel.inAppHaptics,
-                        backgroundColor: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
-                    ) { name in
-                        addVModal.categoryImage = name
-                    }
-                }
             }
             .padding()
             .navigationTitle("Create Categories")
             .navigationBarTitleDisplayMode(.inline)
             .customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
+            .sheet(
+                isPresented: $pickSymbol,
+                content: {
+                    SymbolView(
+                        loader: .init(),
+                        selectedSymbol: $addVModal.categoryImage
+                    )
+                    
+                    
+                })
             .onAppear {
                 // If editing an existing category, preload its data
                 if let editCat = addVModal.editCategorie {
@@ -94,8 +101,8 @@ struct SFCategorySelectionView: View {
                 }
             }
         }
-            
-    
+        
+        
     }
     
     // MARK: - Handle Category Creation or Edit
@@ -156,13 +163,13 @@ struct SFCategorySelectionView: View {
 
 fileprivate struct SearchFiledView: View {
     @Binding var searchText: String
-
+    
     var body: some View {
         HStack {
             TextField("Search icon", text: $searchText)
                 .textFieldStyle(RoundedBorderTextFieldStyle())
                 .padding(.leading)
-
+            
             if !searchText.isEmpty {
                 MainIconView(iconName: "eraser.line.dashed")
                     .onTapGesture {
@@ -177,22 +184,45 @@ fileprivate struct SearchFiledView: View {
 
 fileprivate struct CreateCatgoryView: View {
     @Bindable var addVModal: AddActivityModelView
-
+    
     let image: String
     var showRequiredText: Bool
-
+    
     @Binding var name: String
     @Binding var note: String
+    @Binding var pickSymbol: Bool
     var color: Color
-
+    
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) {
             // Icon preview
-            LargeImageView(iconName: image, color: getTextColor(for: color))
+            if #available(iOS 20.6, *) {
+                Button {
+                    pickSymbol.toggle()
+                } label: {
+                    LargeImageView(iconName: image, color: getTextColor(for: color))
+                }
+                .padding()
+                .glassEffect(
+                    .regular
+                        .tint(color).interactive(),
+                    in: RoundedRectangle(
+                        cornerRadius: AppConstants.Sizes.cornerRadius
+                    )
+                )
+                
+            } else {
+                Button {
+                    pickSymbol.toggle()
+                } label: {
+                    LargeImageView(iconName: image, color: getTextColor(for: color))
+                }
                 .padding()
                 .background(color)
                 .cornerRadius(AppConstants.Sizes.cornerRadius)
-
+                
+            }
+            
             VStack(alignment: .leading, spacing: 6) {
                 // Category name field
                 TextField("Category name", text: $name)
@@ -203,11 +233,11 @@ fileprivate struct CreateCatgoryView: View {
                     .background(RoundedRectangle(cornerRadius: 10)
                         .stroke(showRequiredText ? Color.red : Color.clear, lineWidth: 2)
                     )
-
+                
                 if showRequiredText {
                     MidStringView(title: "Field is required", color: .red)
                 }
-
+                
                 // Optional notes field
                 TextField("Note (optional)", text: $note)
                     .onChange(of: note) { _, _ in
@@ -215,7 +245,7 @@ fileprivate struct CreateCatgoryView: View {
                     }
                     .textFieldStyle(RoundedBorderTextFieldStyle())
             }
-
+            
             // Reset name field
             if !name.isEmpty {
                 MainIconView(iconName: "eraser.line.dashed", color: .red)
@@ -232,7 +262,7 @@ fileprivate struct AddButton: View {
     var color: Color
     var enableVibration: Bool = true
     let action: () -> Void
-
+    
     var body: some View {
         Button {
             if enableVibration {
@@ -252,4 +282,5 @@ fileprivate struct AddButton: View {
 //        SFCategorySelectionView(addVModal: AddActivityModelView(), modelContext: <#ModelContext#>)
 //    }
 //}
+
 

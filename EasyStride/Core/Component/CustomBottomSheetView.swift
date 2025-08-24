@@ -51,7 +51,10 @@ struct CustomBottomSheet<Content: View>: View {
                     .frame(width: screenWidth, height: currentHeight)
                     .background(
                         RoundedRectangle(cornerRadius: 22)
-                            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22))
+                            .glassEffect(
+                                .regular.interactive(),
+                                in: RoundedRectangle(cornerRadius: 22)
+                            )
                     )
                     .offset(y: (screenHeight - currentHeight) / 1.5) // position from bottom
                     

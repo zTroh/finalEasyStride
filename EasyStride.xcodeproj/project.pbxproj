@@ -10,6 +10,8 @@
 		DA0E86DF2DFF51C9003FD445 /* MainAppIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA0E86DE2DFF51C9003FD445 /* MainAppIconView.swift */; };
 		DA0E86E12E00AF19003FD445 /* HeaderIconGradientView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA0E86E02E00AF19003FD445 /* HeaderIconGradientView.swift */; };
 		DA2E0CB52DFF7733007287FD /* OnboardingTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA2E0CB42DFF7733007287FD /* OnboardingTextView.swift */; };
+		DA2EE7C22E5869E3006F284E /* SFSymbolPicker in Frameworks */ = {isa = PBXBuildFile; productRef = DA2EE7C12E5869E3006F284E /* SFSymbolPicker */; };
+		DA2EE9252E586C36006F284E /* SFSymbolPicker in Frameworks */ = {isa = PBXBuildFile; productRef = DA2EE9242E586C36006F284E /* SFSymbolPicker */; };
 		DA3090702DECF3C3002DE39D /* SwiftUINavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DA30906F2DECF3C3002DE39D /* SwiftUINavigationTransitions */; };
 		DA3090722DECF3C3002DE39D /* UIKitNavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DA3090712DECF3C3002DE39D /* UIKitNavigationTransitions */; };
 		DA3090752DF44B3A002DE39D /* Shimmer in Frameworks */ = {isa = PBXBuildFile; productRef = DA3090742DF44B3A002DE39D /* Shimmer */; };
@@ -104,6 +106,7 @@
 			files = (
 				DA3090752DF44B3A002DE39D /* Shimmer in Frameworks */,
 				DAC7B33B2D1D530300548C54 /* Lottie in Frameworks */,
+				DA2EE7C22E5869E3006F284E /* SFSymbolPicker in Frameworks */,
 				DA3090702DECF3C3002DE39D /* SwiftUINavigationTransitions in Frameworks */,
 				DA3090722DECF3C3002DE39D /* UIKitNavigationTransitions in Frameworks */,
 			);
@@ -113,6 +116,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DA2EE9252E586C36006F284E /* SFSymbolPicker in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -185,6 +189,7 @@
 				DA30906F2DECF3C3002DE39D /* SwiftUINavigationTransitions */,
 				DA3090712DECF3C3002DE39D /* UIKitNavigationTransitions */,
 				DA3090742DF44B3A002DE39D /* Shimmer */,
+				DA2EE7C12E5869E3006F284E /* SFSymbolPicker */,
 			);
 			productName = EasyStride;
 			productReference = 8BC6AE642C9E6662004247AF /* EasyStride.app */;
@@ -208,6 +213,7 @@
 			);
 			name = EasyStrideTests;
 			packageProductDependencies = (
+				DA2EE9242E586C36006F284E /* SFSymbolPicker */,
 			);
 			productName = EasyStrideTests;
 			productReference = 8BC6AE742C9E6666004247AF /* EasyStrideTests.xctest */;
@@ -272,6 +278,7 @@
 				DAC7B3392D1D530300548C54 /* XCRemoteSwiftPackageReference "lottie-ios" */,
 				DA308E6B2DEB1F8D002DE39D /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */,
 				DA3090732DF44B3A002DE39D /* XCRemoteSwiftPackageReference "SwiftUI-Shimmer" */,
+				DA2EE7C02E5869E3006F284E /* XCRemoteSwiftPackageReference "SFSymbolPicker" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8BC6AE652C9E6662004247AF /* Products */;
@@ -501,7 +508,7 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen.storyboard";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -534,7 +541,7 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen.storyboard";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -659,6 +666,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		DA2EE7C02E5869E3006F284E /* XCRemoteSwiftPackageReference "SFSymbolPicker" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/StewartLynch/SFSymbolPicker.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.2.0;
+			};
+		};
 		DA308E6B2DEB1F8D002DE39D /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/davdroman/swiftui-navigation-transitions.git";
@@ -686,6 +701,16 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		DA2EE7C12E5869E3006F284E /* SFSymbolPicker */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DA2EE7C02E5869E3006F284E /* XCRemoteSwiftPackageReference "SFSymbolPicker" */;
+			productName = SFSymbolPicker;
+		};
+		DA2EE9242E586C36006F284E /* SFSymbolPicker */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DA2EE7C02E5869E3006F284E /* XCRemoteSwiftPackageReference "SFSymbolPicker" */;
+			productName = SFSymbolPicker;
+		};
 		DA30906F2DECF3C3002DE39D /* SwiftUINavigationTransitions */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = DA308E6B2DEB1F8D002DE39D /* XCRemoteSwiftPackageReference "swiftui-navigation-transitions" */;
