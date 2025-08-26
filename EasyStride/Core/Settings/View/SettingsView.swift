@@ -39,6 +39,12 @@ struct SettingsView: View {
                 .listStyle(InsetGroupedListStyle())
                 .navigationTitle("Settings")
                 .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingsViewModel.inAppHaptics, color: settingsViewModel.selectedAccentColor)
+
+                    }
+                }
 
         }
     }
@@ -199,12 +205,12 @@ extension SettingsView {
                     set: { settingsViewModel.isAutoScrollEnabled = $0 }
                 )) {
                     HStack {
-                        MainIconView(
+                        SettingSectionIconView(
                             iconName: settingsViewModel.isAutoScrollEnabled ? AppConstants.IconNames.isAutoScrollOn : AppConstants.IconNames.isAutoScrollOff,
-                            color: settingsViewModel.selectedBackgroundColor == .system
-                                ? (colorScheme == .dark ? .white : .black)
-                                : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                            color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel
+                                .backgroundColor() == .dark ? .white : .black
                         )
+
                         MidStringView(
                             title: "Auto-Scroll",
                             color: settingsViewModel.selectedBackgroundColor == .system
@@ -374,8 +380,13 @@ func openAppSettings() {
 
 
 #Preview {
-    SettingsView()
-        .environment(SettingViewModel())
-        .environment(HistoryViewModel())
+
+        SettingsView()
+            .environment(SettingViewModel())
+            .environment(HistoryViewModel())
+            .preferredColorScheme(.dark)
+
+
+
 }
 
