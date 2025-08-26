@@ -47,6 +47,8 @@ struct SettingsView: View {
                 }
 
         }
+        .preferredColorScheme(settingsViewModel.backgroundColor())
+
     }
 }
 

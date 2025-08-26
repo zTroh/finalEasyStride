@@ -15,11 +15,11 @@ struct AppearanceView: View {
             backgroundColorSection
 
         }
-        .enableSwipeBack() // ✅ Enable Swipe-to-Go-Back
         .listStyle(InsetGroupedListStyle())
-        .navigationBarTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitle("Appearance")
         .customNavigationBarColor(titleColor: UIColor(settingModl.selectedAccentColor))
+        .enableSwipeBack() // ✅ Enable Swipe-to-Go-Back
     }
 }
 
@@ -41,19 +41,20 @@ extension AppearanceView {
         }
     }
 
-
     /// A section for selecting the background color.
     private var backgroundColorSection: some View {
         Section(header: Text("Appearance")) {
-            HStack {
-                ForEach(ColorSchemeOption.allCases, id: \.self) { bgColor in
-                    BackgroundColorButton(
-                        colorName: bgColor,
-                        isSelected: bgColor == settingModl.selectedBackgroundColor,
-                        color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black
-                    ) {
-                        settingModl.selectedBackgroundColor = bgColor
-                        settingModl.saveSelectedBackgroundColor()
+            GroupBox {
+                HStack {
+                    ForEach(ColorSchemeOption.allCases, id: \.self) { bgColor in
+                        BackgroundColorButton(
+                            colorName: bgColor,
+                            isSelected: bgColor == settingModl.selectedBackgroundColor,
+                            color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black
+                        ) {
+                            settingModl.selectedBackgroundColor = bgColor
+                            settingModl.saveSelectedBackgroundColor()
+                        }
                     }
                 }
             }
