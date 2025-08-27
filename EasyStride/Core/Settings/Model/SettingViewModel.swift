@@ -15,7 +15,6 @@ import UIKit
     var inAppSound: Bool
     var inAppHaptics: Bool
     var isAutoScrollEnabled: Bool
-    var selectedLayout: String
     var selectedBackgroundColor: ColorSchemeOption
     var removeComplatedActivities: Bool = false
     var activityStrikethrough = true
@@ -24,10 +23,9 @@ import UIKit
     init() {
         // Load the saved values from UserDefaults or use default values.
         self.selectedAccentColor = SettingViewModel.loadColor(forKey: AppConstants.UserDefault.AppStorage.accentColorKey) ?? AppConstants.Colors.defaultAccentColors.randomElement()!
-        self.inAppSound = UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.inAppSoundKey)
-        self.inAppHaptics = UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.inAppHapticsKey)
-        self.isAutoScrollEnabled = UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled)
-        self.selectedLayout = UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.selectedLayoutKey) ?? "Minimal"
+        self.inAppSound = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.inAppSoundKey) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.inAppSoundKey)
+        self.inAppHaptics = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.inAppHapticsKey) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.inAppHapticsKey)
+        self.isAutoScrollEnabled = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled)
         self.selectedBackgroundColor = ColorSchemeOption(rawValue:
             UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey) ?? ""
         ) ?? .dark
@@ -59,29 +57,29 @@ import UIKit
 
     // MARK: - Reset All Settings to Default
     /// Resets all settings to their default values.
-    func resetToDefaults() {
+    func resetToDefaults() async {
         // Reset color settings to their default values.
         self.selectedAccentColor = AppConstants.Colors.defaultAccentColors.randomElement()!
         // Reset other settings to their default values.
         self.inAppSound = true
         self.inAppHaptics = true
-        self.selectedLayout = "Minimal"
         self.isAutoScrollEnabled = true
-        self.selectedBackgroundColor = .light
+        self.selectedBackgroundColor = .system
 
         // Optionally, delete saved settings from UserDefaults.
-        deleteAllUserDefaults()
+        await deleteAllUserDefaults()
     }
 
     // MARK: - Delete All UserDefaults
     /// Deletes all stored settings from UserDefaults.
-    private func deleteAllUserDefaults() {
+    private func deleteAllUserDefaults() async {
         deleteAccentColor()
         deleteInAppSound()
         deleteInAppHaptics()
         deleteSelectedLayout()
         deleteSelectedBackgroundColor()
         deleteWeeklyAutoScroll()
+
     }
 
     // MARK: - Save Other Settings
@@ -101,10 +99,6 @@ import UIKit
                 isAutoScrollEnabled,
                 forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled
             )
-    }
-    /// Saves the selected layout setting to UserDefaults.
-    func saveSelectedLayout() {
-        UserDefaults.standard.set(selectedLayout, forKey: AppConstants.UserDefault.AppStorage.selectedLayoutKey)
     }
 
     /// Saves the selected background color setting to UserDefaults.
@@ -214,7 +208,7 @@ import UIKit
             
         }
     }
-    
+
     func returnStatusColor(dayStatus: Status) -> Color {
         switch dayStatus {
         case .none:

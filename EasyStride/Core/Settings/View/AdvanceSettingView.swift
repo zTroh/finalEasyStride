@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct AdvanceSettingView: View  {
+    @Environment(\.modelContext) private var modelContext
     @State private var firstDayOfWeek: String = "Sunday"
     @State private var selectedLanguage: String = "English"
     @State private var isBackupEnabled = false
@@ -21,6 +22,7 @@ struct AdvanceSettingView: View  {
             language
             reSetApp
         }
+        .reusableAlert($alert)
         .listStyle(InsetGroupedListStyle())
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle("Advanced")
@@ -105,7 +107,12 @@ extension AdvanceSettingView {
         ) {
 
             Button {
-                alert = AppAlert(title: "Reset App", message: "Are you sure you want to reset the app?", cancelText: "Cancel", actionText: "Reset", action: {
+                alert = AppAlert(title: "Reset App", message: "Are you sure you want to reset the app?. This action is irreversible!", cancelText: "Cancel", actionText: "Reset", action: {
+                    Task(priority: .background) {
+                        let bgManager = BackgroundManger(modelContainer: modelContext.container)
+                        await bgManager.resetData()
+                        await settingModl.resetToDefaults()
+                    }
                 })
             } label: {
                 HStack {

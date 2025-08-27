@@ -46,7 +46,44 @@ actor BackgroundManger {
         }
         
     }
-    
+    func resetData() async {
+        print(">>> Resetting data...")
+        let today = Calendar.current.startOfDay(for: Date())
+        // 1️⃣ Create a SwiftData FetchDescriptor with a predicate:
+        // - Only include tasks that are completed (isCompleteString == true)
+        // - And whose startDate is in the past
+
+        do {
+            // Fetch the items safely
+            let activities = try modelContext.fetch(FetchDescriptor<ActivityTaskModel>())
+            let routines = try modelContext.fetch(
+                FetchDescriptor<RoutineDataModel>())
+            let easyStridesData = try modelContext.fetch(
+                    FetchDescriptor<EasyStride>()
+            )
+
+            // Loop over the non-optional array
+            for itemActivities in activities {
+                modelContext.delete(itemActivities)
+            }
+            // Loop over the non-optional array
+            for itemRoutines in activities {
+                modelContext.delete(itemRoutines)
+            }
+            // Loop over the non-optional array
+            for itemeAsyStridesData in easyStridesData {
+                modelContext.delete(itemeAsyStridesData)
+            }
+            // 4️⃣ Persist the changes to disk
+            try modelContext.save()
+
+        } catch {
+            // ❌ Log any error encountered during the fetch/delete operation
+            print("❌ Failed to delete old ActivityTaskModel items: \(error.localizedDescription)")
+        }
+
+    }
+
     // MARK: - Cleanup: Remove Old Unused EasyStride Records
     /// Asynchronously deletes EasyStride entries where stateString == "None"
     /// (typically unused, placeholder, or irrelevant data that should be purged).
@@ -272,5 +309,6 @@ actor BackgroundManger {
             return []
         }
     }
+    
 
 }
