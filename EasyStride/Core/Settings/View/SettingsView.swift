@@ -17,34 +17,34 @@ struct SettingsView: View {
     @Environment(HistoryViewModel.self) private var historyViewModel
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.colorScheme) private var colorScheme
-    
+
     // MARK: - Query
     @Query(filter: ActivityTaskModel.currentAndNextMonthPredicate()) private var activities: [ActivityTaskModel]
     // MARK: - Bindings
-    
+
     // MARK: - State
     @State private var alert: AppAlert?
     // MARK: - Properties
     // MARK: - Body
     var body: some View {
         NavigationStack {
-                List {
-                    appSection
-                    generalSection
-                    soundEffectsSection
-                    calendar
-                    supportSection
-                    supportEasyStrideSection
-                }
-                .listStyle(InsetGroupedListStyle())
-                .navigationTitle("Settings")
-                .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingsViewModel.inAppHaptics, color: settingsViewModel.selectedAccentColor)
+            List {
+                appSection
+                generalSection
+                soundEffectsSection
+                calendar
+                supportSection
+                supportEasyStrideSection
+            }
+            .listStyle(InsetGroupedListStyle())
+            .navigationTitle("Settings")
+            .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    SubNavigationCloseButtonView(presentationMode: presentationMode, enableVibration: settingsViewModel.inAppHaptics, color: settingsViewModel.selectedAccentColor)
 
-                    }
                 }
+            }
 
         }
         .preferredColorScheme(settingsViewModel.backgroundColor())
@@ -56,9 +56,9 @@ struct SettingsView: View {
 extension SettingsView {
     func rescheduleAllNotifications() async {
         _ = UNUserNotificationCenter.current()
-            for activity in activities {
-                scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
-            }
+        for activity in activities {
+            scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+        }
     }
 
     // MARK: - App Section
@@ -92,7 +92,7 @@ extension SettingsView {
         }
         .frame(maxWidth: .infinity )
     }
-    
+
     // MARK: - General Section
     /// Section for general settings options.
     private var generalSection: some View {
@@ -113,29 +113,29 @@ extension SettingsView {
                             let center = UNUserNotificationCenter.current()
                             let status = await center.notificationSettings()
                             switch status.authorizationStatus {
-                            case .authorized, .provisional:
-                                notificationsEnabled = newValue
-                                
-                                if newValue {
-                                    // ✅ User toggled notifications ON — reschedule all
-                                    await rescheduleAllNotifications()
-                                    print("Notifications re-enabled and rescheduled.")
-                                } else {
-                                    // ❌ User toggled OFF — remove all
-                                    center.removeAllPendingNotificationRequests()
-                                    center.removeAllDeliveredNotifications()
-                                    print("All notifications removed.")
-                                }
+                                case .authorized, .provisional:
+                                    notificationsEnabled = newValue
 
-                            case .notDetermined:
-                                let granted = await requestNotificationPermission()
-                                notificationsEnabled = granted
-                                if granted {
-                                    await rescheduleAllNotifications()
-                                }
+                                    if newValue {
+                                        // ✅ User toggled notifications ON — reschedule all
+                                        await rescheduleAllNotifications()
+                                        print("Notifications re-enabled and rescheduled.")
+                                    } else {
+                                        // ❌ User toggled OFF — remove all
+                                        center.removeAllPendingNotificationRequests()
+                                        center.removeAllDeliveredNotifications()
+                                        print("All notifications removed.")
+                                    }
 
-                            default:
-                                showSettingsAlert()
+                                case .notDetermined:
+                                    let granted = await requestNotificationPermission()
+                                    notificationsEnabled = granted
+                                    if granted {
+                                        await rescheduleAllNotifications()
+                                    }
+
+                                default:
+                                    showSettingsAlert()
                             }
                         }
                     }
@@ -145,7 +145,10 @@ extension SettingsView {
             settingsLink(
                 image: AppConstants.IconNames.advanceGearshape,
                 title: "Advance",
-                destination: AdvanceSettingView(settingModl: settingsViewModel)
+                destination: AdvanceSettingView(
+                    settingModl: settingsViewModel,
+                    colorScheme: colorScheme
+                )
             )
         }
         .reusableAlert($alert)
@@ -156,44 +159,44 @@ extension SettingsView {
         Section(header: Text("Sound effects"),
                 footer: MidStringView(title: "Sounds & haptics might not play based on your system settings.",color: .gray)
         ) {
-                Toggle(isOn: Binding<Bool>(
-                    get: { settingsViewModel.inAppSound },
-                    set: { settingsViewModel.inAppSound = $0 }
-                )) {
-                    HStack {
-                        SettingSectionIconView(iconName: AppConstants.IconNames.musicNote, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+            Toggle(isOn: Binding<Bool>(
+                get: { settingsViewModel.inAppSound },
+                set: { settingsViewModel.inAppSound = $0 }
+            )) {
+                HStack {
+                    SettingSectionIconView(iconName: AppConstants.IconNames.musicNote, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
 
-                        MidStringView(
-                            title: "Sound",
-                            color: settingsViewModel.selectedBackgroundColor == .system
-                                ? (colorScheme == .dark ? .white : .black)
-                                : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
-                        )
-                    }
+                    MidStringView(
+                        title: "Sound",
+                        color: settingsViewModel.selectedBackgroundColor == .system
+                        ? (colorScheme == .dark ? .white : .black)
+                        : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                    )
                 }
-                .onChange(of: settingsViewModel.inAppSound) {
-                    settingsViewModel.saveInAppSound()
-                }
-            
-                Toggle(isOn: Binding<Bool>(
-                    get: { settingsViewModel.inAppHaptics },
-                    set: { settingsViewModel.inAppHaptics = $0 }
-                )) {
-                    HStack {
-                        SettingSectionIconView(iconName: AppConstants.IconNames.iphoneRadiowaves, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                        MidStringView(
-                            title: "Haptics",
-                            color: settingsViewModel.selectedBackgroundColor == .system
-                                ? (colorScheme == .dark ? .white : .black)
-                                : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
-                        )
-                    }
-                }
-                .onChange(of: settingsViewModel.inAppHaptics) {
-                    settingsViewModel.saveInAppHaptics()
-                }
+            }
+            .onChange(of: settingsViewModel.inAppSound) {
+                settingsViewModel.saveInAppSound()
+            }
 
-            
+            Toggle(isOn: Binding<Bool>(
+                get: { settingsViewModel.inAppHaptics },
+                set: { settingsViewModel.inAppHaptics = $0 }
+            )) {
+                HStack {
+                    SettingSectionIconView(iconName: AppConstants.IconNames.iphoneRadiowaves, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    MidStringView(
+                        title: "Haptics",
+                        color: settingsViewModel.selectedBackgroundColor == .system
+                        ? (colorScheme == .dark ? .white : .black)
+                        : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                    )
+                }
+            }
+            .onChange(of: settingsViewModel.inAppHaptics) {
+                settingsViewModel.saveInAppHaptics()
+            }
+
+
         }
     }
     /// A section for toggling sound and haptic feedback options.
@@ -202,31 +205,31 @@ extension SettingsView {
         Section(header: Text("Calender"),
                 footer: MidStringView(title: "Weekly calendar view will scroll automatically as you scroll through the days.",color: .gray)
         ) {
-                Toggle(isOn: Binding<Bool>(
-                    get: { settingsViewModel.isAutoScrollEnabled },
-                    set: { settingsViewModel.isAutoScrollEnabled = $0 }
-                )) {
-                    HStack {
-                        SettingSectionIconView(
-                            iconName: settingsViewModel.isAutoScrollEnabled ? AppConstants.IconNames.isAutoScrollOn : AppConstants.IconNames.isAutoScrollOff,
-                            color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel
-                                .backgroundColor() == .dark ? .white : .black
-                        )
+            Toggle(isOn: Binding<Bool>(
+                get: { settingsViewModel.isAutoScrollEnabled },
+                set: { settingsViewModel.isAutoScrollEnabled = $0 }
+            )) {
+                HStack {
+                    SettingSectionIconView(
+                        iconName: settingsViewModel.isAutoScrollEnabled ? AppConstants.IconNames.isAutoScrollOn : AppConstants.IconNames.isAutoScrollOff,
+                        color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel
+                            .backgroundColor() == .dark ? .white : .black
+                    )
 
-                        MidStringView(
-                            title: "Auto-Scroll",
-                            color: settingsViewModel.selectedBackgroundColor == .system
-                                ? (colorScheme == .dark ? .white : .black)
-                                : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
-                        )
-                    }
+                    MidStringView(
+                        title: "Auto-Scroll",
+                        color: settingsViewModel.selectedBackgroundColor == .system
+                        ? (colorScheme == .dark ? .white : .black)
+                        : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                    )
                 }
-                .onChange(of: settingsViewModel.isAutoScrollEnabled) {
-                    settingsViewModel.saveWeeklyAutoScroll()
-                }
+            }
+            .onChange(of: settingsViewModel.isAutoScrollEnabled) {
+                settingsViewModel.saveWeeklyAutoScroll()
+            }
         }
     }
-    
+
     // MARK: - Support Section
     /// Section for support-related links like feedback and help.
     private var supportSection: some View {
@@ -246,7 +249,7 @@ extension SettingsView {
             )
         }
     }
-    
+
     // MARK: - Support Minical Section
     /// Section for additional support options like sharing the app and donations.
     private var supportEasyStrideSection: some View {
@@ -277,23 +280,23 @@ extension SettingsView {
             footer // Footer view containing additional information and actions
         }
     }
-    
+
     // MARK: - Footer
     /// Footer view with additional information and actions.
     private var footer: some View {
-      
-            VStack(spacing: AppConstants.Spacing.small) {
-                MidStringView(title: "little message to the user",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
-                MidStringView(title: "version 1.0",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
-                MidStringView(title: "Created by zlanny & Doubble",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                Divider()
-                Link(destination: URL(string: "https://github.com/zTroh/finalEasyStride/blob/calendar/refactor/EasyStride/Core/Home/View/HomeView.swift")!) {
-                    MidStringView(title: "Terms and Conditions Privacy Policy", color: settingsViewModel.selectedAccentColor)
-                }
-                
+
+        VStack(spacing: AppConstants.Spacing.small) {
+            MidStringView(title: "little message to the user",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
+            MidStringView(title: "version 1.0",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
+            MidStringView(title: "Created by zlanny & Doubble",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+            Divider()
+            Link(destination: URL(string: "https://github.com/zTroh/finalEasyStride/blob/calendar/refactor/EasyStride/Core/Home/View/HomeView.swift")!) {
+                MidStringView(title: "Terms and Conditions Privacy Policy", color: settingsViewModel.selectedAccentColor)
             }
-            
-        
+
+        }
+
+
         .padding(.top, AppConstants.Spacing.large)
     }
     // MARK: - Footer for all tasks
@@ -301,7 +304,7 @@ extension SettingsView {
     private var tasksFooter: some View {
         MidStringView(title: "This section helps you manage all your tasks and organize them into categories.",color: Color.secondary)
     }
-    
+
     // MARK: - Settings Link
     /// Function to generate a settings link with an optional badge count.
     /// - Parameters:
@@ -314,7 +317,7 @@ extension SettingsView {
             SettingSectionIconView(iconName: image, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
             MidStringView(title: title, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
             Spacer()
-            
+
             SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
         }
         .contentShape(Rectangle()) // Ensure the whole row is tappable
@@ -383,12 +386,10 @@ func openAppSettings() {
 
 #Preview {
 
-        SettingsView()
-            .environment(SettingViewModel())
-            .environment(HistoryViewModel())
-            .preferredColorScheme(.dark)
-
-
+    SettingsView()
+        .environment(SettingViewModel())
+        .environment(HistoryViewModel())
+        .preferredColorScheme(.dark)
 
 }
 
