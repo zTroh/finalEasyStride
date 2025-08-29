@@ -72,7 +72,7 @@ struct BackToCurrentMonthButtonView: View {
     // Create mock view models
     let settingVM = SettingViewModel()
     let mainVM = MainViewModel()
-    let historyVM = HistoryViewModel()
-    
+    let historyVM = HistoryViewModel(settingViewModel: SettingViewModel())
+
     BackToCurrentMonthButtonView(mainVModel: mainVM, settingVModel: settingVM, historyVModel: historyVM, colorScheme: .light)
 }

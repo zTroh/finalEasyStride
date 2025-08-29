@@ -37,7 +37,8 @@ struct AppConstants {
             static let checkMarkColorKey = "selectedCheckMarkColor"
             static let xmarkColorKey = "selectedXmarkColor"
             static let equalColorKey = "selectedEqualColor"
-            
+
+
             
         }
         // MARK: - Colors
@@ -61,6 +62,7 @@ struct AppConstants {
             static let inAppHapticsKey = "inAppHaptics"
             static let isAutoScrollEnabled = "isAutoScrollEnabled"
             static let selectedLayoutKey = "selectedLayout"
+            static let weekStartKey = "weekStartKey"
             static let selectedBackgroundColorKey = "selectedBackgroundColor"
             
         }

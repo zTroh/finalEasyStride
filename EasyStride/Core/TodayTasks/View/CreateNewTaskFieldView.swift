@@ -22,7 +22,6 @@ struct CreateNewTaskFieldView: View {
     var showRoutineRequiredText: Bool
     var modelContext: ModelContext
     var colorScheme: ColorScheme
-    var weekStart: WeekStart
     // MARK: - Body
     var body: some View {
 
@@ -129,7 +128,7 @@ extension CreateNewTaskFieldView {
             }
             VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
                 SelectDaysOfTheWeekView(
-                    selectedDays: $addVModal.selectedDays, weekStart: weekStart,
+                    selectedDays: $addVModal.selectedDays, weekStart: settingVModel.weekStart,
                     color: addVModal.color,
                     colorTheBox:settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black, enableVibration: settingVModel.inAppHaptics
                 )

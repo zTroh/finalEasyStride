@@ -37,7 +37,7 @@ struct InfiniteMonthlyView: View {
                 dayHeaderView()
                 TabView(selection: $historyVModel.currentMonthOffset) {
                     ForEach(monthManager.months, id: \.self) { offset in
-                        MonthView(monthOffset: offset, weekStart: historyVModel.weekStart, routines: routines, activities: avtivitiesForMonth(offset: offset))
+                        MonthView(monthOffset: offset, weekStart: settingVModel.weekStart, routines: routines, activities: avtivitiesForMonth(offset: offset))
                             .onAppear {
                                 prefetchActivitiesIfNeeded(for: offset)
                             }
@@ -183,7 +183,7 @@ struct InfiniteMonthlyView: View {
     func startOfWeekDayForMonth(from firstDayOfMonth: Date) -> Int {
         let calendar = Calendar.current
         var weekday = calendar.component(.weekday, from: firstDayOfMonth) - 1
-        if historyVModel.weekStart == .monday {
+        if settingVModel.weekStart == .monday {
             // Adjust for Monday-first calendars.
             weekday = weekday == 0 ? 6 : weekday - 1
         }
@@ -196,7 +196,7 @@ struct InfiniteMonthlyView: View {
 #Preview {
     InfiniteMonthlyView(
         showTaskViewSheet: .constant(false),
-        historyVModel: HistoryViewModel()
+        historyVModel: HistoryViewModel(settingViewModel: SettingViewModel())
     )
 }
 

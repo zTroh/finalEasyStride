@@ -239,6 +239,6 @@ struct ReusableDayView: View {
     // Create mock view models
     let settingVM = SettingViewModel()
     let mainVM = MainViewModel()
-    let historyVM = HistoryViewModel()
+    let historyVM = HistoryViewModel(settingViewModel: SettingViewModel())
     ReusableDayView(day: mockDay, selectedDay: .constant(mockDay), activities: [], routines: [])
 }

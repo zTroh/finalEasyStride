@@ -97,8 +97,7 @@ isPresented: $addActivity,
                                 showRequiredText: showRequiredText,
                                 showRoutineRequiredText: showRoutineRequiredText,
                                 modelContext: modelContext,
-                                colorScheme: colorScheme,
-                                weekStart: historyVModel.weekStart
+                                colorScheme: colorScheme
                             )
                             .navigationDestination(
                                 for: TaskFlowRoute.self
@@ -148,8 +147,7 @@ isPresented: $addActivity,
                                 showRequiredText: showRequiredText,
                                 showRoutineRequiredText: showRoutineRequiredText,
                                 modelContext: modelContext,
-                                colorScheme: colorScheme,
-                                weekStart: historyVModel.weekStart
+                                colorScheme: colorScheme
                             )
                             .navigationDestination(
                                 for: TaskFlowRoute.self
@@ -447,7 +445,7 @@ isPresented: $addActivity,
             
             // ✅ Build a comparable selected days string and check the end date
             let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
-            let computedStartDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
+            let computedStartDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: settingVModel.weekStart)
             
             guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: computedStartDate) else {
                 alert = AppAlert(
@@ -632,8 +630,8 @@ isPresented: $addActivity,
         let selectedDaysString = selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
         //        let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
         // 🔍 Find the first valid weekday match (needed for date validation)
-        let firstValidStart = nextValidWeekday(from: selectedDays, weekStart: historyVModel.weekStart)
-        
+        let firstValidStart = nextValidWeekday(from: selectedDays, weekStart: settingVModel.weekStart)
+
         // ❌ Reject if the end date is earlier than the first matching weekday
         guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: firstValidStart) else {
             alert = AppAlert(
@@ -690,7 +688,7 @@ isPresented: $addActivity,
             var weekday = calendar.component(.weekday, from: date)
             
             // 📅 Adjust based on user’s week start (convert Sunday=1 to 7 if weekStart == .monday)
-            if historyVModel.weekStart == .monday {
+            if settingVModel.weekStart == .monday {
                 weekday = weekday == 1 ? 7 : weekday - 1
             }
             
@@ -802,7 +800,7 @@ isPresented: $addActivity,
     // MARK: - Edit Today Activity
     private func editTodayActivity() {
         guard let activity = addVModal.redoActivity else { return }
-        let nextStartDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: historyVModel.weekStart)
+        let nextStartDate = nextValidWeekday(from: addVModal.selectedDays, weekStart: settingVModel.weekStart)
         let isToday = isSameDate(firstDate: nextStartDate)
         if activity.taskType == .routine {
             // Compute the next valid start date based on selected days and app config
@@ -849,7 +847,7 @@ isPresented: $addActivity,
         routine.routine?.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
         routine.routine?.selectedDays = selectedDaysString
         routine.routine?.time = addVModal.selectedTime
-        routine.routine?.startDate = nextValidWeekday(from: selectedDays, weekStart: historyVModel.weekStart)
+        routine.routine?.startDate = nextValidWeekday(from: selectedDays, weekStart: settingVModel.weekStart)
         routine.routine?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
 
         if let allActivities = routine.routine?.activityTaskModel {
@@ -861,7 +859,7 @@ isPresented: $addActivity,
             while generatedDates.count < allActivities.count && offset < 14 { // 14 to avoid infinite loop
                 guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { offset += 1; continue }
                 var weekday = calendar.component(.weekday, from: date)
-                if historyVModel.weekStart == .monday { weekday = weekday == 1 ? 7 : weekday - 1 }
+                if settingVModel.weekStart == .monday { weekday = weekday == 1 ? 7 : weekday - 1 }
                 if selectedDays.contains(where: { $0.rawValue == weekday }) {
                     generatedDates.append(date)
                 }
@@ -927,8 +925,8 @@ isPresented: $addActivity,
     // Create mock view models
     let settingVM = SettingViewModel()
     let mainVM = MainViewModel()
-    let historyVM = HistoryViewModel()
-    
+    let historyVM = HistoryViewModel(settingViewModel: SettingViewModel())
+
     TodayTasksView(mainVModel: mainVM, settingVModel: settingVM, historyVModel: historyVM, colorScheme: .dark, modelContext: container.mainContext)
     
 }

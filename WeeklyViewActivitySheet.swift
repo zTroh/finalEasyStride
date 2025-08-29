@@ -177,7 +177,7 @@ struct WeeklyViewActivitySheet: View {
     // Create mock view models
     let settingVM = SettingViewModel()
     let mainVM = MainViewModel()
-    let historyVM = HistoryViewModel()
+    let historyVM = HistoryViewModel(settingViewModel: SettingViewModel())
     WeeklyViewActivitySheet(settingVModel: settingVM, selectedDay: .constant(mockDay), modelContext: container.mainContext, weekStart: .monday, callback: {})
 }
 

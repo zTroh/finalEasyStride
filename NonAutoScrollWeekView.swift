@@ -37,6 +37,6 @@ struct NonAutoScrollWeekView: View {
     // Create mock view models
     let settingVM = SettingViewModel()
     let mainVM = MainViewModel()
-    let historyVM = HistoryViewModel()
+    let historyVM = HistoryViewModel(settingViewModel: SettingViewModel())
     NonAutoScrollWeekView(showSheet: .constant(false), selectedDay: .constant(mockDay), activities: [], routines: [], day: mockDay, enableVibration: true)
 }

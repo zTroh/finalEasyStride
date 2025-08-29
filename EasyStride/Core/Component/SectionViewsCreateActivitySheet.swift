@@ -32,7 +32,7 @@ struct SectionViewsCreateActivitySheet: View {
     var body: some View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
-                    CreateNewTaskFieldView(addVModal: addVModal, path: $path,visibleTypes: visibleTypes, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
+                    CreateNewTaskFieldView(addVModal: addVModal, path: $path,visibleTypes: visibleTypes, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme)
                     // Submit button: Add or Update
                     SubmitNewActivityButtonView(color: addVModal.color, isEditing: addVModal.isEditing, enablevibration: settingVModel.inAppHaptics, action: handleAddOrUpdateActivity)
                         .reusableAlert($alert)

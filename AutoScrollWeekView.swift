@@ -50,6 +50,6 @@ struct AutoScrollWeekView: View {
     // Create mock view models
     let settingVM = SettingViewModel()
     let mainVM = MainViewModel()
-    let historyVM = HistoryViewModel()
+    let historyVM = HistoryViewModel(settingViewModel: SettingViewModel())
     AutoScrollWeekView(showSheet: .constant(false), selectedDay: .constant(mockDay), activities: [], routines: [], days: [mockDay], enableVibration: false)
 }

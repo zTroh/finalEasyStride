@@ -388,7 +388,7 @@ func openAppSettings() {
 
     SettingsView()
         .environment(SettingViewModel())
-        .environment(HistoryViewModel())
+        .environment(HistoryViewModel(settingViewModel: SettingViewModel()))
         .preferredColorScheme(.dark)
 
 }

@@ -94,7 +94,7 @@ struct CategoriesMainView: View {
                 NavigationStack(path: $path) {
                         VStack {
                             // Input field UI
-                            CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
+                            CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme)
                                 .onAppear {
                                     if !addVModal.allSeletedCategories.contains(where: { $0.id == category.id }) {
                                         addVModal.allSeletedCategories.append(category)
@@ -535,8 +535,8 @@ extension CategoriesMainView {
         let selectedDaysString = selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
         //        let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
         // 🔍 Find the first valid weekday match (needed for date validation)
-        let firstValidStart = nextValidWeekday(from: selectedDays, weekStart: historyVModel.weekStart)
-        
+        let firstValidStart = nextValidWeekday(from: selectedDays, weekStart: settingVModel.weekStart)
+
         // ❌ Reject if the end date is earlier than the first matching weekday
         guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: firstValidStart) else {
             alert = AppAlert(
@@ -594,7 +594,7 @@ extension CategoriesMainView {
             var weekday = calendar.component(.weekday, from: date)
             
             // 📅 Adjust based on user’s week start (convert Sunday=1 to 7 if weekStart == .monday)
-            if historyVModel.weekStart == .monday {
+            if settingVModel.weekStart == .monday {
                 weekday = weekday == 1 ? 7 : weekday - 1
             }
             

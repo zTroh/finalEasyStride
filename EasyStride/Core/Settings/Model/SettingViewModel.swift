@@ -18,7 +18,8 @@ import UIKit
     var selectedBackgroundColor: ColorSchemeOption
     var removeComplatedActivities: Bool = false
     var activityStrikethrough = true
-    
+    var weekStart: WeekStart
+
     // MARK: - Initializer
     init() {
         // Load the saved values from UserDefaults or use default values.
@@ -29,6 +30,7 @@ import UIKit
         self.selectedBackgroundColor = ColorSchemeOption(rawValue:
             UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey) ?? ""
         ) ?? .dark
+        self.weekStart = WeekStart(rawValue: UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.weekStartKey) ?? "Sunday") ?? .sunday
     }
 
     // MARK: - Save Colors
@@ -65,6 +67,7 @@ import UIKit
         self.inAppHaptics = true
         self.isAutoScrollEnabled = true
         self.selectedBackgroundColor = .system
+        self.weekStart = .sunday
 
         // Optionally, delete saved settings from UserDefaults.
         await deleteAllUserDefaults()
@@ -79,7 +82,7 @@ import UIKit
         deleteSelectedLayout()
         deleteSelectedBackgroundColor()
         deleteWeeklyAutoScroll()
-
+        deleteWeekStart()
     }
 
     // MARK: - Save Other Settings
@@ -106,6 +109,10 @@ import UIKit
         UserDefaults.standard.set(selectedBackgroundColor.rawValue, forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey)
     }
 
+    /// Saves the week start setting to UserDefaults.
+    func saveWeekStart() {
+        UserDefaults.standard.set(weekStart.rawValue, forKey: AppConstants.UserDefault.AppStorage.weekStartKey)
+    }
 
     // MARK: - Save Color Settings
     /// Saves the selected accent color to UserDefaults.
@@ -197,6 +204,11 @@ import UIKit
         UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey)
     }
     
+    /// Deletes the stored weekStart setting from UserDefaults.
+    func deleteWeekStart() {
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.weekStartKey)
+    }
+    
     func backgroundColor() -> ColorScheme? {
         switch selectedBackgroundColor {
         case .system:
@@ -234,3 +246,5 @@ enum ColorSchemeOption: String, CaseIterable, Identifiable {
     var id: String { self.rawValue }  // Return the raw value (used for SwiftUI pickers)
 }
 
+// Note: Make sure `AppConstants.UserDefault.AppStorage.weekStartKey` is defined in your AppConstants, for example:
+// static let weekStartKey = "weekStartKey"

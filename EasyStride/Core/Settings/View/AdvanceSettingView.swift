@@ -9,7 +9,6 @@ import SwiftUI
 
 struct AdvanceSettingView: View  {
     @Environment(\.modelContext) private var modelContext
-    @State private var firstDayOfWeek: String = "Sunday"
     @State private var selectedLanguage: String = "English"
     @State private var isBackupEnabled = false
     @State private var isStructuredCloudEnabled = false
@@ -38,8 +37,14 @@ extension AdvanceSettingView {
         Section {
 
             Menu {
-                Button("Sunday") { firstDayOfWeek = "Sunday" }
-                Button("Monday") { firstDayOfWeek = "Monday" }
+                Button("Sunday") {
+                    settingModl.weekStart =  WeekStart.sunday
+                    settingModl.saveWeekStart()
+                }
+                Button("Monday") {
+                    settingModl.weekStart =  WeekStart.monday
+                    settingModl.saveWeekStart()
+                }
             } label: {
                 HStack {
                     SettingSectionIconView(
@@ -49,7 +54,11 @@ extension AdvanceSettingView {
                     )
                     HStack {
                         MidStringView(title: "First Day of the Week",color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
-                        MidStringView(title: "- \(firstDayOfWeek)",color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
+                        MidStringView(
+                            title: "- \(settingModl.weekStart.rawValue)",
+                            color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl
+                                .backgroundColor() == .dark ? .white : .black
+                        )
                     }
                 }
             }

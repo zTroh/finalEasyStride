@@ -38,7 +38,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                             currentDay: currentDay,
                             opacity: shouldUseDarkBackground,
                             enableVibration: settingVModel.inAppHaptics,
-                            weekStart: historyVModel.weekStart,
+                            weekStart: settingVModel.weekStart,
                             modelContext: modelContext,
                             activityStrikethrough: settingVModel.activityStrikethrough,
                             mainVModel: mainVModel
@@ -127,7 +127,16 @@ struct DisplayBothRepeatAndReminderActivityView: View {
         for: ActivityTaskModel.self, EasyStride.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
-    DisplayBothRepeatAndReminderActivityView(settingVModel: settingsVM, colorScheme: dummyColorScheme, activities: dummyActivities, modelContext: container.mainContext, historyVModel:  HistoryViewModel(), mainVModel: MainViewModel(), dragOffset: .constant(.zero),sidePosition: .constant(0))
+    DisplayBothRepeatAndReminderActivityView(
+        settingVModel: settingsVM,
+        colorScheme: dummyColorScheme,
+        activities: dummyActivities,
+        modelContext: container.mainContext,
+        historyVModel:  HistoryViewModel(settingViewModel: SettingViewModel()),
+        mainVModel: MainViewModel(),
+        dragOffset: .constant(.zero),
+        sidePosition: .constant(0)
+    )
     .environment(SettingViewModel())
 }
 

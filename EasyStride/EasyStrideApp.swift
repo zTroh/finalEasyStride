@@ -17,19 +17,21 @@ struct EasyStrideApp: App {
     @State private var isAppLaunchScreenAnimationLoading = true
     @State private var alert: AppAlert?
     private let migrationManager = MigrationManager()
-    @State private var settingsViewModel = SettingViewModel()
-    @State private var historyVModel = HistoryViewModel()
+    @State private var settingsViewModel: SettingViewModel
+    @State private var historyVModel: HistoryViewModel
+
     @State private var mainVModel: MainViewModel = MainViewModel()
     @State private var synchronizeDataOnAppLaunch = SynchronizeDataOnAppLaunch()
     @AppStorage(AppConstants.UserDefault.AppStorage.hasSeenOnboarding) var showOnboarding: Bool = false
     @State private var testing = false
     
 //    // ✅ Custom initializer
-//    init() {
-//        let container = try! MigrationManager.createModelContainer()
-//        self.modelContainer = container
-//        _mainVModel = State(initialValue: MainViewModel(modelContext: container.mainContext))
-//    }
+    init() {
+
+        let settingsVM = SettingViewModel()
+        _settingsViewModel = State(initialValue: settingsVM)
+        _historyVModel = State(initialValue: HistoryViewModel(settingViewModel: settingsVM))
+    }
     
     var body: some Scene {
         WindowGroup {
@@ -55,13 +57,13 @@ struct EasyStrideApp: App {
             .onAppear {
                 performMigrations()
             }
-            .onChange(of: scenePhase) {_, newPhase in
+            .onChange(of: scenePhase) {_ , newPhase in
                 if newPhase == .active {
                     Task(priority: .background) {
                         print("🌅 App became active — starting background sync...EasyStrideApp")
                         let bgManager = BackgroundManger(modelContainer: modelContainer)
                         await synchronizeDataOnAppLaunch.fetchEasyStrideModelForToday(modelContext: modelContainer.mainContext)
-                        await bgManager.synchronizeActivityTasks(weekStart: historyVModel.weekStart)
+                        await bgManager.synchronizeActivityTasks(weekStart: settingsViewModel.weekStart)
                         print(">>> Background sync completed. EasyStrideApp")
                         await MainActor.run {
                             mainVModel.dayStatus = synchronizeDataOnAppLaunch.easyStrides
@@ -69,6 +71,7 @@ struct EasyStrideApp: App {
                     }
                 }
             }
+
         }
     }
     
@@ -82,3 +85,4 @@ struct EasyStrideApp: App {
         }
     }
 }
+

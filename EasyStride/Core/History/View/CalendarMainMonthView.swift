@@ -90,7 +90,9 @@ struct CalendarMainMonthView: View {
     
     CalendarMainMonthView(path: .constant(path))
         .environment(SettingViewModel()) // Inject the settings environment.
-        .environment(HistoryViewModel()) // Inject the history environment.
+        .environment(
+            HistoryViewModel(settingViewModel: SettingViewModel())
+        ) // Inject the history environment.
         .environment(MainViewModel()) // Inject the mainView environment.
         .modelContainer(container)
 }

@@ -334,8 +334,8 @@ fileprivate struct AnswerStatus: View {
     // Create mock view models
     let settingVM = SettingViewModel()
     let mainVM = MainViewModel()
-    let historyVM = HistoryViewModel()
-    
+    let historyVM = HistoryViewModel(settingViewModel: SettingViewModel())
+
     HomescreenMainContentView(
         mainVModel: mainVM,
         settingVModel: settingVM,
