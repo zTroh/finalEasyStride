@@ -55,6 +55,7 @@ struct AppConstants {
             static let currentActivities =  "currentActivities"
             static let statusActivityDictionary =  "statusActivityDictionary"
             static let complatedActivity =  "complatedActivity"
+            static let removeComplatedActivitiesKey =  "removeComplatedActivitiesKey"
             static let numberOfActivity =  "numberOfActivity"
             
             static let accentColorKey = "selectedAccentColor"
@@ -64,7 +65,8 @@ struct AppConstants {
             static let selectedLayoutKey = "selectedLayout"
             static let weekStartKey = "weekStartKey"
             static let selectedBackgroundColorKey = "selectedBackgroundColor"
-            
+            static let strikeThroughOnCompleteKey = "strikeThroughOnCompleteKey"
+
         }
         
         
@@ -287,6 +289,7 @@ struct AppConstants {
         static let isAutoScrollOn: String = "arrow.triangle.2.circlepath"
         
         static let restore: String = "arrow.uturn.backward"
+        static let Strikethrough: String = "textformat.characters.dottedunderline"
         static let urgent: String = "exclamationmark.triangle"
         static let minus: String = "minus.circle"
         static let history: String = "calendar"

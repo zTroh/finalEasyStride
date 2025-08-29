@@ -16,7 +16,7 @@ import UIKit
     var inAppHaptics: Bool
     var isAutoScrollEnabled: Bool
     var selectedBackgroundColor: ColorSchemeOption
-    var removeComplatedActivities: Bool = false
+    var removeComplatedActivities: Bool
     var activityStrikethrough = true
     var weekStart: WeekStart
 
@@ -30,6 +30,8 @@ import UIKit
         self.selectedBackgroundColor = ColorSchemeOption(rawValue:
             UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey) ?? ""
         ) ?? .dark
+        self.removeComplatedActivities = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.removeComplatedActivitiesKey) == nil ? false : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.removeComplatedActivitiesKey)
+        self.activityStrikethrough = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey)
         self.weekStart = WeekStart(rawValue: UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.weekStartKey) ?? "Sunday") ?? .sunday
     }
 
@@ -67,6 +69,7 @@ import UIKit
         self.inAppHaptics = true
         self.isAutoScrollEnabled = true
         self.selectedBackgroundColor = .system
+        self.removeComplatedActivities = false
         self.weekStart = .sunday
 
         // Optionally, delete saved settings from UserDefaults.
@@ -82,7 +85,9 @@ import UIKit
         deleteSelectedLayout()
         deleteSelectedBackgroundColor()
         deleteWeeklyAutoScroll()
+        deleteRemoveCompletedActivities()
         deleteWeekStart()
+        deleteStrikeThroughOnComplete()
     }
 
     // MARK: - Save Other Settings
@@ -112,6 +117,16 @@ import UIKit
     /// Saves the week start setting to UserDefaults.
     func saveWeekStart() {
         UserDefaults.standard.set(weekStart.rawValue, forKey: AppConstants.UserDefault.AppStorage.weekStartKey)
+    }
+
+    /// Saves the remove completed activities setting to UserDefaults.
+    func saveRemoveCompletedActivities() {
+        UserDefaults.standard.set(removeComplatedActivities, forKey: AppConstants.UserDefault.AppStorage.removeComplatedActivitiesKey)
+    }
+
+    /// Saves the strikeThroughOnComplete setting to UserDefaults.
+    func saveStrikeThroughOnComplete() {
+        UserDefaults.standard.set(activityStrikethrough, forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey)
     }
 
     // MARK: - Save Color Settings
@@ -204,9 +219,19 @@ import UIKit
         UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey)
     }
     
+    /// Deletes the stored remove completed activities setting from UserDefaults.
+    func deleteRemoveCompletedActivities() {
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.removeComplatedActivitiesKey)
+    }
+    
     /// Deletes the stored weekStart setting from UserDefaults.
     func deleteWeekStart() {
         UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.weekStartKey)
+    }
+    
+    /// Deletes the stored strikeThroughOnComplete setting from UserDefaults.
+    func deleteStrikeThroughOnComplete() {
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey)
     }
     
     func backgroundColor() -> ColorScheme? {

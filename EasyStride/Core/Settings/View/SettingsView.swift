@@ -32,6 +32,7 @@ struct SettingsView: View {
                 appSection
                 generalSection
                 soundEffectsSection
+                allTaskPersonalSection
                 calendar
                 supportSection
                 supportEasyStrideSection
@@ -153,6 +154,56 @@ extension SettingsView {
         }
         .reusableAlert($alert)
     }
+    /// A section for toggling  Task  options.
+    private var allTaskPersonalSection: some View {
+
+        Section(header: Text("Task"),
+                footer: MidStringView(title: "The options will change how all your tasks look and behave.",color: .gray)
+        ) {
+            Toggle(isOn: Binding<Bool>(
+                get: { settingsViewModel.removeComplatedActivities },
+                set: { settingsViewModel.removeComplatedActivities = $0 }
+            )) {
+                HStack {
+                    SettingSectionIconView(iconName: AppConstants.IconNames.taskComplatedTask, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+
+                    MidStringView(
+                        title: "Remove completed tasks",
+                        color: settingsViewModel.selectedBackgroundColor == .system
+                        ? (colorScheme == .dark ? .white : .black)
+                        : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                    )
+                }
+            }
+            .onChange(of: settingsViewModel.inAppSound) {
+                settingsViewModel.saveInAppSound()
+            }
+
+            Toggle(isOn: Binding<Bool>(
+                get: { settingsViewModel.activityStrikethrough },
+                set: { settingsViewModel.activityStrikethrough = $0 }
+            )) {
+                HStack {
+                    SettingSectionIconView(
+                        iconName: AppConstants.IconNames.Strikethrough,
+                        color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel
+                            .backgroundColor() == .dark ? .white : .black
+                    )
+                    MidStringView(
+                        title: "Strikethrough completed tasks",
+                        color: settingsViewModel.selectedBackgroundColor == .system
+                        ? (colorScheme == .dark ? .white : .black)
+                        : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
+                    )
+                }
+            }
+            .onChange(of: settingsViewModel.inAppHaptics) {
+                settingsViewModel.saveInAppHaptics()
+            }
+
+
+        }
+    }
     /// A section for toggling sound and haptic feedback options.
     private var soundEffectsSection: some View {
 
@@ -199,6 +250,7 @@ extension SettingsView {
 
         }
     }
+    
     /// A section for toggling sound and haptic feedback options.
     private var calendar: some View {
 
