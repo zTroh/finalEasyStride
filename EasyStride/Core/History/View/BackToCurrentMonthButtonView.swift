@@ -41,15 +41,19 @@ struct BackToCurrentMonthButtonView: View {
                     if historyVModel.currentMonthOffset < 0 {
                         MidStringView(title: "Back", color: getTextColor(for: settingVModel.selectedAccentColor))
                             .padding(.leading)
-                        HeaderIconView(iconName: "arrow.uturn.right.circle.fill", color: getTextColor(for: settingVModel.selectedAccentColor))
+                        HeaderIconView(
+                            iconName: "arrow.uturn.right.circle.fill",
+                            color: getTextColor(
+                                for: settingVModel.selectedAccentColor
+                            ),
+                            backGround: false
+                        )
                     } else {
-                        HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: getTextColor(for: settingVModel.selectedAccentColor))
+                        HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: getTextColor(for: settingVModel.selectedAccentColor),  backGround: false)
                         MidStringView(title: "Back", color: getTextColor(for: settingVModel.selectedAccentColor))
                             .padding(.trailing)
                     }
                 }
-                .padding(.horizontal, 4)
-                .padding(.vertical, 4)
                 .background(settingVModel.selectedAccentColor)
                 .clipShape(Capsule())
             }

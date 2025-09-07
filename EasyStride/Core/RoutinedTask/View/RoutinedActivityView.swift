@@ -309,11 +309,6 @@ struct RoutinedActivityView: View {
             // 🧠 Get the weekday component of the date (1 = Sunday, 2 = Monday, ..., 7 = Saturday)
             var weekday = calendar.component(.weekday, from: date)
             
-            // 📅 Adjust based on user’s week start (convert Sunday=1 to 7 if weekStart == .monday)
-            if settingVModel.weekStart == .monday {
-                weekday = weekday == 1 ? 7 : weekday - 1
-            }
-            
             // ✅ Only create task for days matching selectedDays
             guard selectedDays.contains(where: { $0.rawValue == weekday }) else { continue }
             

@@ -685,14 +685,9 @@ struct TodayTasksView: View {
             guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
 
             // 🧠 Get the weekday component of the date (1 = Sunday, 2 = Monday, ..., 7 = Saturday)
-            var weekday = calendar.component(.weekday, from: date)
+            let weekday = calendar.component(.weekday, from: date)
 
-            // 📅 Adjust based on user’s week start (convert Sunday=1 to 7 if weekStart == .monday)
-            if settingVModel.weekStart == .monday {
-                weekday = weekday == 1 ? 7 : weekday - 1
-            }
-
-            // ✅ Only create task for days matching selectedDays
+            // ✅ Only create task for days matching selectedDays (using Calendar native mapping 1..7)
             guard selectedDays.contains(where: { $0.rawValue == weekday }) else { continue }
 
             // 🆔 Generate consistent ID for linking (or separate if needed)
@@ -858,8 +853,7 @@ struct TodayTasksView: View {
             // Only add dates that match selected weekdays, up to the count of activities
             while generatedDates.count < allActivities.count && offset < 14 { // 14 to avoid infinite loop
                 guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { offset += 1; continue }
-                var weekday = calendar.component(.weekday, from: date)
-                if settingVModel.weekStart == .monday { weekday = weekday == 1 ? 7 : weekday - 1 }
+                let weekday = calendar.component(.weekday, from: date)
                 if selectedDays.contains(where: { $0.rawValue == weekday }) {
                     generatedDates.append(date)
                 }

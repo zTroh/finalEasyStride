@@ -11,7 +11,8 @@ import SwiftUI
 struct HeaderIconView: View {
     // MARK: - Properties
     let iconName: String          // Name of the system or custom icon to display
-    var color: Color?             // Optional foreground color for the icon
+    var color: Color?// Optional foreground color for the icon
+    var  backGround: Bool = true
 
     // MARK: - Body
     var body: some View {
@@ -33,8 +34,13 @@ struct HeaderIconView: View {
             )
             .foregroundStyle(color ?? Color.white)
             .padding(5)
-            .background(.ultraThinMaterial)
-            .clipShape(Circle())
+            .background {
+                if backGround {
+                    Circle().fill(.ultraThinMaterial)
+                } else {
+                    Circle().fill(Color.clear)
+                }
+            }
         }
     }
 }

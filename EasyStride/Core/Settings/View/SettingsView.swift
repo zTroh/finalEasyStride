@@ -177,8 +177,8 @@ extension SettingsView {
                     )
                 }
             }
-            .onChange(of: settingsViewModel.inAppSound) {
-                settingsViewModel.saveInAppSound()
+            .onChange(of: settingsViewModel.removeComplatedActivities) {
+                settingsViewModel.saveRemoveCompletedActivities()
             }
 
             Toggle(isOn: Binding<Bool>(
@@ -199,8 +199,8 @@ extension SettingsView {
                     )
                 }
             }
-            .onChange(of: settingsViewModel.inAppHaptics) {
-                settingsViewModel.saveInAppHaptics()
+            .onChange(of: settingsViewModel.activityStrikethrough) {
+                settingsViewModel.saveStrikeThroughOnComplete()
             }
 
 

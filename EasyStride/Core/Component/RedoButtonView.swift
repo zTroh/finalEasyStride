@@ -29,16 +29,18 @@ struct RedoButtonView: View {
                         redoAction()
                     } label: {
                         HStack(spacing: AppConstants.Spacing.medium) {
-                            HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: .black)
-                                .padding(AppConstants.Padding.small)
-                                .background(.white)
-                                .clipShape(Circle())
+                            HeaderIconView(
+                                iconName: "arrow.uturn.backward.circle.fill",
+                                color: getTextColor(
+                                    for: settingVModel.selectedAccentColor
+                                ),
+                                backGround: false
+                            )
                             MidStringView(title: "Redo")
                         }
                         .padding(.trailing)
                     }
-                    .padding(AppConstants.Padding.small)
-                    .background(.green)
+                    .background(settingVModel.selectedAccentColor)
                     .clipShape(Capsule())
                     .transition(.move(edge: .trailing).combined(with: .opacity))
                     .animation(.easeInOut, value: viewState)
