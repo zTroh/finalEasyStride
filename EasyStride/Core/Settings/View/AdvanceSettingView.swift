@@ -54,11 +54,10 @@ extension AdvanceSettingView {
                     )
                     HStack {
                         MidStringView(title: "First Day of the Week",color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
+                        Spacer()
                         MidStringView(
-                            title: "- \(settingModl.weekStart.rawValue)",
-                            color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl
-                                .backgroundColor() == .dark ? .white : .black
-                        )
+                            title: "\(settingModl.weekStart.rawValue)",
+                            color: .gray)
                     }
                 }
             }
@@ -89,11 +88,10 @@ extension AdvanceSettingView {
                     )
                     HStack {
                         MidStringView(title: "Language",color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
+                        Spacer()
                         MidStringView(
-                            title: "- \(selectedLanguage)",
-                            color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl
-                                .backgroundColor() == .dark ? .white : .black
-                        )
+                            title: "\(selectedLanguage)",
+                            color: .gray)
 
                     }
                     .frame(

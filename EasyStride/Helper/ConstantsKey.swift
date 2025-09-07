@@ -17,6 +17,7 @@ struct AppConstants {
         static let neutralStatusColor = "neutralStatusColor"
         static let xmarkStatusColor = "xmarkStatusColor"
         static let notePadColor = "notePadColor"
+        static let spontaneousColor = "spontaneousColor"
         static let backgroundColorScheme: DefaultColorScheme = .system
         static let textColorLight = Color.black
         static let textColorDark = Color.white

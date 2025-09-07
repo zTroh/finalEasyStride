@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		DA0E86DF2DFF51C9003FD445 /* MainAppIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA0E86DE2DFF51C9003FD445 /* MainAppIconView.swift */; };
 		DA0E86E12E00AF19003FD445 /* HeaderIconGradientView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA0E86E02E00AF19003FD445 /* HeaderIconGradientView.swift */; };
+		DA0E9C322E6DC84D00221202 /* HelpGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA0E9C312E6DC84D00221202 /* HelpGuideView.swift */; };
 		DA2E0CB52DFF7733007287FD /* OnboardingTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA2E0CB42DFF7733007287FD /* OnboardingTextView.swift */; };
 		DA2EE7C22E5869E3006F284E /* SFSymbolPicker in Frameworks */ = {isa = PBXBuildFile; productRef = DA2EE7C12E5869E3006F284E /* SFSymbolPicker */; };
 		DA2EE9252E586C36006F284E /* SFSymbolPicker in Frameworks */ = {isa = PBXBuildFile; productRef = DA2EE9242E586C36006F284E /* SFSymbolPicker */; };
@@ -53,6 +54,7 @@
 		8BC6AE7E2C9E6666004247AF /* EasyStrideUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyStrideUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DA0E86DE2DFF51C9003FD445 /* MainAppIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainAppIconView.swift; sourceTree = "<group>"; };
 		DA0E86E02E00AF19003FD445 /* HeaderIconGradientView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderIconGradientView.swift; sourceTree = "<group>"; };
+		DA0E9C312E6DC84D00221202 /* HelpGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpGuideView.swift; sourceTree = "<group>"; };
 		DA2E0CB42DFF7733007287FD /* OnboardingTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTextView.swift; sourceTree = "<group>"; };
 		DA639C552E3439740009AB68 /* BackgroundManger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundManger.swift; sourceTree = "<group>"; };
 		DA998B5C2E4D217800CA33B2 /* MonthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthView.swift; sourceTree = "<group>"; };
@@ -133,6 +135,7 @@
 		8BC6AE5B2C9E6662004247AF = {
 			isa = PBXGroup;
 			children = (
+				DA0E9C312E6DC84D00221202 /* HelpGuideView.swift */,
 				DA998B5C2E4D217800CA33B2 /* MonthView.swift */,
 				DAD703202E3E661B0063502A /* WeeklyViewActivitySheet.swift */,
 				DAD703222E3E67B40063502A /* NonAutoScrollWeekView.swift */,
@@ -327,6 +330,7 @@
 				DA0E86DF2DFF51C9003FD445 /* MainAppIconView.swift in Sources */,
 				DA998B5D2E4D217800CA33B2 /* MonthView.swift in Sources */,
 				DAC655AC2DB664740075F129 /* CategoryComplatedCellView.swift in Sources */,
+				DA0E9C322E6DC84D00221202 /* HelpGuideView.swift in Sources */,
 				DA0E86E12E00AF19003FD445 /* HeaderIconGradientView.swift in Sources */,
 				DAD703212E3E661B0063502A /* WeeklyViewActivitySheet.swift in Sources */,
 				DA2E0CB52DFF7733007287FD /* OnboardingTextView.swift in Sources */,

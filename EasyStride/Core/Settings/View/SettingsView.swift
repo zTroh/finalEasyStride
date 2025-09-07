@@ -6,13 +6,15 @@
 //
 
 import SwiftUI
-import Lottie
 import UserNotifications
 import SwiftData
+import StoreKit
 
 struct SettingsView: View {
     // MARK: - Environment and State Properties
-    @AppStorage("notificationsEnabled") private var notificationsEnabled = false
+    @AppStorage(
+        AppConstants.UserDefault
+            .AppStorage.notificationsEnabled) private var notificationsEnabled = false
     @Environment(SettingViewModel.self) private var settingsViewModel
     @Environment(HistoryViewModel.self) private var historyViewModel
     @Environment(\.presentationMode) var presentationMode
@@ -38,6 +40,7 @@ struct SettingsView: View {
                 supportEasyStrideSection
             }
             .listStyle(InsetGroupedListStyle())
+            .safeAreaPadding(.top, 12)
             .navigationTitle("Settings")
             .customNavigationBarColor(titleColor: UIColor(settingsViewModel.selectedAccentColor))
             .toolbar {
@@ -91,7 +94,6 @@ extension SettingsView {
                 action: {}
             )
         }
-        .frame(maxWidth: .infinity )
     }
 
     // MARK: - General Section
@@ -288,16 +290,16 @@ extension SettingsView {
         Section(header: Text("Support")) {
             settingsLink(
                 image: AppConstants.IconNames.message,
-                title: "Feedback",
-                destination: FeedbackView(settingModl: settingsViewModel)
+                title: "Email Feedback",
+                destination: FeedbackView(
+                    settingModl: settingsViewModel,
+                    colorScheme: colorScheme
+                )
             )
             settingsLink(
                 image: AppConstants.IconNames.questionmark,
                 title: "Help",
-                destination:  ContentUnavailableView("Thank for your patience!",
-                                                     systemImage: "hand.raised.fill",
-                                                     description: Text("Coming soon...")
-                                                    )
+                destination:  HelpGuideView()
             )
         }
     }
@@ -316,11 +318,20 @@ extension SettingsView {
                     SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight,color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
                 }
             }
-            settingsLink(
-                image: AppConstants.IconNames.star,
-                title: "Write an App Store Review",
-                destination: Text("Write Review")
-            )
+            Button {
+                ReviewRequester.requestReviewOrOpenStore()
+            } label: {
+                HStack {
+                    SettingSectionIconView(
+                        iconName: AppConstants.IconNames.star,
+                        color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel
+                            .backgroundColor() == .dark ? .white : .black
+                    )
+                    MidStringView(title: "Rate & Review",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    Spacer()
+                    SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight,color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                }
+            }
             //            settingsLink(
             //                image: AppConstants.IconNames.heart,
             //                title: "Donation",
@@ -342,7 +353,7 @@ extension SettingsView {
             MidStringView(title: "version 1.0",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
             MidStringView(title: "Created by zlanny & Doubble",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
             Divider()
-            Link(destination: URL(string: "https://github.com/zTroh/finalEasyStride/blob/calendar/refactor/EasyStride/Core/Home/View/HomeView.swift")!) {
+            Link(destination: URL(string: "https://datatechmaestro.github.io/DTM/EasystridePrivacy.html")!) {
                 MidStringView(title: "Terms and Conditions Privacy Policy", color: settingsViewModel.selectedAccentColor)
             }
 
@@ -444,4 +455,3 @@ func openAppSettings() {
         .preferredColorScheme(.dark)
 
 }
-
