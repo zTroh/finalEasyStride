@@ -28,10 +28,11 @@ struct ToDayComplatedActivityCellView: View {
             VStack(alignment: .leading) {
                 HStack(alignment: .top) {
                     // Left status indicator (only for reminders/routines)
-                    if activity.taskType != .today {
-                        StatusIndicatorView(color: indicatorColor)
-                    }
-                    
+                    StatusIndicatorView(
+                        color: indicatorColor(
+                            activityType: activity.taskType ?? .today
+                        )
+                    )
                     // Main details column
                     VStack(alignment: .leading) {
                         VStack(alignment: .leading, spacing: 0) {
@@ -168,12 +169,4 @@ struct ToDayComplatedActivityCellView: View {
     
     // MARK: - UI Helpers
 
-    /// Returns status color based on task type.
-    private var indicatorColor: Color {
-        switch activity.taskType {
-            case .reminder: return AppConstants.Colors.reminder
-            case .routine: return AppConstants.Colors.routine
-            default: return .clear
-        }
-    }
 }

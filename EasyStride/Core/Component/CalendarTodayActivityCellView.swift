@@ -25,8 +25,12 @@ struct CalendarTodayActivityCellView: View {
             VStack(alignment: .leading){
                 VStack {
                     HStack(spacing: AppConstants.Spacing.small) {
-                        StatusIndicatorView(color: activity.taskType == .reminder ? AppConstants.Colors.reminder : AppConstants.Colors.routine)
-                        
+                        StatusIndicatorView(
+                            color: indicatorColor(
+                                activityType: activity.taskType ?? .today
+                            )
+                        )
+
                         CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime,color: noteColor())
                         CheckBoxIconView(iconName: activity.isComplete)
                             .onTapGesture {
@@ -63,8 +67,10 @@ struct CalendarTodayActivityCellView: View {
             VStack(alignment: .leading){
                 VStack {
                     HStack(spacing: AppConstants.Spacing.small) {
-                        StatusIndicatorView(color: activity.taskType == .reminder ? AppConstants.Colors.reminder : AppConstants.Colors.routine)
-                        
+                        StatusIndicatorView(color: indicatorColor(
+                            activityType: activity.taskType ?? .today
+                        ))
+
                         CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime,color: noteColor())
                         CheckBoxIconView(iconName: activity.isComplete)
                             .onTapGesture {

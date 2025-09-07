@@ -415,15 +415,6 @@ func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
     getTextColor(for: baseColor)
 }
 
-/// Returns a color for the task type indicator.
- func taskTypeColor(for taskType: TaskType?) -> Color {
-    switch taskType {
-    case .reminder: return AppConstants.Colors.reminder
-    case .routine:  return AppConstants.Colors.routine
-    case .today:    return .gray
-    default:        return .gray
-    }
-}
 
 /// Determines if a given time has already passed today.
 ///
@@ -451,4 +442,12 @@ func hasTimePassed(_ time: Date) -> Bool {
 func removeNotification(for taskID: UUID) {
     UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [taskID.uuidString])
     UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [taskID.uuidString])
+}
+/// Returns status color based on task type.
+func indicatorColor(activityType:TaskType ) -> Color {
+    switch activityType {
+        case .reminder: return AppConstants.Colors.reminder
+        case .routine: return Color(AppConstants.Colors.checkStatusColor)
+        case .today: return Color(AppConstants.Colors.spontaneousColor)
+    }
 }

@@ -18,6 +18,11 @@ struct CalendarComplatedActivityCellView: View {
             VStack(alignment: .leading){
                 VStack {
                     HStack(spacing: AppConstants.Spacing.small) {
+                        StatusIndicatorView(
+                            color: indicatorColor(
+                                activityType: activity.taskType ?? .today
+                            )
+                        )
                         CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime, color: noteColor())
                         CheckBoxIconView(iconName: .complete)
                     }
@@ -50,6 +55,11 @@ struct CalendarComplatedActivityCellView: View {
             VStack(alignment: .leading){
                 VStack {
                     HStack(spacing: AppConstants.Spacing.small) {
+                        StatusIndicatorView(
+                            color: indicatorColor(
+                                activityType: activity.taskType ?? .today
+                            )
+                        )
                         CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime, color: noteColor())
                         CheckBoxIconView(iconName: .complete)
                     }

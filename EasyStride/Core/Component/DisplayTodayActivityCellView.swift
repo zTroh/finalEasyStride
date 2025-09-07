@@ -34,7 +34,9 @@ struct DisplayTodayActivityCellView: View {
             VStack(alignment: .leading) {
                 HStack(spacing: AppConstants.Spacing.small) {
                     // Leading indicator to show whether this is a reminder or routine
-                    StatusIndicatorView(color: taskTypeColor(for: activity.taskType))
+                    StatusIndicatorView(color: indicatorColor(
+                        activityType: activity.taskType ?? .today
+                    ))
                     // Activity title, note, and timing
                     DisplayTodayActivityDetailView(
                         title: activity.activityText,
@@ -75,7 +77,9 @@ struct DisplayTodayActivityCellView: View {
             VStack(alignment: .leading) {
                 HStack(spacing: AppConstants.Spacing.small) {
                     // Leading indicator to show whether this is a reminder or routine
-                    StatusIndicatorView(color: taskTypeColor(for: activity.taskType))
+                    StatusIndicatorView(color: indicatorColor(
+                        activityType: activity.taskType ?? .today
+                    ))
                     // Activity title, note, and timing
                     DisplayTodayActivityDetailView(
                         title: activity.activityText,
