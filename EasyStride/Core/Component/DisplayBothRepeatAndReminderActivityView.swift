@@ -50,6 +50,7 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                         
                 } // END OF LAZY VSTACK
                 .padding()
+                .padding(.top)
                 .animation(.bouncy(duration: 0.9), value: filterOutCompleted)
             } // END OF SCROLLVIEW
         } // END OF ZSTACK

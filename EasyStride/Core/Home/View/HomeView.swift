@@ -62,16 +62,6 @@ struct HomeView: View {
                 // Main content stack
                     mainContent
                         .padding(.top)
-                        .background(
-                                            GeometryReader { proxy in
-                                                Color.clear
-                                                    .preference(key: HeightPreferenceKey.self, value: proxy.size.height)
-                                            }
-                                        )
-                                        .onPreferenceChange(HeightPreferenceKey.self) { newHeight in
-                                            // Add a tiny epsilon to avoid flicker from sub-pixel rounding on some layouts
-                                            headerHeight = ceil(newHeight) + 0.5
-                                        }
 
                 .onChange(of: mainVModel.dayStatus) { _, newValue in
                     animationDirection = getAnimationDirection(for: newValue?.status ?? Status.none)
@@ -347,6 +337,19 @@ extension HomeView {
                         cornerRadius: AppConstants.Sizes.cornerRadius
                     )
                 )
+                .background(
+                    GeometryReader { proxy in
+                        Color.clear
+                            .preference(key: HeightPreferenceKey.self, value: proxy.size.height)
+                    }
+                )
+                .onPreferenceChange(HeightPreferenceKey.self) { newHeight in
+                    // Set asynchronously to avoid layout feedback/timing issues
+                    DispatchQueue.main.async {
+                        headerHeight = ceil(newHeight) + 0.5
+                    }
+                }
+                .id(message) // ensure re-measure when message text changes
         } else {
             return HeaderMessage(message: message, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
                 .transition(transition)
@@ -356,6 +359,18 @@ extension HomeView {
                 .padding()
                 .background(.ultraThinMaterial)
                 .cornerRadius(AppConstants.Sizes.cornerRadius)
+                .background(
+                    GeometryReader { proxy in
+                        Color.clear
+                            .preference(key: HeightPreferenceKey.self, value: proxy.size.height)
+                    }
+                )
+                .onPreferenceChange(HeightPreferenceKey.self) { newHeight in
+                    DispatchQueue.main.async {
+                        headerHeight = ceil(newHeight) + 0.5
+                    }
+                }
+                .id(message) // ensure re-measure when message text changes
         }
         
     }
@@ -424,4 +439,3 @@ private struct HeightPreferenceKey: PreferenceKey {
         value = nextValue()
     }
 }
-
