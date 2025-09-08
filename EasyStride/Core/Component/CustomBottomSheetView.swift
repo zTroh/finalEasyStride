@@ -15,14 +15,23 @@ struct CustomBottomSheet<Content: View>: View {
 
     // MARK: - Height ratios
     let midHeightRatio: CGFloat = 0.4   // ◼️ Middle (starting) position
-    let maxHeightRatio: CGFloat = 0.86  // 🔼 Top position
+
+    // Use a computed property so we can use #available correctly
+    var maxHeightRatio: CGFloat {
+        if #available(iOS 26.0, *) {
+            return 0.86  // 🔼 Top position
+        } else {
+            return 0.9
+        }
+    }
+    // We will add a snap point at the true middle of the screen (0.5) without changing your existing ratios.
 
     // MARK: - Init
     init(isPresented: Binding<Bool>, title: String?, @ViewBuilder content: @escaping () -> Content) {
         self._isPresented = isPresented
         self.title = title
         self.content = content()
-        _currentHeight = State(initialValue: UIScreen.main.bounds.height * 0.5) // Start at middle
+        _currentHeight = State(initialValue: UIScreen.main.bounds.height * 0.5) // Start at true middle
     }
 
     var body: some View {
@@ -66,27 +75,27 @@ struct CustomBottomSheet<Content: View>: View {
                             .onChanged { value in
                                 DispatchQueue.main.async {
                                     let newHeight = currentHeight - value.translation.height
-                                    let minHeight = screenHeight * midHeightRatio
+                                    let minHeight = screenHeight * midHeightRatio   // keep your existing lower bound
                                     let maxHeight = screenHeight * maxHeightRatio
 
-                                    // Clamp to top and middle only
+                                    // Clamp within existing bounds
                                     if newHeight >= minHeight && newHeight <= maxHeight {
                                         currentHeight = newHeight
                                     }
                                 }
                             }
                             .onEnded { value in
-                                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
-                                    let newHeight = currentHeight - value.translation.height
-                                    let top = screenHeight * maxHeightRatio
-                                    let mid = screenHeight * midHeightRatio
+                                let proposed = currentHeight - value.translation.height
+                                let minHeight = screenHeight * midHeightRatio
+                                let maxHeight = screenHeight * maxHeightRatio
+                                let middle = screenHeight * 0.5 // NEW: true middle snap point
 
-                                    // Snap to whichever is closer: top or mid
-                                    if abs(newHeight - top) < abs(newHeight - mid) {
-                                        currentHeight = top
-                                    } else {
-                                        currentHeight = mid
-                                    }
+                                // Snap to whichever is closest: bottom(min), middle(0.5), or top(max)
+                                let stops = [minHeight, middle, maxHeight]
+                                let nearest = stops.min(by: { abs($0 - proposed) < abs($1 - proposed) }) ?? middle
+
+                                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                                    currentHeight = nearest
                                 }
                             }
                     )
@@ -138,24 +147,24 @@ struct CustomBottomSheet<Content: View>: View {
                                     let minHeight = screenHeight * midHeightRatio
                                     let maxHeight = screenHeight * maxHeightRatio
 
-                                    // Clamp to top and middle only
+                                    // Clamp within existing bounds
                                     if newHeight >= minHeight && newHeight <= maxHeight {
                                         currentHeight = newHeight
                                     }
                                 }
                             }
                             .onEnded { value in
-                                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
-                                    let newHeight = currentHeight - value.translation.height
-                                    let top = screenHeight * maxHeightRatio
-                                    let mid = screenHeight * midHeightRatio
+                                let proposed = currentHeight - value.translation.height
+                                let minHeight = screenHeight * midHeightRatio
+                                let maxHeight = screenHeight * maxHeightRatio
+                                let middle = screenHeight * 0.7 // NEW: middle snap point for older iOS
 
-                                    // Snap to whichever is closer: top or mid
-                                    if abs(newHeight - top) < abs(newHeight - mid) {
-                                        currentHeight = top
-                                    } else {
-                                        currentHeight = mid
-                                    }
+                                // Snap to whichever is closest: bottom(min), middle(0.5), or top(max)
+                                let stops = [minHeight, middle, maxHeight]
+                                let nearest = stops.min(by: { abs($0 - proposed) < abs($1 - proposed) }) ?? middle
+
+                                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                                    currentHeight = nearest
                                 }
                             }
                     )
