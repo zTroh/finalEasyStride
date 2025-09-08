@@ -12,6 +12,7 @@ struct CategoryReminderDetailsView: View {
     let note: String?
     let endingTime: Date
     let startTime: Date
+    let complated: CompletionStatus
     var color: Color = .white
     var lineLimit: Bool = false
     /// Flag to determine whether to display the text in a larger size.
@@ -25,14 +26,22 @@ struct CategoryReminderDetailsView: View {
                     SmallImageView(iconName: AppConstants.IconNames.textAppend, color: color)
                 }
         }
-        SubTextView(title: "Starting: \(dayOfWeek(from: endingTime)) - \(getTime(from: startTime)) ", color: color)
-        SubTextView(title: "Ending: \(dayOfWeek(from: endingTime)) - \(getMonthAndYear(from: endingTime))", color: color)
-            
+            if complated == .complete {
+                SubTextView(title: "Complated: \(dayOfWeek(from: endingTime)) - \(getTime(from: startTime))", color: color)
+            } else {
+                SubTextView(title: "Ending: \(dayOfWeek(from: endingTime)) - \(getMonthAndYear(from: endingTime))", color: color)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 #Preview {
-    CategoryReminderDetailsView(title: "go to the gym", note: "", endingTime: Date(), startTime: Date())
+    CategoryReminderDetailsView(
+        title: "go to the gym",
+        note: "",
+        endingTime: Date(),
+        startTime: Date(),
+        complated: .complete
+    )
 }

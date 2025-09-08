@@ -25,9 +25,22 @@ struct CategoryReminderView: View {
             // MARK: Main Cell Layout
             VStack   {
                 HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
-                    StatusIndicatorView(color: AppConstants.Colors.reminder)
+                    StatusIndicatorView(
+                        color: indicatorColor(activityType: .reminder)
+                    )
                     // Reminder title + notes + time
-                    CategoryReminderDetailsView(title: reminder.activityText, note: reminder.notes,endingTime: reminder.startDate, startTime: reminder.startTime, color: getTextColor(for: resolvedColor(for: reminder.colorHex)))
+                    CategoryReminderDetailsView(
+                        title: reminder.activityText,
+                        note: reminder.notes,
+                        endingTime: reminder.startDate,
+                        startTime: (
+                            reminder.isComplete == .complete ? reminder.complationTime : reminder.startDate
+                        ) ?? Date(),
+                        complated: reminder.isComplete,
+                        color: getTextColor(
+                            for: resolvedColor(for: reminder.colorHex)
+                        )
+                    )
                     if showChecked {
                         CheckBoxIconView(iconName: reminder.isComplete)
                             .frame(maxHeight: .infinity)

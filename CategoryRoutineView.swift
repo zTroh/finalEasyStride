@@ -24,7 +24,7 @@ struct CategoryRoutineView: View {
             // MARK: Main Cell Layout
             VStack   {
                 HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
-                    StatusIndicatorView(color: AppConstants.Colors.routine)
+                    StatusIndicatorView(color: indicatorColor(activityType: .routine))
                     // Reminder title + notes + time
                     CategoryRoutineDetailsView(title: routine.activityText, note: routine.notes, selectedDays: routine.selectedDays,endingTime: routine.endDate, color: getTextColor(for: resolvedColor(for: routine.colorHex)))
                     // Right completion checkbox

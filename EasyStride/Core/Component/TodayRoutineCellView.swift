@@ -26,7 +26,9 @@ struct TodayRoutineCellView: View {
         VStack(alignment: .leading){
             VStack {
                 HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
-                    StatusIndicatorView(color: .green)
+                    StatusIndicatorView(
+                        color:indicatorColor(activityType: .routine)
+                    )
                     RoutineDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  getTextColor(for: resolvedColor(for: activity.colorHex)))
                     conditionalCheckBox(for: activity, on: date)
                         .frame(maxHeight: .infinity)

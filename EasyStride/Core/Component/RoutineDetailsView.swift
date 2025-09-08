@@ -30,7 +30,7 @@ struct RoutineDetailsView: View {
             VStack(alignment: .leading, spacing: AppConstants.Spacing.small){
                 // Selected Days for the routine
                 SubTextView(
-                    title: sortedAndFormattedSelectedDays(selectedDays),
+                    title: "\(selectedDays.count > 1 ? "Days:" : "Day:") \(sortedAndFormattedSelectedDays(selectedDays))",
                     color: color
                 )
                 if let endDate = endDate {

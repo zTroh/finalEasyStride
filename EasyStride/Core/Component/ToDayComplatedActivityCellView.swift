@@ -48,26 +48,26 @@ struct ToDayComplatedActivityCellView: View {
                         
                         // Subtext: Dates and Days
                         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-                            if activity.taskType == .reminder {
+                            if activity.taskType == .routine, let daysOfWeek = activity.daysOfWeek {
+                                SubTextView(
+                                    title: "\(daysOfWeek.count > 1 ? "Days:" : "Day:") \(sortedAndFormattedSelectedDays(daysOfWeek))",
+                                    color: getTextColor(for: resolvedColor(for: activity.colorHex))
+                                )
+                            }
                                 SubTextView(
                                     title: "Complated: \(dayOfWeek(from: activity.startDate)) - \(getTime(from: activity.complationTime ?? Date()))",
                                     color: getTextColor(for: resolvedColor(for: activity.colorHex))
                                 )
-                            }
+
                             
-                            if activity.taskType == .routine, let daysOfWeek = activity.daysOfWeek {
-                                SubTextView(
-                                    title: sortedAndFormattedSelectedDays(daysOfWeek),
-                                    color: getTextColor(for: resolvedColor(for: activity.colorHex))
-                                )
-                            }
+
                             
-                            if let endDate = activity.endDate {
-                                SubTextView(
-                                    title: "Ending: \(dayOfWeek(from: activity.startDate)) - \(getMonthAndYear(from: endDate))",
-                                    color: getTextColor(for: resolvedColor(for: activity.colorHex))
-                                )
-                            }
+//                            if let endDate = activity.endDate {
+//                                SubTextView(
+//                                    title: "Ending: \(dayOfWeek(from: activity.startDate)) - \(getMonthAndYear(from: endDate))",
+//                                    color: getTextColor(for: resolvedColor(for: activity.colorHex))
+//                                )
+//                            }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

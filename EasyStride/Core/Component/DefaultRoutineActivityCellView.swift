@@ -20,7 +20,7 @@ struct DefaultRoutineActivityCellView: View {
             VStack(alignment: .leading){
             VStack {
                 HStack(spacing: AppConstants.Spacing.small) {
-                    StatusIndicatorView(color: AppConstants.Colors.routine)
+                    StatusIndicatorView(color: indicatorColor(activityType: .routine))
                     DefaultRoutineDetailsView(title: activity.activityText, note: activity.notes, time: activity.time, selectedDate: selectedDate, color:  noteColor())
                     CheckBoxIconView(iconName: .pending)
             }

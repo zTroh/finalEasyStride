@@ -27,7 +27,7 @@ struct CategoryRoutineDetailsView: View {
         }
             VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
                 SubTextView(
-                    title: sortedAndFormattedSelectedDays(selectedDays),
+                    title: "\(selectedDays.count > 1 ? "Days:" : "Day:") \(sortedAndFormattedSelectedDays(selectedDays))",
                     color: color
                 )
                 if let time = endingTime {
