@@ -39,16 +39,26 @@ struct MonthView: View {
         ZStack {
         
             GeometryReader { geometry in
-                
-           
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
-                    ForEach(computedDaysInMonth, id: \.id) { dayModel in
-                        ReusableDayView(day: dayModel, selectedDay: $selectedDay, activities: activities, routines: routines,useCircleIndicator: true,
-                                        allowDeselectOnTap: true)
+                if #available(iOS 20.6, *) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
+                        ForEach(computedDaysInMonth, id: \.id) { dayModel in
+                            ReusableDayView(day: dayModel, selectedDay: $selectedDay, activities: activities, routines: routines,useCircleIndicator: true,
+                                            allowDeselectOnTap: true)
+                        }
                     }
+                    .padding(.top, 50)
+                    .padding(.horizontal)
+                    .frame(maxWidth: .infinity)
+                } else {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
+                        ForEach(computedDaysInMonth, id: \.id) { dayModel in
+                            ReusableDayView(day: dayModel, selectedDay: $selectedDay, activities: activities, routines: routines,useCircleIndicator: true,
+                                            allowDeselectOnTap: true)
+                        }
+                    }
+                    .padding(.horizontal)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal)
-                .frame(maxWidth: .infinity, alignment: .top)
 
             
             }

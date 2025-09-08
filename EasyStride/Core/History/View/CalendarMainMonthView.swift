@@ -22,7 +22,7 @@ struct CalendarMainMonthView: View {
     @State private var showTaskViewSheet = false
     
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             // Background gradient or animation
             if shouldShowDarkBackground {
                 BackgroundColor()
