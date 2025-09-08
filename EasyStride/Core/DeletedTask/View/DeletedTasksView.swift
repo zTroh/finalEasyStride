@@ -58,6 +58,7 @@ struct DeletedTasksView: View {
                                 modelController: modelContext,
                                 mainVModel: mainVModel
                             )
+                            .padding(.bottom, AppConstants.Spacing.small)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 swipeButtons(showDeleteButton: false,
                                              deleteAction: { deleteRoutine(routine) },
@@ -74,6 +75,7 @@ struct DeletedTasksView: View {
                                 showChecked: false,
                                 mainVModel: mainVModel
                             )
+                            .padding(.bottom, AppConstants.Spacing.small)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 swipeButtons(showDeleteButton: false,
                                              deleteAction: { deleteActivity(item) },
@@ -84,6 +86,7 @@ struct DeletedTasksView: View {
                         
                         section("Spontaneous", spontaneous) { item in
                             CategoryComplatedCellView(settingVModel: settingVModel, activity: item)
+                                .padding(.bottom, AppConstants.Spacing.small)
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                     swipeButtons(showDeleteButton: false,
                                                  deleteAction: { deleteActivity(item) },
@@ -94,6 +97,7 @@ struct DeletedTasksView: View {
                         
                         section("Categories", categories) { category in
                             CategoryCellsView(settingVModel: settingVModel, category: category)
+                                .padding(.bottom, AppConstants.Spacing.small)
                                 .swipeActions {
                                     swipeButtons( showDeleteButton: false,
                                                   deleteAction: { deleteCategory(category) },

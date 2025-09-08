@@ -165,6 +165,7 @@ extension CategoriesMainView {
                 HeaderTitleView(title: "Spontaneous", bold: true)
                 ForEach(spontaneous, id: \.self) { task in
                     CategoryComplatedCellView(settingVModel: settingVModel, activity: task)
+                        .padding(.bottom, AppConstants.Spacing.small)
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
                                 if settingVModel.inAppHaptics {
@@ -198,6 +199,7 @@ extension CategoriesMainView {
                         modelController: modelContext,
                         mainVModel: mainVModel
                     )
+                    .padding(.bottom, AppConstants.Spacing.small)
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) {
                             if settingVModel.inAppHaptics {
@@ -231,6 +233,7 @@ extension CategoriesMainView {
                         modelController: modelContext,
                         mainVModel: mainVModel
                     )
+                    .padding(.bottom, AppConstants.Spacing.small)
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) {
                             if settingVModel.inAppHaptics {

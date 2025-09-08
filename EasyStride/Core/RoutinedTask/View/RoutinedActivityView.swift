@@ -580,6 +580,7 @@ extension RoutinedActivityView {
         Group {
             ForEach(routines) { routine in
                 CategoryRoutineView(settingVModel: settingVModel, routine: routine,activities: currentActivities, currentActivity: findActivity(routine), modelController: modelContext, mainVModel: mainVModel)
+                    .padding(.bottom, AppConstants.Spacing.small)
                     .swipeActions {
                         Button(role: .destructive) {
                             withAnimation {

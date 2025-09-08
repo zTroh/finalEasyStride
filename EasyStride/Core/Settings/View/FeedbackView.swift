@@ -36,10 +36,11 @@ struct FeedbackView: View {
             VStack(spacing: AppConstants.Spacing.medium) {
                 ScalableImageView(
                     imageName: AppConstants.IconNames.handThumbsup,
-                    baseSize:  80 ,
+                    baseSize:  50 ,
                     sizeMultiplier: 2.0,
                     maxSize: 130
                 )
+                .foregroundStyle(settingModl.selectedAccentColor)
                 // Informational text for the user.
 
 
@@ -65,7 +66,7 @@ struct FeedbackView: View {
                         Spacer()
                     }
 
-                    SendEmailButton(color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black) {
+                    SendEmailButton(color: settingModl.selectedAccentColor) {
                         if feedbackText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
 
                             alert = AppAlert(
@@ -110,13 +111,14 @@ struct FeedbackView: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { copiedEmail = false }
                     }) {
                         HStack(spacing: 4) {
-                            Text(developerEmail)
-                                .font(.body)
-                                .foregroundColor(.blue)
-                                .underline()
-                            Image(systemName: copiedEmail ? "checkmark.circle.fill" : "doc.on.doc")
-                                .foregroundColor(copiedEmail ? .green : .blue)
-                                .font(.subheadline)
+                            MidStringView(
+                                title: "\(developerEmail)",
+                                color: settingModl.selectedAccentColor
+                            )
+                            .underline()
+                            SettingSectionIconView(
+                                iconName: copiedEmail ? "checkmark.circle.fill" : "doc.on.doc",
+                                color: settingModl.selectedAccentColor)
                         }
                     }
                     .buttonStyle(.plain)

@@ -222,7 +222,8 @@ extension SectionTaskView {
                                     activeSheet: $activeSheet,
                                     enbleVibration: settingsViewModel.inAppHaptics, glassNamespace: glassNamespace
                                 )
-                                
+                                .padding(.bottom, AppConstants.Spacing.small)
+
                                 .cateogrySwipeActions(
                                     category: category,
                                     settingVModel: settingsViewModel,
@@ -241,6 +242,7 @@ extension SectionTaskView {
                                     activeSheet: $activeSheet,
                                     enbleVibration: settingsViewModel.inAppHaptics, glassNamespace: glassNamespace
                                 )
+                                .padding(.bottom, AppConstants.Spacing.small)
                                 .cateogrySwipeActions(
                                     category: category,
                                     settingVModel: settingsViewModel,

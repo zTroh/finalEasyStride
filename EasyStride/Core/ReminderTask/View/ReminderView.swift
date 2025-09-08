@@ -151,6 +151,7 @@ struct ReminderView: View {
                     }, editAction: {
                         editActivity(reminder)
                     })
+                    .padding(.bottom, AppConstants.Spacing.small)
             }
         }
         .listRowBackground(Color.clear)

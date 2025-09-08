@@ -287,6 +287,7 @@ struct TodayTasksView: View {
                             }, editAction: {
                                 editActivity(activity)
                             })
+                            .padding(.bottom, AppConstants.Spacing.small)
                     }
 
                 }
@@ -308,6 +309,7 @@ struct TodayTasksView: View {
                             }, editAction: {
                                 editActivity(activity)
                             })
+                            .padding(.bottom, AppConstants.Spacing.small)
                     }
                 }
             } else if filterForIncomplatedActivitied.isEmpty {
