@@ -164,7 +164,10 @@ extension SettingsView {
         ) {
             Toggle(isOn: Binding<Bool>(
                 get: { settingsViewModel.removeComplatedActivities },
-                set: { settingsViewModel.removeComplatedActivities = $0 }
+                set: { newValue in
+                    settingsViewModel.removeComplatedActivities = newValue
+                    settingsViewModel.saveRemoveCompletedActivities() // ✅ persist immediately
+                }
             )) {
                 HStack {
                     SettingSectionIconView(iconName: AppConstants.IconNames.taskComplatedTask, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
@@ -177,13 +180,13 @@ extension SettingsView {
                     )
                 }
             }
-            .onChange(of: settingsViewModel.removeComplatedActivities) {
-                settingsViewModel.saveRemoveCompletedActivities()
-            }
 
             Toggle(isOn: Binding<Bool>(
                 get: { settingsViewModel.activityStrikethrough },
-                set: { settingsViewModel.activityStrikethrough = $0 }
+                set: { newValue in
+                    settingsViewModel.activityStrikethrough = newValue
+                    settingsViewModel.saveStrikeThroughOnComplete() // ✅ persist immediately
+                }
             )) {
                 HStack {
                     SettingSectionIconView(
@@ -199,11 +202,6 @@ extension SettingsView {
                     )
                 }
             }
-            .onChange(of: settingsViewModel.activityStrikethrough) {
-                settingsViewModel.saveStrikeThroughOnComplete()
-            }
-
-
         }
     }
     /// A section for toggling sound and haptic feedback options.

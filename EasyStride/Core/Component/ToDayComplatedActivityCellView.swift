@@ -50,7 +50,7 @@ struct ToDayComplatedActivityCellView: View {
                         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
                             if activity.taskType == .reminder {
                                 SubTextView(
-                                    title: "Ending: Today - \(getMonthAndYear(from: activity.startDate))",
+                                    title: "Complated: \(dayOfWeek(from: activity.startDate)) - \(getTime(from: activity.complationTime ?? Date()))",
                                     color: getTextColor(for: resolvedColor(for: activity.colorHex))
                                 )
                             }
@@ -73,17 +73,19 @@ struct ToDayComplatedActivityCellView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     
                     // Right completion checkbox
-                    if activity.taskType != .today {
+
                         CheckBoxIconView(iconName: .complete)
                             .frame(maxHeight: .infinity)
                             .onTapGesture {
-                                if userDefaultsDateIsToday(){
-                                    toggleCompletion()
-                                } else {
-                                    $presentationMode.wrappedValue.dismiss()
+                                if activity.taskType != .today {
+                                    if userDefaultsDateIsToday(){
+                                        toggleCompletion()
+                                    } else {
+                                        $presentationMode.wrappedValue.dismiss()
+                                    }
                                 }
                             }
-                    }
+
                 }
                 
                 // Category list if available
