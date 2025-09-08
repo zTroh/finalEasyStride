@@ -150,7 +150,8 @@ struct HomeView: View {
                     // 🔄 Cleanup tasks
                     await bgManager.cleanUpOldActivityTasks()
                     await bgManager.cleanUpOldEasyStride()
-                    
+                    await bgManager.deduplicateTodayRoutineTasks()
+
                     // 🧠 Fetch default messages
                     let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
                     

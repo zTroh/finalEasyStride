@@ -61,18 +61,25 @@ actor BackgroundManger {
             let easyStridesData = try modelContext.fetch(
                     FetchDescriptor<EasyStride>()
             )
+            let category = try modelContext.fetch(
+                FetchDescriptor<CategoryModel>()
+            )
 
             // Loop over the non-optional array
             for itemActivities in activities {
                 modelContext.delete(itemActivities)
             }
             // Loop over the non-optional array
-            for itemRoutines in activities {
+            for itemRoutines in routines {
                 modelContext.delete(itemRoutines)
             }
             // Loop over the non-optional array
             for itemeAsyStridesData in easyStridesData {
                 modelContext.delete(itemeAsyStridesData)
+            }
+            // Loop over the non-optional array
+            for categoryData in category {
+                modelContext.delete(categoryData)
             }
             // 4️⃣ Persist the changes to disk
             try modelContext.save()
@@ -162,7 +169,7 @@ actor BackgroundManger {
     // MARK: - Cleanup: Soft-Deleted Data Purge
     /// Permanently deletes soft-deleted ActivityTaskModel records from SwiftData.
     ///
-    /// These are items that have their isDeletedString set to "isDeleted", which means
+    /// These are items that have their isDeletedString set to "isDeleted" which means
     /// they've been marked for deletion but not yet removed from storage.
     private func deleteSoftDeletedActivityTasks() throws {
         let descriptor = FetchDescriptor<ActivityTaskModel>(
@@ -229,15 +236,10 @@ actor BackgroundManger {
             // 🔁 Loop through the next 7 calendar days
             for offset in 0..<7 {
                 // 📆 Generate the specific date for this iteration
-                guard let currentDate = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
+                guard let currentDate = Calendar.current.date(byAdding: .day, value: offset, to: today) else { continue }
 
                 // 📅 Get the weekday number (1 = Sunday, 2 = Monday, ...)
-                var weekday = calendar.component(.weekday, from: currentDate)
-
-                // ⚙️ Adjust weekday if the app uses Monday as the start of the week
-                if weekStart == .monday {
-                    weekday = weekday == 1 ? 7 : weekday - 1
-                }
+                let weekday = Calendar.current.component(.weekday, from: currentDate)
 
                 // ✅ Proceed only if this weekday is part of the routine's selected days
                 guard selectedDayInts.contains(weekday) else { continue }
@@ -245,7 +247,7 @@ actor BackgroundManger {
                 // 🔍 Check if this routine already has a task scheduled on this day to avoid duplicates
                 let alreadyExists = activityTasks.contains {
                     $0.routine?.id == routine.id &&
-                    calendar.isDate($0.startDate, inSameDayAs: currentDate)
+                    Calendar.current.isDate($0.startDate, inSameDayAs: currentDate)
                 }
 
                 // 🚫 Skip creation if a task already exists for this date
@@ -309,6 +311,89 @@ actor BackgroundManger {
             return []
         }
     }
-    
 
+    /// Deletes duplicate routine-linked ActivityTaskModel entries scheduled for the current day.
+    /// 
+    /// This routine looks only at tasks whose `startDate` falls within the current calendar day,
+    /// and that are associated with a `RoutineDataModel` (`routine != nil`). It groups tasks by
+    /// their routine identifier and removes duplicates according to the following rules:
+    /// - If at least one task in a duplicate group is completed (`isCompleteString == true`),
+    ///   all incomplete duplicates are deleted, preserving completed ones.
+    /// - If none are completed (all incomplete), it deterministically deletes exactly one
+    ///   duplicate by sorting the group by UUID and removing the item with the highest UUID.
+    /// 
+    /// After performing deletions, the method saves the model context only if there were changes.
+    /// Any fetch or save errors are caught and logged.
+    ///
+    /// Behavior details:
+    /// - Date range considered: from the start of today to one second before the start of tomorrow.
+    /// - Scope: Only tasks with a non-nil `routine`.
+    /// - Grouping key: `routine?.id`.
+    /// - Deterministic duplicate resolution when all are incomplete: keeps all but one, removing
+    ///   the lexicographically greatest UUID.
+    /// 
+    /// Side effects:
+    /// - Deletes selected `ActivityTaskModel` records from the model context.
+    /// - Persists changes to storage if deletions occurred.
+    /// - Prints error information to the console if an operation fails.
+    ///
+    /// Preconditions:
+    /// - `modelContext` must be valid and accessible within the actor context.
+    /// 
+    /// Postconditions:
+    /// - At most one incomplete task per routine remains for today when no task is completed.
+    /// - If a completed task exists for a routine today, only completed tasks remain for that routine today.
+    ///
+    /// Note:
+    /// - This method operates synchronously on the actor's executor and should be called from within
+    ///   the `BackgroundManger` actor context to maintain data consistency.
+    func deduplicateTodayRoutineTasks() async {
+        
+        do {
+            // Fetch activities (from today onward), then narrow strictly to "today"
+            let activities = try fetchActivityTasksForToday()
+            
+            // Group by routine id
+            let grouped = Dictionary(grouping: activities) { task in
+                task.routine?.id
+            }
+            
+            var deletions = 0
+            
+            for (_, group) in grouped {
+                // Only interested if we have duplicates (2+)
+                guard group.count > 1 else { continue }
+                
+                // Prefer keeping completed ones; delete incomplete duplicates
+                let completed = group.filter { $0.isCompleteString == true }
+                let incomplete = group.filter { $0.isCompleteString == false }
+                
+                if !completed.isEmpty {
+                    // If there is at least one completed, delete all incomplete
+                    for item in incomplete {
+                        modelContext.delete(item)
+                        deletions += 1
+                    }
+                } else {
+                    // All are incomplete. Delete only one duplicate deterministically.
+                    // Deterministic by id only, since all other fields are equal.
+                    let sortedByID = group.sorted { lhs, rhs in
+                        lhs.id.uuidString < rhs.id.uuidString
+                    }
+                    
+                    // Choose one to delete. Here we delete the item with the highest UUID.
+                    if let toDelete = sortedByID.last {
+                        modelContext.delete(toDelete)
+                        deletions += 1
+                    }
+                }
+            }
+            
+            if deletions > 0 {
+                try modelContext.save()
+            }
+        } catch {
+            print("❌ Failed to fetch today items: \(error.localizedDescription)")
+        }
+    }
 }
