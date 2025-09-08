@@ -387,7 +387,7 @@ func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
     activities: [ActivityTaskModel],
     modelContext: ModelContext,
     status: Status? = nil,
-    updateDayStatus: (EasyStride) -> Void
+    updateDayStatus: @escaping (EasyStride) -> Void
 ) {
     let now = Date()
     
@@ -399,11 +399,18 @@ func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
         stateString: status?.rawValue ?? evaluateCompletionStatus(for: activities).rawValue
     )
     
-    // Update the MainViewModel or other state
-    updateDayStatus(newDay)
+    // Update the MainViewModel or other state on the main actor to ensure UI updates
+    if Thread.isMainThread {
+        updateDayStatus(newDay)
+    } else {
+        DispatchQueue.main.async {
+            updateDayStatus(newDay)
+        }
+    }
     
-    // Insert the new EasyStride into the context
+    // Insert the new EasyStride into the context and save
     modelContext.insert(newDay)
+    attemptSaveContext(context: modelContext)
 }
 /// Converts a hex string into a Color.
  func resolvedColor(for hex: String) -> Color {
@@ -451,5 +458,4 @@ func indicatorColor(activityType:TaskType ) -> Color {
         case .today: return Color(AppConstants.Colors.spontaneousColor)
     }
 }
-
 
