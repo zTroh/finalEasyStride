@@ -13,6 +13,7 @@ struct AdvanceSettingView: View  {
     @State private var isBackupEnabled = false
     @State private var isStructuredCloudEnabled = false
     @Bindable var settingModl: SettingViewModel
+    @Bindable var mainVModel: MainViewModel
     var colorScheme: ColorScheme
     @State private var alert: AppAlert?
     var body: some View {
@@ -115,10 +116,12 @@ extension AdvanceSettingView {
 
             Button {
                 alert = AppAlert(title: "Reset App", message: "Are you sure you want to reset the app?. This action is irreversible!", cancelText: "Cancel", actionText: "Reset", action: {
+                    mainVModel.dayStatus = nil
                     Task(priority: .background) {
                         let bgManager = BackgroundManger(modelContainer: modelContext.container)
                         await bgManager.resetData()
                         await settingModl.resetToDefaults()
+
                     }
                 })
             } label: {
@@ -144,7 +147,11 @@ extension AdvanceSettingView {
 
 struct AdvanceSettingView_Previews: PreviewProvider {
     static var previews: some View {
-        AdvanceSettingView(settingModl: SettingViewModel(), colorScheme: .light)
+        AdvanceSettingView(
+            settingModl: SettingViewModel(),
+            mainVModel: MainViewModel(),
+            colorScheme: .light
+        )
     }
 }
 

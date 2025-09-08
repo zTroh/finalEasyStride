@@ -17,6 +17,7 @@ struct SettingsView: View {
             .AppStorage.notificationsEnabled) private var notificationsEnabled = false
     @Environment(SettingViewModel.self) private var settingsViewModel
     @Environment(HistoryViewModel.self) private var historyViewModel
+    @Environment(MainViewModel.self) private var mainVModel
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.colorScheme) private var colorScheme
 
@@ -150,6 +151,7 @@ extension SettingsView {
                 title: "Advance",
                 destination: AdvanceSettingView(
                     settingModl: settingsViewModel,
+                    mainVModel: mainVModel,
                     colorScheme: colorScheme
                 )
             )
