@@ -27,6 +27,7 @@ struct HomeView: View {
     @State private var dragOffset: CGSize = .zero
     @State private var animationDirection: Edge = .leading
     @State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
+    @State private var headerHeight: CGFloat = 0
     @Namespace private var glassNamespace
     
     @State private var alert: AppAlert?
@@ -40,15 +41,12 @@ struct HomeView: View {
     
     var body: some View {
         NavigationStack {
-            ZStack {
+            ZStack(alignment: .top) {
                 // Background gradient or animation
                 if shouldShowDarkBackground {
                     BackgroundColor()
                 }
-                // Main content stack
-                VStack(spacing: 0) {
-                    mainContent
-                        .padding(.top)
+
                     HomescreenMainContentView(
                         mainVModel: mainVModel,
                         settingVModel: settingVModel,
@@ -60,9 +58,21 @@ struct HomeView: View {
                         colorScheme: colorScheme,
                         modelContext: modelContext
                     )
-                    
-                } // END OF MAIN CONTENT VSTACK
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .safeAreaPadding(.top, headerHeight)
+                // Main content stack
+                    mainContent
+                        .padding(.top)
+                        .background(
+                                            GeometryReader { proxy in
+                                                Color.clear
+                                                    .preference(key: HeightPreferenceKey.self, value: proxy.size.height)
+                                            }
+                                        )
+                                        .onPreferenceChange(HeightPreferenceKey.self) { newHeight in
+                                            // Add a tiny epsilon to avoid flicker from sub-pixel rounding on some layouts
+                                            headerHeight = ceil(newHeight) + 0.5
+                                        }
+
                 .onChange(of: mainVModel.dayStatus) { _, newValue in
                     animationDirection = getAnimationDirection(for: newValue?.status ?? Status.none)
                 }
@@ -405,5 +415,13 @@ private struct GlassEffectIfAvailable: ViewModifier {
         ) // Inject the history environment.
         .environment(MainViewModel()) // Inject the mainView environment.
         .modelContainer(container)
+}
+
+// MARK: - Preference to pass measured height up the view tree
+private struct HeightPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
 }
 

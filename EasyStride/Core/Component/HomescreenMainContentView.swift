@@ -89,7 +89,7 @@ struct HomescreenMainContentView: View {
                 set: { mainVModel.playConfitte = $0 }
             ))
         }
-        .ignoresSafeArea()
+        .ignoresSafeArea(edges: .bottom)
         // END OF ZSTACK
         .overlay(alignment: .bottom) {
             if currentDayStatus == nil || currentDayStatus?.status == Status.none {

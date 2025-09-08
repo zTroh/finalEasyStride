@@ -451,3 +451,5 @@ func indicatorColor(activityType:TaskType ) -> Color {
         case .today: return Color(AppConstants.Colors.spontaneousColor)
     }
 }
+
+
