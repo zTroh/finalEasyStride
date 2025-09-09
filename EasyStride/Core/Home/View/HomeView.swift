@@ -312,13 +312,14 @@ extension HomeView {
                 )
             let now = Date()
 
-            let _ = EasyStride(
+            let newDay = EasyStride(
                 date: now,
                 dayOfMonth: Calendar.current.component(.day, from: now),
                 status: Status.none,
                 dateMarked: now
             )
             await MainActor.run {
+                mainVModel.dayStatus = newDay
                 attemptSaveContext(
                     context: modelContext
                 )

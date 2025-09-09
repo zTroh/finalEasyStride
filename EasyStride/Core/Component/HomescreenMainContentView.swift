@@ -126,54 +126,11 @@ struct HomescreenMainContentView: View {
                         ForEach(0..<3, id: \.self) { index in
                             let status: Status = index == 0 ? .checked : (index == 1 ? .xmark : .neutral)
                             Button {
-                                
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                                 withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
-                                    if settingVModel.inAppHaptics {
-                                        triggerVibration(for: .impactOccurred)
-                                    }
-                                    updateOrCreateCurrentDay(status)
-                                    if activities.isEmpty && status != .xmark || status == .checked {
-                                        mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-                                    }
-                                    updateTasks(with: status)
-                                    attemptSaveContext(context: modelContext) { _ in }
-                                }
-                                
-                                guard status != .none else { return }
-                                
-                                let delay: Double = (status == .neutral) ? 0.1 : 1.5
-                                DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(Int(delay * 1000))) {
-                                    withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
-                                        sidePosition = UIScreen.main.bounds.width
-                                    }
-                                }
-                                
-                                guard status != .checked && status != .xmark else { return }
-                                
-                                if !settingVModel.removeComplatedActivities, !activities.isEmpty {
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                                        withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
-                                            sidePosition = 0
-                                            dragOffset = .zero
-                                        }
-                                    }
+                                    changeDayStatus(
+                                        index: index,
+                                        status: status
+                                    )
                                 }
                             } label: {
                                 ScalableImageView(
@@ -226,35 +183,10 @@ struct HomescreenMainContentView: View {
             if isVisible {
                 Button {
                     withAnimation {
-                        if settingVModel.inAppHaptics {
-                            triggerVibration(for: .impactOccurred)
-                        }
-                        updateOrCreateCurrentDay(status)
-                        if activities.isEmpty && status != .xmark || status == .checked {
-                            mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
-                        }
-                        updateTasks(with: status)
-                        attemptSaveContext(context: modelContext) { _ in }
-                    }
-                    
-                    guard status != .none else { return }
-                    
-                    let delay: Double = (status == .neutral) ? 0.1 : 1.5
-                    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(Int(delay * 1000))) {
-                        withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
-                            sidePosition = UIScreen.main.bounds.width
-                        }
-                    }
-                    
-                    guard status != .checked && status != .xmark else { return }
-                    
-                    if !settingVModel.removeComplatedActivities, !activities.isEmpty {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                            withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
-                                sidePosition = 0
-                                dragOffset = .zero
-                            }
-                        }
+                        changeDayStatus(
+                            index: index,
+                            status: status
+                        )
                     }
                 } label: {
                     ScalableImageView(
@@ -279,7 +211,7 @@ struct HomescreenMainContentView: View {
     // MARK: - Animation Helpers
 
     // MARK: - Logic
-    private func changeDayStatus() {
+    private func changeDayStatus(index: Int, status: Status) {
         let userDefaults = UserDefaults.standard
         let currentDate = Date()
         let calendar = Calendar.current
@@ -287,25 +219,50 @@ struct HomescreenMainContentView: View {
         // ✅ Skip message regeneration if already done today
         if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
            calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
+            if settingVModel.inAppHaptics {
+                triggerVibration(for: .impactOccurred)
+            }
+            updateOrCreateCurrentDay(status)
+            if activities.isEmpty && status != .xmark || status == .checked {
+                mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+            }
+            updateTasks(with: status)
+            attemptSaveContext(context: modelContext) { _ in }
 
+
+            guard status != .none else { return }
+
+            let delay: Double = (status == .neutral) ? 0.1 : 1.5
+            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(Int(delay * 1000))) {
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                    sidePosition = UIScreen.main.bounds.width
+                }
+            }
+
+            guard status != .checked && status != .xmark else { return }
+
+            if !settingVModel.removeComplatedActivities, !activities.isEmpty {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                        sidePosition = 0
+                        dragOffset = .zero
+                    }
+                }
+            }
 
             return
         }
         Task(priority: .background) {
-            let bgManager = BackgroundManger(modelContainer: modelContext.container)
-            await bgManager
-                .synchronizeActivityTasks(
-                    weekStart: settingVModel.weekStart
-                )
             let now = Date()
 
-            let _ = EasyStride(
+            let newDay = EasyStride(
                 date: now,
                 dayOfMonth: Calendar.current.component(.day, from: now),
                 status: Status.none,
                 dateMarked: now
             )
             await MainActor.run {
+                mainVModel.dayStatus = newDay
                 attemptSaveContext(
                     context: modelContext
                 )

@@ -63,6 +63,7 @@ struct EasyStrideApp: App {
                         let bgManager = BackgroundManger(modelContainer: modelContainer)
                         await synchronizeDataOnAppLaunch.fetchEasyStrideModelForToday(modelContext: modelContainer.mainContext)
                         await bgManager.synchronizeActivityTasks(weekStart: settingsViewModel.weekStart)
+                        await bgManager.deduplicateTodayRoutineTasks()
                         await MainActor.run {
                             mainVModel.dayStatus = synchronizeDataOnAppLaunch.easyStrides
                         }
