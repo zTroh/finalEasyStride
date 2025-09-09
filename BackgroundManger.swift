@@ -206,7 +206,8 @@ actor BackgroundManger {
     func synchronizeActivityTasks(weekStart: WeekStart, onError: ((AppAlert) -> Void)? = nil) async {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
-        let notificationsEnabled = UserDefaults.standard.bool(forKey: "notificationsEnabled")
+        let notificationsEnabled = UserDefaults.standard.bool(
+            forKey: AppConstants.UserDefault.AppStorage.notificationsEnabled)
 
         // Models to be populated with today's routines and existing tasks
         var routines: [RoutineDataModel] = []
@@ -235,6 +236,7 @@ actor BackgroundManger {
 
             // 🔁 Loop through the next 7 calendar days
             for offset in 0..<7 {
+                print("is this working")
                 // 📆 Generate the specific date for this iteration
                 guard let currentDate = Calendar.current.date(byAdding: .day, value: offset, to: today) else { continue }
 

@@ -60,11 +60,9 @@ struct EasyStrideApp: App {
             .onChange(of: scenePhase) {_ , newPhase in
                 if newPhase == .active {
                     Task(priority: .background) {
-                        print("🌅 App became active — starting background sync...EasyStrideApp")
                         let bgManager = BackgroundManger(modelContainer: modelContainer)
                         await synchronizeDataOnAppLaunch.fetchEasyStrideModelForToday(modelContext: modelContainer.mainContext)
                         await bgManager.synchronizeActivityTasks(weekStart: settingsViewModel.weekStart)
-                        print(">>> Background sync completed. EasyStrideApp")
                         await MainActor.run {
                             mainVModel.dayStatus = synchronizeDataOnAppLaunch.easyStrides
                         }

@@ -21,6 +21,7 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     // MARK: - State
+    @State private var synchronizeDataOnAppLaunch = SynchronizeDataOnAppLaunch()
     @State private var showSettingsView = false
     @State private var showTaskViewSheet = false
     @State private var sidePosition: CGFloat = 0
@@ -107,11 +108,7 @@ struct HomeView: View {
                             .padding()
                             .onTapGesture {
                                 withAnimation {
-                                    resetTasksToPending()
-                                    clearStatus()
-                                    sidePosition = 0
-                                    attemptSaveContext(context: modelContext) { alert = $0 }
-                                    
+                                    changeDayStatus()
                                 }
                             }
                         }
@@ -123,6 +120,7 @@ struct HomeView: View {
                         .padding()
                         .matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)
                 }
+
             })
             .gesture(dragGesture)
             .sheet(isPresented: $showSettingsView) {
@@ -209,13 +207,7 @@ struct HomeView: View {
                                     color: settingVModel.selectedAccentColor
                                 )
                             }) {
-                                resetTasksToPending()
-                                clearStatus()
-                                resetAnimationStates()
-                                sidePosition = 0
-                                attemptSaveContext(context: modelContext) { alert = $0 }
-                                
-                                
+                                changeDayStatus()
                             }
                         }
                     }
@@ -296,7 +288,44 @@ extension HomeView {
             return settingVModel.backgroundColor() == .dark
         }
     }
-    
+
+    private func changeDayStatus() {
+        let userDefaults = UserDefaults.standard
+        let currentDate = Date()
+        let calendar = Calendar.current
+
+        // ✅ Skip message regeneration if already done today
+        if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+           calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
+            resetTasksToPending()
+            clearStatus()
+            resetAnimationStates()
+            sidePosition = 0
+            attemptSaveContext(context: modelContext) { alert = $0 }
+            return
+        }
+        Task(priority: .background) {
+            let bgManager = BackgroundManger(modelContainer: modelContext.container)
+            await bgManager
+                .synchronizeActivityTasks(
+                    weekStart: settingVModel.weekStart
+                )
+            let now = Date()
+
+            let _ = EasyStride(
+                date: now,
+                dayOfMonth: Calendar.current.component(.day, from: now),
+                status: Status.none,
+                dateMarked: now
+            )
+            await MainActor.run {
+                attemptSaveContext(
+                    context: modelContext
+                )
+            }
+        }
+    }
+
     /// The main content of the `HomeView`.
     ///
     /// - Retrieves a dynamic message based on the current day's status using the `homeVModel`.
