@@ -41,7 +41,9 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                             weekStart: settingVModel.weekStart,
                             modelContext: modelContext,
                             activityStrikethrough: settingVModel.activityStrikethrough,
-                            mainVModel: mainVModel
+                            mainVModel: mainVModel,
+                            dragOffset: $dragOffset,
+                            sidePosition: $sidePosition
                         )
                     }
                     RoundedRectangle(cornerRadius: 16)

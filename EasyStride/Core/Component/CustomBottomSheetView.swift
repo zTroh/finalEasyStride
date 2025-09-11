@@ -5,6 +5,7 @@ struct CustomBottomSheet<Content: View>: View {
     @Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
     @Environment(\.colorScheme) private var colorScheme: ColorScheme
     @Binding var isPresented: Bool
+    @Binding var selectedDay: EasyStride?
     let title: String?
     let screenHeight = UIScreen.main.bounds.height
     let content: Content
@@ -27,8 +28,9 @@ struct CustomBottomSheet<Content: View>: View {
     // We will add a snap point at the true middle of the screen (0.5) without changing your existing ratios.
 
     // MARK: - Init
-    init(isPresented: Binding<Bool>, title: String?, @ViewBuilder content: @escaping () -> Content) {
+    init(isPresented: Binding<Bool>,selectedDay: Binding<EasyStride?>, title: String?, @ViewBuilder content: @escaping () -> Content) {
         self._isPresented = isPresented
+        self._selectedDay = selectedDay
         self.title = title
         self.content = content()
         _currentHeight = State(initialValue: UIScreen.main.bounds.height * 0.5) // Start at true middle
@@ -46,8 +48,25 @@ struct CustomBottomSheet<Content: View>: View {
                             .padding(AppConstants.Spacing.small)
 
                         // MARK: - Title
-                        SubHeaderTitleView(title: title ?? "", color: settingVModel.selectedAccentColor)
-                            .padding(.bottom, AppConstants.Spacing.small)
+                        ZStack {
+                            SubHeaderTitleView(title: title ?? "", color: settingVModel.selectedAccentColor)
+                            if selectedDay != nil {
+
+                                Button {
+                                    withAnimation {
+                                        selectedDay = nil
+                                    }
+                                } label: {
+                                    SubHeaderTitleView(title: "All", color: settingVModel.selectedAccentColor)
+                                }.padding(.trailing)
+                                    .frame(
+                                        maxWidth: .infinity,
+                                        alignment: .trailing
+                                    )
+                                    .buttonStyle(.bordered)
+                            }
+                        }
+                        .padding(.bottom, AppConstants.Spacing.small)
 
                         Divider()
 
@@ -109,9 +128,25 @@ struct CustomBottomSheet<Content: View>: View {
                             .frame(width: 50, height: 5)
                             .padding(AppConstants.Spacing.small)
 
-                        // MARK: - Title
-                        SubHeaderTitleView(title: title ?? "", color: settingVModel.selectedAccentColor)
-                            .padding(.bottom, AppConstants.Spacing.small)
+                        ZStack {
+                            SubHeaderTitleView(title: title ?? "", color: settingVModel.selectedAccentColor)
+                            if selectedDay != nil {
+
+                                Button {
+                                    withAnimation {
+                                        selectedDay = nil
+                                    }
+                                } label: {
+                                    SubHeaderTitleView(title: "All", color: settingVModel.selectedAccentColor)
+                                }.padding(.trailing)
+                                    .frame(
+                                        maxWidth: .infinity,
+                                        alignment: .trailing
+                                    )
+                                    .buttonStyle(.bordered)
+                            }
+                        }
+                        .padding(.bottom, AppConstants.Spacing.small)
 
                         Divider()
 

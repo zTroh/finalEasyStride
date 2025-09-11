@@ -51,7 +51,7 @@ struct MonthViewActivitySheet: View {
                         
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
-                            LazyVStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
+                            LazyVStack(alignment: .leading, spacing: 0) {
                                 ForEach(groupedActivities, id: \.key) { date, activities in
                                     CalendarActivitySectionView(
                                         title: date.formatDay(),

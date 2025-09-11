@@ -25,7 +25,9 @@ struct DisplayTodayActivityCellView: View {
     
     // MARK: - Bindings
     @Bindable var mainVModel: MainViewModel
-    
+    @Binding var dragOffset: CGSize
+    @Binding var sidePosition: CGFloat
+
     // MARK: - State
     //    @State private var checkBoxSize: CGSize = .zero
     @State private var alert: AppAlert?
@@ -143,6 +145,23 @@ struct DisplayTodayActivityCellView: View {
             return
         }
         mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+        if mainVModel.dayStatus?.status == .checked {
+            mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                    sidePosition = UIScreen.main.bounds.width
+                }
+            }
+        } else if mainVModel.dayStatus?.status == .neutral {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+                    sidePosition = 0
+                    dragOffset = .zero
+                }
+            }
+        }
+
     }
     
 }
@@ -189,7 +208,9 @@ struct DisplayTodayActivityCellView: View {
         weekStart: WeekStart.monday,
         modelContext: container.mainContext,
         activityStrikethrough: true,
-        mainVModel: mainVM
+        mainVModel: mainVM,
+        dragOffset: .constant(.zero),
+        sidePosition: .constant(0)
     )
         .modelContainer(for: [ActivityTaskModel.self, EasyStride.self], inMemory: true)
         .environment(MainViewModel()) // Inject MainViewModel for preview

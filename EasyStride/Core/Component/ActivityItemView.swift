@@ -37,7 +37,9 @@ struct ActivityItemView: View {
                     weekStart: weekStart,
                     modelContext: modelContext,
                     activityStrikethrough: false,
-                    mainVModel: mainVModel
+                    mainVModel: mainVModel,
+                    dragOffset: .constant(.zero),
+                    sidePosition: .constant(0)
                 )
             }
         }
