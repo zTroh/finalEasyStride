@@ -116,12 +116,12 @@ extension WeekDayView {
     private var textColor: Color {
         if isToday {
             return settingVModel.selectedAccentColor
-        } else if isDateOder(firstDate: day.date) && day.isWeekend {
-            return .red
+        } else if isDateOder(firstDate: day.date) && day.isWeekend && settingVModel.colorOfTheWeekEnd {
+            return settingVModel.selectedAccentColor
         } else if isDateOder(firstDate: day.date) {
             return .gray
-        } else if day.isWeekend {
-            return .red
+        } else if day.isWeekend && day.isWeekend && settingVModel.colorOfTheWeekEnd {
+            return  settingVModel.selectedAccentColor
         }
         return settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
     }

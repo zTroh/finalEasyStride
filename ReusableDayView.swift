@@ -150,12 +150,12 @@ struct ReusableDayView: View {
     private var textColor: Color {
         if day.isToday {
             return settingVModel.selectedAccentColor
-        } else if isDateOder(firstDate: day.date) && day.isWeekend {
-            return .red
+        } else if isDateOder(firstDate: day.date) && day.isWeekend && settingVModel.colorOfTheWeekEnd {
+            return settingVModel.selectedAccentColor
         } else if isDateOder(firstDate: day.date) {
             return .gray
-        } else if day.isWeekend {
-            return .red
+        } else if day.isWeekend && settingVModel.colorOfTheWeekEnd {
+            return settingVModel.selectedAccentColor
         }
         return settingVModel.selectedBackgroundColor == .system
         ? (colorScheme == .dark ? .white : .black)

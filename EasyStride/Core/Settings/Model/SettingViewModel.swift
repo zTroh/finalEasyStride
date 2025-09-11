@@ -19,6 +19,7 @@ import UIKit
     var removeComplatedActivities: Bool
     var activityStrikethrough = true
     var weekStart: WeekStart
+    var colorOfTheWeekEnd: Bool
 
     // MARK: - Initializer
     init() {
@@ -33,6 +34,7 @@ import UIKit
         self.removeComplatedActivities = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.removeComplatedActivitiesKey) == nil ? false : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.removeComplatedActivitiesKey)
         self.activityStrikethrough = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey)
         self.weekStart = WeekStart(rawValue: UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.weekStartKey) ?? "Sunday") ?? .sunday
+        self.colorOfTheWeekEnd = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey) == nil ? false : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey)
     }
 
     // MARK: - Save Colors
@@ -71,6 +73,7 @@ import UIKit
         self.selectedBackgroundColor = .system
         self.removeComplatedActivities = false
         self.weekStart = .sunday
+        self.colorOfTheWeekEnd = false
 
         // Optionally, delete saved settings from UserDefaults.
         await deleteAllUserDefaults()
@@ -88,6 +91,7 @@ import UIKit
         deleteRemoveCompletedActivities()
         deleteWeekStart()
         deleteStrikeThroughOnComplete()
+        deleteColorOfTheWeekEnd()
     }
 
     // MARK: - Save Other Settings
@@ -127,6 +131,10 @@ import UIKit
     /// Saves the strikeThroughOnComplete setting to UserDefaults.
     func saveStrikeThroughOnComplete() {
         UserDefaults.standard.set(activityStrikethrough, forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey)
+    }
+    /// Saves the colorOfTheWeekEnd setting to UserDefaults.
+    func saveColorOfTheWeekEnd() {
+        UserDefaults.standard.set(colorOfTheWeekEnd, forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey)
     }
 
     // MARK: - Save Color Settings
@@ -234,6 +242,11 @@ import UIKit
         UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey)
     }
     
+    /// Deletes the stored colorOfTheWeekEnd setting from UserDefaults.
+    func deleteColorOfTheWeekEnd() {
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey)
+    }
+    
     func backgroundColor() -> ColorScheme? {
         switch selectedBackgroundColor {
         case .system:
@@ -273,3 +286,4 @@ enum ColorSchemeOption: String, CaseIterable, Identifiable {
 
 // Note: Make sure `AppConstants.UserDefault.AppStorage.weekStartKey` is defined in your AppConstants, for example:
 // static let weekStartKey = "weekStartKey"
+

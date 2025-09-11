@@ -100,7 +100,6 @@ struct HomescreenMainContentView: View {
         .animation(.easeInOut, value: currentDayStatus)
         
         .onAppear {
-    
             if let easyDay, let status = easyDay.status, status != .none {
                 sidePosition = UIScreen.main.bounds.width
                 guard status != .checked && status != .xmark else { return }
@@ -111,6 +110,11 @@ struct HomescreenMainContentView: View {
                         }
                     }
                 
+            } else {
+                withAnimation {
+                    sidePosition = 0
+                    dragOffset = .zero
+                }
             }
         }
     }

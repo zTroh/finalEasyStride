@@ -85,7 +85,13 @@ struct InfiniteMonthlyView: View {
                     maxFontSize: 24
                 )
                 .frame(maxWidth: .infinity, maxHeight: 20)
-                .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+                .foregroundColor(
+                    (
+                        historyVModel
+                            .isWeekendDay(index: index) && settingVModel
+                            .colorOfTheWeekEnd) ? settingVModel.selectedAccentColor : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel
+                        .backgroundColor() == .dark ? .white : .black
+                )
             }
         }
         .padding([.horizontal])

@@ -67,6 +67,28 @@ extension AdvanceSettingView {
                 maxHeight: .infinity,
                 alignment: .leading
             )
+            Toggle(isOn: Binding<Bool>(
+                get: { settingModl.colorOfTheWeekEnd },
+                set: { newValue in
+                    settingModl.colorOfTheWeekEnd = newValue
+                    settingModl.saveColorOfTheWeekEnd() // ✅ persist immediately
+                }
+            )) {
+                HStack {
+                    SettingSectionIconView(
+                        iconName: AppConstants.IconNames.weekends,
+                        color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl
+                            .backgroundColor() == .dark ? .white : .black
+                    )
+
+                    MidStringView(
+                        title: "Weekends color",
+                        color: settingModl.selectedBackgroundColor == .system
+                        ? (colorScheme == .dark ? .white : .black)
+                        : (settingModl.backgroundColor() == .dark ? .white : .black)
+                    )
+                }
+            }
 
         } header: {
             Text("Week Start")
