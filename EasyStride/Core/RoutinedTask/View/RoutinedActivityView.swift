@@ -592,7 +592,7 @@ extension RoutinedActivityView {
                         } label: {
                             VStack {
                                 MainIconView(iconName: AppConstants.IconNames.trashCan)
-                                MidStringView(title: "Delete")
+                                DefaultTextView(title: "Delete")
                             }
                         }
                         Button {
@@ -606,7 +606,7 @@ extension RoutinedActivityView {
                         } label: {
                             VStack {
                                 MainIconView(iconName: AppConstants.IconNames.edit)
-                                MidStringView(title: "Edit")
+                                DefaultTextView(title: "Edit")
                             }
                         }
                     }

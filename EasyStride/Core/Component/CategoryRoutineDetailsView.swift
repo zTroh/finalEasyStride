@@ -19,7 +19,7 @@ struct CategoryRoutineDetailsView: View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
             VStack(alignment: .leading, spacing: 0){
             // Reminder Title with completion status
-            MainTextView(title: title, color: color)
+            ActivityMainTextView(title: title, color: color)
                 .lineLimit(nil)
                 if let notes = note, !notes.isEmpty {
                     SmallImageView(iconName: AppConstants.IconNames.textAppend, color: color)

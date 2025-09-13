@@ -46,9 +46,11 @@ struct WeeklyViewActivitySheet: View {
                     .progressViewStyle(CircularProgressViewStyle())
             case .empty:
                 Spacer()
-                ContentUnavailableView("No activities \(selectedDay?.date.formatMonthDay() ?? "")",
+                ContentUnavailableView("No activities for \(selectedDay?.date.formatMonthDay() ?? "")",
                                        systemImage: "tray.and.arrow.down.fill",
-                                       description: Text("Tap to hide sheet")).foregroundStyle(settingVModel.selectedAccentColor)
+									   description: Text(settingVModel.isAutoScrollEnabled ? "Tap to hide sheet" : "")).foregroundStyle(
+										settingVModel.selectedAccentColor
+									   )
                     .onTapGesture {
                         if settingVModel.inAppHaptics {
                             triggerVibration(for: .impactOccurred)

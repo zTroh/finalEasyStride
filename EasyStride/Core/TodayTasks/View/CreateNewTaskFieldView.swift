@@ -98,7 +98,7 @@ fileprivate struct CategoryShowingView: View {
                     }
                 }
             } else {
-                MidStringView(title: "Tap to select categories", color: .gray.opacity(0.4))
+                DefaultTextView(title: "Tap to select categories", color: .gray.opacity(0.4))
             }
         }
         .padding(AppConstants.Spacing.small)
@@ -111,7 +111,7 @@ extension CreateNewTaskFieldView {
     private var textField : some View {
         VStack(alignment: .leading, spacing: 0) {
             if showRequiredText {
-                MidStringView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
+                DefaultTextView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
             }
             SelectActivityView(
                 title: $addVModal.activityString, vModel: addVModal,
@@ -124,7 +124,7 @@ extension CreateNewTaskFieldView {
     private var routineField : some View {
         if addVModal.taskType == .routine {
             if showRoutineRequiredText {
-                MidStringView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
+                DefaultTextView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
             }
             VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
                 SelectDaysOfTheWeekView(
@@ -162,7 +162,7 @@ extension CreateNewTaskFieldView {
     }
     private var TaskPickers : some View {
         HStack(spacing: AppConstants.Spacing.medium) {
-            MidStringView(title: "Task Type", color: addVModal.color)
+            DefaultTextView(title: "Task Type", color: addVModal.color)
             TaskTypePickerView(selectedTaskType: $addVModal.taskType, visibleTypes: visibleTypes)
         }
     }
@@ -173,7 +173,7 @@ extension CreateNewTaskFieldView {
                 path.append(.selectCategory)
             } label: {
                 HStack {
-                    MidStringView(title: "Category", color: addVModal.color)
+                    DefaultTextView(title: "Category", color: addVModal.color)
                 }
                 CategoryShowingView(addVModal: addVModal, eenableVibration: settingVModel.inAppHaptics)
             }
@@ -205,7 +205,7 @@ extension CreateNewTaskFieldView {
     private var colorField : some View {
         HStack(spacing: AppConstants.Spacing.medium) {
             ColorPicker(selection: $addVModal.color) {
-                MidStringView(title: "Background", color: addVModal.color)
+                DefaultTextView(title: "Background", color: addVModal.color)
             }
             
             SelectColorView(color: $addVModal.color, enableVibrationFeedback: settingVModel.inAppHaptics)

@@ -158,7 +158,7 @@ struct DeletedTasksView: View {
             } label: {
                 VStack(spacing: AppConstants.Spacing.medium) {
                     MainIconView(iconName: AppConstants.IconNames.trashCan)
-                    MidStringView(title: "Delete")
+                    DefaultTextView(title: "Delete")
                 }
             }
         }
@@ -174,7 +174,7 @@ struct DeletedTasksView: View {
         } label: {
             VStack(spacing: AppConstants.Spacing.medium) {
                 MainIconView(iconName: AppConstants.IconNames.restore)
-                MidStringView(title: "Restore")
+                DefaultTextView(title: "Restore")
             }
         }
     }
@@ -187,7 +187,7 @@ struct DeletedTasksView: View {
     ) -> some View {
         Group {
             if !data.isEmpty {
-                HeaderTitleView(title: title, bold: true)
+                HeaderTextView(title: title, bold: true)
                 ForEach(data) { item in content(item) }
             }
         }

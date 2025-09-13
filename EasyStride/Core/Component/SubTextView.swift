@@ -27,10 +27,8 @@ struct SubTextView: View {
         ScalableTextView(
             bold: false, // The text is not bold
             text: title, // The content of the text
-            baseFontSize: bigZise ? 15 : 10, // Base font size is larger if `bigZise` is true
-            sizeMultiplier: 1.5, // Multiplier for scaling the text size
-            maxFontSize: bigZise ? 20 : 16 // Maximum font size depends on `bigZise`
-        )
+            baseFontSize: 10,
+            maxFontSize: 18)
         .foregroundStyle(color ?? Color.white) // Applies the color or defaults to white
     }
 }

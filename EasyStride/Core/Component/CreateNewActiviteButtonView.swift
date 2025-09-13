@@ -13,18 +13,22 @@ struct CreateNewActiviteButtonView: View {
     var color: Color
     var glassNamespace: Namespace.ID?
     var body: some View {
-        Button {
-            withAnimation {
-                if enablevibration {
-                    triggerVibration(for: .impactOccurred)
+        Group {
+            Button {
+                withAnimation {
+                    if enablevibration {
+                        triggerVibration(for: .impactOccurred)
+                    }
+                    createNewActivity.toggle()
                 }
-                createNewActivity.toggle()
+            } label: {
+                SubHeaderTextView(title: createNewActivity ?  "Cancel" : "Create", color: getTextColor(for: color))
             }
-        } label: {
-            SubHeaderTitleView(title: createNewActivity ?  "Cancel" : "Create", color: color)
+            .applyButtonStyle(tint: color)
         }
     }
 }
+
 
 #Preview {
     CreateNewActiviteButtonView(createNewActivity: .constant(true), enablevibration: true, color: .white)

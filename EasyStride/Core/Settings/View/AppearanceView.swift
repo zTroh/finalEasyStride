@@ -76,7 +76,7 @@ struct BackgroundColorButton: View {
         Button(action: action) {
             VStack {
                 iconForColorName(colorName)
-                MidStringView(title: colorName.rawValue,color: color)
+                DefaultTextView(title: colorName.rawValue,color: color)
             }
             .frame(maxWidth: .infinity)
             .padding()

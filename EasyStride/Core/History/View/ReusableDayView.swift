@@ -62,14 +62,8 @@ struct ReusableDayView: View {
     }
     /// Displays the abbreviated day of the week ("Mon", "Tue", etc.)
     private var dayOfWeekShort: some View {
-        ScalableTextView(
-            bold: false,
-            text: day.dayOfWeekShort,
-            baseFontSize: 20,
-            sizeMultiplier: 1.0,
-            maxFontSize: 21
-        )
-        .foregroundStyle(selectedDay == day || (day.isToday) ? settingVModel.selectedAccentColor : textColor)
+		SubHeaderTextView(title: day.dayOfWeekShort, color: selectedDay == day ||
+			day.isToday ? settingVModel.selectedAccentColor : day.isWeekend && settingVModel.colorOfTheWeekEnd ? settingVModel.selectedAccentColor : nil)
     }
     
     /// Main content layout for day cell
@@ -79,15 +73,13 @@ struct ReusableDayView: View {
                 ZStack(alignment: .bottom) {
                     if selected && hasStatus {
                         ScalableTextView(
-                            bold: true,
+                            bold: isSelected || selectedDay == day ? true : false,
                             text: "\(dayNum)",
-                            baseFontSize: 20,
-                            sizeMultiplier: 1.0,
-                            maxFontSize: 23
+                            baseFontSize: 16,
+                            maxFontSize: 26
                         )
                         .lineLimit(1)
                         .foregroundStyle(.clear)
-                        
                         background
                             .foregroundStyle(day.status?.color ?? .clear)
                         .modifier(GlassEffectIfAvailableModifier(color: Color.clear))
@@ -97,11 +89,10 @@ struct ReusableDayView: View {
                                 .foregroundStyle(Color.clear)
                             
                             ScalableTextView(
-                                bold: true,
+								bold: isSelected || selectedDay == day ? true : false,
                                 text: "\(dayNum)",
-                                baseFontSize: 20,
-                                sizeMultiplier: 1.0,
-                                maxFontSize: 23
+                                baseFontSize: 16,
+                                maxFontSize: 26
                             )
                             .lineLimit(1)
                             .foregroundStyle(isSelected || selectedDay == day ? settingVModel.selectedAccentColor : textColor)

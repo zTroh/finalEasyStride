@@ -90,5 +90,12 @@ extension View {
         ))
     }
     
-    
+	@ViewBuilder
+	func applyButtonStyle(tint: Color) -> some View {
+			// Fallback for earlier iOS versions
+			self.buttonStyle(.borderedProminent)
+				.tint(tint)
+				.clipShape(Capsule())
+
+	}
 }

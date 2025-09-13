@@ -24,7 +24,15 @@ struct SubHeaderIconView: View {
                 sizeMultiplier: 0.8,
                 maxSize: 35
             )
-            .foregroundStyle(color ?? Color.white)
+			.foregroundStyle(
+				color.map { AnyShapeStyle($0) } ?? AnyShapeStyle( // Use solid color if provided; otherwise, apply a gradient.
+					LinearGradient(
+						gradient: Gradient(colors: [Color.blue, Color.purple]), // Default gradient.
+						startPoint: .leading,
+						endPoint: .trailing
+					)
+				)
+			)
         } else {
             ScalableImageView(
                 imageName: iconName,
@@ -32,7 +40,15 @@ struct SubHeaderIconView: View {
                 sizeMultiplier: 0.8,
                 maxSize: 35
             )
-            .foregroundStyle(color ?? Color.white)
+			.foregroundStyle(
+				color.map { AnyShapeStyle($0) } ?? AnyShapeStyle( // Use solid color if provided; otherwise, apply a gradient.
+					LinearGradient(
+						gradient: Gradient(colors: [Color.blue, Color.purple]), // Default gradient.
+						startPoint: .leading,
+						endPoint: .trailing
+					)
+				)
+			)
             .padding(AppConstants.Padding.small)
             .background(.ultraThinMaterial)
             .clipShape(Circle())

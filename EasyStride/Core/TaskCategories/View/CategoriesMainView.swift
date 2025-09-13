@@ -150,7 +150,7 @@ extension CategoriesMainView {
         if let cat = category.notes, !cat.isEmpty {
             VStack(alignment: .leading) {
                 Divider()
-                MainTextView(title: cat, color: settingVModel.selectedAccentColor)
+                ActivityMainTextView(title: cat, color: settingVModel.selectedAccentColor)
                 
             }
             .listRowBackground(Color.clear)
@@ -162,7 +162,7 @@ extension CategoriesMainView {
     private var spontaneousView: some View {
         Group {
             if !spontaneous.isEmpty {
-                HeaderTitleView(title: "Spontaneous", bold: true)
+                HeaderTextView(title: "Spontaneous", bold: true)
                 ForEach(spontaneous, id: \.self) { task in
                     CategoryComplatedCellView(settingVModel: settingVModel, activity: task)
                         .padding(.bottom, AppConstants.Spacing.small)
@@ -175,7 +175,7 @@ extension CategoriesMainView {
                             } label: {
                                 VStack(alignment: .leading) {
                                     MainIconView(iconName: AppConstants.IconNames.minus)
-                                    MidStringView(title: "remove")
+                                    DefaultTextView(title: "remove")
                                 }
                             }
                         }
@@ -191,7 +191,7 @@ extension CategoriesMainView {
     private var remindersView: some View {
         Group {
             if !reminders.isEmpty {
-                HeaderTitleView(title: "Reminders", bold: true)
+                HeaderTextView(title: "Reminders", bold: true)
                 ForEach(reminders, id: \.self) { reminder in
                     CategoryReminderView(
                         settingVModel: settingVModel,
@@ -209,7 +209,7 @@ extension CategoriesMainView {
                         } label: {
                             VStack(alignment: .leading) {
                                 MainIconView(iconName: AppConstants.IconNames.minus)
-                                MidStringView(title: "remove")
+                                DefaultTextView(title: "remove")
                             }
                         }
                     }
@@ -225,7 +225,7 @@ extension CategoriesMainView {
     private var routinesView: some View {
         Group {
             if !routines.isEmpty {
-                HeaderTitleView(title: "Routines", bold: true)
+                HeaderTextView(title: "Routines", bold: true)
                 ForEach(routines, id: \.self) { routine in
                     CategoryRoutineView(
                         settingVModel: settingVModel,
@@ -243,7 +243,7 @@ extension CategoriesMainView {
                         } label: {
                             VStack(alignment: .leading) {
                                 MainIconView(iconName: AppConstants.IconNames.minus)
-                                MidStringView(title: "remove")
+                                DefaultTextView(title: "remove")
                             }
                         }
                     }
@@ -733,7 +733,7 @@ fileprivate struct AddButton: View {
                 createNewActivity.toggle()
             }
         } label: {
-            SubHeaderTitleView(title: createNewActivity ?  "Cancel" : "Add", color: color)
+            SubHeaderTextView(title: createNewActivity ?  "Cancel" : "Add", color: color)
         }
     }
 }
@@ -751,7 +751,7 @@ fileprivate struct SubmitButton: View {
             action()
         } label: {
             HStack {
-                MidStringView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
+                DefaultTextView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
             }
             .frame(maxWidth: .infinity)
         }

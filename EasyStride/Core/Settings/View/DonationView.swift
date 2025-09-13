@@ -48,7 +48,7 @@ struct DonationView: View {
                 triggerVibration(for: .impactOccurred)
                 sendDonation()
             } label: {
-                    MidStringView(title: "Send (\(String(format: "$%.2f", selectedAmount)))")
+                    DefaultTextView(title: "Send (\(String(format: "$%.2f", selectedAmount)))")
                 
             }
             .customButtonStyle(color: nil, backGroundColor: settingModl.selectedAccentColor)

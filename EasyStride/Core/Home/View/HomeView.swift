@@ -124,7 +124,7 @@ struct HomeView: View {
             })
             .gesture(dragGesture)
             .sheet(isPresented: $showSettingsView) {
-                if #available(iOS 26.0, *) {
+                if #available(iOS 20.6, *) {
                     SettingsView()
                         .navigationTransition(.zoom(sourceID: "settingGlassNamespace", in: glassNamespace))
                 } else {
@@ -441,7 +441,7 @@ fileprivate struct HeaderMessage: View {
 private struct GlassEffectIfAvailable: ViewModifier {
     let color: Color
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 20.6, *) {
             content.glassEffect(.regular.tint(color).interactive())
         } else {
             content

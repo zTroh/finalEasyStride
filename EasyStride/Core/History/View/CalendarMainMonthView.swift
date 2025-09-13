@@ -71,7 +71,7 @@ struct CalendarMainMonthView: View {
     @ViewBuilder
     private func headerView() -> some View {
         HStack {
-            HeaderTitleView(title: historyVModel.headerTitle(navPage: .month), bold: true)
+            HeaderTextView(title: historyVModel.headerTitle(navPage: .month), bold: true)
             Spacer()
             
             if historyVModel.currentMonthOffset != 0 {

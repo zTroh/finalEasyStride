@@ -18,7 +18,7 @@ struct RedoButtonView: View {
                             HeaderIconView(iconName: "arrow.uturn.backward.circle.fill")
                                 .clipShape(Circle())
                                 .foregroundStyle(settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
-                            MidStringView(title: "Redo", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+                            DefaultTextView(title: "Redo", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
                         }
                         .padding(.trailing)
                     }
@@ -36,7 +36,7 @@ struct RedoButtonView: View {
                                 ),
                                 backGround: false
                             )
-                            MidStringView(title: "Redo")
+                            DefaultTextView(title: "Redo")
                         }
                         .padding(.trailing)
                     }

@@ -78,7 +78,7 @@ struct MonthViewActivitySheet: View {
                         ScrollView(.vertical, showsIndicators: false) {
                             LazyVStack(spacing: AppConstants.Spacing.small) {
                                 CalendarActivitySectionView(
-                                    title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Reminders",
+                                    title: "Reminders",
                                     activities: reminders,
                                     type: .reminder,
                                     date: selectedDay?.date,
@@ -86,12 +86,12 @@ struct MonthViewActivitySheet: View {
                                 )
                                 VStack(spacing: AppConstants.Spacing.small) {
                                     if !routines.isEmpty {
-                                        CalendarActivitySectionView(title: " \(selectedDay?.date.formatMonthDay() ?? "Date()") Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month)
+                                        CalendarActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month)
                                         
                                     }
                                     if !defaultRoutines.isEmpty {
                                         CalendarDefaultSectionView(
-                                            title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Routines",
+                                            title: "Routines",
                                             activities: defaultRoutines,
                                             date: selectedDay?.date,
                                             color: settingVModel.selectedAccentColor,
@@ -102,7 +102,7 @@ struct MonthViewActivitySheet: View {
 
                                 }
                                 CalendarActivitySectionView(
-                                    title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Spontaneous Activities",
+                                    title: "Spontaneous Activities",
                                     activities: activitiesWithNoTask,
                                     type: .today,
                                     date: selectedDay?.date,
@@ -288,7 +288,7 @@ fileprivate struct EmptyStateView: View {
     var callback: () -> Void
     var body: some View {
         ContentUnavailableView(
-            "No complated activities \(selectedDay?.date.formatMonthDay() ?? "")",
+            "No \(selectedDay == nil ? "complated" : "") activities for \(selectedDay?.date.formatMonthDay() ?? "")",
             systemImage: "tray.and.arrow.down.fill",
             description: Text("Tap here to view all activities")
         )

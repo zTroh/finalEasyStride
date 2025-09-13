@@ -111,7 +111,7 @@ struct FeedbackView: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { copiedEmail = false }
                     }) {
                         HStack(spacing: 4) {
-                            MidStringView(
+                            DefaultTextView(
                                 title: "\(developerEmail)",
                                 color: settingModl.selectedAccentColor
                             )
@@ -128,7 +128,7 @@ struct FeedbackView: View {
                 }
                 .padding(.top)
                 Divider()
-                MidStringView(
+                DefaultTextView(
                     title: "We read all feedback you submit carefully, but we are unable to respond to every single one.",
                     color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl
                         .backgroundColor() == .dark ? .white : .black
@@ -183,7 +183,7 @@ fileprivate struct SendEmailButton: View {
                 action()
             } label: {
                 HStack() {
-                    MidStringView(title: "Send Email", color: getTextColor(for: color))
+                    DefaultTextView(title: "Send Email", color: getTextColor(for: color))
                 }
                 .padding()
                 .frame(maxWidth: .infinity)
@@ -198,7 +198,7 @@ fileprivate struct SendEmailButton: View {
                 action()
             } label: {
                 HStack() {
-                    MidStringView(title: "Send Email", color: getTextColor(for: color))
+                    DefaultTextView(title: "Send Email", color: getTextColor(for: color))
                 }
                 .padding()
                 .frame(maxWidth: .infinity)

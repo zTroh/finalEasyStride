@@ -65,7 +65,7 @@ struct MonthView: View {
             .customBottomSheet(
                 isPresented: $showSheet,
                 selectedDay: $selectedDay,
-                title:selectedDay != nil ? "\(selectedDay?.date.formatMonthDay() ?? "") activities" : "Complated activities"
+                title:selectedDay != nil ? "\(selectedDay?.date.formatMonthDay() ?? "")" : "Complated activities"
             ) {
                         MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
                     }

@@ -33,7 +33,7 @@ struct SelectTimeView: View {
                 displayedComponents: [.hourAndMinute] // Show only hour and minute picker
             ) {
                 // Optional label displayed next to the picker
-                MidStringView(title: "Time", color: color)
+                DefaultTextView(title: "Time", color: color)
             }
         }
     }

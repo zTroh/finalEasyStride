@@ -25,7 +25,7 @@ struct OnboardingViewText: View {
                     .ignoresSafeArea()
 
                 VStack {
-                    HeaderTitleView(title: "EasyStride")
+                    HeaderTextView(title: "EasyStride")
                     ZStack {
                         let images = useDarkMode ? darkImages : lightImages
 
@@ -56,7 +56,7 @@ struct OnboardingViewText: View {
 
                     
                     // Description below top card
-                    HeaderTitleView(title: descriptions[cardStack.first ?? 0])
+                    HeaderTextView(title: descriptions[cardStack.first ?? 0])
                         .multilineTextAlignment(.center)
                         .padding()
                     Spacer()
@@ -98,7 +98,7 @@ struct OnboardingViewText: View {
                                 hasSeenOnboarding = true 
                             }
                         } label: {
-                            MidStringView(title: "Next", color: useDarkMode ? .white : .black)
+                            DefaultTextView(title: "Next", color: useDarkMode ? .white : .black)
                                 .frame(maxWidth: .infinity)
                         }
                         .customButtonStyle(color: .black, backGroundColor: Color.gray.opacity(0.2))

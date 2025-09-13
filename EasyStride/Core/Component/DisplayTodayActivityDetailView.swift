@@ -20,7 +20,7 @@ struct DisplayTodayActivityDetailView: View {
     var body: some View {
         VStack(alignment: .leading) {
             VStack(alignment: .leading, spacing: 0){
-                MainTextView(title: title,bigSize: bigSize, color: color)
+                ActivityMainTextView(title: title,bigSize: bigSize, color: color)
                     .lineLimit(2)
                     .strikethrough(status == .complete && activityStrikethrough ? true : false)
             } // END OF VSTACK

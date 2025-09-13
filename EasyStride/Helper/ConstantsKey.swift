@@ -252,7 +252,7 @@ struct AppConstants {
     }
     // MARK: - Font Sizes
     struct FontSize {
-        static let maxFont: CGFloat = 35
+        static let maxFont: CGFloat = 60
         static let baseFont: CGFloat = 25
         static let body: CGFloat = 17
         static let caption: CGFloat = 14

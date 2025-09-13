@@ -16,7 +16,7 @@ struct CategoryComplatedCellView: View {
     var body: some View {
         VStack(alignment: .leading) {
             VStack(alignment: .leading) {
-                MainTextView(title: activity.activityText,color: getTextColor(for: resolvedColor(for: activity.colorHex)))
+                ActivityMainTextView(title: activity.activityText,color: getTextColor(for: resolvedColor(for: activity.colorHex)))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .lineLimit(nil)
                 // Category list if available

@@ -175,7 +175,7 @@ extension SectionTaskView {
         Section(
             header:
                 HStack {
-                    HeaderTitleView(title: "Categories", bold: true)
+                    HeaderTextView(title: "Categories", bold: true)
                     Spacer()
                     
                     if #available(iOS 20.6, *) {

@@ -21,7 +21,7 @@ struct SubmitNewActivityButtonView: View {
                 action()
             } label: {
                 HStack() {
-                    MidStringView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
+                    DefaultTextView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
                 }
                 .padding()
                 .frame(maxWidth: .infinity)
@@ -36,7 +36,7 @@ struct SubmitNewActivityButtonView: View {
                 action()
             } label: {
                 HStack() {
-                    MidStringView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
+                    DefaultTextView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
                 }
                 .padding()
                 .frame(maxWidth: .infinity)

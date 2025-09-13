@@ -108,7 +108,7 @@ extension SettingsView {
             )
             HStack {
                 SettingSectionIconView(iconName: notificationsEnabled ? AppConstants.IconNames.bell : AppConstants.IconNames.bellslash,color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                MidStringView(title: "Notification",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                DefaultTextView(title: "Notification",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
                 Spacer()
                 Toggle("", isOn: Binding(
                     get: { notificationsEnabled },
@@ -162,7 +162,7 @@ extension SettingsView {
     private var allTaskPersonalSection: some View {
 
         Section(header: Text("Task"),
-                footer: MidStringView(title: "The options will change how all your tasks look and behave.",color: .gray)
+                footer: DefaultTextView(title: "The options will change how all your tasks look and behave.",color: .gray)
         ) {
             Toggle(isOn: Binding<Bool>(
                 get: { settingsViewModel.removeComplatedActivities },
@@ -174,7 +174,7 @@ extension SettingsView {
                 HStack {
                     SettingSectionIconView(iconName: AppConstants.IconNames.taskComplatedTask, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
 
-                    MidStringView(
+                    DefaultTextView(
                         title: "Remove completed tasks",
                         color: settingsViewModel.selectedBackgroundColor == .system
                         ? (colorScheme == .dark ? .white : .black)
@@ -196,7 +196,7 @@ extension SettingsView {
                         color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel
                             .backgroundColor() == .dark ? .white : .black
                     )
-                    MidStringView(
+                    DefaultTextView(
                         title: "Strikethrough completed tasks",
                         color: settingsViewModel.selectedBackgroundColor == .system
                         ? (colorScheme == .dark ? .white : .black)
@@ -210,7 +210,7 @@ extension SettingsView {
     private var soundEffectsSection: some View {
 
         Section(header: Text("Sound effects"),
-                footer: MidStringView(title: "Sounds & haptics might not play based on your system settings.",color: .gray)
+                footer: DefaultTextView(title: "Sounds & haptics might not play based on your system settings.",color: .gray)
         ) {
             Toggle(isOn: Binding<Bool>(
                 get: { settingsViewModel.inAppSound },
@@ -219,7 +219,7 @@ extension SettingsView {
                 HStack {
                     SettingSectionIconView(iconName: AppConstants.IconNames.musicNote, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
 
-                    MidStringView(
+                    DefaultTextView(
                         title: "Sound",
                         color: settingsViewModel.selectedBackgroundColor == .system
                         ? (colorScheme == .dark ? .white : .black)
@@ -237,7 +237,7 @@ extension SettingsView {
             )) {
                 HStack {
                     SettingSectionIconView(iconName: AppConstants.IconNames.iphoneRadiowaves, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                    MidStringView(
+                    DefaultTextView(
                         title: "Haptics",
                         color: settingsViewModel.selectedBackgroundColor == .system
                         ? (colorScheme == .dark ? .white : .black)
@@ -257,7 +257,7 @@ extension SettingsView {
     private var calendar: some View {
 
         Section(header: Text("Calender"),
-                footer: MidStringView(title: "Weekly calendar view will scroll automatically as you scroll through the days.",color: .gray)
+                footer: DefaultTextView(title: "Weekly calendar view will scroll automatically as you scroll through the days.",color: .gray)
         ) {
             Toggle(isOn: Binding<Bool>(
                 get: { settingsViewModel.isAutoScrollEnabled },
@@ -270,7 +270,7 @@ extension SettingsView {
                             .backgroundColor() == .dark ? .white : .black
                     )
 
-                    MidStringView(
+                    DefaultTextView(
                         title: "Auto-Scroll",
                         color: settingsViewModel.selectedBackgroundColor == .system
                         ? (colorScheme == .dark ? .white : .black)
@@ -313,7 +313,7 @@ extension SettingsView {
             } label: {
                 HStack {
                     SettingSectionIconView(iconName: AppConstants.IconNames.squarAarrowUp,color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-                    MidStringView(title: "Share EasyStride",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    DefaultTextView(title: "Share EasyStride",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
                     Spacer()
                     SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight,color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
                 }
@@ -327,7 +327,7 @@ extension SettingsView {
                         color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel
                             .backgroundColor() == .dark ? .white : .black
                     )
-                    MidStringView(title: "Rate & Review",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+                    DefaultTextView(title: "Rate & Review",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
                     Spacer()
                     SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight,color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
                 }
@@ -349,12 +349,12 @@ extension SettingsView {
     private var footer: some View {
 
         VStack(spacing: AppConstants.Spacing.small) {
-            MidStringView(title: "little message to the user",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
-            MidStringView(title: "version 1.0",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
-            MidStringView(title: "Created by zlanny & Doubble",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+            DefaultTextView(title: "little message to the user",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
+            DefaultTextView(title: "version 1.0",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black)
+            DefaultTextView(title: "Created by zlanny & Doubble",color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
             Divider()
             Link(destination: URL(string: "https://datatechmaestro.github.io/DTM/EasystridePrivacy.html")!) {
-                MidStringView(title: "Terms and Conditions Privacy Policy", color: settingsViewModel.selectedAccentColor)
+                DefaultTextView(title: "Terms and Conditions Privacy Policy", color: settingsViewModel.selectedAccentColor)
             }
 
         }
@@ -365,7 +365,7 @@ extension SettingsView {
     // MARK: - Footer for all tasks
     /// Footer view with additional information and actions.
     private var tasksFooter: some View {
-        MidStringView(title: "This section helps you manage all your tasks and organize them into categories.",color: Color.secondary)
+        DefaultTextView(title: "This section helps you manage all your tasks and organize them into categories.",color: Color.secondary)
     }
 
     // MARK: - Settings Link
@@ -378,7 +378,7 @@ extension SettingsView {
     private func settingsLink<Destination: View>(image: String, title: String, destination: Destination) -> some View {
         HStack {
             SettingSectionIconView(iconName: image, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
-            MidStringView(title: title, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
+            DefaultTextView(title: title, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
             Spacer()
 
             SettingSectionIconView(iconName: AppConstants.IconNames.chevronRight, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel.backgroundColor() == .dark ? .white : .black )
@@ -411,7 +411,7 @@ extension SettingsView {
                     if let icon = iconName {
                         SettingSectionIconView(iconName: icon, color: color)
                     }
-                    MidStringView(title: title, color: color)
+                    DefaultTextView(title: title, color: color)
                 }
                 .contentShape(Rectangle())
             }

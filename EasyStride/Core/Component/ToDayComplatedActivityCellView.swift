@@ -36,7 +36,7 @@ struct ToDayComplatedActivityCellView: View {
                     // Main details column
                     VStack(alignment: .leading) {
                         VStack(alignment: .leading, spacing: 0) {
-                            MainTextView(
+                            ActivityMainTextView(
                                 title: activity.activityText,
                                 color: getTextColor(for: resolvedColor(for: activity.colorHex))
                             )

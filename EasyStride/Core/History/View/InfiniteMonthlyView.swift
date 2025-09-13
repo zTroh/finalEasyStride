@@ -77,21 +77,11 @@ struct InfiniteMonthlyView: View {
     private func dayHeaderView() -> some View {
         HStack(spacing: 8) {
             ForEach(0..<7, id: \.self) { index in
-                ScalableTextView(
-                    bold: false,
-                    text: historyVModel.dayName(index: index),
-                    baseFontSize: 20,
-                    sizeMultiplier: 1.0,
-                    maxFontSize: 24
-                )
+				SubHeaderTextView(title: historyVModel.dayName(index: index), color: (
+					historyVModel
+		 .isWeekendDay(index: index) && settingVModel
+		 .colorOfTheWeekEnd) ? settingVModel.selectedAccentColor : nil, bold: false)
                 .frame(maxWidth: .infinity, maxHeight: 20)
-                .foregroundColor(
-                    (
-                        historyVModel
-                            .isWeekendDay(index: index) && settingVModel
-                            .colorOfTheWeekEnd) ? settingVModel.selectedAccentColor : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel
-                        .backgroundColor() == .dark ? .white : .black
-                )
             }
         }
         .padding([.horizontal])

@@ -53,7 +53,7 @@ struct SFCategorySelectionView: View {
                 ZStack {
                     HStack {
                         ColorPicker(selection: $addVModal.categoryColor) {
-                            MidStringView(title: "Background", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingVModel.backgroundColor() == .dark ? .black : .white)
+                            DefaultTextView(title: "Background", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingVModel.backgroundColor() == .dark ? .black : .white)
                         }
                         SelectColorView(color: $addVModal.categoryColor, enableVibrationFeedback: settingVModel.inAppHaptics)
                     }
@@ -235,7 +235,7 @@ fileprivate struct CreateCatgoryView: View {
                     )
                 
                 if showRequiredText {
-                    MidStringView(title: "Field is required", color: .red)
+                    DefaultTextView(title: "Field is required", color: .red)
                 }
                 
                 // Optional notes field
@@ -271,8 +271,9 @@ fileprivate struct AddButton: View {
             
             action()
         } label: {
-            SubHeaderTitleView(title: "Add", color: color)
+            SubHeaderTextView(title: "Add", color: getTextColor(for: color))
         }
+		.applyButtonStyle(tint: color)
     }
 }
 

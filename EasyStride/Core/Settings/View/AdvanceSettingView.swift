@@ -54,9 +54,9 @@ extension AdvanceSettingView {
                             .backgroundColor() == .dark ? .white : .black
                     )
                     HStack {
-                        MidStringView(title: "First Day of the Week",color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
+                        DefaultTextView(title: "First Day of the Week",color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
                         Spacer()
-                        MidStringView(
+                        DefaultTextView(
                             title: "\(settingModl.weekStart.rawValue)",
                             color: .gray)
                     }
@@ -81,7 +81,7 @@ extension AdvanceSettingView {
                             .backgroundColor() == .dark ? .white : .black
                     )
 
-                    MidStringView(
+                    DefaultTextView(
                         title: "Weekends color",
                         color: settingModl.selectedBackgroundColor == .system
                         ? (colorScheme == .dark ? .white : .black)
@@ -110,9 +110,9 @@ extension AdvanceSettingView {
                             .backgroundColor() == .dark ? .white : .black
                     )
                     HStack {
-                        MidStringView(title: "Language",color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
+                        DefaultTextView(title: "Language",color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black )
                         Spacer()
-                        MidStringView(
+                        DefaultTextView(
                             title: "\(selectedLanguage)",
                             color: .gray)
 
@@ -133,7 +133,7 @@ extension AdvanceSettingView {
 
     private var reSetApp: some View {
         Section(header: Text("Reset App"),
-                footer: MidStringView(title: "Resetting the app will permanently erase all settings and tasks. This action is irreversible!",color: .gray)
+                footer: DefaultTextView(title: "Resetting the app will permanently erase all settings and tasks. This action is irreversible!",color: .gray)
         ) {
 
             Button {
@@ -152,7 +152,7 @@ extension AdvanceSettingView {
                         iconName: AppConstants.IconNames.trashCan,
                         color: Color(AppConstants.Colors.xmarkStatusColor)
                     )
-                    MidStringView(title: "Reset App",color: Color(AppConstants.Colors.xmarkStatusColor))
+                    DefaultTextView(title: "Reset App",color: Color(AppConstants.Colors.xmarkStatusColor))
 
                 }
             }

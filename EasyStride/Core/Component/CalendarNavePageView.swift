@@ -79,7 +79,7 @@ struct CalendarNavePageView: View {
     ///   - page: The associated navigation page.
     /// - Returns: A view representing the navigation button.
     func createButton(title: String, page: CalendarNavigationPage, color: Color = .gray) -> some View {
-        HeaderTitleView(title: title, color: page == currentPage ? nil : color, bold: true)
+        HeaderTextView(title: title, color: page == currentPage ? nil : color, bold: true)
     }
     // MARK: - Underline View
       /// Creates the animated underline for the selected tab.

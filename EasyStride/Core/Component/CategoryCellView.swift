@@ -12,7 +12,7 @@ struct CategoryCellView: View {
     var body: some View {
         HStack {
             DisplayCategoryIconView(iconName: category.icon, color: getTextColor(for: resolvedColor))
-            MidStringView(title: category.name.capitalized, color: getTextColor(for: resolvedColor))
+            DefaultTextView(title: category.name.capitalized, color: getTextColor(for: resolvedColor))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
         }

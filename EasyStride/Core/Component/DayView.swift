@@ -44,14 +44,12 @@ struct WeekDayView: View {
 extension WeekDayView {
     /// Displays the abbreviated day of the week ("Mon", "Tue", etc.)
     private var dayOfWeekShort: some View {
-        ScalableTextView(
-            bold: true,
-            text: day.dayOfWeekShort,
-            baseFontSize: 20,
-            sizeMultiplier: 1.0,
-            maxFontSize: 21
-        )
-        .foregroundStyle(selectedDay == day || (day.isToday && selectedDay == nil) ? settingVModel.selectedAccentColor : textColor)
+
+		AutoScroolDaysWeekTexView(title: day.dayOfWeekShort, color: selectedDay == day || (
+			day.isToday && selectedDay == nil
+		   ) ? settingVModel.selectedAccentColor : day.isWeekend && settingVModel.colorOfTheWeekEnd ? settingVModel.selectedAccentColor : nil
+	   )
+
     }
     
     /// Creates the main display: either the day number, or the special status icon.
@@ -66,7 +64,6 @@ extension WeekDayView {
                         bold: true,
                         text: "\(day.dayOfMonth ?? 0)",
                         baseFontSize: 25,
-                        sizeMultiplier: 1.0,
                         maxFontSize: 28
                     )
                     .foregroundStyle(.clear)

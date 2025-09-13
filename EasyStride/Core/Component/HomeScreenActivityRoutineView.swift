@@ -19,7 +19,7 @@ struct HomeScreenActivityRoutineView: View {
         VStack(alignment: .leading) {
             // Routine Title with completion status
             VStack(alignment: .leading, spacing: 0){
-                MainTextView(title: title, color: color)
+                ActivityMainTextView(title: title, color: color)
                     .lineLimit(lineLimit ? 2 : nil)
                     .strikethrough(status == .complete) // Strikethrough if completedZ
             }

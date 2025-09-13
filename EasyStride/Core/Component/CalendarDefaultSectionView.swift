@@ -23,7 +23,7 @@ struct CalendarDefaultSectionView: View {
                 // 📍 Activity List Content
             VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
                     if showTitle {
-                        SubHeaderTitleView(title: date != nil ? title : "\(activities.first?.startDate.formatMonthDay() ?? "")",color: color)
+                        SubHeaderTextView(title: date != nil ? title : "\(activities.first?.startDate.formatMonthDay() ?? "")",color: color)
                     }
 
                     ForEach(activities) { activity in
