@@ -148,9 +148,18 @@ struct ReusableDayView: View {
         } else if day.isWeekend && settingVModel.colorOfTheWeekEnd {
             return settingVModel.selectedAccentColor
         }
-        return settingVModel.selectedBackgroundColor == .system
-        ? (colorScheme == .dark ? .white : .black)
-        : (settingVModel.backgroundColor() == .dark ? .white : .black)
+        // Default color based on background settings and color scheme
+        if settingVModel.changeBackgroundColorOnSwipe {
+            // Use the helper to derive a contrasting text color for the current background
+			return getTextColor(for: settingVModel.backgroundColorf)
+        } else {
+            // If using system background, pick based on scheme; otherwise derive from selected background
+            if settingVModel.selectedBackgroundColor == .system {
+                return colorScheme == .dark ? .white : .black
+            } else {
+                return settingVModel.backgroundColor() == .dark ? .white : .black
+            }
+        }
     }
     
     private var remindersOnDay: [ActivityTaskModel] {
@@ -233,3 +242,4 @@ struct ReusableDayView: View {
     let historyVM = HistoryViewModel(settingViewModel: SettingViewModel())
     ReusableDayView(day: mockDay, selectedDay: .constant(mockDay), activities: [], routines: [])
 }
+

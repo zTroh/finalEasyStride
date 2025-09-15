@@ -120,7 +120,18 @@ extension WeekDayView {
         } else if day.isWeekend && day.isWeekend && settingVModel.colorOfTheWeekEnd {
             return  settingVModel.selectedAccentColor
         }
-        return settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
+		// Default color based on background settings and color scheme
+		if settingVModel.changeBackgroundColorOnSwipe {
+			// Use the helper to derive a contrasting text color for the current background
+			return getTextColor(for: settingVModel.backgroundColorf)
+		} else {
+			// If using system background, pick based on scheme; otherwise derive from selected background
+			if settingVModel.selectedBackgroundColor == .system {
+				return colorScheme == .dark ? .white : .black
+			} else {
+				return settingVModel.backgroundColor() == .dark ? .white : .black
+			}
+		}
     }
     /// Returns `true` if this day is today
     private var isToday: Bool {

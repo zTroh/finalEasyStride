@@ -55,10 +55,9 @@ struct SelectDaysOfTheWeekView: View {
                                         toggleDaySelection(day)
                                     }) {
                                         SmallStringButtonView(
-                                            title: day.shortDayNames.capitalized, // Display the name of the day
-                                            color: selectedDays.contains(day) ? getTextColor(for:  color) : colorTheBox // Highlight if selected
-                                        )
+                                            title: day.shortDayNames.capitalized)
                                         .padding(.vertical)
+										.foregroundStyle(selectedDays.contains(day) ? getTextColor(for:  color): colorTheBox)
                                         .frame(maxWidth: .infinity) // Ensure even spacing
                                         .background(selectedDays.contains(day) ? color : Color.gray.opacity(0.2))
                                         .cornerRadius(AppConstants.Sizes.cornerRadius) // Rounded corners for better UI

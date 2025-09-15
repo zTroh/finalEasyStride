@@ -97,6 +97,7 @@ struct HomeView: View {
 
 
             } // END OF CONTAINER ZSTACK
+
             .overlay(
                 alignment: .bottomLeading,
                 content: {
@@ -184,8 +185,7 @@ struct HomeView: View {
                         HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
                             HeaderIconView(
                                 iconName: AppConstants.IconNames.settings,
-                                color: settingVModel.selectedAccentColor
-                            )
+                                color: settingVModel.selectedAccentColor)
                         }) {
                             showSettingsView.toggle()
                         }
@@ -194,8 +194,8 @@ struct HomeView: View {
                         HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
                             HeaderIconView(
                                 iconName: AppConstants.IconNames.settings,
-                                color: settingVModel.selectedAccentColor
-                            )
+                                color: settingVModel.selectedAccentColor,
+								backGround: false)
                         }) {
                             showSettingsView.toggle()
                         }
@@ -209,8 +209,8 @@ struct HomeView: View {
                             HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
                                 HeaderIconView(
                                     iconName: AppConstants.IconNames.edit,
-                                    color: settingVModel.selectedAccentColor
-                                )
+                                    color: settingVModel.selectedAccentColor,
+									backGround: false)
                             }) {
                                 changeDayStatus()
                             }
@@ -222,14 +222,20 @@ struct HomeView: View {
                         HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
                             HeaderIconView(
                                 iconName: AppConstants.IconNames.CreateActivitePlusIcon,
-                                color: settingVModel.selectedAccentColor
-                            )
+                                color: settingVModel.selectedAccentColor,
+								backGround: false)
                         }) {
                             showTaskViewSheet.toggle()
                         }
                     } // END OF TOOLBARITEM
                 }
             } // END OF TOOLBAR CONTAINER
+            .toolbarBackground(.visible, for: .navigationBar)
+			.toolbarBackground(
+				settingVModel.changeBackgroundColorOnSwipe ? Color(settingVModel.backgroundColorf) : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .clear : .white : settingVModel.backgroundColor() == .dark ? .clear : .white ,
+				for: .navigationBar
+			)
+            .toolbarColorScheme(.dark, for: .navigationBar)
         } // END OF NAVIGATIONSTACK
         .overlay {
             CreateLottieView(playConfitte: Binding(
@@ -475,3 +481,4 @@ private struct HeightPreferenceKey: PreferenceKey {
         value = nextValue()
     }
 }
+

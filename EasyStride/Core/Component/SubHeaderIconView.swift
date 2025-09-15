@@ -15,7 +15,8 @@ struct SubHeaderIconView: View {
     let iconName: String
     /// The color of the icon. Defaults to white if not provided.
     var color: Color?
-    
+	var ultraThinMaterial : Bool = true
+
     var body: some View {
         if #available(iOS 26.0, *) {
             ScalableImageView(
@@ -50,7 +51,7 @@ struct SubHeaderIconView: View {
 				)
 			)
             .padding(AppConstants.Padding.small)
-            .background(.ultraThinMaterial)
+			.background( ultraThinMaterial ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color.clear) )
             .clipShape(Circle())
         }
     }
@@ -60,3 +61,4 @@ struct SubHeaderIconView: View {
     // Preview to visualize the SubHeaderIconView in Xcode.
     SubHeaderIconView(iconName: "house")
 }
+
