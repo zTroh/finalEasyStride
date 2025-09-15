@@ -66,7 +66,7 @@ struct HomeView: View {
                         colorScheme: colorScheme,
                         modelContext: modelContext
                     )
-                    .safeAreaPadding(.top, headerHeight)
+                    .safeAreaPadding(.top, headerHeight + 25)
                 // Main content stack
                     mainContent
                         .padding(.top)
@@ -132,10 +132,16 @@ struct HomeView: View {
 							}
 
 							CreateAllActivitiesViewHome(settingVModel: settingVModel, color: settingVModel.selectedAccentColor, action: {
-								if let easyday = easyDay.first, easyday.status != Status.none && !expanded {
-									expanded.toggle()
+								if let easyday = easyDay.first, easyday.status != Status.none {
+									// If header is not shown yet, show it; otherwise open the sheet
+									if !expanded {
+										withAnimation { expanded = true }
+									} else {
+										showTaskViewSheet = true
+									}
 								} else {
-									showTaskViewSheet.toggle()
+									// No easy day or status is .none -> open sheet directly
+									showTaskViewSheet = true
 								}
 							})
 							.padding()
@@ -413,7 +419,13 @@ extension HomeView {
                 }
                 .id(message) // ensure re-measure when message text changes
         } else {
-            return HeaderMessage(message: message, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+			return HeaderMessage(
+				message: message,
+				color: getTextColor(
+					for: settingVModel.changeBackgroundColorOnSwipe ? settingVModel
+						.backgroundColorf : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
+				)
+			)
                 .transition(transition)
                 .padding(AppConstants.Padding.small)
                 .id(mainVModel.dayStatus?.status) // Force a new view instance.
