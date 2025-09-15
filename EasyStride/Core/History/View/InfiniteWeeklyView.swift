@@ -150,7 +150,8 @@ struct InfiniteWeeklyView: View {
     private func closeSheet() -> some View {
         if selectedDay != nil {
 			if #available(iOS 26.0, *) {
-                return AnyView(Button {
+                return AnyView(
+Button {
                     if settingVModel.inAppHaptics {
                         triggerVibration(for: .impactOccurred)
                     }
@@ -159,7 +160,13 @@ struct InfiniteWeeklyView: View {
                         updateDaySetIndex()
                     }
                 } label: {
-                    SubHeaderIconView(iconName: AppConstants.IconNames.exitXmark, color:  settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+					SubHeaderIconView(
+						iconName: AppConstants.IconNames.exitXmark,
+						color:  getTextColor(
+							for: settingVModel.changeBackgroundColorOnSwipe ?
+							settingVModel.backgroundColorf : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
+						)
+					)
                         .padding()
                         .modifier(GlassEffectIfAvailableModifier(color: .clear))
                 }

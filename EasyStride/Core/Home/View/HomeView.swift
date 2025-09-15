@@ -12,7 +12,8 @@ struct HomeView: View {
     private var activities: [ActivityTaskModel]
     @Query(filter: EasyStride.currentPredicate())
     private var easyDay: [EasyStride]
-    
+
+
     // MARK: - Environment Objects
     @Environment(SettingViewModel.self) private var settingVModel
     @Environment(MainViewModel.self) private var mainVModel
@@ -21,6 +22,7 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     // MARK: - State
+	@State private var expanded: Bool = false
     @State private var synchronizeDataOnAppLaunch = SynchronizeDataOnAppLaunch()
     @State private var showSettingsView = false
     @State private var showTaskViewSheet = false
@@ -72,7 +74,8 @@ struct HomeView: View {
                 .onChange(of: mainVModel.dayStatus) { _, newValue in
                     animationDirection = getAnimationDirection(for: newValue?.status ?? Status.none)
                 }
-                .sheet(isPresented: $showTaskViewSheet, onDismiss: {
+				.sheet(isPresented: $showTaskViewSheet, onDismiss: {
+
                     if let easyDay = easyDay.first, let status = easyDay.status, status != .none {
                         sidePosition = UIScreen.main.bounds.width
                         guard status != .checked && status != .xmark else { return }
@@ -88,6 +91,12 @@ struct HomeView: View {
                 }, content: {
                     if #available(iOS 26.0, *) {
                         TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
+							.onAppear {
+								withAnimation {
+									expanded = false
+
+								}
+							}
                             .navigationTransition(.zoom(sourceID: "taskGlassNamespace", in: glassNamespace))
                     } else {
                         TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
@@ -97,34 +106,44 @@ struct HomeView: View {
 
 
             } // END OF CONTAINER ZSTACK
-
-            .overlay(
-                alignment: .bottomLeading,
-                content: {
-                    if #available(iOS 26.0, *) {
-                        if let easyday = easyDay.first, easyday.status != Status.none {
-                            HeaderIconView(
-                                iconName: AppConstants.IconNames.edit,
-                                color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
-                            )
-                            .padding()
-                            .modifier(
-                                GlassEffectIfAvailableModifier(color: Color.clear)
-                            )
-                            .padding()
-                            .onTapGesture {
-                                withAnimation {
-                                    changeDayStatus()
-                                }
-                            }
-                        }
-                    }
-                })
             .overlay(alignment: .bottomTrailing, content: {
                 if #available(iOS 26.0, *) {
-                    CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
-                        .padding()
-                        .matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)
+					GlassEffectContainer(spacing: AppConstants.Spacing.small) {
+						VStack(spacing: 0) {
+
+							if let easyday = easyDay.first, easyday.status != Status.none,expanded {
+								HeaderIconView(
+									iconName: AppConstants.IconNames.edit,
+									color: getTextColor(
+										for: settingVModel.changeBackgroundColorOnSwipe ?
+								  settingVModel.backgroundColorf : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+								)
+								.padding()
+								.modifier(
+									GlassEffectIfAvailableModifier(color: Color.clear)
+								)
+								.glassEffectID("changeDayStatus", in: glassNamespace)
+								.glassEffectTransition(.matchedGeometry)
+								.onTapGesture {
+									withAnimation {
+										changeDayStatus()
+									}
+								}
+							}
+
+							CreateAllActivitiesViewHome(settingVModel: settingVModel, color: settingVModel.selectedAccentColor, action: {
+								if let easyday = easyDay.first, easyday.status != Status.none && !expanded {
+									expanded.toggle()
+								} else {
+									showTaskViewSheet.toggle()
+								}
+							})
+							.padding()
+							.glassEffectID("CreateAllActivitiesView", in: glassNamespace)
+							.matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)
+
+						}
+					}
                 }
 
             })
@@ -142,6 +161,7 @@ struct HomeView: View {
             }
             .onDisappear {
                 mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
+				expanded = false
             }
             .onChange(of: scenePhase) { _, newPhase in
                 guard newPhase == .active else { return } // ✅ Exit early for non-active phases
