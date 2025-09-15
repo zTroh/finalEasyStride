@@ -15,13 +15,15 @@ struct SelectColorView: View {
     /// A binding to the currently selected color.
     @Binding var color: Color
     var enableVibrationFeedback: Bool = true
+	var option: Bool = true
     /// A predefined list of available colors.
     let colors = [Color.blue, Color.green, Color.red, Color.orange, Color.black]
+	let colors2 = [Color.blue, Color.green, Color.black]
 
     // MARK: - Body
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small)  {
-            ForEach(colors, id: \.self) { colorItem in
+			ForEach(option ? colors : colors2, id: \.self) { colorItem in
                 // Button for each color
                 Button {
                     if enableVibrationFeedback {

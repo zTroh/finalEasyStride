@@ -15,7 +15,7 @@ struct BackToCurrentMonthButtonView: View {
     let colorScheme: ColorScheme
     
     var body: some View {
-        if #available(iOS 20.6, * ){
+		if #available(iOS 26.0, * ){
             Button(action: resetOffsets) {
                 HStack(spacing: AppConstants.Spacing.small) {
                     if historyVModel.currentMonthOffset < 0 {

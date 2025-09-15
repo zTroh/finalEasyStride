@@ -124,7 +124,7 @@ struct HomescreenMainContentView: View {
     /// Animated icon row (appears when no status is selected)
     private var iconRowView: some View {
         ZStack {
-            if #available(iOS 20.6, *) {
+			if #available(iOS 26.0, *) {
                 GlassEffectContainer(spacing: AppConstants.Spacing.small) {
                     HStack {
                         ForEach(0..<3, id: \.self) { index in

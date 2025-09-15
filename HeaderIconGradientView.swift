@@ -14,7 +14,7 @@ struct HeaderIconGradientView: View {
     let iconName: String
     // MARK: - Body
     var body: some View {
-        if #available(iOS 20.6, *) {
+        if #available(iOS 26.0, *) {
             ScalableImageView(
                 imageName: iconName,   // Name of the icon to render
                 baseSize: 30,         // Default size for the icon

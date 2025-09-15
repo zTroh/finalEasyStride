@@ -44,9 +44,14 @@ struct HomeView: View {
         NavigationStack {
             ZStack(alignment: .top) {
                 // Background gradient or animation
-                if shouldShowDarkBackground {
-                    BackgroundColor()
-                }
+				if settingVModel.changeBackgroundColorOnSwipe {
+					Color(settingVModel.backgroundColorf)
+						.ignoresSafeArea()
+				} else {
+					if shouldShowDarkBackground {
+						BackgroundColor()
+					}
+				}
 
                     HomescreenMainContentView(
                         mainVModel: mainVModel,
@@ -81,7 +86,7 @@ struct HomeView: View {
                         }
                     }
                 }, content: {
-                    if #available(iOS 20.6, *) {
+                    if #available(iOS 26.0, *) {
                         TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
                             .navigationTransition(.zoom(sourceID: "taskGlassNamespace", in: glassNamespace))
                     } else {
@@ -95,7 +100,7 @@ struct HomeView: View {
             .overlay(
                 alignment: .bottomLeading,
                 content: {
-                    if #available(iOS 20.6, *) {
+                    if #available(iOS 26.0, *) {
                         if let easyday = easyDay.first, easyday.status != Status.none {
                             HeaderIconView(
                                 iconName: AppConstants.IconNames.edit,
@@ -115,7 +120,7 @@ struct HomeView: View {
                     }
                 })
             .overlay(alignment: .bottomTrailing, content: {
-                if #available(iOS 20.6, *) {
+                if #available(iOS 26.0, *) {
                     CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
                         .padding()
                         .matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)
@@ -124,7 +129,7 @@ struct HomeView: View {
             })
             .gesture(dragGesture)
             .sheet(isPresented: $showSettingsView) {
-                if #available(iOS 20.6, *) {
+				if #available(iOS 26.0, *) {
                     SettingsView()
                         .navigationTransition(.zoom(sourceID: "settingGlassNamespace", in: glassNamespace))
                 } else {
@@ -175,7 +180,7 @@ struct HomeView: View {
             
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    if #available(iOS 20.6, *) {
+					if #available(iOS 26.0, *) {
                         HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
                             HeaderIconView(
                                 iconName: AppConstants.IconNames.settings,
@@ -197,8 +202,8 @@ struct HomeView: View {
                     }
                 } // END OF TOOLBARITEM
                 
-                if #unavailable(iOS 20.6)  {
-                    
+                if #unavailable(iOS 26.0)  {
+
                     if let easyday = easyDay.first, easyday.status != Status.none {
                         ToolbarItem(placement: .navigationBarTrailing) {
                             HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
@@ -212,7 +217,7 @@ struct HomeView: View {
                         }
                     }
                 }
-                if #unavailable(iOS 20.6) {
+				if #unavailable(iOS 26.0) {
                     ToolbarItem(placement: .navigationBarTrailing) {
                         HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
                             HeaderIconView(
@@ -355,7 +360,7 @@ extension HomeView {
         }
         
         
-        if #available(iOS 20.6, *) {
+        if #available(iOS 26.0, *) {
             return HeaderMessage(message: message, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
                 .transition(transition)
                 .padding(AppConstants.Padding.small)
@@ -441,7 +446,7 @@ fileprivate struct HeaderMessage: View {
 private struct GlassEffectIfAvailable: ViewModifier {
     let color: Color
     func body(content: Content) -> some View {
-        if #available(iOS 20.6, *) {
+        if #available(iOS 26.0, *) {
             content.glassEffect(.regular.tint(color).interactive())
         } else {
             content

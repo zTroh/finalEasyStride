@@ -11,8 +11,9 @@ struct AppearanceView: View {
             // App Color Section
             colorSection
 
+			backgroundColor
             // Background Color Section
-            backgroundColorSection
+			appearanceMode
 
         }
         .listStyle(InsetGroupedListStyle())
@@ -28,10 +29,25 @@ extension AppearanceView {
     /// A section for selecting the accent color and status icon colors.
     private var colorSection: some View {
         Section(header: Text("Accent color")) {
-            HStack(spacing: AppConstants.Spacing.small) {
+            HStack() {
+				HStack(spacing: AppConstants.Spacing.small) {
+					SettingSectionIconView(
+						iconName: AppConstants.IconNames.paintbrushPointed,
+						color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl
+							.backgroundColor() == .dark ? .white : .black
+					)
+					DefaultTextView(
+						title: "Accent ",
+						color: settingModl.selectedBackgroundColor == .system
+						? (colorScheme == .dark ? .white : .black)
+						: (settingModl.backgroundColor() == .dark ? .white : .black)
+					)
+				}
+				Spacer()
                 ColorPicker(selection: $settingModl.selectedAccentColor) {
-                    SelectColorView(color: $settingModl.selectedAccentColor, enableVibrationFeedback: settingModl.inAppHaptics)
+
                 }
+				SelectColorView(color: $settingModl.selectedAccentColor, enableVibrationFeedback: settingModl.inAppHaptics)
             }
             .frame(maxWidth: .infinity)
             .onChange(of: settingModl.selectedAccentColor) {
@@ -40,10 +56,67 @@ extension AppearanceView {
 
         }
     }
+	/// A section for selecting the accent color and status icon colors.
+	private var backgroundColor: some View {
+		Section(header: Text("Background color"),
+				footer: DefaultTextView(title: "Apply your own background color to all three views (Homes, Weekly , and Monthly)",color: .gray)) {
+			Toggle(isOn: Binding<Bool>(
+				get: { settingModl.changeBackgroundColorOnSwipe },
+				set: { settingModl.changeBackgroundColorOnSwipe = $0 }
+			)) {
+				HStack {
+					SettingSectionIconView(
+						iconName: AppConstants.IconNames.rectangle,
+						color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl
+							.backgroundColor() == .dark ? .white : .black
+					)
+
+					DefaultTextView(
+						title: "Own background color",
+						color: settingModl.selectedBackgroundColor == .system
+						? (colorScheme == .dark ? .white : .black)
+						: (settingModl.backgroundColor() == .dark ? .white : .black)
+					)
+				}
+			}
+			.onChange(of: settingModl.changeBackgroundColorOnSwipe) {
+				settingModl.saveChangeBackgroundColorOnSwipe()
+			}
+
+			if settingModl.changeBackgroundColorOnSwipe {
+				HStack(spacing: AppConstants.Padding.small) {
+					SettingSectionIconView(
+						iconName: AppConstants.IconNames.rectanglePortrait,
+						color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl
+							.backgroundColor() == .dark ? .white : .black
+					)
+					DefaultTextView(
+						title: "Background color",
+						color: settingModl.selectedBackgroundColor == .system
+						? (colorScheme == .dark ? .white : .black)
+						: (settingModl.backgroundColor() == .dark ? .white : .black)
+					)
+
+						Spacer()
+						ColorPicker(selection: $settingModl.backgroundColorf) {
+
+						}
+						SelectColorView(color: $settingModl.backgroundColorf, enableVibrationFeedback: settingModl.inAppHaptics, option: false)
+
+
+				}
+				.frame(maxWidth: .infinity)
+				.onChange(of: settingModl.backgroundColorf) {
+					settingModl.saveBackgroundColorf()
+				}
+			}
+
+		}
+	}
 
     /// A section for selecting the background color.
-    private var backgroundColorSection: some View {
-        Section(header: Text("Appearance")) {
+    private var appearanceMode: some View {
+        Section(header: Text("Appearance mode")) {
             GroupBox {
                 HStack {
                     ForEach(ColorSchemeOption.allCases, id: \.self) { bgColor in
@@ -54,6 +127,9 @@ extension AppearanceView {
                         ) {
                             settingModl.selectedBackgroundColor = bgColor
                             settingModl.saveSelectedBackgroundColor()
+							settingModl.changeBackgroundColorOnSwipe = false
+							settingModl.saveChangeBackgroundColorOnSwipe()
+
                         }
                     }
                 }

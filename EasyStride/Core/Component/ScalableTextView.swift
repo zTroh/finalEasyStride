@@ -25,6 +25,7 @@ struct ScalableTextView: View {
 
     /// The maximum font size the text can scale to after Dynamic Type scaling.
     var maxFontSize: CGFloat
+	var lineLimit: Int?
 
     // Environment property to access the current size category (for dynamic type support).
     @Environment(\.sizeCategory) private var sizeCategory
@@ -50,7 +51,7 @@ struct ScalableTextView: View {
             .font(.system(size: scaledFontSize)) // Use the dynamically scaled font size.
             .fontWeight(bold ? .bold : .regular) // Apply bold weight if `bold` is true.
             .minimumScaleFactor(0.8)              // Allow shrinking a bit if layout is tight.
-            .lineLimit(nil)                       // Allow wrapping to multiple lines.
+            .lineLimit(lineLimit)                       // Allow wrapping to multiple lines.
             // Optionally, constrain the range of supported Dynamic Type sizes if needed:
             // .dynamicTypeSize(.small ... .accessibility2)
     }

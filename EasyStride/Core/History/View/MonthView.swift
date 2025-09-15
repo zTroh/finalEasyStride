@@ -39,7 +39,7 @@ struct MonthView: View {
         ZStack {
         
             GeometryReader { geometry in
-                if #available(iOS 20.6, *) {
+				if #available(iOS 26.0, *) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7)) {
                         ForEach(computedDaysInMonth, id: \.id) { dayModel in
                             ReusableDayView(day: dayModel, selectedDay: $selectedDay, activities: activities, routines: routines,useCircleIndicator: true,

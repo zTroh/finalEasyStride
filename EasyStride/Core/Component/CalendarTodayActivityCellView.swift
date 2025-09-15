@@ -21,7 +21,7 @@ struct CalendarTodayActivityCellView: View {
     @State private var isExpanded: Bool = true
     @State private var alert: AppAlert?
     var body: some View {
-        if #available(iOS 20.6, *) {
+        if #available(iOS 26.0, *) {
             VStack(alignment: .leading){
                 VStack {
                     HStack(spacing: AppConstants.Spacing.small) {

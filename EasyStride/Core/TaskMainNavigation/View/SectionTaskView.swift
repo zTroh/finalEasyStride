@@ -74,6 +74,14 @@ struct SectionTaskView: View {
     // MARK: - Body
     var body: some View {
         ZStack(alignment: .bottom) {
+			if settingsViewModel.changeBackgroundColorOnSwipe {
+				Color(settingsViewModel.backgroundColorf)
+					.ignoresSafeArea()
+			} else {
+				if shouldShowDarkBackground {
+					BackgroundColor()
+				}
+			}
             List {
                 quickAccessSection
                     .listRowBackground(Color.clear)
@@ -93,7 +101,7 @@ struct SectionTaskView: View {
         }
         .sheet(item: $activeSheet, onDismiss: {
         }, content: { sheetType in
-            if #available(iOS 20.6, *) {
+			if #available(iOS 26.0, *) {
                 switch sheetType {
                     case .todayTask:
                         TodayTasksView(mainVModel: mainVModel, settingVModel: settingsViewModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext)
@@ -178,7 +186,7 @@ extension SectionTaskView {
                     HeaderTextView(title: "Categories", bold: true)
                     Spacer()
                     
-                    if #available(iOS 20.6, *) {
+					if #available(iOS 26.0, *) {
                         Button {
                             activeSheet = .createCategory
                         } label: {
@@ -216,7 +224,7 @@ extension SectionTaskView {
                     } else {
                         // List each category with swipe-to-delete
                         ForEach(categories) { category in
-                            if #available(iOS 20.6, *) {
+							if #available(iOS 26.0, *) {
                                 CategoryCellsView(
                                     category: category,
                                     activeSheet: $activeSheet,
@@ -266,6 +274,18 @@ extension SectionTaskView {
 
 // MARK: - Redo Logic for Undoing Category Deletion
 extension SectionTaskView {
+	/// Logic:
+	/// - If the user selected the "System" theme in settings:
+	/// → Use the device's current color scheme to decide (dark mode = true).
+	/// - If the user selected a specific theme manually:
+	/// → Use the computed theme color and check if it's dark.
+	var shouldShowDarkBackground: Bool {
+		if settingsViewModel.selectedBackgroundColor == .system {
+			return colorScheme == .dark
+		} else {
+			return settingsViewModel.backgroundColor() == .dark
+		}
+	}
     /// Deletes the selected category and prepares it for undo with animation and haptic feedback.
     private func deleteCategory(_ category: CategoryModel) {
         withAnimation {
@@ -337,7 +357,7 @@ fileprivate struct CategoryCellsView: View {
     var glassNamespace: Namespace.ID
     var body: some View {
         
-        if #available(iOS 20.6, *) {
+		if #available(iOS 26.0, *) {
             Button {
                 if enbleVibration {
                     triggerVibration(for: .impactOccurred)
@@ -351,11 +371,9 @@ fileprivate struct CategoryCellsView: View {
                             for: resolvedColor(for: category.colorHex)
                         )
                     )
-                    CategoryTitleView(
-                        title: category.name,
-                        color: getTextColor(
-                            for: resolvedColor(for: category.colorHex)
-                    ))
+					SubTextView( title: category.name, color: getTextColor(
+						for: Color(hex: category.colorHex) ?? .white
+  ))
                     Spacer()
                     Image(systemName: AppConstants.IconNames.chevronRight)
                         .foregroundStyle(
@@ -386,7 +404,6 @@ fileprivate struct CategoryCellsView: View {
                 }
                 activeSheet = .categoriedTask(category)
             } label: {
-                
                 HStack(spacing: AppConstants.Spacing.medium) {
                     MainIconView(
                         iconName: category.icon,
@@ -394,12 +411,10 @@ fileprivate struct CategoryCellsView: View {
                             for: Color(hex: category.colorHex) ?? .white
                         )
                     )
-                    CategoryTitleView(
-                        title: category.name,
-                        color: getTextColor(
-                            for: Color(hex: category.colorHex) ?? .white
-                        )
-                    )
+					SubTextView( title: category.name, color: getTextColor(
+						for: Color(hex: category.colorHex) ?? .white
+  ))
+
                     Spacer()
                     Image(systemName: AppConstants.IconNames.chevronRight)
                         .foregroundStyle(
@@ -440,7 +455,7 @@ fileprivate struct TaskShortcutButton: View {
     let action: () -> Void
     
     var body: some View {
-        if #available(iOS 20.6, *) {
+		if #available(iOS 26.0, *) {
             Button {
                 if enableVibration {
                     triggerVibration(for: .impactOccurred)

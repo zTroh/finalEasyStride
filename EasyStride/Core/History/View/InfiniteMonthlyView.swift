@@ -52,7 +52,7 @@ struct InfiniteMonthlyView: View {
                 .sheet(isPresented: $showTaskViewSheet) {
                     
                 } content: {
-                    if #available(iOS 20.6, *) {
+					if #available(iOS 26.0, *) {
                         TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
                             .navigationTransition(.zoom(sourceID: "taskGlassNamespace", in: glassNamespace))
                     } else {
@@ -64,7 +64,7 @@ struct InfiniteMonthlyView: View {
             .ignoresSafeArea(edges: .bottom)
         }
         .overlay(alignment: .bottomTrailing, content: {
-            if #available(iOS 20.6, *) {
+			if #available(iOS 26.0, *) {
                 CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
                     .padding()
                     .matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)

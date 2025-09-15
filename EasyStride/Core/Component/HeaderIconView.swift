@@ -16,7 +16,7 @@ struct HeaderIconView: View {
 
     // MARK: - Body
     var body: some View {
-        if #available(iOS 20.0, *) { // iOS 2026+
+		if #available(iOS 26.0, *) { // iOS 2026+
             ScalableImageView(
                 imageName: iconName,
                 baseSize: 30,

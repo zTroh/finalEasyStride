@@ -125,8 +125,8 @@ private struct CreateNewCategoryButton: View {
         } label: {
             VStack(spacing: AppConstants.Spacing.small) {
                 MainAppIconView(iconName: AppConstants.IconNames.pluscircle, color: getTextColor(for: color))
-                DefaultTextView(title: "Create new category", color: getTextColor(for: color))
-                    .lineLimit(1)
+                DefaultTextView(title: "Create", color: getTextColor(for: color), lineLimit: 1)
+
             }
         }
         .frame(maxWidth: .infinity)
@@ -166,8 +166,7 @@ struct CategorysIconView: View {
                         } label: {
                             VStack(spacing: AppConstants.Spacing.small) {
                                 MainAppIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
-                                DefaultTextView(title: category.name, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
-                                    .lineLimit(1)
+                                DefaultTextView(title: category.name, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray), lineLimit: 1)
                             }
                         }
                         .frame(maxWidth: .infinity)

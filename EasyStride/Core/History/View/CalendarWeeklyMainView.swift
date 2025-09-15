@@ -26,9 +26,14 @@ struct CalendarWeeklyMainView: View {
     @Namespace private var glassNamespace
     var body: some View {
         // Background gradient or animation
-        if shouldShowDarkBackground {
-            BackgroundColor()
-        }
+		if settingVModel.changeBackgroundColorOnSwipe {
+			Color(settingVModel.backgroundColorf)
+				.ignoresSafeArea()
+		} else {
+			if shouldShowDarkBackground {
+				BackgroundColor()
+			}
+		}
         InfiniteWeeklyView(
             weekStart: Binding(get: { settingVModel.weekStart }, set: { settingVModel.weekStart = $0 }),
             modelContext: modelContext, colorScheme: colorScheme,
@@ -38,7 +43,7 @@ struct CalendarWeeklyMainView: View {
         )
         
         .sheet(isPresented: $showTaskViewSheet) {
-            if #available(iOS 20.6, *) {
+			if #available(iOS 26.0, *) {
                 TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
                     .navigationTransition(.zoom(sourceID: "taskGlassNamespace", in: glassNamespace))
             } else {
@@ -46,7 +51,7 @@ struct CalendarWeeklyMainView: View {
             }
         }
         .overlay(alignment: .bottomTrailing, content: {
-            if #available(iOS 20.6, *) {
+			if #available(iOS 26.0, *) {
                 CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor, )
                     .matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)
                     .padding()
@@ -55,7 +60,7 @@ struct CalendarWeeklyMainView: View {
         
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if #unavailable(iOS 20.6) {
+			if #unavailable(iOS 26.0) {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
                         HeaderIconView(

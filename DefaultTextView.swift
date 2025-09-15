@@ -17,6 +17,7 @@ struct DefaultTextView: View {
     /// The color of the text. Defaults to white if no color is provided.
     var color: Color?
 	var bold: Bool = false
+	var lineLimit: Int?
 
     var body: some View {
         // Scalable text with a focus on mid-sized font scaling
@@ -24,6 +25,7 @@ struct DefaultTextView: View {
             bold: bold, // Makes the text bold
             text: title,
             maxFontSize: 22 // Maximum allowable font size
+			, lineLimit: lineLimit
         )
         .foregroundStyle(color ?? Color.white) // Text color; defaults to white if not provided
     }

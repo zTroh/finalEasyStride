@@ -22,7 +22,10 @@ struct CreateNewActiviteButtonView: View {
                     createNewActivity.toggle()
                 }
             } label: {
-                SubHeaderTextView(title: createNewActivity ?  "Cancel" : "Create", color: getTextColor(for: color))
+				SubHeaderTextView(
+					title: createNewActivity ?  "Cancel" : "Create",
+					color: getTextColor(for: color)
+				)
             }
             .applyButtonStyle(tint: color)
         }

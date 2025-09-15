@@ -32,7 +32,7 @@ struct DisplayTodayActivityCellView: View {
     //    @State private var checkBoxSize: CGSize = .zero
     @State private var alert: AppAlert?
     var body: some View {
-        if #available(iOS 20.6, *) {
+		if #available(iOS 26.0, *) {
             VStack(alignment: .leading) {
                 HStack(spacing: AppConstants.Spacing.small) {
                     // Leading indicator to show whether this is a reminder or routine

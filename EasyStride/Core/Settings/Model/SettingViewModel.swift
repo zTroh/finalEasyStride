@@ -20,6 +20,8 @@ import UIKit
     var activityStrikethrough = true
     var weekStart: WeekStart
     var colorOfTheWeekEnd: Bool
+    var changeBackgroundColorOnSwipe: Bool
+	var backgroundColorf: Color
 
     // MARK: - Initializer
     init() {
@@ -34,7 +36,10 @@ import UIKit
         self.removeComplatedActivities = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.removeComplatedActivitiesKey) == nil ? false : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.removeComplatedActivitiesKey)
         self.activityStrikethrough = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey)
         self.weekStart = WeekStart(rawValue: UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.weekStartKey) ?? "Sunday") ?? .sunday
-        self.colorOfTheWeekEnd = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey) == nil ? false : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey)
+        self.colorOfTheWeekEnd = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey)
+
+        self.changeBackgroundColorOnSwipe = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.changeBackgroundColorOnSwipeKey) == nil ? false : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.changeBackgroundColorOnSwipeKey)
+		self.backgroundColorf = SettingViewModel.loadColor(forKey: AppConstants.UserDefault.AppStorage.backgroundColorfKey) ?? .black
     }
 
     // MARK: - Save Colors
@@ -74,6 +79,8 @@ import UIKit
         self.removeComplatedActivities = false
         self.weekStart = .sunday
         self.colorOfTheWeekEnd = false
+        self.changeBackgroundColorOnSwipe = false
+		self.backgroundColorf = .black
 
         // Optionally, delete saved settings from UserDefaults.
         await deleteAllUserDefaults()
@@ -92,6 +99,8 @@ import UIKit
         deleteWeekStart()
         deleteStrikeThroughOnComplete()
         deleteColorOfTheWeekEnd()
+        deleteChangeBackgroundColorOnSwipe()
+		deleteBackgroundColorf()
     }
 
     // MARK: - Save Other Settings
@@ -135,6 +144,16 @@ import UIKit
     /// Saves the colorOfTheWeekEnd setting to UserDefaults.
     func saveColorOfTheWeekEnd() {
         UserDefaults.standard.set(colorOfTheWeekEnd, forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey)
+    }
+
+
+    /// Saves the changeBackgroundColorOnSwipe setting to UserDefaults.
+    func saveChangeBackgroundColorOnSwipe() {
+        UserDefaults.standard.set(changeBackgroundColorOnSwipe, forKey: AppConstants.UserDefault.AppStorage.changeBackgroundColorOnSwipeKey)
+    }
+    /// Saves the backgroundColorf color to UserDefaults.
+    func saveBackgroundColorf() {
+        saveColor(backgroundColorf, forKey: AppConstants.UserDefault.AppStorage.backgroundColorfKey)
     }
 
     // MARK: - Save Color Settings
@@ -247,6 +266,16 @@ import UIKit
         UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey)
     }
     
+    /// Deletes the stored changeBackgroundColorOnSwipe setting from UserDefaults.
+    func deleteChangeBackgroundColorOnSwipe() {
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.changeBackgroundColorOnSwipeKey)
+    }
+	/// Deletes the stored backgroundColorf color from UserDefaults.
+	func deleteBackgroundColorf() {
+		UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.backgroundColorfKey)
+	}
+
+    
     func backgroundColor() -> ColorScheme? {
         switch selectedBackgroundColor {
         case .system:
@@ -284,6 +313,10 @@ enum ColorSchemeOption: String, CaseIterable, Identifiable {
     var id: String { self.rawValue }  // Return the raw value (used for SwiftUI pickers)
 }
 
-// Note: Make sure `AppConstants.UserDefault.AppStorage.weekStartKey` is defined in your AppConstants, for example:
-// static let weekStartKey = "weekStartKey"
+// Note: Make sure the following keys are defined in AppConstants.UserDefault.AppStorage:
+// - weekStartKey
+// - darkeCircleBackgroundKey
+// - changeBackgroundColorOnSwipeKey
+// - swipeBackgroundColorForAllViewsKey
+// - backgroundColorfKey
 

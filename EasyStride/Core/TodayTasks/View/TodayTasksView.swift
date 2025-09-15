@@ -87,7 +87,7 @@ struct TodayTasksView: View {
 					}
 				},
 				content: {
-					if #available(iOS 20.6, *) {
+					if #available(iOS 26.0, *) {
 						NavigationStack(path: $path) {
 							VStack(spacing: 0) {
 								CreateNewTaskFieldView(

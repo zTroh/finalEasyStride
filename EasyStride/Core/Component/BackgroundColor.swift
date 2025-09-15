@@ -27,12 +27,13 @@ struct BackgroundColor: View {
 
     // MARK: - Body
     var body: some View {
-        GeometryReader { _ in
+        GeometryReader { geometry in
             VStack {
                 RoundedRectangle(cornerRadius: 0) // Full-width rectangle
                     .fill(.clear)
-                    .frame(height: 300) // Fixed height for the animated background
-//                    .frame(maxWidth: .infinity)
+					.frame(
+						maxWidth: .infinity) // Fixed height for the animated background
+					.frame(height:  geometry.size.height)
                     .overlay {
                         if let phase = selectedColorIndex.flatMap({ colorPhases[safeIndex: $0] }) {
                             phase // Overlay the selected color

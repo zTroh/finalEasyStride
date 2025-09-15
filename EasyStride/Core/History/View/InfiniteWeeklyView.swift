@@ -58,7 +58,7 @@ struct InfiniteWeeklyView: View {
             if settingVModel.isAutoScrollEnabled {
                 GeometryReader { geometry in
                     let overlayAlignment: Alignment = {
-                        if #available(iOS 20.6, *) {
+						if #available(iOS 26.0, *) {
                             return .bottomLeading
                         } else {
                             return .bottomTrailing
@@ -149,7 +149,7 @@ struct InfiniteWeeklyView: View {
     
     private func closeSheet() -> some View {
         if selectedDay != nil {
-            if #available(iOS 20.6, *) {
+			if #available(iOS 26.0, *) {
                 return AnyView(Button {
                     if settingVModel.inAppHaptics {
                         triggerVibration(for: .impactOccurred)

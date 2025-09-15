@@ -23,7 +23,9 @@ struct TaskButtonView: View {
             // Icon View
             CategoryIconView(iconName: icon, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingsViewModel.backgroundColor() == .dark ? .black : .white)
             // Title View
-            CategoryTitleView(title: title, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingsViewModel.backgroundColor() == .dark ? .black : .white)
+			SubTextView( title: title, color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingsViewModel.backgroundColor() == .dark ? .black : .white
+)
+ 
         }
         .frame(maxWidth: .infinity, minHeight: 150) // Flexible width and fixed minimum height.
         .background(backgroundColor) // White background for contrast.

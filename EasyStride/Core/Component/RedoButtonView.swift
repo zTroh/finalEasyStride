@@ -10,7 +10,7 @@ struct RedoButtonView: View {
     var body: some View {
         ZStack {
             if viewState == .showRedoButton {
-                if #available(iOS 20.0, *) {
+				if #available(iOS 26.0, *) {
                     Button {
                         redoAction()
                     } label: {

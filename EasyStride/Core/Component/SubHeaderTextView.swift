@@ -21,11 +21,11 @@ struct SubHeaderTextView: View {
     let title: String
     /// The color of the text. Defaults to white if not provided.
     var color: Color?
-	var bold: Bool = true
+	var bold: Bool = false
     var glassNamespace: Namespace.ID?
     
     var body: some View {
-        if #available(iOS 20.6, *) {
+		if #available(iOS 26.0, *) {
             let scalableText = ScalableTextView(
                 bold: bold, // Makes the text bold for emphasis.
                 text: title,

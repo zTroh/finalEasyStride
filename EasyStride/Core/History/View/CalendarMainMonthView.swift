@@ -24,9 +24,14 @@ struct CalendarMainMonthView: View {
     var body: some View {
         ZStack(alignment: .top) {
             // Background gradient or animation
-            if shouldShowDarkBackground {
-                BackgroundColor()
-            }
+			if settingVModel.changeBackgroundColorOnSwipe {
+				Color(settingVModel.backgroundColorf)
+					.ignoresSafeArea()
+			} else {
+				if shouldShowDarkBackground {
+					BackgroundColor()
+				}
+			}
             VStack(spacing: AppConstants.Spacing.small) {
                 headerView()
                 InfiniteMonthlyView(
@@ -38,7 +43,7 @@ struct CalendarMainMonthView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
-            if #unavailable(iOS 20.6) {
+			if #unavailable(iOS 26.0) {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
                         HeaderIconView(

@@ -68,6 +68,10 @@ struct AppConstants {
             static let selectedBackgroundColorKey = "selectedBackgroundColor"
             static let strikeThroughOnCompleteKey = "strikeThroughOnCompleteKey"
             static let colorOfTheWeekEndKey = "colorOfTheWeekEndKey"
+			static let darkeCircleBackgroundKey = "darkeCircleBackgroundKey"
+			static let changeBackgroundColorOnSwipeKey = "changeBackgroundColorOnSwipeKey"
+			static let swipeBackgroundColorForAllViewsKey = "swipeBackgroundColorForAllViewsKey"
+			static let backgroundColorfKey = "backgroundColorfKey"
 
         }
         
@@ -348,6 +352,9 @@ struct AppConstants {
         static let advanceGearshape: String = "gearshape.arrow.triangle.2.circlepath"
         static let hourglass: String = "hourglass.circle"
         static let weekends: String = "calendar.badge.clock"
+		static let paintbrushPointed: String = "paintbrush.pointed.fill"
+		static let rectangle: String = "rectangle.fill"
+		static let rectanglePortrait: String = "rectangle.portrait"
         // List of SF Symbols for categories
         static  let sfSymbols = [
             "airplane", "alarm", "apps.iphone", "bag", "australsign.bank.building", "banknote", "barcode", "barcode.viewfinder",
