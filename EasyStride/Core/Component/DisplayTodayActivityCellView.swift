@@ -59,6 +59,7 @@ struct DisplayTodayActivityCellView: View {
                                 Task(priority: .background) {
                                     let bgManager = BackgroundManger(modelContainer: modelContext.container)
                                     await bgManager.synchronizeActivityTasks(weekStart: weekStart)
+
                                 }
                             }
                         }
@@ -102,6 +103,7 @@ struct DisplayTodayActivityCellView: View {
                                 Task(priority: .background) {
                                     let bgManager = BackgroundManger(modelContainer: modelContext.container)
                                     await bgManager.synchronizeActivityTasks(weekStart: weekStart)
+									
                                 }
                             }
                         }
@@ -138,7 +140,7 @@ struct DisplayTodayActivityCellView: View {
     }
     
     private func updateOrCreateCurrentDay() {
-        guard let _ = currentDay else {
+		guard let _ = currentDay?.date  else {
             createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in
                 mainVModel.dayStatus = newEasyDay
             }

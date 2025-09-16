@@ -77,7 +77,38 @@ struct MonthView: View {
     }
     
     // MARK: - Compute Days in Background
-    /// Builds the full set of EasyStride days and placeholders asynchronously
+
+	/// Computes the set of day models to render for the visible month on a background task,
+	/// then publishes the result back to the main actor for rendering.
+	///
+	/// Behavior:
+	/// - Determines the first day and the total range of days for the month represented by `monthOffset`
+	///   relative to the current month.
+	/// - Builds a dictionary of already-saved `EasyStride` instances (from the live `@Query`) keyed by
+	///   their normalized date string (yyyy-MM-dd) for fast lookup.
+	/// - Prepends placeholder `EasyStride` entries to align the first day of the month under the correct
+	///   weekday column based on the configured `weekStart`.
+	/// - For each day in the month:
+	///   - If a saved `EasyStride` exists for that date, it is reused.
+	///   - Otherwise, a new `EasyStride` is created with sensible defaults (`dayOfMonth`, `.none` status, and `dateMarked`).
+	/// - The resulting array is assigned to `computedDaysInMonth` on the main actor.
+	///
+	/// Concurrency:
+	/// - Runs the computation on a background `Task` with `.background` priority.
+	/// - Uses `await MainActor.run` to safely update `computedDaysInMonth` for UI consumption.
+	///
+	/// Dependencies and Assumptions:
+	/// - Relies on `Calendar.current` for date arithmetic and `weekStart` to determine weekday alignment.
+	/// - Uses a shared `DateFormatter` (`yyyy-MM-dd`, en_US_POSIX) to produce stable dictionary keys.
+	/// - Reads from `days` (a live `@Query` of `EasyStride`) to merge persisted day data.
+	/// - Assumes `EasyStride` has properties: `id`, `date`, `dayOfMonth`, `status`, and `dateMarked`,
+	///   and that `Status.none` represents an unmarked day.
+	///
+	/// Side Effects:
+	/// - Updates `computedDaysInMonth`, which drives the grid rendering of the calendar.
+	///
+	/// Failure Handling:
+	/// - Silently returns without updating state if the month dates or range cannot be computed.
     private func computeDaysInBackground() {
         Task(priority: .background) {
             let calendar = Calendar.current

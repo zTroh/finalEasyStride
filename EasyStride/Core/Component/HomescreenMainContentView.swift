@@ -152,6 +152,8 @@ struct HomescreenMainContentView: View {
                     } // END OG HSTACK
                     .padding(.horizontal)
                 }
+                .offset(x: UIDevice.current.userInterfaceIdiom == .phone ? -12 : 0, y: 0)
+				
             } else {
                 HStack {
                     ForEach(0..<animationStates.count, id: \.self) { index in

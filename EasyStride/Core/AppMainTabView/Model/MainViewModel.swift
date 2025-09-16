@@ -22,6 +22,7 @@ class MainViewModel {
     var dayStatus: EasyStride?
     /// The SwiftData model context injected from the parent view or environment.
     var playConfitte: LottiePlaybackMode = .paused
+	var activities: [ActivityTaskModel]?
     init() {
         getUserDefaultMessages()
     }
@@ -79,7 +80,24 @@ class MainViewModel {
         case .xmark: return AppConstants.IconNames.xmark
         }
     }
-    
+
+	private func fetchCurrentDayActivity(modelContext: ModelContext) {
+
+		Task(priority: .background) {
+			let currentActivity = FetchDescriptor<ActivityTaskModel>( predicate: ActivityTaskModel.allCurrentActivityiesWithSpontaneous())
+
+			do {
+				let items = try modelContext
+					.fetch(currentActivity)
+				activities = items
+
+			} catch {
+				print("❌ Failed to delete EasyStride records: \(error.localizedDescription)")
+			}
+
+		}
+	}
+
     // MARK: - Generate Header Message
     /// Returns an appropriate header message based on the status provided.
     /// - Parameter status: The current status of the day (e.g., checked, xmark, or neutral).

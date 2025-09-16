@@ -94,7 +94,6 @@ struct HomeView: View {
 							.onAppear {
 								withAnimation {
 									expanded = false
-
 								}
 							}
                             .navigationTransition(.zoom(sourceID: "taskGlassNamespace", in: glassNamespace))
