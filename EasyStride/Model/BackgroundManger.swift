@@ -46,6 +46,7 @@ actor BackgroundManger {
         }
         
     }
+	
     func resetData() async {
         print(">>> Resetting data...")
         let today = Calendar.current.startOfDay(for: Date())

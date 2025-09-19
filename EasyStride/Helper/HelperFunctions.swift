@@ -389,14 +389,18 @@ func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
     status: Status? = nil,
     updateDayStatus: @escaping (EasyStride) -> Void
 ) {
+    let calendar = Calendar.current
     let now = Date()
+    let startOfToday = calendar.startOfDay(for: now)
+    
+    let computedStatus = status ?? evaluateCompletionStatus(for: activities)
     
     let newDay = EasyStride(
-        date: now,
-        dayOfMonth: Calendar.current.component(.day, from: now),
-        status: status ?? evaluateCompletionStatus(for: activities),
-        dateMarked: now,
-        stateString: status?.rawValue ?? evaluateCompletionStatus(for: activities).rawValue
+        date: startOfToday,
+        dayOfMonth: calendar.component(.day, from: startOfToday),
+        status: computedStatus,
+        dateMarked: startOfToday,
+        stateString: status?.rawValue ?? computedStatus.rawValue
     )
     
     // Update the MainViewModel or other state on the main actor to ensure UI updates

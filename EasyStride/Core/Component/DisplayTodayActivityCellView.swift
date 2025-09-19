@@ -59,7 +59,7 @@ struct DisplayTodayActivityCellView: View {
                                 Task(priority: .background) {
                                     let bgManager = BackgroundManger(modelContainer: modelContext.container)
                                     await bgManager.synchronizeActivityTasks(weekStart: weekStart)
-
+									mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
                                 }
                             }
                         }

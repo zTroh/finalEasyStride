@@ -23,13 +23,18 @@ class MainViewModel {
     /// The SwiftData model context injected from the parent view or environment.
     var playConfitte: LottiePlaybackMode = .paused
 	var activities: [ActivityTaskModel]?
-    init() {
+
+	var currentActivityWithNoRegular: [ActivityTaskModel] {
+		activities?.filter { !$0.regular } ?? []
+	}
+
+	init() {
         getUserDefaultMessages()
     }
     /// Triggers the confetti animation based on status
-    func playConfettiIfNeeded(activities: [ActivityTaskModel]) {
+    func playConfettiIfNeeded() {
         guard let status = dayStatus?.status else { return }
-        if (status == .checked || status == .neutral) && activities.isEmpty {
+        if (status == .checked || status == .neutral) && (activities?.isEmpty ?? false) {
             triggerVibration(for: .success)
             playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
         }
@@ -80,22 +85,63 @@ class MainViewModel {
         case .xmark: return AppConstants.IconNames.xmark
         }
     }
+	func isAllActivitiesCompleted(removeComplatedActivities: Bool) -> Bool {
+		guard removeComplatedActivities, let activities = activities, !activities.isEmpty else {
+			return false
+		}
+		return activities.allSatisfy { $0.isCompleteString == true }
+	}
 
-	private func fetchCurrentDayActivity(modelContext: ModelContext) {
+	func fetchCurrentDayActivity(modelContext: ModelContext) {
 
-		Task(priority: .background) {
 			let currentActivity = FetchDescriptor<ActivityTaskModel>( predicate: ActivityTaskModel.allCurrentActivityiesWithSpontaneous())
 
 			do {
-				let items = try modelContext
-					.fetch(currentActivity)
-				activities = items
+				
+				let items = try modelContext.fetch(currentActivity)
+				let result = try modelContext.fetch(FetchDescriptor<EasyStride>(predicate: EasyStride.currentPredicate()))
+
+                    dayStatus = result.first
+                    activities = items
+
 
 			} catch {
 				print("❌ Failed to delete EasyStride records: \(error.localizedDescription)")
 			}
 
+
+	}
+
+	/// Resets spontaneous activities to pending.
+	 func resetActivitiesStatus() {
+		currentActivityWithNoRegular.forEach {
+			$0.isComplete = .pending
+			$0.complationTime = nil
+			$0.isCompleteString = false
 		}
+	}
+	/// Updates all spontaneous activities to the selected status.
+	 func updateTasks(with status: Status) {
+		 currentActivityWithNoRegular.forEach {
+			switch status {
+			case .checked:
+				$0.isComplete = .complete
+				$0.complationTime = Date()
+				$0.isCompleteString = true
+			case .xmark:
+				$0.isComplete = .xmardown
+				$0.complationTime = nil
+				$0.isCompleteString = false
+			default:
+				break
+			}
+		}
+	}
+
+	/// Sets current day's status to `.none`.
+	 func clearStatus() {
+		dayStatus?.status = Status.none
+		dayStatus?.stateString = Status.none.rawValue
 	}
 
     // MARK: - Generate Header Message

@@ -20,6 +20,7 @@ struct BackToCurrentMonthButtonView: View {
                 HStack(spacing: AppConstants.Spacing.small) {
                     if historyVModel.currentMonthOffset < 0 {
                         DefaultTextView(title: "Back", color: getTextColor(for: settingVModel.selectedAccentColor))
+							.padding(.leading)
                         HeaderIconView(iconName: "arrow.uturn.right.circle.fill", color: getTextColor(for: settingVModel.selectedAccentColor))
                     } else {
                         HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: getTextColor(for: settingVModel.selectedAccentColor))
