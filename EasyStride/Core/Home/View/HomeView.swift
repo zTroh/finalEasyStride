@@ -33,6 +33,12 @@ struct HomeView: View {
 	/// - Combines a background, main content, and navigation to the inspector sheet.
 	/// - Monitors application lifecycle events such as entering the background or becoming active.
 
+	var showTwoButtonIcon: Bool {
+		if let day = mainVModel.dayStatus, let status = day.status {
+			return status != .none && !expanded
+		}
+		return false
+	}
 
 	var body: some View {
 		NavigationStack {
@@ -123,7 +129,7 @@ struct HomeView: View {
 								}
 							}
 
-							CreateAllActivitiesViewHome(settingVModel: settingVModel, color: settingVModel.selectedAccentColor, action: {
+							CreateAllActivitiesViewHome(settingVModel: settingVModel, color: settingVModel.selectedAccentColor, showSecondButton: showTwoButtonIcon, action: {
 								if let easyday = mainVModel.dayStatus, easyday.status != Status.none {
 									// If header is not shown yet, show it; otherwise open the sheet
 									if !expanded {
@@ -378,11 +384,9 @@ extension HomeView {
 		}
 
 		if #available(iOS 26.0, *) {
-			return HeaderMessage(message: message, color:  getTextColor(
-				for: settingVModel.changeBackgroundColorOnSwipe ? settingVModel
-					.backgroundColorf : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingVModel
-					.backgroundColor() == .dark ? .black : .white
-			))
+			return HeaderMessage(message: message, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel
+					.backgroundColor() == .dark ? .white : .black
+			)
 			.transition(transition)
 			.padding(AppConstants.Padding.small)
 			.id(mainVModel.dayStatus?.status) // Force a new view instance.

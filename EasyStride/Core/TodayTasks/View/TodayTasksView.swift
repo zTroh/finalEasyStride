@@ -10,8 +10,9 @@ struct TodayTasksView: View {
 	@Environment(\.presentationMode) var presentationMode
 
 	// MARK: - Query
-	@Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
-	@Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var currentActivities: [ActivityTaskModel]
+//	@Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
+//	@Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var currentActivities: [ActivityTaskModel]
+	private var currentActivities: [ActivityTaskModel] { mainVModel.activities ?? [] }
 
 	// MARK: - Bindings
 	@Bindable var mainVModel: MainViewModel
@@ -37,18 +38,11 @@ struct TodayTasksView: View {
 	@State private var alert: AppAlert?
 	@Namespace private var glassNamespace
 
-	var filterForCompletedActivities: [ActivityTaskModel] {
-		currentActivities.filter { $0.isCompleteString }
-	}
-	var filterForIncomplatedActivitied: [ActivityTaskModel] {
-		currentActivities.filter { !$0.isCompleteString }
-	}
-
 	// MARK: - Body
 	var body: some View {
 		NavigationStack {
 			ZStack(alignment: .bottom) {
-				if !filterForIncomplatedActivitied.isEmpty || !currentActivities.isEmpty {
+				if !mainVModel.filterForIncomplatedActivitied.isEmpty || !(mainVModel.activities ?? []).isEmpty {
 					List {
 						completedActivitiesSection
 						filteredIncompleteActivitiesSection
@@ -198,7 +192,7 @@ struct TodayTasksView: View {
 						glassNamespace: glassNamespace
 					)
 					.onAppear {
-						if autoOpenAddActivity {
+						if autoOpenAddActivity  && currentActivities.isEmpty {
 							addActivity.toggle()
 						}
 					}
@@ -261,6 +255,7 @@ struct TodayTasksView: View {
 			attemptSaveContext(context: modelContext) { generatedAlert in
 				alert = generatedAlert
 			}
+			mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 
 			if notificationsEnabled {
 				scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
@@ -271,7 +266,7 @@ struct TodayTasksView: View {
 	// MARK: - Sections
 	private var completedActivitiesSection: some View {
 		Group {
-			if filterForCompletedActivities.isEmpty {
+			if mainVModel.filterForCompletedActivities.isEmpty {
 				ContentUnavailableView(AppConstants.AppMessage.completedActivities,
 									   systemImage: AppConstants.IconNames.taskComplatedTask,
 									   description: Text("You have not completed any of your activities yet.")
@@ -280,8 +275,14 @@ struct TodayTasksView: View {
 			} else {
 
 				Section(header: HeaderTextView(title: "Completed", bold: true)) {
-					ForEach(filterForCompletedActivities) { activity in
-						ToDayComplatedActivityCellView(settingVModel: settingVModel,activity: activity,activities:currentActivities,  modelContext: modelContext, presentationMode: presentationMode)
+					ForEach(mainVModel.filterForCompletedActivities) { activity in
+						ToDayComplatedActivityCellView(
+							settingVModel: settingVModel,
+							activity: activity,
+							activities: mainVModel.activities ?? [],
+							modelContext: modelContext,
+							presentationMode: presentationMode
+						)
 							.activitySwipeActions(activity: activity, settingVModel: settingVModel, deleteAction: {
 								deleteActivity(activity)
 							}, editAction: {
@@ -300,10 +301,10 @@ struct TodayTasksView: View {
 
 	private var filteredIncompleteActivitiesSection: some View {
 		Group {
-			if !filterForIncomplatedActivitied.isEmpty {
+			if !mainVModel.filterForIncomplatedActivitied.isEmpty {
 				Section(header: HeaderTextView(title: "Incomplete", bold: true)) {
-					ForEach(filterForIncomplatedActivitied) { activity in
-						TaskItemView(activity: activity,activities:currentActivities, currentDay: currentDay.first, date: nil)
+					ForEach(mainVModel.filterForIncomplatedActivitied) { activity in
+						TaskItemView(activity: activity,activities:currentActivities, currentDay: mainVModel.dayStatus, date: nil)
 							.activitySwipeActions(activity: activity, settingVModel: settingVModel, deleteAction: {
 								deleteActivity(activity)
 							}, editAction: {
@@ -312,7 +313,7 @@ struct TodayTasksView: View {
 							.padding(.bottom, AppConstants.Spacing.small)
 					}
 				}
-			} else if filterForIncomplatedActivitied.isEmpty {
+			} else if mainVModel.filterForIncomplatedActivitied.isEmpty {
 				// Show a message when all activities are completed.
 				ContentUnavailableView(AppConstants.AppMessage.allActvitiesCompleted,
 									   systemImage: AppConstants.IconNames.taskAllComplatedTask,
@@ -603,11 +604,12 @@ struct TodayTasksView: View {
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert
 		}
+		mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 		// ✅ 7. Reset state
 		resetInputItem()
 	}
 	private func updateOrCreateCurrentDay() {
-		guard let _ = currentDay.first else {
+		guard let _ = mainVModel.dayStatus else {
 			createNewCurrentDay(activities: currentActivities, modelContext: modelContext) { newEasyDay in
 				mainVModel.dayStatus = newEasyDay
 			}
@@ -727,6 +729,7 @@ struct TodayTasksView: View {
 		attemptSaveContext(context: modelContext) { generatedAlert in
 			alert = generatedAlert
 		}
+		mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 
 		// 🧹 Reset form input
 		resetInputItem()
@@ -748,6 +751,7 @@ struct TodayTasksView: View {
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert
 		}
+		mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 		// ✅ 5. Reset form and state after add or update
 		resetInputItem()
 	}
@@ -785,6 +789,7 @@ struct TodayTasksView: View {
 			attemptSaveContext(context: modelContext) {  generatedAlert in
 				alert = generatedAlert
 			}
+			mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 			updateOrCreateCurrentDay()
 		} else {
 			if settingVModel.inAppHaptics {
@@ -825,6 +830,7 @@ struct TodayTasksView: View {
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert
 		}
+		mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 		removeNotification(for: activity.id)
 		if notificationsEnabled {
 			scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
@@ -926,3 +932,4 @@ struct TodayTasksView: View {
 	TodayTasksView(mainVModel: mainVM, settingVModel: settingVM, historyVModel: historyVM, colorScheme: .dark, modelContext: container.mainContext)
 
 }
+

@@ -14,10 +14,10 @@ struct DisplayTodayActivityCellView: View {
     let activity: ActivityTaskModel
     let activities: [ActivityTaskModel]
     let currentDay: EasyStride?
-    let opacity: Bool // Determines whether to apply reduced background opacity
     var enableVibration: Bool
     let weekStart: WeekStart
     let modelContext: ModelContext
+	let colorScheme: ColorScheme
     let activityStrikethrough: Bool
     
     // MARK: - Dependencies
@@ -25,6 +25,7 @@ struct DisplayTodayActivityCellView: View {
     
     // MARK: - Bindings
     @Bindable var mainVModel: MainViewModel
+	@Bindable var settingVModel: SettingViewModel
     @Binding var dragOffset: CGSize
     @Binding var sidePosition: CGFloat
 
@@ -46,7 +47,7 @@ struct DisplayTodayActivityCellView: View {
                         status: activity.isComplete,
                         date: activity.startDate,
                         time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,
-                        color: opacity ? .white : textColor(for: resolvedColor(for: activity.colorHex)),
+                        color: noteColor(),
                         activityStrikethrough: activityStrikethrough
                     )
                     
@@ -68,9 +69,8 @@ struct DisplayTodayActivityCellView: View {
             .padding(AppConstants.Spacing.small)
             .glassEffect(
                 .regular
-                    .tint(
-                        opacity ? Color.clear :
-                            resolvedColor(for: activity.colorHex)),
+					.tint(settingVModel.taskTransparency ? Color.clear :
+							resolvedColor(for: activity.colorHex)),
                 in: RoundedRectangle(
                     cornerRadius: AppConstants.Sizes.cornerRadius
                 )
@@ -90,7 +90,7 @@ struct DisplayTodayActivityCellView: View {
                         status: activity.isComplete,
                         date: activity.startDate,
                         time: activity.isComplete == .complete ? activity.complationTime : activity.startTime,
-                        color: opacity ? .white : textColor(for: resolvedColor(for: activity.colorHex)),
+                        color: noteColorNonGlass(),
                         activityStrikethrough: activityStrikethrough
                     )
                     
@@ -112,14 +112,15 @@ struct DisplayTodayActivityCellView: View {
             .activityBackgroundWithOverlay(
                 resolvedColor: resolvedColor(for: activity.colorHex),
                 strokeColor: resolvedColor(for: activity.colorHex),
-                opacity: opacity ? AppConstants.OpacityTests.background : 9
+				opacity: settingVModel.taskTransparency ? AppConstants.OpacityTests.background : 9
             )
             .cornerRadius(AppConstants.Sizes.cornerRadius)
         }
     }
 
     // MARK: - Logic
-    
+	
+
     /// Toggles the completion state of the activity.
     private func toggleCompletion() {
         if enableVibration {
@@ -165,7 +166,28 @@ struct DisplayTodayActivityCellView: View {
         }
 
     }
-    
+	private func noteColor() -> Color {
+		let isSystem = settingVModel.selectedBackgroundColor == .system
+		let isDark = isSystem ? (colorScheme == .dark) : (settingVModel.backgroundColor() == .dark)
+
+			if settingVModel.taskTransparency {
+				// Use the app's background color when not changing on swipe
+				return isDark ? .white : .black
+
+			} else {
+				return getTextColor(for: resolvedColor(for: activity.colorHex))
+			}
+
+	}
+
+	private func noteColorNonGlass() -> Color {
+		let isSystem = settingVModel.selectedBackgroundColor == .system
+		let isDark = isSystem ? (colorScheme == .dark) : (settingVModel.backgroundColor() == .dark)
+
+		return settingVModel.changeBackgroundColorOnSwipe ? getTextColor(for: settingVModel.backgroundColorf) : getTextColor(for: resolvedColor(for: activity.colorHex))
+
+	}
+
 }
 #Preview {
     // Create a mock in-memory model container
@@ -205,12 +227,13 @@ struct DisplayTodayActivityCellView: View {
         activity: mockActivity,
         activities: [],
         currentDay: mockDay,
-        opacity: true,
         enableVibration: false,
         weekStart: WeekStart.monday,
         modelContext: container.mainContext,
+		colorScheme: ColorScheme.dark,
         activityStrikethrough: true,
         mainVModel: mainVM,
+		settingVModel: 	SettingViewModel(),
         dragOffset: .constant(.zero),
         sidePosition: .constant(0)
     )

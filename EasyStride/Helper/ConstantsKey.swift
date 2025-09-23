@@ -72,6 +72,7 @@ struct AppConstants {
 			static let changeBackgroundColorOnSwipeKey = "changeBackgroundColorOnSwipeKey"
 			static let swipeBackgroundColorForAllViewsKey = "swipeBackgroundColorForAllViewsKey"
 			static let backgroundColorfKey = "backgroundColorfKey"
+			static let taskTransparencyKey = "taskTransparencyKey"
 
         }
         
@@ -355,6 +356,7 @@ struct AppConstants {
 		static let paintbrushPointed: String = "paintbrush.pointed.fill"
 		static let rectangle: String = "rectangle.fill"
 		static let rectanglePortrait: String = "rectangle.portrait"
+		static let transparency: String = "circle.lefthalf.filled"
         // List of SF Symbols for categories
         static  let sfSymbols = [
             "airplane", "alarm", "apps.iphone", "bag", "australsign.bank.building", "banknote", "barcode", "barcode.viewfinder",

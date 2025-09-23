@@ -45,6 +45,7 @@ struct CreateAllActivitiesViewHome: View {
 
 	var settingVModel: SettingViewModel
 	var color: Color
+	var showSecondButton: Bool = false
 	let action: () -> Void
 	// MARK: - Body
 	var body: some View {
@@ -61,7 +62,7 @@ struct CreateAllActivitiesViewHome: View {
 			} label: {
 				// Icon representation of the button.
 				AddNewTaskButtonView(
-					iconName: AppConstants.IconNames.plus,
+					iconName: showSecondButton ? "rectangle.split.2x1" : AppConstants.IconNames.plus,
 					color: color
 				)
 

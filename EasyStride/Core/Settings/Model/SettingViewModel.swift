@@ -22,7 +22,7 @@ import UIKit
     var colorOfTheWeekEnd: Bool
     var changeBackgroundColorOnSwipe: Bool
 	var backgroundColorf: Color
-
+	var taskTransparency: Bool
     // MARK: - Initializer
     init() {
         // Load the saved values from UserDefaults or use default values.
@@ -40,6 +40,7 @@ import UIKit
 
         self.changeBackgroundColorOnSwipe = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.changeBackgroundColorOnSwipeKey) == nil ? false : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.changeBackgroundColorOnSwipeKey)
 		self.backgroundColorf = SettingViewModel.loadColor(forKey: AppConstants.UserDefault.AppStorage.backgroundColorfKey) ?? .black
+		self.taskTransparency = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.taskTransparencyKey) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.taskTransparencyKey)
     }
 
     // MARK: - Save Colors
@@ -81,6 +82,7 @@ import UIKit
         self.colorOfTheWeekEnd = false
         self.changeBackgroundColorOnSwipe = false
 		self.backgroundColorf = .black
+		self.taskTransparency = false
 
         // Optionally, delete saved settings from UserDefaults.
         await deleteAllUserDefaults()
@@ -101,6 +103,7 @@ import UIKit
         deleteColorOfTheWeekEnd()
         deleteChangeBackgroundColorOnSwipe()
 		deleteBackgroundColorf()
+		deleteTaskTransparency()
     }
 
     // MARK: - Save Other Settings
@@ -154,6 +157,10 @@ import UIKit
     /// Saves the backgroundColorf color to UserDefaults.
     func saveBackgroundColorf() {
         saveColor(backgroundColorf, forKey: AppConstants.UserDefault.AppStorage.backgroundColorfKey)
+    }
+    /// Saves the taskTransparency setting to UserDefaults.
+    func saveTaskTransparency() {
+        UserDefaults.standard.set(taskTransparency, forKey: AppConstants.UserDefault.AppStorage.taskTransparencyKey)
     }
 
     // MARK: - Save Color Settings
@@ -274,6 +281,10 @@ import UIKit
 	func deleteBackgroundColorf() {
 		UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.backgroundColorfKey)
 	}
+	/// Deletes the stored taskTransparency setting from UserDefaults.
+	func deleteTaskTransparency() {
+		UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.taskTransparencyKey)
+	}
 
     
     func backgroundColor() -> ColorScheme? {
@@ -319,4 +330,5 @@ enum ColorSchemeOption: String, CaseIterable, Identifiable {
 // - changeBackgroundColorOnSwipeKey
 // - swipeBackgroundColorForAllViewsKey
 // - backgroundColorfKey
+// - taskTransparencyKey
 

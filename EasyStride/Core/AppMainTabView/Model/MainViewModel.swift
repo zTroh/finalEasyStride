@@ -85,11 +85,19 @@ class MainViewModel {
         case .xmark: return AppConstants.IconNames.xmark
         }
     }
+
 	func isAllActivitiesCompleted(removeComplatedActivities: Bool) -> Bool {
 		guard removeComplatedActivities, let activities = activities, !activities.isEmpty else {
 			return false
 		}
 		return activities.allSatisfy { $0.isCompleteString == true }
+	}
+
+	var filterForCompletedActivities: [ActivityTaskModel] {
+	    activities?.filter { $0.isCompleteString } ?? []
+	}
+	var filterForIncomplatedActivitied: [ActivityTaskModel] {
+	    activities?.filter { !$0.isCompleteString } ?? []
 	}
 
 	func fetchCurrentDayActivity(modelContext: ModelContext) {

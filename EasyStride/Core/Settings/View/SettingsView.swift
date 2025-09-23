@@ -204,6 +204,29 @@ extension SettingsView {
                     )
                 }
             }
+
+
+			Toggle(isOn: Binding<Bool>(
+	   get: { settingsViewModel.taskTransparency },
+	   set: { newValue in
+		   settingsViewModel.taskTransparency = newValue
+		   settingsViewModel.saveTaskTransparency() // ✅ persist immediately
+	   }
+   )) {
+	   HStack {
+		   SettingSectionIconView(
+			iconName: AppConstants.IconNames.transparency,
+			   color: settingsViewModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingsViewModel
+				   .backgroundColor() == .dark ? .white : .black
+		   )
+		   DefaultTextView(
+			   title: "Transparency",
+			   color: settingsViewModel.selectedBackgroundColor == .system
+			   ? (colorScheme == .dark ? .white : .black)
+			   : (settingsViewModel.backgroundColor() == .dark ? .white : .black)
+		   )
+	   }
+   }
         }
     }
     /// A section for toggling sound and haptic feedback options.

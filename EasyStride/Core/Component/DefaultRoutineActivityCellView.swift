@@ -49,7 +49,7 @@ struct DefaultRoutineActivityCellView: View {
             VStack {
                 HStack(spacing: AppConstants.Spacing.small) {
                     StatusIndicatorView(color: AppConstants.Colors.routine)
-                    DefaultRoutineDetailsView(title: activity.activityText, note: activity.notes, time: activity.time, selectedDate: selectedDate, color:  noteColor())
+                    DefaultRoutineDetailsView(title: activity.activityText, note: activity.notes, time: activity.time, selectedDate: selectedDate, color:  noteColorNonGlass())
                     CheckBoxIconView(iconName: .pending)
             }
                 if let category = activity.category, category.count > 0  {
@@ -59,7 +59,7 @@ struct DefaultRoutineActivityCellView: View {
             // Expanded Content
             if let notes = activity.notes, !notes.isEmpty, isExpanded {
                 Divider()
-                SubTextView(title: notes, color: noteColor())
+                SubTextView(title: notes, color: noteColorNonGlass())
             }
         }
             .activityBackgroundWithOverlay(
@@ -75,46 +75,52 @@ struct DefaultRoutineActivityCellView: View {
     }
 
     private func backgroundOpacity() -> Double {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-        
-        if isDark {
-            if calendarNagivationPage == .week {
-                return AppConstants.OpacityTests.background
-            } else {
-                return 9
-            }
-        } else {
-            return 9
-        }
+		if calendarNagivationPage == .week {
+			return settingVModel.taskTransparency ? AppConstants.OpacityTests.background : 9
+		} else {
+			return 9
+		}
     }
     
     private func noteColor() -> Color {
         let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-        
-        if isDark {
-            return calendarNagivationPage == .week ? .white : getTextColor(for: resolvedColor(for: activity.colorHex))
+        let isDark = isSystem ? (colorScheme == .dark) : (settingVModel.backgroundColor() == .dark)
+
+        if calendarNagivationPage == .week {
+            if settingVModel.taskTransparency {
+                if settingVModel.changeBackgroundColorOnSwipe {
+                    return isDark ? .white : .black
+                } else {
+                    // Use the app's background color when not changing on swipe
+					return isDark ? .white : .black
+                }
+            } else {
+                return getTextColor(for: resolvedColor(for: activity.colorHex))
+            }
         } else {
             return getTextColor(for: resolvedColor(for: activity.colorHex))
         }
     }
-    
-    private func glassTintColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-        
-        
-        if isDark {
-            return calendarNagivationPage == .week ? .clear : resolvedColor(for: activity.colorHex)
-        } else {
-            return resolvedColor(for: activity.colorHex)
-        }
-        
-    }
-    
+
+	private func noteColorNonGlass() -> Color {
+		let isSystem = settingVModel.selectedBackgroundColor == .system
+		let isDark = isSystem ? (colorScheme == .dark) : (settingVModel.backgroundColor() == .dark)
+
+		return settingVModel.changeBackgroundColorOnSwipe ? getTextColor(for: settingVModel.backgroundColorf) : getTextColor(for: resolvedColor(for: activity.colorHex))
+
+	}
+
+	private func glassTintColor() -> Color {
+		if calendarNagivationPage == .week {
+			return settingVModel.taskTransparency ? .clear : resolvedColor(for: activity.colorHex)
+		} else {
+			return resolvedColor(for: activity.colorHex)
+		}
+	}
+
 }
 
 //#Preview {
 //    DefaultRoutineActivityView()
 //}
+

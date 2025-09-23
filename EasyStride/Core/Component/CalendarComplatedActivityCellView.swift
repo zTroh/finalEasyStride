@@ -60,7 +60,7 @@ struct CalendarComplatedActivityCellView: View {
                                 activityType: activity.taskType ?? .today
                             )
                         )
-                        CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime, color: noteColor())
+                        CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime, color: noteColorNonGlass())
                         CheckBoxIconView(iconName: .complete)
                     }
                     if let category = activity.category, category.count > 0  {
@@ -70,7 +70,7 @@ struct CalendarComplatedActivityCellView: View {
                 // Expanded Content
                 if let notes = activity.notes, !notes.isEmpty, isExpanded {
                     Divider()
-                    SubTextView(title: notes, color: noteColor())
+                    SubTextView(title: notes, color: noteColorNonGlass())
                 }
             }
             .activityBackgroundWithOverlay(
@@ -91,42 +91,46 @@ struct CalendarComplatedActivityCellView: View {
     }
     
     private func backgroundOpacity() -> Double {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-        
-        if isDark {
-            if calendarNagivationPage == .week {
-                return AppConstants.OpacityTests.background
-            } else {
-                return 9
-            }
-        } else {
-            return 9
-        }
+		if calendarNagivationPage == .week {
+			return settingVModel.taskTransparency ? AppConstants.OpacityTests.background : 9
+		} else {
+			return 9
+		}
     }
     
-    private func noteColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-        
-        if isDark {
-            return calendarNagivationPage == .week ? .white : getTextColor(for: resolvedColor(for: activity.colorHex))
-        } else {
-            return getTextColor(for: resolvedColor(for: activity.colorHex))
-        }
-    }
-    
-    private func glassTintColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-        
+	private func noteColor() -> Color {
+		let isSystem = settingVModel.selectedBackgroundColor == .system
+		let isDark = isSystem ? (colorScheme == .dark) : (settingVModel.backgroundColor() == .dark)
 
-        if isDark {
-            return calendarNagivationPage == .week ? .clear : resolvedColor(for: activity.colorHex)
-        } else {
-            return resolvedColor(for: activity.colorHex)
-        }
-        
+		if calendarNagivationPage == .week {
+			if settingVModel.taskTransparency {
+				if settingVModel.changeBackgroundColorOnSwipe {
+					return isDark ? .white : .black
+				} else {
+					// Use the app's background color when not changing on swipe
+					return isDark ? .white : .black
+				}
+			} else {
+				return getTextColor(for: resolvedColor(for: activity.colorHex))
+			}
+		} else {
+			return getTextColor(for: resolvedColor(for: activity.colorHex))
+		}
+	}
+	private func noteColorNonGlass() -> Color {
+		let isSystem = settingVModel.selectedBackgroundColor == .system
+		let isDark = isSystem ? (colorScheme == .dark) : (settingVModel.backgroundColor() == .dark)
+
+		return settingVModel.changeBackgroundColorOnSwipe ? getTextColor(for: settingVModel.backgroundColorf) : getTextColor(for: resolvedColor(for: activity.colorHex))
+
+	}
+
+    private func glassTintColor() -> Color {
+		if calendarNagivationPage == .week {
+			return settingVModel.taskTransparency ? .clear : resolvedColor(for: activity.colorHex)
+		} else {
+			return resolvedColor(for: activity.colorHex)
+		}
     }
     
 }

@@ -36,12 +36,12 @@ struct DisplayBothRepeatAndReminderActivityView: View {
                             activity: activity,
                             activities: activities,
                             currentDay: currentDay,
-                            opacity: shouldUseDarkBackground,
                             enableVibration: settingVModel.inAppHaptics,
                             weekStart: settingVModel.weekStart,
-                            modelContext: modelContext,
+							modelContext: modelContext, colorScheme: colorScheme,
                             activityStrikethrough: settingVModel.activityStrikethrough,
                             mainVModel: mainVModel,
+							settingVModel: settingVModel,
                             dragOffset: $dragOffset,
                             sidePosition: $sidePosition
                         )
@@ -70,14 +70,15 @@ struct DisplayBothRepeatAndReminderActivityView: View {
 
     // MARK: - Computed Properties
 
-    /// Determines whether the background is dark based on user settings and system color scheme.
-    private var shouldUseDarkBackground: Bool {
-        if settingVModel.selectedBackgroundColor == .system {
-            return colorScheme == .dark
-        } else {
-            return settingVModel.backgroundColor() == .dark
-        }
+    private var taskTransparency: Bool {
+		return settingVModel.taskTransparency
     }
+	private var darkMode: Bool {
+		let isSystem = settingVModel.selectedBackgroundColor == .system
+		let isDark = isSystem ? (colorScheme == .dark) : (settingVModel.backgroundColor() == .dark)
+
+		return isDark
+	}
 
     // MARK: - Drag Gesture
 
