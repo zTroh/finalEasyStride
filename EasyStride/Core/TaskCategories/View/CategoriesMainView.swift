@@ -648,23 +648,26 @@ extension CategoriesMainView {
     }
     
     private func updateOrCreateCurrentDay() {
-        print("Updating or creating current day")
-        guard let _ = currentDay else {
-            createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in
-                mainVModel.dayStatus = newEasyDay
-            }
-            return
-        }
-		let status = evaluateCompletionStatus(for: activities)
-		mainVModel.dayStatus?.status = status
-		mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+		let userDefaults = UserDefaults.standard
+		let currentDate = Date()
+		let calendar = Calendar.current
 
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
-        print("Updating or creating current day .. after")
+		if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+		   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) && currentDay != nil {
+			let status = evaluateCompletionStatus(for: activities)
+			mainVModel.dayStatus?.status = status
+			mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+
+		} else {
+			createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in
+				mainVModel.dayStatus = newEasyDay
+			}
+		}
+		attemptSaveContext(context: modelContext) {  generatedAlert in
+			alert = generatedAlert
+		}
     }
-    
+
     // MARK: - Add or Update Today Activity
     /// Creates and inserts a one-time task marked as completed for today.
     /// This is typically used for quick, spontaneous entries that are already done.
@@ -674,18 +677,13 @@ extension CategoriesMainView {
         
         let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         modelContext.insert(newActivity)
-        if notificationsEnabled {
-			scheduleNotification(
-				for: newActivity,
-				title: newActivity.taskType ?? .routine
-			)
-        }
+
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
         
         getSpontaneousTasks()
-        updateOrCreateCurrentDay()
+		updateOrCreateCurrentDay()
         // ✅ 5. Reset form and state after add or update
         resetInputItem()
     }

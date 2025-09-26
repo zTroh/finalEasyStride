@@ -48,8 +48,6 @@ actor BackgroundManger {
     }
 	
     func resetData() async {
-        print(">>> Resetting data...")
-        let today = Calendar.current.startOfDay(for: Date())
         // 1️⃣ Create a SwiftData FetchDescriptor with a predicate:
         // - Only include tasks that are completed (isCompleteString == true)
         // - And whose startDate is in the past
@@ -281,11 +279,8 @@ actor BackgroundManger {
                 // 🔔 If notifications are enabled, schedule one for the new task
                 if notificationsEnabled {
                     let idString = newTask.id.uuidString
-
                     // 🧼 Clear any pre-existing notifications with the same ID to avoid duplicates
-                    UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [idString])
-                    UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [idString])
-
+					removeNotification(for: newTask.id)
                     // 🔔 Schedule new notification
 					scheduleNotification(
 						for: newTask,

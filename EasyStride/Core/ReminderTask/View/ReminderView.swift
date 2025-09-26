@@ -258,16 +258,21 @@ struct ReminderView: View {
 	}
 
 	private func updateOrCreateCurrentDay() {
-		guard let _ = currentDay else {
+		let userDefaults = UserDefaults.standard
+		let currentDate = Date()
+		let calendar = Calendar.current
+
+		if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+		   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) && currentDay != nil {
+			let status = evaluateCompletionStatus(for: activities)
+			mainVModel.dayStatus?.status = status
+			mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+
+		} else {
 			createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in
 				mainVModel.dayStatus = newEasyDay
 			}
-			return
 		}
-		let status = evaluateCompletionStatus(for: activities)
-		mainVModel.dayStatus?.status = status
-		mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
-
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert
 		}

@@ -200,43 +200,57 @@ struct DeletedTasksView: View {
     //    /// Deletes a routine and its associated activity for the current day, if it exists.
     @MainActor
     private func deleteRoutine(_ routine: RoutineDataModel) {
-        // 1. Delete the routine object from the model context
-        modelContext.delete(routine)
-        
-        if let allActivities = routine.activityTaskModel {
-            for allActivity in allActivities {
-                modelContext.delete(allActivity)
-            }
-        }
-        
-        // 4. Persist the changes
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
+//        // 1. Delete the routine object from the model context
+//        modelContext.delete(routine)
+//        
+//        if let allActivities = routine.activityTaskModel {
+//            for allActivity in allActivities {
+//                modelContext.delete(allActivity)
+//            }
+//        }
+//        
+//        // 4. Persist the changes
+//        attemptSaveContext(context: modelContext) {  generatedAlert in
+//            alert = generatedAlert
+//        }
     }
     
     
     /// Restores a deleted routine and its associated current-day activity task.
     
     private func restoreRoutine(_ routine: RoutineDataModel) {
-        // 1. Mark the routine as not deleted
-        routine.isDeleted = false
-        routine.isDeletedString = DeleteRull.notDeleted.rawValue
-        
-        if let allActivities = routine.activityTaskModel {
-            for allActivity in allActivities {
-                allActivity.isDeletedString = DeleteRull.notDeleted.rawValue
-                allActivity.isDeleted = false
-                
-                if notificationsEnabled {
-                    scheduleNotification(
-                        for: allActivity,
-						title: allActivity.taskType ?? .routine
-                    )
-                }
-            }
-        }
-        
+		let userDefaults = UserDefaults.standard
+		let currentDate = Date()
+		let calendar = Calendar.current
+		if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+		   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) && currentDay != nil {
+
+			// 1. Mark the routine as not deleted
+			routine.isDeleted = false
+			routine.isDeletedString = DeleteRull.notDeleted.rawValue
+
+			if let allActivities = routine.activityTaskModel {
+				for allActivity in allActivities {
+					allActivity.isDeletedString = DeleteRull.notDeleted.rawValue
+					allActivity.isDeleted = false
+
+					if notificationsEnabled {
+						scheduleNotification(
+							for: allActivity,
+							title: allActivity.taskType ?? .routine
+						)
+					}
+				}
+			}
+		} else {
+			Task {
+				let bgManager = BackgroundManger(
+					modelContainer: modelContext.container
+				)
+				await bgManager.deduplicateTodayRoutineTasks()
+			}
+		}
+
         // 4. Persist the updated state
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
@@ -246,28 +260,43 @@ struct DeletedTasksView: View {
     
     
     private func deleteActivity(_ activity: ActivityTaskModel) {
-        modelContext.delete(activity)
-        removeNotification(for: activity.id)
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
+//        modelContext.delete(activity)
+//        removeNotification(for: activity.id)
+//        attemptSaveContext(context: modelContext) {  generatedAlert in
+//            alert = generatedAlert
+//        }
     }
     
     
     private func restoreActivity(_ activity: ActivityTaskModel) {
-        activity.isDeleted = false
-        activity.isDeletedString = DeleteRull.notDeleted.rawValue
-        if notificationsEnabled {
-			scheduleNotification(
-				for: activity,
-				title: activity.taskType ?? .routine
-			)
-        }
+		let userDefaults = UserDefaults.standard
+		let currentDate = Date()
+		let calendar = Calendar.current
+		if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+		   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) && currentDay != nil {
+
+			activity.isDeleted = false
+			activity.isDeletedString = DeleteRull.notDeleted.rawValue
+			if notificationsEnabled {
+				scheduleNotification(
+					for: activity,
+					title: activity.taskType ?? .routine
+				)
+			}
+		} else {
+			Task {
+				let bgManager = BackgroundManger(
+					modelContainer: modelContext.container
+				)
+				await bgManager.deduplicateTodayRoutineTasks()
+			}
+		}
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
     }
-    
+
+
     // MARK: - Delete Category Safely
     /// Safely deletes a category by:
     /// 1. Detaching it from all related tasks and routines.
@@ -276,55 +305,70 @@ struct DeletedTasksView: View {
     /// 4. Handling any task cancellation requests.
     
     private func deleteCategory(_ category: CategoryModel) {
-        // Step 1: Detach category from associated ActivityTasks
-        for task in category.activityTask ?? [] {
-            // Remove this category from the task’s category array
-            task.category?.removeAll { $0.id == category.id }
-            
-            // Check for cancellation to avoid wasting resources
-            do {
-                try Task.checkCancellation()
-            } catch {
-                print("❌ Task was cancelled during ActivityTask cleanup.")
-                return
-            }
-        }
-        
-        // Step 2: Detach category from associated Routines
-        for routine in category.routins ?? [] {
-            // Remove this category from the routine’s category array
-            routine.category?.removeAll { $0.id == category.id }
-            
-            // Check for cancellation again mid-loop
-            do {
-                try Task.checkCancellation()
-            } catch {
-                print("❌ Task was cancelled during Routine cleanup.")
-                return
-            }
-        }
-        
-        // Step 3: Clear reverse links from the category to avoid memory leaks or invalid references
-        category.activityTask = []
-        category.routins = []
-        
-        // Step 4: Delete the category from the model context
-        modelContext.delete(category)
-        
-        // Step 5: Persist changes to disk
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
+//        // Step 1: Detach category from associated ActivityTasks
+//        for task in category.activityTask ?? [] {
+//            // Remove this category from the task’s category array
+//            task.category?.removeAll { $0.id == category.id }
+//            
+//            // Check for cancellation to avoid wasting resources
+//            do {
+//                try Task.checkCancellation()
+//            } catch {
+//                print("❌ Task was cancelled during ActivityTask cleanup.")
+//                return
+//            }
+//        }
+//        
+//        // Step 2: Detach category from associated Routines
+//        for routine in category.routins ?? [] {
+//            // Remove this category from the routine’s category array
+//            routine.category?.removeAll { $0.id == category.id }
+//            
+//            // Check for cancellation again mid-loop
+//            do {
+//                try Task.checkCancellation()
+//            } catch {
+//                print("❌ Task was cancelled during Routine cleanup.")
+//                return
+//            }
+//        }
+//        
+//        // Step 3: Clear reverse links from the category to avoid memory leaks or invalid references
+//        category.activityTask = []
+//        category.routins = []
+//        
+//        // Step 4: Delete the category from the model context
+//        modelContext.delete(category)
+//        
+//        // Step 5: Persist changes to disk
+//        attemptSaveContext(context: modelContext) {  generatedAlert in
+//            alert = generatedAlert
+//        }
     }
     
     
     
     private func restoreCategory(_ category: CategoryModel) {
-        category.isDeleted = false
-        category.isDeletedString = DeleteRull.notDeleted.rawValue
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
+		let userDefaults = UserDefaults.standard
+		let currentDate = Date()
+		let calendar = Calendar.current
+		if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+		   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) && currentDay != nil {
+
+			category.isDeleted = false
+			category.isDeletedString = DeleteRull.notDeleted.rawValue
+		} else {
+			Task {
+				let bgManager = BackgroundManger(
+					modelContainer: modelContext.container
+				)
+				await bgManager.deduplicateTodayRoutineTasks()
+			}
+		}
+		attemptSaveContext(context: modelContext) {  generatedAlert in
+			alert = generatedAlert
+		}
+
     }
 }
 
