@@ -62,7 +62,7 @@ struct CreateAllActivitiesViewHome: View {
 			} label: {
 				// Icon representation of the button.
 				AddNewTaskButtonView(
-					iconName: showSecondButton ? "rectangle.split.2x1" : AppConstants.IconNames.plus,
+					iconName: showSecondButton ? AppConstants.IconNames.rectangleSplit : AppConstants.IconNames.plus,
 					color: color
 				)
 

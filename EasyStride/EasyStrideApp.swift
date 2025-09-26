@@ -21,7 +21,6 @@ struct EasyStrideApp: App {
     @State private var historyVModel: HistoryViewModel
 
     @State private var mainVModel: MainViewModel = MainViewModel()
-    @State private var synchronizeDataOnAppLaunch = SynchronizeDataOnAppLaunch()
     @AppStorage(AppConstants.UserDefault.AppStorage.hasSeenOnboarding) var showOnboarding: Bool = false
     @State private var testing = false
     
@@ -61,12 +60,7 @@ struct EasyStrideApp: App {
                 if newPhase == .active {
                     Task(priority: .background) {
                         let bgManager = BackgroundManger(modelContainer: modelContainer)
-                        await synchronizeDataOnAppLaunch.fetchEasyStrideModelForToday(modelContext: modelContainer.mainContext)
                         await bgManager.synchronizeActivityTasks(weekStart: settingsViewModel.weekStart)
-                        await bgManager.deduplicateTodayRoutineTasks()
-                        await MainActor.run {
-                            mainVModel.dayStatus = synchronizeDataOnAppLaunch.easyStrides
-                        }
                     }
                 }
             }

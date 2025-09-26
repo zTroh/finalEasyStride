@@ -119,18 +119,25 @@ struct TodayRoutineCellView: View {
                     .onTapGesture {
                         guard isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") else { return }
                         
+						withAnimation {
                         if isSameDate(firstDate: date) {
-                            withAnimation {
                                 if userDefaultsDateIsToday() {
                                     toggleCompletion()
                                 } else {
-                                    presentationMode.wrappedValue.dismiss()
+									let userDefaults = UserDefaults.standard
+									let currentDate = Date()
+									mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+									userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
                                 }
-                            }
+
                         } else {
-                            presentationMode.wrappedValue.dismiss()
+							let userDefaults = UserDefaults.standard
+							let currentDate = Date()
+							mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+							userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
                         }
                     }
+					}
             } else {
                 // 🔹 No specific date provided — fallback to base logic
                 CheckBoxIconView(iconName: activity.isComplete)
@@ -141,7 +148,10 @@ struct TodayRoutineCellView: View {
                             if userDefaultsDateIsToday() {
                                 toggleCompletion()
                             } else {
-                                presentationMode.wrappedValue.dismiss()
+								let userDefaults = UserDefaults.standard
+								let currentDate = Date()
+								mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+								userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
                             }
                         }
                     }

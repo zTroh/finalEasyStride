@@ -180,6 +180,9 @@ struct TodayTasksView: View {
 			.onDisappear {
 				resetInputItem()
 			}
+			.onAppear {
+				mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+			}
 			.navigationTitle("Today Tasks")
 			.navigationBarTitleDisplayMode(.inline)
 			.customNavigationBarColor(titleColor: UIColor(settingVModel.selectedAccentColor))
@@ -795,7 +798,6 @@ struct TodayTasksView: View {
 			if settingVModel.inAppHaptics {
 				triggerVibration(for: .impactOccurred)
 			}
-			presentationMode.wrappedValue.dismiss()
 		}
 	}
 

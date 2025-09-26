@@ -128,7 +128,7 @@ struct DisplayTodayActivityCellView: View {
         }
         
         activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
-        activity.isCompleteString = activity.isComplete == .complete
+		activity.isCompleteString = activity.isComplete == .complete
         activity.complationTime = (activity.isComplete == .complete) ? Date() : nil
         if activity.isComplete == .complete {
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
@@ -148,6 +148,8 @@ struct DisplayTodayActivityCellView: View {
             return
         }
         mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+		mainVModel.dayStatus?.stateString = mainVModel.dayStatus?.status?.rawValue
+
         if mainVModel.dayStatus?.status == .checked {
             mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
 

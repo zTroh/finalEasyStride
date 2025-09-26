@@ -458,7 +458,7 @@ fileprivate struct TaskShortcutButton: View {
 	var enableVibration: Bool
 	var glassNamespace: Namespace.ID
 	let action: () -> Void
-	
+
 	var body: some View {
 		if #available(iOS 26.0, *) {
 			Button {

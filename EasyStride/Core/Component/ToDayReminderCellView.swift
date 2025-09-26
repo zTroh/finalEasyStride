@@ -48,12 +48,17 @@ struct ToDayReminderCellView: View {
                     CheckBoxIconView(iconName: activity.isComplete)
                         .frame(maxHeight: .infinity)
                         .onTapGesture {
-                            if userDefaultsDateIsToday() {
-                                toggleCompletion()
-                            } else {
-                                presentationMode.wrappedValue.dismiss()
-                            }
-                            
+							withAnimation {
+								if userDefaultsDateIsToday() {
+									toggleCompletion()
+								} else {
+									let userDefaults = UserDefaults.standard
+									let currentDate = Date()
+									mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+									userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
+								}
+							}
+
                         }
                 }
                 

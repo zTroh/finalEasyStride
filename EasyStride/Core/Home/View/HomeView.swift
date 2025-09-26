@@ -4,10 +4,10 @@ import SwiftData
 /// The main view of the application.
 ///
 /// - Displays a background with a header and main content.
-/// - Manages navigation to other views such as the `InspectorView`.
-struct HomeView: View {
-	// MARK: - Query
+/// - Manages navigation to other views such as the `InspectorView`
 
+
+struct HomeView: View {
 	// MARK: - Environment Objects
 	@Environment(SettingViewModel.self) private var settingVModel
 	@Environment(MainViewModel.self) private var mainVModel
@@ -15,6 +15,7 @@ struct HomeView: View {
 	@Environment(\.colorScheme) private var colorScheme
 	@Environment(\.modelContext) private var modelContext
 	@Environment(\.scenePhase) private var scenePhase
+
 	// MARK: - State
 	@State private var expanded: Bool = false
 	@State private var synchronizeDataOnAppLaunch = SynchronizeDataOnAppLaunch()
@@ -103,54 +104,61 @@ struct HomeView: View {
 
 
 			} // END OF CONTAINER ZSTACK
-			.overlay(alignment: .bottomTrailing, content: {
-				if #available(iOS 26.0, *) {
-					GlassEffectContainer(spacing: AppConstants.Spacing.small) {
-						VStack(spacing: 0) {
+			.overlay(
+				alignment: .bottomTrailing,
+				content: {
+					if #available(iOS 26.0, *) {
+						GlassEffectContainer(spacing: AppConstants.Spacing.small) {
+							VStack(spacing: 0) {
 
-							if let easyday = mainVModel.dayStatus, easyday.status != Status.none,expanded {
-								HeaderIconView(
-									iconName: AppConstants.IconNames.edit,
-									color: getTextColor(
-										for: settingVModel.changeBackgroundColorOnSwipe ? settingVModel
-											.backgroundColorf : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingVModel.backgroundColor() == .dark ? .black : .white
+								if let easyday = mainVModel.dayStatus,
+								   easyday.status != Status.none,
+								   expanded {
+									HeaderIconView(
+										iconName: AppConstants.IconNames.edit,
+										color: getTextColor(
+											for: settingVModel.changeBackgroundColorOnSwipe ? settingVModel
+												.backgroundColorf : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingVModel.backgroundColor() == .dark ? .black : .white
+										)
 									)
-								)
-								.padding()
-								.modifier(
-									GlassEffectIfAvailableModifier(color: Color.clear)
-								)
-								.glassEffectID("changeDayStatus", in: glassNamespace)
-								.glassEffectTransition(.matchedGeometry)
-								.onTapGesture {
-									withAnimation {
-										changeDayStatus()
+									.padding()
+									.modifier(
+										GlassEffectIfAvailableModifier(color: Color.clear)
+									)
+									.glassEffectID("changeDayStatus", in: glassNamespace)
+									.glassEffectTransition(.matchedGeometry)
+									.onTapGesture {
+										withAnimation {
+											changeDayStatus()
+										}
 									}
 								}
-							}
 
-							CreateAllActivitiesViewHome(settingVModel: settingVModel, color: settingVModel.selectedAccentColor, showSecondButton: showTwoButtonIcon, action: {
-								if let easyday = mainVModel.dayStatus, easyday.status != Status.none {
-									// If header is not shown yet, show it; otherwise open the sheet
-									if !expanded {
-										withAnimation { expanded = true }
+								CreateAllActivitiesViewHome(settingVModel: settingVModel, color: settingVModel.selectedAccentColor, showSecondButton: showTwoButtonIcon, action: {
+									if let easyday = mainVModel.dayStatus, easyday.status != Status.none {
+										// If header is not shown yet, show it; otherwise open the sheet
+										if !expanded {
+											withAnimation { expanded = true }
+										} else {
+											showTaskViewSheet = true
+										}
 									} else {
+										// No easy day or status is .none -> open sheet directly
 										showTaskViewSheet = true
 									}
-								} else {
-									// No easy day or status is .none -> open sheet directly
-									showTaskViewSheet = true
-								}
-							})
-							.padding()
-							.glassEffectID("CreateAllActivitiesView", in: glassNamespace)
-							.matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)
+								})
+								.padding()
+								.glassEffectID(
+									"CreateAllActivitiesView",
+									in: glassNamespace
+								)
+								.matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)
 
+							}
 						}
 					}
-				}
 
-			})
+				})
 			.gesture(dragGesture)
 			.sheet(isPresented: $showSettingsView) {
 				if #available(iOS 26.0, *) {
@@ -170,16 +178,23 @@ struct HomeView: View {
 			}
 			.onChange(of: scenePhase) { _, newPhase in
 				guard newPhase == .active else { return } // ✅ Exit early for non-active phases
-				mainVModel.playConfettiIfNeeded()
+				let userDefaults = UserDefaults.standard
+				let currentDate = Date()
+				let calendar = Calendar.current
+				print("is working from home")
+				// ✅ Skip message regeneration if already done today
+				if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+				   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
+					return
+				}
 				Task(priority: .background) {
-					print("🌅 App became active — starting background sync... HomeView")
 
 					let bgManager = BackgroundManger(modelContainer: modelContext.container)
 
 					// 🔄 Cleanup tasks
 					await bgManager.cleanUpOldActivityTasks()
 					await bgManager.cleanUpOldEasyStride()
-					await bgManager.deduplicateTodayRoutineTasks()
+					//await bgManager.deduplicateTodayRoutineTasks()
 
 					// 🧠 Fetch default messages
 					let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
@@ -197,9 +212,9 @@ struct HomeView: View {
 						if !header.isEmpty {
 							mainVModel.headerMessage = header
 						}
+						mainVModel.playConfettiIfNeeded()
+						mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 					}
-
-					print("✅ Background sync completed. HomeView")
 				}
 			}
 
@@ -315,6 +330,7 @@ extension HomeView {
 		let currentDate = Date()
 		let calendar = Calendar.current
 		let startOfToday = calendar.startOfDay(for: currentDate)
+
 		// ✅ Skip message regeneration if already done today
 		if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
 		   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
@@ -332,7 +348,7 @@ extension HomeView {
 			)
 			await bgManager.synchronizeActivityTasks(weekStart: settingVModel.weekStart)
 			await bgManager.cleanUpOldEasyStride()
-			await bgManager.deduplicateTodayRoutineTasks()
+			//			await bgManager.deduplicateTodayRoutineTasks()
 			// 🧠 Fetch default messages
 			let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
 
@@ -385,7 +401,7 @@ extension HomeView {
 
 		if #available(iOS 26.0, *) {
 			return HeaderMessage(message: message, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel
-					.backgroundColor() == .dark ? .white : .black
+				.backgroundColor() == .dark ? .white : .black
 			)
 			.transition(transition)
 			.padding(AppConstants.Padding.small)

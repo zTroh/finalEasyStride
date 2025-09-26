@@ -58,16 +58,6 @@ struct ToDayComplatedActivityCellView: View {
                                     title: "Complated: \(dayOfWeek(from: activity.startDate)) - \(getTime(from: activity.complationTime ?? Date()))",
                                     color: getTextColor(for: resolvedColor(for: activity.colorHex))
                                 )
-
-                            
-
-                            
-//                            if let endDate = activity.endDate {
-//                                SubTextView(
-//                                    title: "Ending: \(dayOfWeek(from: activity.startDate)) - \(getMonthAndYear(from: endDate))",
-//                                    color: getTextColor(for: resolvedColor(for: activity.colorHex))
-//                                )
-//                            }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -77,13 +67,18 @@ struct ToDayComplatedActivityCellView: View {
                         CheckBoxIconView(iconName: .complete)
                             .frame(maxHeight: .infinity)
                             .onTapGesture {
-                                if activity.taskType != .today {
-                                    if userDefaultsDateIsToday(){
-                                        toggleCompletion()
-                                    } else {
-                                        $presentationMode.wrappedValue.dismiss()
-                                    }
-                                }
+                             withAnimation {
+								 if activity.taskType != .today {
+									 if userDefaultsDateIsToday(){
+										 toggleCompletion()
+									 } else {
+										 let userDefaults = UserDefaults.standard
+										 let currentDate = Date()
+										 mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+										 userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
+									 }
+								 }
+								}
                             }
 
                 }
@@ -130,7 +125,6 @@ struct ToDayComplatedActivityCellView: View {
             
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
             UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
-            
             
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
