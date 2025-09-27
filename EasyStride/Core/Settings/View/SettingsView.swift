@@ -62,7 +62,10 @@ extension SettingsView {
     func rescheduleAllNotifications() async {
         _ = UNUserNotificationCenter.current()
         for activity in activities {
-            scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+			scheduleNotification(
+				for: activity,
+				title: activity.taskType ?? .routine
+			)
         }
     }
 

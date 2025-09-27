@@ -231,7 +231,7 @@ struct DeletedTasksView: View {
                 if notificationsEnabled {
                     scheduleNotification(
                         for: allActivity,
-                        titlle: allActivity.taskType ?? .routine
+						title: allActivity.taskType ?? .routine
                     )
                 }
             }
@@ -258,7 +258,10 @@ struct DeletedTasksView: View {
         activity.isDeleted = false
         activity.isDeletedString = DeleteRull.notDeleted.rawValue
         if notificationsEnabled {
-            scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+			scheduleNotification(
+				for: activity,
+				title: activity.taskType ?? .routine
+			)
         }
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert

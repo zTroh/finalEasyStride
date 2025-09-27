@@ -329,7 +329,6 @@ extension HomeView {
 		let userDefaults = UserDefaults.standard
 		let currentDate = Date()
 		let calendar = Calendar.current
-		let startOfToday = calendar.startOfDay(for: currentDate)
 
 		// ✅ Skip message regeneration if already done today
 		if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,

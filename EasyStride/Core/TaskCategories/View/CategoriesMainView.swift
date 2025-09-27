@@ -511,7 +511,10 @@ extension CategoriesMainView {
         modelContext.insert(newActivityTask)
         
         if notificationsEnabled {
-            scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+			scheduleNotification(
+				for: newActivityTask,
+				title: newActivityTask.taskType ?? .routine
+			)
         }
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
@@ -594,7 +597,7 @@ extension CategoriesMainView {
             guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
             
             // 🧠 Get the weekday component of the date (1 = Sunday, 2 = Monday, ..., 7 = Saturday)
-            var weekday = calendar.component(.weekday, from: date)
+			let weekday = calendar.component(.weekday, from: date)
             
             // ✅ Only create task for days matching selectedDays
             guard selectedDays.contains(where: { $0.rawValue == weekday }) else { continue }
@@ -626,7 +629,10 @@ extension CategoriesMainView {
             
             // 🔔 Schedule a notification for the task if enabled
             if notificationsEnabled {
-                scheduleNotification(for: newTask, titlle: newTask.taskType ?? .routine)
+				scheduleNotification(
+					for: newTask,
+					title: newTask.taskType ?? .routine
+				)
             }
         }
         
@@ -649,7 +655,10 @@ extension CategoriesMainView {
             }
             return
         }
-        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+		let status = evaluateCompletionStatus(for: activities)
+		mainVModel.dayStatus?.status = status
+		mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
@@ -666,7 +675,10 @@ extension CategoriesMainView {
         let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         modelContext.insert(newActivity)
         if notificationsEnabled {
-            scheduleNotification(for: newActivity, titlle: newActivity.taskType ?? .routine)
+			scheduleNotification(
+				for: newActivity,
+				title: newActivity.taskType ?? .routine
+			)
         }
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert

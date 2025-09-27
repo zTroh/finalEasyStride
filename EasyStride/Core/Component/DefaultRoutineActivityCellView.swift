@@ -104,7 +104,6 @@ struct DefaultRoutineActivityCellView: View {
 
 	private func noteColorNonGlass() -> Color {
 		let isSystem = settingVModel.selectedBackgroundColor == .system
-		let isDark = isSystem ? (colorScheme == .dark) : (settingVModel.backgroundColor() == .dark)
 
 		return settingVModel.changeBackgroundColorOnSwipe ? getTextColor(for: settingVModel.backgroundColorf) : getTextColor(for: resolvedColor(for: activity.colorHex))
 

@@ -21,8 +21,8 @@ struct DisplayTodayActivityCellView: View {
     let activityStrikethrough: Bool
     
     // MARK: - Dependencies
-    @AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
-    
+	@AppStorage(AppConstants.UserDefault.AppStorage.notificationsEnabled) var notificationsEnabled: Bool = true
+
     // MARK: - Bindings
     @Bindable var mainVModel: MainViewModel
 	@Bindable var settingVModel: SettingViewModel
@@ -131,10 +131,12 @@ struct DisplayTodayActivityCellView: View {
 		activity.isCompleteString = activity.isComplete == .complete
         activity.complationTime = (activity.isComplete == .complete) ? Date() : nil
         if activity.isComplete == .complete {
-            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
-            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
+			removeNotification(for: activity.id)
         } else if notificationsEnabled  {
-            scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+			scheduleNotification(
+				for: activity,
+				title: activity.taskType ?? .routine
+			)
         }
         updateOrCreateCurrentDay()
         attemptSaveContext(context: modelContext) { alert = $0 }
@@ -147,8 +149,10 @@ struct DisplayTodayActivityCellView: View {
             }
             return
         }
-        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
-		mainVModel.dayStatus?.stateString = mainVModel.dayStatus?.status?.rawValue
+		let status = evaluateCompletionStatus(for: activities)
+		mainVModel.dayStatus?.status = status
+		mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+
 
         if mainVModel.dayStatus?.status == .checked {
             mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
@@ -184,10 +188,7 @@ struct DisplayTodayActivityCellView: View {
 
 	private func noteColorNonGlass() -> Color {
 		let isSystem = settingVModel.selectedBackgroundColor == .system
-		let isDark = isSystem ? (colorScheme == .dark) : (settingVModel.backgroundColor() == .dark)
-
 		return settingVModel.changeBackgroundColorOnSwipe ? getTextColor(for: settingVModel.backgroundColorf) : getTextColor(for: resolvedColor(for: activity.colorHex))
-
 	}
 
 }

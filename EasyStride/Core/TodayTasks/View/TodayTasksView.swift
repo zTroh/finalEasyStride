@@ -244,7 +244,7 @@ struct TodayTasksView: View {
 						if notificationsEnabled {
 							scheduleNotification(
 								for: allActivity,
-								titlle: allActivity.taskType ?? .routine
+								title: allActivity.taskType ?? .routine
 							)
 						}
 					}
@@ -261,7 +261,10 @@ struct TodayTasksView: View {
 			mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 
 			if notificationsEnabled {
-				scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+				scheduleNotification(
+					for: activity,
+					title: activity.taskType ?? .routine
+				)
 			}
 			dismissRedoButton()
 		}
@@ -602,7 +605,10 @@ struct TodayTasksView: View {
 		modelContext.insert(newActivityTask)
 
 		if notificationsEnabled {
-			scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+			scheduleNotification(
+				for: newActivityTask,
+				title: newActivityTask.taskType ?? .routine
+			)
 		}
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert
@@ -618,7 +624,10 @@ struct TodayTasksView: View {
 			}
 			return
 		}
-		mainVModel.dayStatus?.status = evaluateCompletionStatus(for: currentActivities)
+		let status = evaluateCompletionStatus(for: currentActivities)
+		mainVModel.dayStatus?.status = status
+		mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert
 		}
@@ -724,7 +733,10 @@ struct TodayTasksView: View {
 
 			// 🔔 Schedule a notification for the task if enabled
 			if notificationsEnabled {
-				scheduleNotification(for: newTask, titlle: newTask.taskType ?? .routine)
+				scheduleNotification(
+					for: newTask,
+					title: newTask.taskType ?? .routine
+				)
 			}
 		}
 
@@ -748,7 +760,10 @@ struct TodayTasksView: View {
 		let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
 		modelContext.insert(newActivity)
 		if notificationsEnabled {
-			scheduleNotification(for: newActivity, titlle: newActivity.taskType ?? .routine)
+			scheduleNotification(
+				for: newActivity,
+				title: newActivity.taskType ?? .routine
+			)
 		}
 
 		attemptSaveContext(context: modelContext) {  generatedAlert in
@@ -835,7 +850,10 @@ struct TodayTasksView: View {
 		mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 		removeNotification(for: activity.id)
 		if notificationsEnabled {
-			scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+			scheduleNotification(
+				for: activity,
+				title: activity.taskType ?? .routine
+			)
 		}
 		// ✅ 5. Reset form and state after add or update
 		resetInputItem()
@@ -886,7 +904,7 @@ struct TodayTasksView: View {
 				if notificationsEnabled {
 					scheduleNotification(
 						for: allActivity,
-						titlle: allActivity.taskType ?? .routine
+						title: allActivity.taskType ?? .routine
 					)
 				}
 			}

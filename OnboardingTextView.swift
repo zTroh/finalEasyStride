@@ -196,20 +196,3 @@ extension UNUserNotificationCenter {
         }
     }
 }
-
-extension Calendar {
-    func combine(date: Date, with time: Date) -> Date? {
-        let dateComponents = self.dateComponents([.year, .month, .day], from: date)
-        let timeComponents = self.dateComponents([.hour, .minute, .second], from: time)
-        
-        var combinedComponents = DateComponents()
-        combinedComponents.year = dateComponents.year
-        combinedComponents.month = dateComponents.month
-        combinedComponents.day = dateComponents.day
-        combinedComponents.hour = timeComponents.hour
-        combinedComponents.minute = timeComponents.minute
-        combinedComponents.second = timeComponents.second
-        
-        return self.date(from: combinedComponents)
-    }
-}

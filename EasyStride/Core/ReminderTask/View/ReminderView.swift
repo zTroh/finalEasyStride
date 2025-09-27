@@ -244,7 +244,10 @@ struct ReminderView: View {
 
 		modelContext.insert(newReminder)
 		if notificationsEnabled {
-			scheduleNotification(for: newReminder, titlle: newReminder.taskType ?? .routine)
+			scheduleNotification(
+				for: newReminder,
+				title: newReminder.taskType ?? .routine
+			)
 		}
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert
@@ -261,7 +264,10 @@ struct ReminderView: View {
 			}
 			return
 		}
-		mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+		let status = evaluateCompletionStatus(for: activities)
+		mainVModel.dayStatus?.status = status
+		mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert
 		}
@@ -287,7 +293,10 @@ struct ReminderView: View {
 				activity.isDeleted = false
 				activity.isDeletedString = DeleteRull.notDeleted.rawValue
 				if notificationsEnabled {
-					scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+					scheduleNotification(
+						for: activity,
+						title: activity.taskType ?? .routine
+					)
 				}
 			}
 			attemptSaveContext(context: modelContext) {  generatedAlert in
@@ -329,7 +338,10 @@ struct ReminderView: View {
 		reminder.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
 		reminder.category = addVModal.allSeletedCategories
 		if notificationsEnabled {
-			scheduleNotification(for: reminder, titlle: reminder.taskType ?? .routine)
+			scheduleNotification(
+				for: reminder,
+				title: reminder.taskType ?? .routine
+			)
 		}
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert

@@ -9,7 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct CategoryReminderView: View {
-	@AppStorage("notificationsEnabled") var notificationsEnabled: Bool = true
+	@AppStorage(AppConstants.UserDefault.AppStorage.notificationsEnabled) var notificationsEnabled: Bool = true
 	@State var settingVModel: SettingViewModel
 	let reminder: ActivityTaskModel
 	let activities: [ActivityTaskModel]
@@ -94,12 +94,14 @@ extension CategoryReminderView {
 			reminder.isCompleteString = reminder.isComplete == .complete ? true : false
 			if reminder.isCompleteString == true {
 				reminder.complationTime = Date()
-				UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [reminder.id.uuidString])
-				UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [reminder.id.uuidString])
+				removeNotification(for: reminder.id)
 			} else {
 				reminder.complationTime = nil
 				if notificationsEnabled {
-					scheduleNotification(for: reminder, titlle: reminder.taskType ?? .routine)
+					scheduleNotification(
+						for: reminder,
+						title: reminder.taskType ?? .routine
+					)
 				}
 			}
 			attemptSaveContext(context: modelController) {  generatedAlert in
@@ -111,30 +113,15 @@ extension CategoryReminderView {
 	}
 	private func updateOrCreateCurrentDay() {
 		guard let _ = mainVModel.dayStatus else {
-			createNewCurrentDay(with: reminder.isComplete)
+			createNewCurrentDay(activities: activities, modelContext: modelController) { newEasyDay in
+				mainVModel.dayStatus = newEasyDay
+			}
 			return
 		}
-		mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
-		attemptSaveContext(context: modelController) {  generatedAlert in
-			alert = generatedAlert
-		}
-	}
-	/// Creates a new `EasyStride` instance for the current day with the given repeated activity.
-	/// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-	private func createNewCurrentDay(with status: CompletionStatus) {
-		// Get the current date
-		let currentDate = Date()
+		let status = evaluateCompletionStatus(for: activities)
+		mainVModel.dayStatus?.status = status
+		mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
 
-		// Create a new `EasyStride` instance
-		let newDay = EasyStride(
-			date: currentDate,
-			dayOfMonth: Calendar.current.component(.day, from: currentDate),
-			status: evaluateCompletionStatus(for: activities),
-			dateMarked: currentDate
-		)
-		// Insert the new `EasyStride` into the model context
-		mainVModel.dayStatus = newDay
-		modelController.insert(newDay)
 		attemptSaveContext(context: modelController) {  generatedAlert in
 			alert = generatedAlert
 		}

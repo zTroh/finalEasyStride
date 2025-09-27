@@ -78,7 +78,6 @@ struct CalendarTodayActivityCellView: View {
                                     toggleCompletion()
                                 }
                             }
-                        
                     }
                     if let category = activity.category, category.count > 0  {
                         CateroyListView(categoryList: category)
@@ -136,14 +135,12 @@ struct CalendarTodayActivityCellView: View {
 	}
 	private func noteColorNonGlass() -> Color {
 		let isSystem = settingVModel.selectedBackgroundColor == .system
-		let isDark = isSystem ? (colorScheme == .dark) : (settingVModel.backgroundColor() == .dark)
 
 		return settingVModel.changeBackgroundColorOnSwipe ? getTextColor(for: settingVModel.backgroundColorf) : getTextColor(for: resolvedColor(for: activity.colorHex))
-
 	}
+
 	private func glassTintColor() -> Color {
 		let isSystem = settingVModel.selectedBackgroundColor == .system
-		let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
 
 		if calendarNagivationPage == .week {
 			return settingVModel.taskTransparency ? .clear : resolvedColor(for: activity.colorHex)
@@ -162,12 +159,14 @@ struct CalendarTodayActivityCellView: View {
             activity.isCompleteString = activity.isComplete == .complete ? true : false
             if activity.isComplete == .complete {
                 activity.complationTime = Date()
-                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
-                UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
+				removeNotification(for: activity.id)
             } else {
                 activity.complationTime = nil
                 if notificationsEnabled {
-                    scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+					scheduleNotification(
+						for: activity,
+						title: activity.taskType ?? .routine
+					)
                 }
             }
             
@@ -180,37 +179,19 @@ struct CalendarTodayActivityCellView: View {
     
     private func updateOrCreateCurrentDay() {
         guard let _ = currentDay else {
-            createNewCurrentDay(with: activity.isComplete)
-            
-            return
-        }
-        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+			createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in
+				mainVModel.dayStatus = newEasyDay
+			}
+			return
+		}
+		let status = evaluateCompletionStatus(for: activities)
+		mainVModel.dayStatus?.status = status
+		mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
     }
-    
-    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
-    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func createNewCurrentDay(with status: CompletionStatus) {
-        // Get the current date
-        let currentDate = Date()
-        
-        // Create a new `EasyStride` instance
-        let newDay = EasyStride(
-            date: currentDate,
-            dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: evaluateCompletionStatus(for: activities),
-            dateMarked: currentDate
-        )
-        // Insert the new `EasyStride` into the model context
-        mainVModel.dayStatus = newDay
-        modelContext.insert(newDay)
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
-    }
-    
 }
 
 //#Preview {

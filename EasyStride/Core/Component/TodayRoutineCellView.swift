@@ -20,7 +20,10 @@ struct TodayRoutineCellView: View {
     @State private var isExpanded: Bool = true
     @State private var checkBoxSize: CGSize = .zero
     @State private var alert: AppAlert?
-    
+
+	// MARK: - Dependencies
+	@AppStorage(AppConstants.UserDefault.AppStorage.notificationsEnabled) var notificationsEnabled: Bool = true
+
     let date: Date?
     var body: some View {
         VStack(alignment: .leading){
@@ -68,8 +71,16 @@ struct TodayRoutineCellView: View {
             activity.isCompleteString = activity.isComplete == .complete ? true : false
             if activity.isCompleteString == true {
                 activity.complationTime = Date()
+				removeNotification(for: activity.id)
+				
             } else {
                 activity.complationTime = nil
+				if notificationsEnabled {
+					scheduleNotification(
+						for: activity,
+						title: activity.taskType ?? .routine
+					)
+				}
             }
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
@@ -79,35 +90,20 @@ struct TodayRoutineCellView: View {
     }
     private func updateOrCreateCurrentDay() {
         guard let _ = currentDay else {
-            createNewCurrentDay(with: activity.isComplete)
-            
-            return
-        }
-        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+			createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in
+				mainVModel.dayStatus = newEasyDay
+			}
+			return
+		}
+		let status = evaluateCompletionStatus(for: activities)
+		mainVModel.dayStatus?.status = status
+		mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
     }
-    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
-    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func createNewCurrentDay(with status: CompletionStatus) {
-        // Get the current date
-        let currentDate = Date()
-        
-        // Create a new `EasyStride` instance
-        let newDay = EasyStride(
-            date: currentDate,
-            dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: evaluateCompletionStatus(for: activities),
-            dateMarked: currentDate
-        )
-        // Insert the new `EasyStride` into the model context
-        mainVModel.dayStatus = newDay
-        modelContext.insert(newDay)
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
-    }
+
     // MARK: - Conditional Completion Toggle View
     @ViewBuilder
     private func conditionalCheckBox(for activity: ActivityTaskModel, on date: Date?) -> some View {

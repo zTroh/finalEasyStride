@@ -287,7 +287,10 @@ actor BackgroundManger {
                     UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [idString])
 
                     // 🔔 Schedule new notification
-                    scheduleNotification(for: newTask, titlle: newTask.taskType ?? .routine)
+					scheduleNotification(
+						for: newTask,
+						title: newTask.taskType ?? .routine
+					)
                 }
             }
         }

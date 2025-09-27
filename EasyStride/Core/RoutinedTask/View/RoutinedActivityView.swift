@@ -151,7 +151,10 @@ struct RoutinedActivityView: View {
 			}
 			return
 		}
-		mainVModel.dayStatus?.status = evaluateCompletionStatus(for: currentActivities)
+		let status = evaluateCompletionStatus(for: currentActivities)
+		mainVModel.dayStatus?.status = status
+		mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert
 		}
@@ -339,7 +342,10 @@ struct RoutinedActivityView: View {
 
 			// 🔔 Schedule a notification for the task if enabled
 			if notificationsEnabled {
-				scheduleNotification(for: newTask, titlle: newTask.taskType ?? .routine)
+				scheduleNotification(
+					for: newTask,
+					title: newTask.taskType ?? .routine
+				)
 			}
 		}
 
@@ -412,7 +418,7 @@ struct RoutinedActivityView: View {
 						if notificationsEnabled {
 							scheduleNotification(
 								for: allActivity,
-								titlle: allActivity.taskType ?? .routine
+								title: allActivity.taskType ?? .routine
 							)
 						}
 					}
@@ -493,7 +499,7 @@ struct RoutinedActivityView: View {
 				if notificationsEnabled {
 					scheduleNotification(
 						for: allActivity,
-						titlle: allActivity.taskType ?? .routine
+						title: allActivity.taskType ?? .routine
 					)
 				}
 			}
@@ -507,7 +513,6 @@ struct RoutinedActivityView: View {
 				removeNotification(for: activity.id)
 			}
 		} else if isToday {
-			print("Creating new activity for today")
 			// If no existing ActivityTaskModel, create one if routine applies to today
 			let newActivityTask = ActivityTaskModel(
 				id: UUID(),
@@ -525,7 +530,10 @@ struct RoutinedActivityView: View {
 			newActivityTask.routine = routine
 			modelContext.insert(newActivityTask)
 			if notificationsEnabled {
-				scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+				scheduleNotification(
+					for: newActivityTask,
+					title: newActivityTask.taskType ?? .routine
+				)
 			}
 		}
 

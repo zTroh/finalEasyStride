@@ -216,7 +216,10 @@ struct BuildTodayActiviteView<CompletedSection: View, IncompleteSection: View>: 
             }
             
             if notificationsEnabled {
-                scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+				scheduleNotification(
+					for: activity,
+					title: activity.taskType ?? .routine
+				)
             }
             addVModal.dismissRedoButton()
         }
