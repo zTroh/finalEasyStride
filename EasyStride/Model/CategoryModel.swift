@@ -7,7 +7,7 @@ import SwiftData
 // Representation of a day with unique identifier and status.
 @Model
 class CategoryModel: Identifiable {
-    @Attribute(.unique) var id: UUID = UUID()
+    var id: UUID = UUID()
     var startDate: Date = Date()
     var icon: String = ""
     var name: String = ""

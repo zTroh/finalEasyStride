@@ -9,7 +9,7 @@ import SwiftData
 
 @Model
 class ActivityTaskModel: Identifiable {
-    @Attribute(.unique) var id: UUID = UUID()
+    var id: UUID = UUID()
     var activityText: String = ""
     var colorHex: String = ""
     var startDate: Date = Date()

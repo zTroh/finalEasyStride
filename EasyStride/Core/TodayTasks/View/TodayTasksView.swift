@@ -818,6 +818,7 @@ struct TodayTasksView: View {
 			if settingVModel.inAppHaptics {
 				triggerVibration(for: .impactOccurred)
 			}
+			mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 		}
 	}
 

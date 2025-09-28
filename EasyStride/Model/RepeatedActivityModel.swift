@@ -13,7 +13,7 @@ import SwiftData
 // Representation of a day with unique identifier and status.
 @Model
  class RoutineDataModel: Identifiable {
-    @Attribute(.unique) var id: UUID = UUID()
+    var id: UUID = UUID()
     var startDate: Date = Date()
     var time: Date? = nil
     var status: CompletionStatus = CompletionStatus.pending

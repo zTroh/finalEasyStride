@@ -98,10 +98,13 @@ struct OnboardingViewText: View {
                                 hasSeenOnboarding = true 
                             }
                         } label: {
-                            DefaultTextView(title: "Next", color: useDarkMode ? .white : .black)
+							DefaultTextView(title: "Next", color: .white)
                                 .frame(maxWidth: .infinity)
                         }
-                        .customButtonStyle(color: .black, backGroundColor: Color.gray.opacity(0.2))
+						.customButtonStyle(
+							color: Color(AppConstants.Colors.appMain),
+							backGroundColor: Color.gray.opacity(0.2)
+						)
                         .frame(width: geometry.size.width / 2)
 
                     }

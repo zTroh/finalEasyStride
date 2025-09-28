@@ -12,7 +12,7 @@ import SwiftData
 // Representation of a day with unique identifier and status.
 @Model
 class EasyStride: Identifiable {
-    var id: UUID
+    var id: UUID = UUID()
     var date: Date = Date()
     var status: Status? = Status.none
     var dayOfMonth: Int? = nil
