@@ -37,6 +37,13 @@ struct MonthViewActivitySheet: View {
         reminders.count + routines.count + activitiesWithNoTask.count + defaultRoutines.count
     }
     
+    private var bottomSafeAreaInset: CGFloat {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first(where: { $0.isKeyWindow })?.safeAreaInsets.bottom ?? 0
+    }
+    
     
     // MARK: - Body
     var body: some View {
@@ -65,7 +72,7 @@ struct MonthViewActivitySheet: View {
                                 RoundedRectangle(cornerRadius: 22)
                                     .fill(.clear)
                                     .frame(
-                                        height: (UIApplication.shared.windows.first?.safeAreaInsets.bottom ?? 0) + 120) // space for safe area / interaction buffer
+                                        height: bottomSafeAreaInset + 120) // space for safe area / interaction buffer
                             }
                             .padding(.top)
                         }
@@ -111,7 +118,7 @@ struct MonthViewActivitySheet: View {
                                 RoundedRectangle(cornerRadius: 22)
                                     .fill(.clear)
                                     .frame(
-                                        height: (UIApplication.shared.windows.first?.safeAreaInsets.bottom ?? 0) + 120) // space for safe area / interaction buffer
+                                        height: bottomSafeAreaInset + 120) // space for safe area / interaction buffer
                             }
                             .padding(.top, AppConstants.Spacing.small)
                             

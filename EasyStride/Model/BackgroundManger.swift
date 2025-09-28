@@ -278,7 +278,6 @@ actor BackgroundManger {
 
                 // 🔔 If notifications are enabled, schedule one for the new task
                 if notificationsEnabled {
-                    let idString = newTask.id.uuidString
                     // 🧼 Clear any pre-existing notifications with the same ID to avoid duplicates
 					removeNotification(for: newTask.id)
                     // 🔔 Schedule new notification
