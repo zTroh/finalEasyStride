@@ -244,5 +244,6 @@ struct InfiniteWeeklyView: View {
 		colorScheme: .dark,
 		selectedDay: .constant(mockDay)
 	)
+	.modelContainer(container)
 }
 
