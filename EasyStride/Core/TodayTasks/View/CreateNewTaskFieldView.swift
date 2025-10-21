@@ -183,7 +183,7 @@ extension CreateNewTaskFieldView {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 path.append(.createNewCategory)
             } label: {
-                MainIconView(iconName: AppConstants.IconNames.pluscircle, color: addVModal.color)
+                MainIconView(iconName: AppConstants.IconNames.pluscircle, color: getTextColor(for: addVModal.color))
                     .padding(AppConstants.Padding.small)
                     .background(
                         Group {

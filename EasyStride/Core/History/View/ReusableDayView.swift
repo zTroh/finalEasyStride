@@ -73,7 +73,7 @@ struct ReusableDayView: View {
                 ZStack(alignment: .bottom) {
                     if selected && hasStatus {
                         ScalableTextView(
-                            bold: isSelected || selectedDay == day ? true : false,
+                            bold: isSelected || selectedDay == day || day.isToday ? true : false,
                             text: "\(dayNum)",
                             baseFontSize: 16,
                             maxFontSize: 26
@@ -89,7 +89,7 @@ struct ReusableDayView: View {
                                 .foregroundStyle(Color.clear)
                             
                             ScalableTextView(
-								bold: isSelected || selectedDay == day ? true : false,
+								bold: isSelected || selectedDay == day || day.isToday ? true : false,
                                 text: "\(dayNum)",
                                 baseFontSize: 16,
                                 maxFontSize: 26

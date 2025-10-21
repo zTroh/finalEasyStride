@@ -2,7 +2,6 @@ import SwiftUI
 import SwiftData
 // MARK: - HomeView
 /// The main view of the application.
-///
 /// - Displays a background with a header and main content.
 /// - Manages navigation to other views such as the `InspectorView`
 
