@@ -103,30 +103,30 @@ struct InfiniteMonthlyView: View {
                 await MainActor.run { self.isFetching = false }
                 return
             }
-            
+
             let start = calendar.date(from: calendar.dateComponents([.year, .month], from: startOfMonth)) ?? Date()
             let end = calendar.date(byAdding: .month, value: 1, to: start) ?? Date()
-            
+
             // Define SwiftData descriptors
             let activityDescriptor = FetchDescriptor<ActivityTaskModel>(
                 predicate: #Predicate { $0.startDate >= start && $0.startDate < end && $0.isDeletedString == "notDeleted"},
                 sortBy: [SortDescriptor(\.startDate)]
             )
-            
+
             let routinesDescriptor = FetchDescriptor<RoutineDataModel>(
                 predicate: #Predicate { $0.isDeletedString == "notDeleted" },
                 sortBy: [SortDescriptor(\.startDate)]
             )
-            
+
             do {
-                // ✅ Perform SwiftData fetch on background thread
-                let fetchedActivities = try self.modelContext.fetch(activityDescriptor)
-                let fetchedRoutines = try self.modelContext.fetch(routinesDescriptor)
-                
-                let item = ActivityCacheItem(activities: fetchedActivities, timestamp: Date())
-                
-                // ✅ Safely update UI state from main thread only if data changed
-                await MainActor.run {
+                try await MainActor.run {
+                    // Perform SwiftData fetches on the main actor because modelContext is main-actor-bound
+                    let fetchedActivities: [ActivityTaskModel] = try self.modelContext.fetch(activityDescriptor)
+                    let fetchedRoutines: [RoutineDataModel] = try self.modelContext.fetch(routinesDescriptor)
+
+                    let item = ActivityCacheItem(activities: fetchedActivities, timestamp: Date())
+
+                    // Update UI state on main actor
                     if self.routines != fetchedRoutines {
                         self.routines = fetchedRoutines
                     }

@@ -403,7 +403,6 @@ extension HomeView {
 			)
 			.transition(transition)
 			.padding(AppConstants.Padding.small)
-			.id(mainVModel.dayStatus?.status) // Force a new view instance.
 			.animation(.easeInOut, value: mainVModel.dayStatus?.status)
 			.padding(AppConstants.Padding.small)
 			.glassEffect(
@@ -419,9 +418,11 @@ extension HomeView {
 				}
 			)
 			.onPreferenceChange(HeightPreferenceKey.self) { newHeight in
-				// Set asynchronously to avoid layout feedback/timing issues
 				DispatchQueue.main.async {
-					headerHeight = ceil(newHeight) + 0.5
+					let newValue = ceil(newHeight) + 0.5
+					if abs(headerHeight - newValue) > 0.5 {
+						headerHeight = newValue
+					}
 				}
 			}
 			.id(message) // ensure re-measure when message text changes
@@ -435,7 +436,6 @@ extension HomeView {
 			)
 			.transition(transition)
 			.padding(AppConstants.Padding.small)
-			.id(mainVModel.dayStatus?.status) // Force a new view instance.
 			.animation(.easeInOut, value: mainVModel.dayStatus?.status)
 			.padding()
 			.background(.ultraThinMaterial)
@@ -448,7 +448,10 @@ extension HomeView {
 			)
 			.onPreferenceChange(HeightPreferenceKey.self) { newHeight in
 				DispatchQueue.main.async {
-					headerHeight = ceil(newHeight) + 0.5
+					let newValue = ceil(newHeight) + 0.5
+					if abs(headerHeight - newValue) > 0.5 {
+						headerHeight = newValue
+					}
 				}
 			}
 			.id(message) // ensure re-measure when message text changes

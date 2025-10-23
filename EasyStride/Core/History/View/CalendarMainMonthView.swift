@@ -58,9 +58,7 @@ struct CalendarMainMonthView: View {
             ToolbarItem(placement: .principal) {
                 CalendarNavePageView(enableVibration: settingVModel.inAppHaptics, currentPage: .month, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
                     if selected == .week {
-                        withAnimation {
-                            path.removeAll()
-                        }
+						path.removeAll()
                     }
                 }
             }

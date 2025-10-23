@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import SwiftData
 import SwiftUINavigationTransitions
 
 struct CalendarMainView: View {
@@ -33,10 +32,8 @@ struct CalendarMainView: View {
 }
 
 #Preview {
-    let container = try! ModelContainer(for: ActivityTaskModel.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     
     CalendarMainView()
-        .modelContainer(container)
 }
 
 

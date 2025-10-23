@@ -17,26 +17,9 @@ struct CalendarNavePageView: View {
                         if enableVibration {
                             triggerVibration(for: .impactOccurred)
                         }
-                        
                         onSelect(page)
                     } label: {
-                        VStack(spacing: 0) { // Vertical layout for button and underline.
                             createButton(title: page.rawValue.capitalized, page: page)
-                                .background(GeometryReader { geo in
-                                    Color.clear.preference(key: WidthPreferenceKey.self, value: geo.size.width)
-                                })
-                                .onPreferenceChange(WidthPreferenceKey.self) { width in
-                                    if page == currentPage {
-                                        selectedWidth = width
-                                    }
-                                }
-                            // Highlight underline for the selected page.
-                            if page == currentPage {
-    //                            underlineView(width: selectedWidth)
-                            } else {
-    //                            underlineClearView(width: selectedWidth)
-                            }
-                        }
                     }
                     .padding(.horizontal)
                     .padding(.vertical, 5)
@@ -59,12 +42,6 @@ struct CalendarNavePageView: View {
                                         selectedWidth = width
                                     }
                                 }
-                            // Highlight underline for the selected page.
-                            if page == currentPage {
-    //                            underlineView(width: selectedWidth)
-                            } else {
-    //                            underlineClearView(width: selectedWidth)
-                            }
                         }
                     }
                 }

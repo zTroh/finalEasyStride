@@ -44,14 +44,11 @@ struct EasyStrideApp: App {
                             .environment(mainVModel)
                             .environment(historyVModel)
                             .environment(settingsViewModel)
-                            .environment(\.modelContext, modelContainer.mainContext)
                     } else {
                         OnboardingViewText(testing: $testing)
-                            .environment(\.modelContext, modelContainer.mainContext)
                     }
                 }
             }
-            .environment(\.modelContext, modelContainer.mainContext)
             .preferredColorScheme(settingsViewModel.backgroundColor())
             .onAppear {
                 performMigrations()
@@ -66,6 +63,7 @@ struct EasyStrideApp: App {
             }
 
         }
+        .modelContainer(modelContainer)
     }
     
     // MARK: Perform Migrations

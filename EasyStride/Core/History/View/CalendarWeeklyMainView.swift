@@ -109,5 +109,6 @@ struct CalendarWeeklyMainView: View {
 
 	CalendarWeeklyMainView( path: .constant(path))
 		.modelContainer(container)
+
 }
 
