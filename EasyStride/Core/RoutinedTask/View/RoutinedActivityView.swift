@@ -489,23 +489,25 @@ struct RoutinedActivityView: View {
 			}
 			// Now assign each activity its new date, by index
 			for (index, allActivity) in allActivities.enumerated() {
-				if generatedDates.indices.contains(index) {
-					allActivity.startDate = generatedDates[index]
-				}
-				allActivity.endDate = addVModal.endDate
-				allActivity.category = addVModal.allSeletedCategories
-				allActivity.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
-				allActivity.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
-				allActivity.daysOfWeek = selectedDaysString
-				allActivity.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
-				allActivity.startTime = addVModal.selectedTime
+				if !isDateOder(firstDate: allActivity.startDate) {
+					if generatedDates.indices.contains(index) {
+						allActivity.startDate = generatedDates[index]
+					}
+					allActivity.endDate = addVModal.endDate
+					allActivity.category = addVModal.allSeletedCategories
+					allActivity.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
+					allActivity.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
+					allActivity.daysOfWeek = selectedDaysString
+					allActivity.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+					allActivity.startTime = addVModal.selectedTime
 
-				removeNotification(for: allActivity.id)
-				if notificationsEnabled {
-					scheduleNotification(
-						for: allActivity,
-						title: allActivity.taskType ?? .routine
-					)
+					removeNotification(for: allActivity.id)
+					if notificationsEnabled {
+						scheduleNotification(
+							for: allActivity,
+							title: allActivity.taskType ?? .routine
+						)
+					}
 				}
 			}
 		}

@@ -27,7 +27,7 @@ struct CalendarActivityDetailView: View {
             .padding(.bottom, AppConstants.Spacing.small)
             // Routine Time
             if let time = time {
-                SubTextView(title: "\(status == .complete ? "Complated:" : "Starting:") \(dayOfWeek(from: time)) - \(getTime(from: time))", color: color)
+                SubTextView(title: "\(status == .complete ? "Completed:" : "Starting:") \(dayOfWeek(from: time)) - \(getTime(from: time))", color: color)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

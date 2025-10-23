@@ -191,7 +191,7 @@ extension CreateNewTaskFieldView {
                                 Color.clear
                             } else {
                                 Color(.clear)
-                                    .background(.ultraThinMaterial)
+									.background(addVModal.color)
                                     .clipShape(Circle())
                             }
                         }

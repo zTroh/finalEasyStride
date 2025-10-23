@@ -27,7 +27,7 @@ struct DisplayTodayActivityDetailView: View {
             .padding(.bottom, AppConstants.Spacing.small)
             
             if let time = time {
-                SubTextView(title: "\(status == .complete ? "Complated:" : "Start:") \(dayOfWeek(from: date)) - \(getTime(from: time))",bigZise: bigSize, color: color)
+                SubTextView(title: "\(status == .complete ? "Completed:" : "Start:") \(dayOfWeek(from: date)) - \(getTime(from: time))",bigZise: bigSize, color: color)
             }
             
         } // END OF CONTAINER VSTACK

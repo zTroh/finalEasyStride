@@ -55,7 +55,7 @@ struct ToDayComplatedActivityCellView: View {
                                 )
                             }
                                 SubTextView(
-                                    title: "Complated: \(dayOfWeek(from: activity.startDate)) - \(getTime(from: activity.complationTime ?? Date()))",
+                                    title: "Completed: \(dayOfWeek(from: activity.startDate)) - \(getTime(from: activity.complationTime ?? Date()))",
                                     color: getTextColor(for: resolvedColor(for: activity.colorHex))
                                 )
                         }
