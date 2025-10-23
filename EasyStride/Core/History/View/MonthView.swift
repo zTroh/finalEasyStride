@@ -1,4 +1,3 @@
-
 import SwiftUI
 import SwiftData
 
@@ -118,12 +117,13 @@ struct MonthView: View {
                 return
             }
             
-            let formatter = MonthView.dateFormatter
-            
-            let savedDaysDict = Dictionary(uniqueKeysWithValues: days.compactMap { day in
-                let key = formatter.string(from: day.date)
-                return (key, day)
-            })
+            let savedDaysDict: [String: EasyStride] = {
+                let formatter = MonthView.dateFormatter
+                let grouped = Dictionary(grouping: days, by: { formatter.string(from: $0.date) })
+                return grouped.compactMapValues { group in
+                    group.max(by: { ($0.dateMarked ?? $0.date) < ($1.dateMarked ?? $1.date) })
+                }
+            }()
             
             var monthDays: [EasyStride] = []
             
@@ -134,7 +134,7 @@ struct MonthView: View {
             
             for day in range {
                 guard let date = calendar.date(byAdding: .day, value: day - 1, to: firstDayOfMonth) else { continue }
-                let key = formatter.string(from: date)
+                let key = MonthView.dateFormatter.string(from: date)
                 if let saved = savedDaysDict[key] {
                     monthDays.append(saved)
                 } else {
