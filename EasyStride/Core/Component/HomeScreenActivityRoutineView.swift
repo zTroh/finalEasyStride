@@ -28,7 +28,7 @@ struct HomeScreenActivityRoutineView: View {
             // Routine Time
             SubTextView(title: getTime(from: time ?? Date()), color: color)
             if let time = time {
-                SubTextView(title: "\(status == .complete ? "Complated:" : "Start:") \(getTime(from: time))", color: color)
+                SubTextView(title: "\(status == .complete ? "Completed:" : "Start:") \(getTime(from: time))", color: color)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

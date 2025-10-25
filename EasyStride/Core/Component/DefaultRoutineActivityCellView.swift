@@ -22,7 +22,10 @@ struct DefaultRoutineActivityCellView: View {
                 HStack(spacing: AppConstants.Spacing.small) {
                     StatusIndicatorView(color: indicatorColor(activityType: .routine))
                     DefaultRoutineDetailsView(title: activity.activityText, note: activity.notes, time: activity.time, selectedDate: selectedDate, color:  noteColor())
-                    CheckBoxIconView(iconName: .pending)
+					CheckBoxIconView(
+						iconName: isDateOder(
+							firstDate: selectedDate
+						) ? .xmardown : .pending)
             }
                 if let category = activity.category, category.count > 0  {
                     CateroyListView(categoryList: category)

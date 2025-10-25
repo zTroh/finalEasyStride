@@ -295,7 +295,7 @@ fileprivate struct EmptyStateView: View {
     var callback: () -> Void
     var body: some View {
         ContentUnavailableView(
-            "No \(selectedDay == nil ? "complated" : "") activities for \(selectedDay?.date.formatMonthDay() ?? "")",
+            "No \(selectedDay == nil ? "completed" : "") activities for \(selectedDay?.date.formatMonthDay() ?? "")",
             systemImage: "tray.and.arrow.down.fill",
             description: Text("Tap here to view all activities")
         )

@@ -27,7 +27,7 @@ struct CategoryReminderDetailsView: View {
                 }
         }
             if complated == .complete {
-                SubTextView(title: "Complated: \(dayOfWeek(from: endingTime)) - \(getTime(from: startTime))", color: color)
+                SubTextView(title: "Completed: \(dayOfWeek(from: endingTime)) - \(getTime(from: startTime))", color: color)
             } else {
                 SubTextView(title: "Ending: \(dayOfWeek(from: endingTime)) - \(getMonthAndYear(from: endingTime))", color: color)
             }
