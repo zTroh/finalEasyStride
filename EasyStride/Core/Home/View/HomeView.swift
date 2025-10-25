@@ -189,12 +189,6 @@ struct HomeView: View {
 				Task(priority: .background) {
 
 					let bgManager = BackgroundManger(modelContainer: modelContext.container)
-
-					// 🔄 Cleanup tasks
-					await bgManager.cleanUpOldActivityTasks()
-					await bgManager.cleanUpOldEasyStride()
-					//await bgManager.deduplicateTodayRoutineTasks()
-
 					// 🧠 Fetch default messages
 					let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
 
@@ -346,7 +340,7 @@ extension HomeView {
 			)
 			await bgManager.synchronizeActivityTasks(weekStart: settingVModel.weekStart)
 			await bgManager.cleanUpOldEasyStride()
-			//			await bgManager.deduplicateTodayRoutineTasks()
+			await bgManager.deduplicateTodayRoutineTasks()
 			// 🧠 Fetch default messages
 			let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
 
@@ -363,10 +357,10 @@ extension HomeView {
 				if !header.isEmpty {
 					mainVModel.headerMessage = header
 				}
+				// Refresh today's data so ViewModels reflect the new day
+				mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 			}
 		}
-		// Refresh today's data so ViewModels reflect the new day
-		mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 
 	}
 

@@ -119,7 +119,6 @@ actor BackgroundManger {
     /// Fetches or generates default messages for the current date.
     /// Also deletes soft-deleted SwiftData items once per day in the background.
     func fetchDefaultMessages() async ->  (accomplished: String, incomplete: String, partiall: String, header: String){
-        print(">>> Fetching default messages...")
         let userDefaults = UserDefaults.standard
         let currentDate = Date()
         let calendar = Calendar.current
@@ -198,10 +197,64 @@ actor BackgroundManger {
         let items = try modelContext.fetch(descriptor)
         items.forEach { modelContext.delete($0) }
     }
-    
-    /// Synchronizes routine-based `ActivityTaskModel` entries for the next 7 days based on the routine's selected days.
-    /// If an `ActivityTaskModel` already exists for a routine on a specific date, it will not be duplicated.
-    /// Notifications are scheduled if enabled in UserDefaults.
+
+	/// Synchronizes routine-generated activity tasks for the current and upcoming week.
+	/// 
+	/// This method:
+	/// - Loads routines scheduled for today and activity tasks from today onward.
+	/// - Iterates each routine and expands it into concrete ActivityTaskModel items for
+	///   the next 7 days, but only on the days matching the routine’s selected weekdays.
+	/// - Avoids creating duplicates by checking if a task already exists for the same routine and date.
+	/// - Associates each created task back to its originating routine and inserts it into the model context.
+	/// - Optionally schedules local notifications for newly created tasks, if notifications are enabled.
+	/// - Attempts to persist all changes to storage and reports any failure via the onError closure.
+	///
+	/// Parameters:
+	/// - weekStart: The week start preference (e.g., Sunday or Monday). Currently unused in the logic,
+	///   but kept for signature consistency and future extension where week calculations may depend on it.
+	/// - onError: An optional closure that receives an AppAlert if a fetch or save error occurs.
+	///
+	/// Behavior:
+	/// - Fetches routines that are active today using RoutineDataModel.currentDayPredicate().
+	/// - Fetches activity tasks from today onward using ActivityTaskModel.fromTodayOnwardPredicate().
+	/// - For each routine, computes the next 7 calendar days and checks if each day’s weekday is
+	///   included in the routine’s selectedDays string (comma-separated integers).
+	/// - For qualifying days, creates a new ActivityTaskModel only if one does not already exist
+	///   for the same routine and calendar day.
+	/// - If notifications are enabled (checked via UserDefaults), removes any existing scheduled
+	///   notification with the same identifier and schedules a new one for the created task.
+	/// - Saves all changes at the end. If saving fails, the provided onError closure is called.
+	///
+	/// Side Effects:
+	/// - Inserts new ActivityTaskModel records into the SwiftData model context.
+	/// - Establishes relationships between routines and their generated tasks.
+	/// - Schedules or updates local notifications for newly created tasks.
+	/// - Persists data changes by saving the model context.
+	///
+	/// Error Handling:
+	/// - Any fetch errors for routines or tasks are caught and surfaced through the onError closure.
+	/// - Save errors are handled by attemptSaveContext(context:onError:), which calls onError if provided.
+	///
+	/// Threading:
+	/// - This method is isolated to the BackgroundManger actor and should be called with `await`.
+	///
+	/// Persistence:
+	/// - Changes are saved to the underlying SwiftData store if insertions occur.
+	///
+	/// Preconditions:
+	/// - modelContext must be valid and available within the BackgroundManger actor.
+	/// - RoutineDataModel and ActivityTaskModel types must provide the referenced predicates.
+	///
+	/// Postconditions:
+	/// - For the next 7 days, each routine will have at most one task per qualifying day created
+	///   when none existed previously.
+	/// - New tasks are linked to their routines and optionally have notifications scheduled.
+	///
+	/// Notes:
+	/// - The selectedDays parsing expects a comma-separated list of weekday integers
+	///   (1 = Sunday, 2 = Monday, ... 7 = Saturday).
+	/// - The `weekStart` parameter is currently not used to alter behavior but may influence
+	///   future calendar calculations (e.g., rolling windows aligned to user’s week preference).
     func synchronizeActivityTasks(weekStart: WeekStart, onError: ((AppAlert) -> Void)? = nil) async {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
@@ -235,7 +288,6 @@ actor BackgroundManger {
 
             // 🔁 Loop through the next 7 calendar days
             for offset in 0..<7 {
-                print("is this working")
                 // 📆 Generate the specific date for this iteration
                 guard let currentDate = Calendar.current.date(byAdding: .day, value: offset, to: today) else { continue }
 
@@ -247,7 +299,7 @@ actor BackgroundManger {
 
                 // 🔍 Check if this routine already has a task scheduled on this day to avoid duplicates
                 let alreadyExists = activityTasks.contains {
-                    $0.routine?.id == routine.id &&
+					$0.routine?.id == routine.id &&
                     Calendar.current.isDate($0.startDate, inSameDayAs: currentDate)
                 }
 
@@ -312,83 +364,48 @@ actor BackgroundManger {
         }
     }
 
-    /// Deletes duplicate routine-linked ActivityTaskModel entries scheduled for the current day.
-    /// 
-    /// This routine looks only at tasks whose `startDate` falls within the current calendar day,
-    /// and that are associated with a `RoutineDataModel` (`routine != nil`). It groups tasks by
-    /// their routine identifier and removes duplicates according to the following rules:
-    /// - If at least one task in a duplicate group is completed (`isCompleteString == true`),
-    ///   all incomplete duplicates are deleted, preserving completed ones.
-    /// - If none are completed (all incomplete), it deterministically deletes exactly one
-    ///   duplicate by sorting the group by UUID and removing the item with the highest UUID.
-    /// 
-    /// After performing deletions, the method saves the model context only if there were changes.
-    /// Any fetch or save errors are caught and logged.
-    ///
-    /// Behavior details:
-    /// - Date range considered: from the start of today to one second before the start of tomorrow.
-    /// - Scope: Only tasks with a non-nil `routine`.
-    /// - Grouping key: `routine?.id`.
-    /// - Deterministic duplicate resolution when all are incomplete: keeps all but one, removing
-    ///   the lexicographically greatest UUID.
-    /// 
-    /// Side effects:
-    /// - Deletes selected `ActivityTaskModel` records from the model context.
-    /// - Persists changes to storage if deletions occurred.
-    /// - Prints error information to the console if an operation fails.
-    ///
-    /// Preconditions:
-    /// - `modelContext` must be valid and accessible within the actor context.
-    /// 
-    /// Postconditions:
-    /// - At most one incomplete task per routine remains for today when no task is completed.
-    /// - If a completed task exists for a routine today, only completed tasks remain for that routine today.
-    ///
-    /// Note:
-    /// - This method operates synchronously on the actor's executor and should be called from within
-    ///   the `BackgroundManger` actor context to maintain data consistency.
+
     func deduplicateTodayRoutineTasks() async {
-        
         do {
-            // Fetch activities (from today onward), then narrow strictly to "today"
+            // Fetch activities (from today onward)
             let activities = try fetchActivityTasksForToday()
-            
-            // Group by routine id
-            let grouped = Dictionary(grouping: activities) { task in
-                task.routine?.id
+
+            // Build a composite key of (activityText/name, startOfDay(startDate), routine.id)
+            // Note: The property in ActivityTaskModel appears to be `name` (mapped from routine.activityText when created)
+            let calendar = Calendar.current
+            let grouped = Dictionary(grouping: activities) { task -> String in
+                let nameKey = task.activityText.trimmingCharacters(in: .whitespacesAndNewlines)
+                let dayKey = calendar.startOfDay(for: task.startDate)
+                let routineID = task.routine?.id.uuidString ?? "nil"
+                return "\(nameKey)|\(dayKey.timeIntervalSince1970)|\(routineID)"
             }
-            
+
             var deletions = 0
-            
+
             for (_, group) in grouped {
                 // Only interested if we have duplicates (2+)
                 guard group.count > 1 else { continue }
-                
-                // Prefer keeping completed ones; delete incomplete duplicates
-                let completed = group.filter { $0.isCompleteString == true }
-                let incomplete = group.filter { $0.isCompleteString == false }
-                
-                if !completed.isEmpty {
-                    // If there is at least one completed, delete all incomplete
-                    for item in incomplete {
-                        modelContext.delete(item)
-                        deletions += 1
-                    }
-                } else {
-                    // All are incomplete. Delete only one duplicate deterministically.
-                    // Deterministic by id only, since all other fields are equal.
-                    let sortedByID = group.sorted { lhs, rhs in
-                        lhs.id.uuidString < rhs.id.uuidString
-                    }
-                    
-                    // Choose one to delete. Here we delete the item with the highest UUID.
-                    if let toDelete = sortedByID.last {
-                        modelContext.delete(toDelete)
-                        deletions += 1
-                    }
+
+                // Deterministically keep one, delete the rest.
+                // We'll keep the one with the smallest UUID string to ensure stability across runs.
+                let sortedByID = group.sorted { lhs, rhs in
+                    lhs.id.uuidString < rhs.id.uuidString
+                }
+                // Keep the first, delete the remaining
+                let toKeep = sortedByID.first
+                let toDelete = sortedByID.dropFirst()
+
+                for item in toDelete {
+                    modelContext.delete(item)
+                    deletions += 1
+                }
+
+                // Optional: you could log what was kept for debugging
+                if let kept = toKeep {
+                    // print("Keeping duplicate representative: \(kept.id) - \(kept.name ?? "") on \(kept.startDate)")
                 }
             }
-            
+
             if deletions > 0 {
                 try modelContext.save()
             }
@@ -397,3 +414,4 @@ actor BackgroundManger {
         }
     }
 }
+
