@@ -112,12 +112,9 @@ class MainViewModel {
                     dayStatus = result.first
                     activities = items
 
-
 			} catch {
 				print("❌ Failed to delete EasyStride records: \(error.localizedDescription)")
 			}
-
-
 	}
 
 	/// Resets spontaneous activities to pending.

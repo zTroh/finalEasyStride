@@ -10,8 +10,6 @@ struct TodayTasksView: View {
 	@Environment(\.presentationMode) var presentationMode
 
 	// MARK: - Query
-//	@Query(filter: EasyStride.currentPredicate()) private var currentDay: [EasyStride]
-//	@Query(filter: ActivityTaskModel.allCurrentActivityiesWithSpontaneous()) private var currentActivities: [ActivityTaskModel]
 	private var currentActivities: [ActivityTaskModel] { mainVModel.activities ?? [] }
 
 	// MARK: - Bindings

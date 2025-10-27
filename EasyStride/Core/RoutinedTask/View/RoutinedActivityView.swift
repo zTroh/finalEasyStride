@@ -17,13 +17,13 @@ struct RoutinedActivityView: View {
 
 	// MARK: - SwiftData Queries
 	@Query(filter: RoutineDataModel.returnAllRoutines(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var routines: [RoutineDataModel]
-	@Query(filter:  ActivityTaskModel.allCurrentRoutines(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var currentActivities: [ActivityTaskModel]
+//	@Query(filter:  ActivityTaskModel.allCurrentRoutines(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var currentActivities: [ActivityTaskModel]
 
 	// MARK: - Bindings
 	@Bindable var mainVModel: MainViewModel
 	@Bindable var settingVModel: SettingViewModel
 	@Bindable var historyVModel: HistoryViewModel
-
+	private var currentActivities: [ActivityTaskModel] { mainVModel.activities ?? [] }
 	// MARK: - External Dependencies
 	var currentDay: EasyStride?
 	var colorScheme: ColorScheme
@@ -163,7 +163,6 @@ struct RoutinedActivityView: View {
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert
 		}
-
 	}
 
 	// MARK: - Handle Edit Activity
@@ -242,6 +241,7 @@ struct RoutinedActivityView: View {
 		// ✅ 6. All validations passed — proceed with update
 
 		editTodayActivity()
+		mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 		updateOrCreateCurrentDay()
 	}
 
@@ -358,7 +358,7 @@ struct RoutinedActivityView: View {
 		attemptSaveContext(context: modelContext) { generatedAlert in
 			alert = generatedAlert
 		}
-
+		mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 		updateOrCreateCurrentDay()
 		// 🧹 Reset form input
 		resetInputItem()
@@ -409,6 +409,7 @@ struct RoutinedActivityView: View {
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert
 		}
+		mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 		updateOrCreateCurrentDay()
 	}
 
@@ -454,6 +455,7 @@ struct RoutinedActivityView: View {
 					}
 				}
 			}
+			mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 
 			attemptSaveContext(context: modelContext) {  generatedAlert in
 				alert = generatedAlert

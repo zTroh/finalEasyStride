@@ -23,7 +23,9 @@ struct DeletedTasksView: View {
     @Query(filter:  RoutineDataModel.allDeleted(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var routines: [RoutineDataModel]
     
     @Query(filter:  CategoryModel.allDeleted(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var categories: [CategoryModel]
-    
+
+	private var currentActivities: [ActivityTaskModel] { mainVModel.activities ?? [] }
+
     // MARK: - Bindings
     @Bindable var mainVModel: MainViewModel
     @Bindable var settingVModel: SettingViewModel
@@ -169,7 +171,8 @@ struct DeletedTasksView: View {
                 }
                 
                 restoreAction()
-                
+				mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+				updateOrCreateCurrentDay()
             }
         } label: {
             VStack(spacing: AppConstants.Spacing.medium) {
@@ -178,7 +181,23 @@ struct DeletedTasksView: View {
             }
         }
     }
-    
+	private func updateOrCreateCurrentDay() {
+		let userDefaults = UserDefaults.standard
+		let currentDate = Date()
+		let calendar = Calendar.current
+
+		if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+		   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) && mainVModel.dayStatus != nil {
+			let status = evaluateCompletionStatus(for: currentActivities)
+			mainVModel.dayStatus?.status = status
+			mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+		} else {
+			createNewCurrentDay(activities: currentActivities, modelContext: modelContext) { newEasyDay in
+				mainVModel.dayStatus = newEasyDay
+			}
+		}
+	}
+
     // MARK: - Section Builder
     private func section<T: Identifiable, Content: View>(
         _ title: String,
@@ -268,7 +287,6 @@ struct DeletedTasksView: View {
 			)
 			modelContext.delete(activity)
 		}
-
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }

@@ -41,7 +41,7 @@ struct CategoryRoutineView: View {
 								}
 						}
 					} else {
-
+						EmptyView()
 					}
 
 				}
@@ -68,6 +68,14 @@ struct CategoryRoutineView: View {
 					triggerVibration(for: .impactOccurred)
 				}
 				isExpanded.toggle() }
+		}
+		.onAppear {
+			if !userDefaultsDateIsToday() {
+				let userDefaults = UserDefaults.standard
+				let currentDate = Date()
+				mainVModel.fetchCurrentDayActivity(modelContext: modelController)
+				userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
+			}
 		}
 
 	}
@@ -99,6 +107,7 @@ extension CategoryRoutineView {
 			attemptSaveContext(context: modelController) {  generatedAlert in
 				alert = generatedAlert
 			}
+			mainVModel.fetchCurrentDayActivity(modelContext: modelController)
 			updateOrCreateCurrentDay()
 		}
 	}
@@ -122,3 +131,4 @@ extension CategoryRoutineView {
 //#Preview {
 //    CategoryRoutineView(settingVModel: <#SettingViewModel#>, routine: <#RoutineDataModel#>, modelController: <#ModelContext#>, mainVModel: <#MainViewModel#>)
 //}
+
