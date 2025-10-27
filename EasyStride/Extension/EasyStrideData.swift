@@ -234,14 +234,14 @@ extension ActivityTaskModel {
     
     static func returnReminders() -> Predicate<ActivityTaskModel> {
         return #Predicate<ActivityTaskModel> { task in
-            task.isDeletedString == "notDeleted" && task.regular == false &&
-            task.routine == nil
+            task.isDeletedString == "notDeleted" &&
+			task.isReminder == true
         }
     }
+
     /// Returns a predicate that fetches activities for the current week based on the user's preferred week start (Sunday or Monday).
     static func returnWeekActivities(for weekStart: WeekStart) -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
-        
         // Adjust the calendar's first weekday
         var adjustedCalendar = calendar
         adjustedCalendar.firstWeekday = (weekStart == .sunday) ? 1 : 2
@@ -256,6 +256,7 @@ extension ActivityTaskModel {
             activity.isDeletedString == "notDeleted"
         }
     }
+
     static func allCurrentDayDeleted() -> Predicate<ActivityTaskModel> {
         // Get the start and end of the current day.
         let startOfDay = Calendar.current.startOfDay(for: Date.now)

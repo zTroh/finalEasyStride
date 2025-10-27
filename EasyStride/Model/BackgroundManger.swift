@@ -19,34 +19,65 @@ actor BackgroundManger {
     /// This cleanup helps reduce memory usage by removing obsolete data.
     
     func cleanUpOldActivityTasks() async {
-        print(">>> Cleaning up old activity tasks...")
+
         let today = Calendar.current.startOfDay(for: Date())
-        // 1️⃣ Create a SwiftData FetchDescriptor with a predicate:
-        // - Only include tasks that are completed (isCompleteString == true)
-        // - And whose startDate is in the past
-        let fetchDescriptor = FetchDescriptor<ActivityTaskModel>(
+
+        let fetchOldDescriptor = FetchDescriptor<ActivityTaskModel>(
             predicate: #Predicate {
-                $0.isCompleteString == false && !$0.isReminder  && $0.startDate < today
+				$0.isCompleteString == false && $0.startDate < today
             }
         )
+		let fetchDeletedActivitiesDescriptor = FetchDescriptor<ActivityTaskModel>(
+			predicate: #Predicate { $0.isDeleted == true && $0.startDate < today}
+		)
+
+		let fetchRoutineDescriptor = FetchDescriptor<RoutineDataModel>(
+			predicate: #Predicate {
+				$0.isDeleted == true && $0.startDate < today
+			}
+		)
+
+		let fetchCategoryDescriptor = FetchDescriptor<CategoryModel>(
+			predicate: #Predicate {
+				$0.isDeleted == true && $0.startDate < today
+			}
+		)
+
+
         do {
             // Fetch the items safely
-            let items = try modelContext.fetch(fetchDescriptor)
-            
+            let items = try modelContext.fetch(fetchOldDescriptor)
+			let routineItems = try modelContext.fetch(fetchRoutineDescriptor)
+			let activitiesItems = try modelContext.fetch(fetchDeletedActivitiesDescriptor)
+			let categoryItems = try modelContext.fetch(fetchDeletedActivitiesDescriptor)
+
             // Loop over the non-optional array
             for item in items {
                 modelContext.delete(item)
             }
+
+			for routineItem in routineItems {
+				modelContext.delete(routineItem)
+			}
+			for activitiesItem in activitiesItems {
+				modelContext.delete(activitiesItem)
+			}
+			for categoryItem in categoryItems {
+				modelContext.delete(categoryItem)
+			}
             // 4️⃣ Persist the changes to disk
             try modelContext.save()
             print("🧹 Deleted \(items.count) old/unused ActivityTaskModel items.")
+			print("🧹 Deleted \(routineItems.count) old/unused routine items.")
+			print("🧹 Deleted \(activitiesItems.count) old/unused activitiesItems items.")
         } catch {
             // ❌ Log any error encountered during the fetch/delete operation
             print("❌ Failed to delete old ActivityTaskModel items: \(error.localizedDescription)")
         }
         
     }
-	
+
+
     func resetData() async {
         // 1️⃣ Create a SwiftData FetchDescriptor with a predicate:
         // - Only include tasks that are completed (isCompleteString == true)
@@ -169,28 +200,38 @@ actor BackgroundManger {
     ///
     /// These are items that have their isDeletedString set to "isDeleted" which means
     /// they've been marked for deletion but not yet removed from storage.
-    private func deleteSoftDeletedActivityTasks() throws {
+     func deleteSoftDeletedActivityTasks() throws {
+		print("deleteSoftDeletedActivityTasks")
         let descriptor = FetchDescriptor<ActivityTaskModel>(
             predicate: #Predicate<ActivityTaskModel> { $0.isDeletedString == "isDeleted" }
         )
         let items = try modelContext.fetch(descriptor)
         items.forEach { modelContext.delete($0) }
     }
+
     /// Permanently deletes soft-deleted RoutineDataModel records.
     ///
     /// These are routines marked as deleted (isDeletedString == "isDeleted"),
     /// typically hidden from the UI but still stored in SwiftData.
-    private func deleteSoftDeletedRoutines() throws {
+     func deleteSoftDeletedRoutines() throws {
+		print("deleteSoftDeletedRoutines")
         let descriptor = FetchDescriptor<RoutineDataModel>(
             predicate: #Predicate<RoutineDataModel> { $0.isDeletedString == "isDeleted" }
         )
         let items = try modelContext.fetch(descriptor)
         items.forEach { modelContext.delete($0) }
     }
+
+
+
+
+
+
     /// Permanently deletes soft-deleted CategoryModel records from SwiftData.
     ///
     /// These categories are marked as deleted in the app but still stored until this cleanup runs.
-    private func deleteSoftDeletedCategories() throws {
+     func deleteSoftDeletedCategories() throws {
+		print("deleteSoftDeletedCategories")
         let descriptor = FetchDescriptor<CategoryModel>(
             predicate: #Predicate<CategoryModel> { $0.isDeletedString == "isDeleted"}
         )

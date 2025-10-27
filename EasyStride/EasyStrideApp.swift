@@ -57,10 +57,10 @@ struct EasyStrideApp: App {
                 if newPhase == .active {
                     Task(priority: .background) {
                         let bgManager = BackgroundManger(modelContainer: modelContainer)
-                        await bgManager.synchronizeActivityTasks(weekStart: settingsViewModel.weekStart)
-						await bgManager.deduplicateTodayRoutineTasks()
 						await bgManager.cleanUpOldActivityTasks()
 						await bgManager.cleanUpOldEasyStride()
+						await bgManager.deduplicateTodayRoutineTasks()
+                        await bgManager.synchronizeActivityTasks(weekStart: settingsViewModel.weekStart)
                     }
                 }
             }

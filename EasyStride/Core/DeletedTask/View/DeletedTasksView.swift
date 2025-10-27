@@ -209,7 +209,7 @@ struct DeletedTasksView: View {
 
 			if let allActivities = routine.activityTaskModel {
 				for allActivity in allActivities {
-					if calendar.isDate(allActivity.startDate, inSameDayAs: currentDate) {
+					if !isDateOder(firstDate: allActivity.startDate) {
 						allActivity.isDeletedString = DeleteRull.notDeleted.rawValue
 						allActivity.isDeleted = false
 						if notificationsEnabled {
@@ -219,7 +219,6 @@ struct DeletedTasksView: View {
 							)
 						}
 					}
-
 				}
 			}
 		} else {

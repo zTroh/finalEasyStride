@@ -170,6 +170,7 @@ struct HomeView: View {
 			.onAppear {
 				mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 				mainVModel.playConfettiIfNeeded()
+				updateBackgroundData()
 			}
 			.onDisappear {
 				mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
@@ -177,41 +178,8 @@ struct HomeView: View {
 			}
 			.onChange(of: scenePhase) { _, newPhase in
 				guard newPhase == .active else { return } // ✅ Exit early for non-active phases
-				let userDefaults = UserDefaults.standard
-				let currentDate = Date()
-				let calendar = Calendar.current
-				print("is working from home")
-				// ✅ Skip message regeneration if already done today
-				if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
-				   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
-					return
-				}
-				Task(priority: .background) {
-
-					let bgManager = BackgroundManger(modelContainer: modelContext.container)
-					// 🧠 Fetch default messages
-					let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
-
-					await MainActor.run {
-						if !accomplished.isEmpty {
-							mainVModel.accomplishedGoalMessages = accomplished
-						}
-						if !incomplete.isEmpty {
-							mainVModel.incompleteGoalMessages = incomplete
-						}
-						if !partial.isEmpty {
-							mainVModel.partiallyAccomplishedMessages = partial
-						}
-						if !header.isEmpty {
-							mainVModel.headerMessage = header
-						}
-						mainVModel.playConfettiIfNeeded()
-						mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
-					}
-				}
+				updateBackgroundData()
 			}
-
-
 			.toolbar {
 				ToolbarItem(placement: .navigationBarLeading) {
 					if #available(iOS 26.0, *) {
@@ -317,7 +285,40 @@ extension HomeView {
 			return settingVModel.backgroundColor() == .dark
 		}
 	}
+func updateBackgroundData() {
+	let userDefaults = UserDefaults.standard
+	let currentDate = Date()
+	let calendar = Calendar.current
+	print("is working from home")
+	// ✅ Skip message regeneration if already done today
+	if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+	   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
+		return
+	}
+	Task(priority: .background) {
 
+		let bgManager = BackgroundManger(modelContainer: modelContext.container)
+		// 🧠 Fetch default messages
+		let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
+
+		await MainActor.run {
+			if !accomplished.isEmpty {
+				mainVModel.accomplishedGoalMessages = accomplished
+			}
+			if !incomplete.isEmpty {
+				mainVModel.incompleteGoalMessages = incomplete
+			}
+			if !partial.isEmpty {
+				mainVModel.partiallyAccomplishedMessages = partial
+			}
+			if !header.isEmpty {
+				mainVModel.headerMessage = header
+			}
+			mainVModel.playConfettiIfNeeded()
+			mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+		}
+	}
+	}
 	private func changeDayStatus() {
 		let userDefaults = UserDefaults.standard
 		let currentDate = Date()

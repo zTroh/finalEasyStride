@@ -212,7 +212,7 @@ extension SectionTaskView {
 						ContentUnavailableView(
 							"No Categories Available",
 							systemImage: "square.stack.3d.up.slash",
-							description: Text("Tap to add a new category.")
+							description: Text("Tap the plus button to add one.")
 						)
 						.foregroundStyle(getTextColor(
 							for: settingsViewModel.changeBackgroundColorOnSwipe ? settingsViewModel
@@ -221,9 +221,6 @@ extension SectionTaskView {
 						))
 						.listRowBackground(Color.clear)
 						.listRowSeparator(.hidden)
-						.onTapGesture {
-							path.append(.addCategory)
-						}
 					} else {
 						// List each category with swipe-to-delete
 						ForEach(categories) { category in

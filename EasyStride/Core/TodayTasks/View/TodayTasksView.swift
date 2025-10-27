@@ -238,15 +238,18 @@ struct TodayTasksView: View {
 
 				if let allActivities = activity.routine?.activityTaskModel {
 					for allActivity in allActivities {
-						allActivity.isDeletedString = DeleteRull.notDeleted.rawValue
-						allActivity.isDeleted = false
+						if Calendar.current.startOfDay(for: allActivity.startDate) >= Calendar.current.startOfDay(for: Date()) {
+							allActivity.isDeletedString = DeleteRull.notDeleted.rawValue
+							allActivity.isDeleted = false
 
-						if notificationsEnabled {
-							scheduleNotification(
-								for: allActivity,
-								title: allActivity.taskType ?? .routine
-							)
+							if notificationsEnabled {
+								scheduleNotification(
+									for: allActivity,
+									title: allActivity.taskType ?? .routine
+								)
+							}
 						}
+
 					}
 				}
 
@@ -794,9 +797,12 @@ struct TodayTasksView: View {
 
 				if let allActivities = activity.routine?.activityTaskModel {
 					for allActivity in allActivities {
-						allActivity.isDeletedString = DeleteRull.isDeleted.rawValue
-						allActivity.isDeleted = true
-						removeNotification(for: allActivity.id)
+						// Only soft-delete routine activities that start in the future
+						if Calendar.current.startOfDay(for: allActivity.startDate) >= Calendar.current.startOfDay(for: Date()) {
+							allActivity.isDeletedString = DeleteRull.isDeleted.rawValue
+							allActivity.isDeleted = true
+							removeNotification(for: allActivity.id)
+						}
 					}
 				}
 			}

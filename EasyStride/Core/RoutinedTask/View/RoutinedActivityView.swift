@@ -315,7 +315,7 @@ struct RoutinedActivityView: View {
 			guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
 
 			// 🧠 Get the weekday component of the date (1 = Sunday, 2 = Monday, ..., 7 = Saturday)
-			var weekday = calendar.component(.weekday, from: date)
+			let weekday = calendar.component(.weekday, from: date)
 
 			// ✅ Only create task for days matching selectedDays
 			guard selectedDays.contains(where: { $0.rawValue == weekday }) else { continue }
@@ -365,7 +365,25 @@ struct RoutinedActivityView: View {
 	}
 
 
-	/// Soft-deletes the given routine and its associated activity (if found), and stores them for potential redo.
+
+	/// Soft-deletes a given routine and its future-linked activities, updates notifications, and prepares undo UI.
+	///
+	/// This method performs a non-destructive "soft delete" on the provided `RoutineDataModel`:
+	/// - Persists the routine in `addVModal.redoRoutine` to enable an undo (redo) action.
+	/// - Marks the routine as deleted by toggling its `isDeleted` flag and `isDeletedString` to `DeleteRull.isDeleted`.
+	/// - Iterates over the routine’s associated `ActivityTaskModel` items (if any) and soft-deletes only those whose
+	///   `startDate` is not in the past (i.e., future or today), preventing historical data loss.
+	/// - Removes any pending notifications for the affected activities.
+	/// - Displays a transient redo button and starts a timer to dismiss it automatically.
+	/// - Saves changes to the `modelContext` and updates the current day status via `updateOrCreateCurrentDay()`.
+	///
+	/// Behavior details:
+	/// - Only routine-linked activities with a `startDate` not older than today are soft-deleted,
+	///   ensuring past records remain intact.
+	/// - Notifications for affected activities are canceled to prevent alerts for deleted tasks.
+	/// - The redo button gives users a brief window to revert the deletion (handled by `redoLastAction()`).
+	///
+	/// - Parameter routine: The `RoutineDataModel` to soft-delete along with its eligible linked activities.
 	private func deleteRoutine(_ routine: RoutineDataModel) {
 		// Store the routine for redo in case the user taps 'Undo'
 		addVModal.redoRoutine = routine
@@ -374,9 +392,12 @@ struct RoutinedActivityView: View {
 		// Mark related models as deleted based on task type
 		if let allActivities = routine.activityTaskModel {
 			for allActivity in allActivities {
-				allActivity.isDeletedString = DeleteRull.isDeleted.rawValue
-				allActivity.isDeleted = true
-				removeNotification(for: allActivity.id)
+				// Only soft-delete routine activities that start in the future
+				if Calendar.current.startOfDay(for: allActivity.startDate) >= Calendar.current.startOfDay(for: Date()) {
+					allActivity.isDeletedString = DeleteRull.isDeleted.rawValue
+					allActivity.isDeleted = true
+					removeNotification(for: allActivity.id)
+				}
 			}
 		}
 
@@ -384,6 +405,7 @@ struct RoutinedActivityView: View {
 		routine.isDeletedString = DeleteRull.isDeleted.rawValue
 		// Show the redo button and persist changes
 		showRedoButtonWithTimer()
+		removeNotification(for: routine.id)
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert
 		}
@@ -417,15 +439,18 @@ struct RoutinedActivityView: View {
 
 				if let allActivities = routine.activityTaskModel {
 					for allActivity in allActivities {
-						allActivity.isDeletedString = DeleteRull.notDeleted.rawValue
-						allActivity.isDeleted = false
+						if Calendar.current.startOfDay(for: allActivity.startDate) >= Calendar.current.startOfDay(for: Date()) {
+							allActivity.isDeletedString = DeleteRull.notDeleted.rawValue
+							allActivity.isDeleted = false
 
-						if notificationsEnabled {
-							scheduleNotification(
-								for: allActivity,
-								title: allActivity.taskType ?? .routine
-							)
+							if notificationsEnabled {
+								scheduleNotification(
+									for: allActivity,
+									title: allActivity.taskType ?? .routine
+								)
+							}
 						}
+
 					}
 				}
 			}
@@ -489,7 +514,7 @@ struct RoutinedActivityView: View {
 			}
 			// Now assign each activity its new date, by index
 			for (index, allActivity) in allActivities.enumerated() {
-				if !isDateOder(firstDate: allActivity.startDate) {
+				if Calendar.current.startOfDay(for: allActivity.startDate) >= Calendar.current.startOfDay(for: Date()) {
 					if generatedDates.indices.contains(index) {
 						allActivity.startDate = generatedDates[index]
 					}
@@ -638,6 +663,4 @@ extension RoutinedActivityView {
 	//    RoutinedActivityView()
 	//        .environment(RepeatedActivityViewModel())
 }
-
-
 

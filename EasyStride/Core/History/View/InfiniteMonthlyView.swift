@@ -87,7 +87,7 @@ struct InfiniteMonthlyView: View {
         .padding([.horizontal])
     }
     
-    private func prefetchActivitiesIfNeeded(for offset: Int) {
+    @MainActor private func prefetchActivitiesIfNeeded(for offset: Int) {
         // ✅ Skip if cache is fresh
         if let cached = activitiesCache[offset], !Self.isCacheStale(cached.timestamp) {
             return
@@ -97,10 +97,10 @@ struct InfiniteMonthlyView: View {
         guard !isFetching else { return }
         isFetching = true
         
-        Task(priority: .background) {
+        Task {
             let calendar = Calendar.current
             guard let startOfMonth = calendar.date(byAdding: .month, value: offset, to: Date()) else {
-                await MainActor.run { self.isFetching = false }
+                self.isFetching = false
                 return
             }
 
@@ -119,37 +119,33 @@ struct InfiniteMonthlyView: View {
             )
 
             do {
-                try await MainActor.run {
-                    // Perform SwiftData fetches on the main actor because modelContext is main-actor-bound
-                    let fetchedActivities: [ActivityTaskModel] = try self.modelContext.fetch(activityDescriptor)
-                    let fetchedRoutines: [RoutineDataModel] = try self.modelContext.fetch(routinesDescriptor)
+                // Perform SwiftData fetches on the main actor because modelContext is main-actor-bound
+                let fetchedActivities: [ActivityTaskModel] = try self.modelContext.fetch(activityDescriptor)
+                let fetchedRoutines: [RoutineDataModel] = try self.modelContext.fetch(routinesDescriptor)
 
-                    let item = ActivityCacheItem(activities: fetchedActivities, timestamp: Date())
+                let item = ActivityCacheItem(activities: fetchedActivities, timestamp: Date())
 
-                    // Update UI state on main actor
-                    if self.routines != fetchedRoutines {
-                        self.routines = fetchedRoutines
-                    }
-                    if let cached = self.activitiesCache[offset] {
-                        if cached.activities != item.activities {
-                            if self.activitiesCache.count >= self.maxCacheSize {
-                                Self.removeOldestCacheEntry(from: &self.activitiesCache)
-                            }
-                            self.activitiesCache[offset] = item
-                        }
-                    } else {
+                // Update UI state on main actor
+                if self.routines != fetchedRoutines {
+                    self.routines = fetchedRoutines
+                }
+                if let cached = self.activitiesCache[offset] {
+                    if cached.activities != item.activities {
                         if self.activitiesCache.count >= self.maxCacheSize {
                             Self.removeOldestCacheEntry(from: &self.activitiesCache)
                         }
                         self.activitiesCache[offset] = item
                     }
-                    self.isFetching = false
+                } else {
+                    if self.activitiesCache.count >= self.maxCacheSize {
+                        Self.removeOldestCacheEntry(from: &self.activitiesCache)
+                    }
+                    self.activitiesCache[offset] = item
                 }
+                self.isFetching = false
             } catch {
-                await MainActor.run {
-                    print("❌ Failed to fetch activities: \(error.localizedDescription)")
-                    self.isFetching = false
-                }
+                print("❌ Failed to fetch activities: \(error.localizedDescription)")
+                self.isFetching = false
             }
         }
     }
