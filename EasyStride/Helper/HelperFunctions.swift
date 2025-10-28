@@ -2,6 +2,31 @@ import SwiftUI
 import UIKit
 import SwiftData
 
+// Shared generators to avoid per-call allocations
+private enum HapticsShared {
+    static let notification = UINotificationFeedbackGenerator()
+    static let mediumImpact = UIImpactFeedbackGenerator(style: .medium)
+    static let selection = UISelectionFeedbackGenerator()
+}
+
+/// Centralized haptic trigger that reuses generators for lower overhead.
+func triggerVibration(for type: VibrationType) {
+    switch type {
+    case .success:
+        // Keep current behavior but avoid per-call allocation
+        HapticsShared.selection.selectionChanged()
+        HapticsShared.selection.prepare()
+
+        // If you prefer system-like success, you can switch to notification:
+        // HapticsShared.notification.notificationOccurred(.success)
+        // HapticsShared.notification.prepare()
+
+    case .impactOccurred:
+        HapticsShared.mediumImpact.impactOccurred()
+        HapticsShared.mediumImpact.prepare()
+    }
+}
+
 // Function to determine whether the text should be black or white based on the background color brightness
 func getTextColor(for backgroundColor: Color) -> Color {
     // Extract RGB components from the SwiftUI Color
@@ -43,16 +68,7 @@ func getMonthAndYear(from date: Date) -> String {
     return dateFormatter.string(from: date)
 }
 /// Trigger haptic feedback when the button is tapped
-func triggerVibration(for type: VibrationType) {
-    switch type {
-    case .success:
-        seccesVibration()
-    case .impactOccurred:
-        let generator = UIImpactFeedbackGenerator(style: .medium) // Use `.light`, `.medium`, or `.heavy`
-        generator.prepare() // Prepares the generator for immediate feedback
-        generator.impactOccurred()
-    }
-}
+
 
 /// Cleans up a string by trimming leading/trailing spaces and reducing internal whitespace.
 /// - Parameters:

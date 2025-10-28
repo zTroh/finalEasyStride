@@ -121,8 +121,6 @@ struct SectionTaskView: View {
 					case .createCategory:
 						NavigationStack {
 							SFCategorySelectionView(addVModal: addVModal, modelContext: modelContext, showExitButton: true)
-
-
 						}
 						.presentationDetents([.medium])
 						.navigationTransition(.zoom(sourceID: "CategoriesGlassNamespace", in: glassNamespace))
