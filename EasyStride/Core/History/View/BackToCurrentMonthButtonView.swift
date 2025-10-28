@@ -49,10 +49,10 @@ struct BackToCurrentMonthButtonView: View {
                             color: getTextColor(
                                 for: settingVModel.selectedAccentColor
                             ),
-                            backGround: false
+							showsBackground: false
                         )
                     } else {
-                        HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: getTextColor(for: settingVModel.selectedAccentColor),  backGround: false)
+                        HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: getTextColor(for: settingVModel.selectedAccentColor),  showsBackground: false)
                         DefaultTextView(title: "Back", color: getTextColor(for: settingVModel.selectedAccentColor))
                             .padding(.trailing)
                     }

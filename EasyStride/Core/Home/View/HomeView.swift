@@ -188,7 +188,9 @@ struct HomeView: View {
 								iconName: AppConstants.IconNames.settings,
 								color: settingVModel.selectedAccentColor)
 						}) {
-							showSettingsView.toggle()
+							MainActor.assumeIsolated { // ensure main-actor mutation in Sendable closure
+								showSettingsView.toggle()
+							}
 						}
 						.matchedTransitionSource(id: "settingGlassNamespace", in: glassNamespace)
 					} else {
@@ -196,9 +198,11 @@ struct HomeView: View {
 							HeaderIconView(
 								iconName: AppConstants.IconNames.settings,
 								color: settingVModel.selectedAccentColor,
-								backGround: false)
+								showsBackground: false)
 						}) {
-							showSettingsView.toggle()
+							MainActor.assumeIsolated {
+								showSettingsView.toggle()
+							}
 						}
 					}
 				} // END OF TOOLBARITEM
@@ -211,9 +215,11 @@ struct HomeView: View {
 								HeaderIconView(
 									iconName: AppConstants.IconNames.edit,
 									color: settingVModel.selectedAccentColor,
-									backGround: false)
+									showsBackground: false)
 							}) {
-								changeDayStatus()
+								MainActor.assumeIsolated {
+									changeDayStatus()
+								}
 							}
 						}
 					}
@@ -224,9 +230,11 @@ struct HomeView: View {
 							HeaderIconView(
 								iconName: AppConstants.IconNames.CreateActivitePlusIcon,
 								color: settingVModel.selectedAccentColor,
-								backGround: false)
+								showsBackground: false)
 						}) {
-							showTaskViewSheet.toggle()
+							MainActor.assumeIsolated {
+								showTaskViewSheet.toggle()
+							}
 						}
 					} // END OF TOOLBARITEM
 				}

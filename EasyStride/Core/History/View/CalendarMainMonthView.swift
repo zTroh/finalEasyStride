@@ -48,7 +48,7 @@ struct CalendarMainMonthView: View {
                     HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
                         HeaderIconView(
                             iconName: AppConstants.IconNames.CreateActivitePlusIcon,
-                            color: settingVModel.selectedAccentColor,backGround: false
+                            color: settingVModel.selectedAccentColor,showsBackground: false
                         )
                     }) {
                         showTaskViewSheet.toggle()

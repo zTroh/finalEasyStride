@@ -34,7 +34,7 @@ struct RedoButtonView: View {
                                 color: getTextColor(
                                     for: settingVModel.selectedAccentColor
                                 ),
-                                backGround: false
+								showsBackground: false
                             )
                             DefaultTextView(title: "Redo")
                         }
