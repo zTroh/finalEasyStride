@@ -362,7 +362,6 @@ func updateBackgroundData() {
 				mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 			}
 		}
-
 	}
 
 	/// The main content of the `HomeView`.

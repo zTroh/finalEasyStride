@@ -69,15 +69,6 @@ struct CategoryRoutineView: View {
 				}
 				isExpanded.toggle() }
 		}
-		.onAppear {
-			if !userDefaultsDateIsToday() {
-				let userDefaults = UserDefaults.standard
-				let currentDate = Date()
-				mainVModel.fetchCurrentDayActivity(modelContext: modelController)
-				userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
-			}
-		}
-
 	}
 }
 extension CategoryRoutineView {

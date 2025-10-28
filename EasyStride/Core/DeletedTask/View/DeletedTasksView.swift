@@ -256,7 +256,12 @@ struct DeletedTasksView: View {
 				}
 			}
 			modelContext.delete(routine)
-
+			Task {
+				let bgManager = BackgroundManger(
+					modelContainer: modelContext.container
+				)
+				await bgManager.cleanUpOldActivityTasks()
+			}
 		}
 		// Persist the updated state
 		attemptSaveContext(context: modelContext) { generatedAlert in
@@ -286,6 +291,12 @@ struct DeletedTasksView: View {
 				cancelText: "Okay"
 			)
 			modelContext.delete(activity)
+			Task {
+				let bgManager = BackgroundManger(
+					modelContainer: modelContext.container
+				)
+				await bgManager.cleanUpOldActivityTasks()
+			}
 		}
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
@@ -308,6 +319,12 @@ struct DeletedTasksView: View {
 				cancelText: "Okay"
 			)
 			modelContext.delete(category)
+			Task {
+				let bgManager = BackgroundManger(
+					modelContainer: modelContext.container
+				)
+				await bgManager.cleanUpOldActivityTasks()
+			}
 		}
 		attemptSaveContext(context: modelContext) {  generatedAlert in
 			alert = generatedAlert
