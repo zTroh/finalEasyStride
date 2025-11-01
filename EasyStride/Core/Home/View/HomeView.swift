@@ -28,6 +28,18 @@ struct HomeView: View {
 	@Namespace private var glassNamespace
 
 	@State private var alert: AppAlert?
+
+	// MARK: - Derived Colors (no UI change, avoids recomputation)
+	private var isDarkBackgroundResolved: Bool {
+		if settingVModel.selectedBackgroundColor == .system {
+			return colorScheme == .dark
+		} else {
+			return settingVModel.backgroundColor() == .dark
+		}
+	}
+
+	private var resolvedHeaderTextColor: Color { isDarkBackgroundResolved ? .white : .black }
+
 	// MARK: - Body
 	/// The main body of the `HomeView`.
 	/// - Combines a background, main content, and navigation to the inspector sheet.
@@ -43,15 +55,22 @@ struct HomeView: View {
 	var body: some View {
 		NavigationStack {
 			ZStack(alignment: .top) {
-				// Background gradient or animation
-				if settingVModel.changeBackgroundColorOnSwipe {
-					Color(settingVModel.backgroundColorf)
-						.ignoresSafeArea()
-				} else {
-					if shouldShowDarkBackground {
-						BackgroundColor()
+				Group {
+					// Background gradient or animation
+					if settingVModel.changeBackgroundColorOnSwipe {
+						Color(settingVModel.backgroundColorf)
+
+					} else {
+						if shouldShowDarkBackground {
+							BackgroundColor()
+						} else {
+							Color.white
+						}
 					}
+
 				}
+				.ignoresSafeArea()
+
 				HomescreenMainContentView(
 					mainVModel: mainVModel,
 					settingVModel: settingVModel,
@@ -115,10 +134,7 @@ struct HomeView: View {
 								   expanded {
 									HeaderIconView(
 										iconName: AppConstants.IconNames.edit,
-										color: getTextColor(
-											for: settingVModel.changeBackgroundColorOnSwipe ? settingVModel
-												.backgroundColorf : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingVModel.backgroundColor() == .dark ? .black : .white
-										)
+										color: resolvedHeaderTextColor
 									)
 									.padding()
 									.modifier(
@@ -181,7 +197,7 @@ struct HomeView: View {
 				updateBackgroundData()
 			}
 			.toolbar {
-				ToolbarItem(placement: .navigationBarLeading) {
+				ToolbarItem(placement: .topBarLeading) {
 					if #available(iOS 26.0, *) {
 						HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
 							HeaderIconView(
@@ -192,7 +208,6 @@ struct HomeView: View {
 								showSettingsView.toggle()
 							}
 						}
-						.matchedTransitionSource(id: "settingGlassNamespace", in: glassNamespace)
 					} else {
 						HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
 							HeaderIconView(
@@ -400,41 +415,36 @@ func updateBackgroundData() {
 		}
 
 		if #available(iOS 26.0, *) {
-			return HeaderMessage(message: message, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel
-				.backgroundColor() == .dark ? .white : .black
-			)
-			.transition(transition)
-			.padding(AppConstants.Padding.small)
-			.animation(.easeInOut, value: mainVModel.dayStatus?.status)
-			.padding(AppConstants.Padding.small)
-			.glassEffect(
-				.regular,
-				in: RoundedRectangle(
-					cornerRadius: AppConstants.Sizes.cornerRadius
+			return HeaderMessage(message: message, color: resolvedHeaderTextColor)
+				.transition(transition)
+				.padding(AppConstants.Padding.small)
+				.animation(.easeInOut, value: mainVModel.dayStatus?.status)
+				.padding(AppConstants.Padding.small)
+				.glassEffect(
+					.regular,
+					in: RoundedRectangle(
+						cornerRadius: AppConstants.Sizes.cornerRadius
+					)
 				)
-			)
-			.background(
-				GeometryReader { proxy in
-					Color.clear
-						.preference(key: HeightPreferenceKey.self, value: proxy.size.height)
-				}
-			)
-			.onPreferenceChange(HeightPreferenceKey.self) { newHeight in
-				DispatchQueue.main.async {
-					let newValue = ceil(newHeight) + 0.5
-					if abs(headerHeight - newValue) > 0.5 {
-						headerHeight = newValue
+				.background(
+					GeometryReader { proxy in
+						Color.clear
+							.preference(key: HeightPreferenceKey.self, value: proxy.size.height)
+					}
+				)
+				.onPreferenceChange(HeightPreferenceKey.self) { newHeight in
+					DispatchQueue.main.async {
+						let newValue = ceil(newHeight) + 0.5
+						if abs(headerHeight - newValue) > 0.5 {
+							headerHeight = newValue
+						}
 					}
 				}
-			}
-			.id(message) // ensure re-measure when message text changes
+				.id(message) // ensure re-measure when message text changes
 		} else {
 			return HeaderMessage(
 				message: message,
-				color: getTextColor(
-					for: settingVModel.changeBackgroundColorOnSwipe ? settingVModel
-						.backgroundColorf : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingVModel.backgroundColor() == .dark ? .black : .white
-				)
+				color: resolvedHeaderTextColor
 			)
 			.transition(transition)
 			.padding(AppConstants.Padding.small)
@@ -524,4 +534,3 @@ private struct HeightPreferenceKey: PreferenceKey {
 		value = nextValue()
 	}
 }
-

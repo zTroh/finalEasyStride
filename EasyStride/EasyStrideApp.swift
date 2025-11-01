@@ -50,6 +50,7 @@ struct EasyStrideApp: App {
                 }
             }
             .preferredColorScheme(settingsViewModel.backgroundColor())
+			.tint(settingsViewModel.selectedAccentColor)
             .onAppear {
                 performMigrations()
             }

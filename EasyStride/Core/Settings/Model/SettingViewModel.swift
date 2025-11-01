@@ -324,6 +324,22 @@ enum ColorSchemeOption: String, CaseIterable, Identifiable {
     var id: String { self.rawValue }  // Return the raw value (used for SwiftUI pickers)
 }
 
+enum ColorSchemeOptions: String, CaseIterable, Identifiable {
+	case light = "Light"
+	case dark = "Dark"
+	case system = "System"
+
+	var id: String { self.rawValue }
+
+	var colorScheme: ColorScheme? {
+		switch self {
+		case .light: return .light
+		case .dark: return .dark
+		case .system: return nil
+		}
+	}
+}
+
 // Note: Make sure the following keys are defined in AppConstants.UserDefault.AppStorage:
 // - weekStartKey
 // - darkeCircleBackgroundKey

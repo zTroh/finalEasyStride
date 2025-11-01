@@ -8,25 +8,45 @@
 import SwiftUI
 import SwiftUINavigationTransitions
 
+
 struct CalendarMainView: View {
     // MARK: - State
+	@Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+	@Environment(\.colorScheme) private var colorScheme: ColorScheme
     @State private var path: [CalendarNavigationPage] = []
+	@State private var page: CalendarNavigationPage = .week
 //    @State private var showTaskViewSheet = false
     @State private var monthManager = MonthManager()
     
     var body: some View {
         NavigationStack(path: $path) {
             ZStack {
-                CalendarWeeklyMainView(path: $path)
+				if page == .week {
+					CalendarWeeklyMainView(path: $path)
+				} else {
+					CalendarMainMonthView(path: $path)
+				}
             }
-            .navigationDestination(for: CalendarNavigationPage.self) { page in
-                if page == .month {
-                    CalendarMainMonthView(path: $path)
-                        .environment(monthManager)
-                }
-            }
+			.environment(monthManager)
+			.toolbar {
+				if #unavailable(iOS 26.0) {
+					ToolbarItem(placement: .topBarTrailing) {
+						HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+							HeaderIconView(
+								iconName: AppConstants.IconNames.CreateActivitePlusIcon,
+								color: settingVModel.selectedAccentColor,showsBackground: false
+							)
+						}) {
+	//						showTaskViewSheet.toggle()
+						}
+					} // END OF TOOLBARITEM
+				}
+				ToolbarItem(placement: .topBarTrailing) {
+					CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: $page, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+				}
+			}
         }
-        .navigationTransition(.slide)
+
     }
     
 }
