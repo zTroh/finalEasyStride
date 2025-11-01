@@ -40,10 +40,15 @@ struct CalendarMainView: View {
 	//						showTaskViewSheet.toggle()
 						}
 					} // END OF TOOLBARITEM
+					ToolbarItem(placement: .principal) {
+						CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: $page, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+					}
+				} else {
+					ToolbarItem(placement: .topBarTrailing) {
+						CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: $page, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+					}
 				}
-				ToolbarItem(placement: .topBarTrailing) {
-					CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: $page, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
-				}
+
 			}
         }
 
