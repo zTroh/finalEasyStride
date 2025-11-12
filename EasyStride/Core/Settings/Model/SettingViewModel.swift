@@ -127,6 +127,7 @@ import UIKit
 
     /// Saves the selected background color setting to UserDefaults.
     func saveSelectedBackgroundColor() {
+        print("Saving selectedBackgroundColor:", selectedBackgroundColor.rawValue)
         UserDefaults.standard.set(selectedBackgroundColor.rawValue, forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey)
     }
 
@@ -317,27 +318,19 @@ import UIKit
 // MARK: - ColorSchemeOption Enum
 // Enum to represent the app's color scheme options
 enum ColorSchemeOption: String, CaseIterable, Identifiable {
-    case light = "Light"
-    case dark = "Dark"
-    case system = "System"
-    
-    var id: String { self.rawValue }  // Return the raw value (used for SwiftUI pickers)
-}
+    case light = "light"
+    case dark = "dark"
+    case system = "system"
 
-enum ColorSchemeOptions: String, CaseIterable, Identifiable {
-	case light = "Light"
-	case dark = "Dark"
-	case system = "System"
+    var id: String { self.rawValue }
 
-	var id: String { self.rawValue }
-
-	var colorScheme: ColorScheme? {
-		switch self {
-		case .light: return .light
-		case .dark: return .dark
-		case .system: return nil
-		}
-	}
+    var displayTitle: String {
+        switch self {
+        case .light: return "Light"
+        case .dark: return "Dark"
+        case .system: return "System"
+        }
+    }
 }
 
 // Note: Make sure the following keys are defined in AppConstants.UserDefault.AppStorage:

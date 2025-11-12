@@ -31,7 +31,7 @@ struct CalendarMainView: View {
 			.toolbar {
 				if #unavailable(iOS 26.0) {
 					ToolbarItem(placement: .topBarTrailing) {
-						HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+						HapticToolbarButton(inAppHaptics: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor, iconView: {
 							HeaderIconView(
 								iconName: AppConstants.IconNames.CreateActivitePlusIcon,
 								color: settingVModel.selectedAccentColor,showsBackground: false
@@ -44,11 +44,10 @@ struct CalendarMainView: View {
 						CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: $page, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
 					}
 				} else {
-					ToolbarItem(placement: .topBarTrailing) {
+					ToolbarItem(placement: .navigationBarTrailing) {
 						CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: $page, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
 					}
 				}
-
 			}
         }
 

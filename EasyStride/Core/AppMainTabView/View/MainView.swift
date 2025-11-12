@@ -14,6 +14,17 @@ struct MainView: View {
 
     var body: some View {
         TabView(selection: $selection) {
+			HomeView()
+				.tabItem {
+					Label("Today", systemImage: AppConstants.IconNames.today)
+				}
+				.tag(0)
+			SectionTaskView()
+				.tabItem {
+					Label("Tasks", systemImage: AppConstants.IconNames.allTasks)
+				}
+				.tag(2)
+
 
             ContentUnavailableView(
                 "REWARDS",
@@ -24,18 +35,6 @@ struct MainView: View {
                 Label("Awards", systemImage: AppConstants.IconNames.awards)
             }
             .tag(3)
-
-            SectionTaskView()
-                .tabItem {
-                    Label("Tasks", systemImage: AppConstants.IconNames.allTasks)
-                }
-                .tag(2)
-
-            HomeView()
-                .tabItem {
-                    Label("Today", systemImage: AppConstants.IconNames.today)
-                }
-                .tag(0)
 
             CalendarMainView()
                 .tabItem {

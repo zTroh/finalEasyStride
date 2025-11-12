@@ -54,15 +54,17 @@ struct DisplayTodayActivityCellView: View {
                     // Completion checkbox
                     CheckBoxIconView(iconName: activity.isComplete)
                         .onTapGesture {
-                            if isSameDate(firstDate: activity.startDate), activity.taskType != .today {
-                                toggleCompletion()
-                            } else if !userDefaultsDateIsToday() {
-                                Task(priority: .background) {
-                                    let bgManager = BackgroundManger(modelContainer: modelContext.container)
-                                    await bgManager.synchronizeActivityTasks(weekStart: weekStart)
-									mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
-                                }
-                            }
+							withAnimation {
+								if isSameDate(firstDate: activity.startDate), activity.taskType != .today {
+									toggleCompletion()
+								} else if !userDefaultsDateIsToday() {
+									Task(priority: .background) {
+										let bgManager = BackgroundManger(modelContainer: modelContext.container)
+										await bgManager.synchronizeActivityTasks(weekStart: weekStart)
+										mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+									}
+								}
+							}
                         }
                 } // END OF HSTACK
             }

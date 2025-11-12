@@ -26,7 +26,7 @@ struct HomeView: View {
 	@State private var animationStates: [(scale: CGFloat, offset: CGFloat, visible: Bool)] = Array(repeating: (3.0, -300, false), count: 3)
 	@State private var headerHeight: CGFloat = 0
 	@Namespace private var glassNamespace
-
+	@State private var progress: CGFloat = 0.0
 	@State private var alert: AppAlert?
 
 	// MARK: - Derived Colors (no UI change, avoids recomputation)
@@ -39,6 +39,14 @@ struct HomeView: View {
 	}
 
 	private var resolvedHeaderTextColor: Color { isDarkBackgroundResolved ? .white : .black }
+
+	private var progressBar: CGFloat {
+			let total = mainVModel.activities?.count ?? 0
+			guard total > 0 else { return 0 }
+			let completed = mainVModel.filterForCompletedActivities.count
+			return min(1, max(0, CGFloat(completed) / CGFloat(total)))
+
+	}
 
 	// MARK: - Body
 	/// The main body of the `HomeView`.
@@ -85,9 +93,9 @@ struct HomeView: View {
 				)
 				.safeAreaPadding(.top, headerHeight + 25)
 				// Main content stack
-				mainContent
-					.padding(.top)
 
+				mainContent
+					.padding(.horizontal)
 					.onChange(of: mainVModel.dayStatus) { _, newValue in
 						animationDirection = getAnimationDirection(for: newValue?.status ?? Status.none)
 					}
@@ -119,8 +127,6 @@ struct HomeView: View {
 						}
 					})
 
-
-
 			} // END OF CONTAINER ZSTACK
 			.overlay(
 				alignment: .bottomTrailing,
@@ -134,7 +140,7 @@ struct HomeView: View {
 								   expanded {
 									HeaderIconView(
 										iconName: AppConstants.IconNames.edit,
-										color: resolvedHeaderTextColor
+										color: settingVModel.selectedAccentColor
 									)
 									.padding()
 									.modifier(
@@ -197,9 +203,9 @@ struct HomeView: View {
 				updateBackgroundData()
 			}
 			.toolbar {
-				ToolbarItem(placement: .topBarLeading) {
+				ToolbarItem(placement: .navigationBarTrailing) {
 					if #available(iOS 26.0, *) {
-						HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+						HapticToolbarButton(inAppHaptics: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor, iconView: {
 							HeaderIconView(
 								iconName: AppConstants.IconNames.settings,
 								color: settingVModel.selectedAccentColor)
@@ -209,7 +215,7 @@ struct HomeView: View {
 							}
 						}
 					} else {
-						HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+						HapticToolbarButton(inAppHaptics: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor, iconView: {
 							HeaderIconView(
 								iconName: AppConstants.IconNames.settings,
 								color: settingVModel.selectedAccentColor,
@@ -226,7 +232,7 @@ struct HomeView: View {
 
 					if let easyday = mainVModel.dayStatus, easyday.status != Status.none {
 						ToolbarItem(placement: .navigationBarTrailing) {
-							HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+							HapticToolbarButton(inAppHaptics: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor, iconView: {
 								HeaderIconView(
 									iconName: AppConstants.IconNames.edit,
 									color: settingVModel.selectedAccentColor,
@@ -241,7 +247,7 @@ struct HomeView: View {
 				}
 				if #unavailable(iOS 26.0) {
 					ToolbarItem(placement: .navigationBarTrailing) {
-						HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
+						HapticToolbarButton(inAppHaptics: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor, iconView: {
 							HeaderIconView(
 								iconName: AppConstants.IconNames.CreateActivitePlusIcon,
 								color: settingVModel.selectedAccentColor,
@@ -254,12 +260,6 @@ struct HomeView: View {
 					} // END OF TOOLBARITEM
 				}
 			} // END OF TOOLBAR CONTAINER
-			.toolbarBackground(.visible, for: .navigationBar)
-			.toolbarBackground(
-				settingVModel.changeBackgroundColorOnSwipe ? Color(settingVModel.backgroundColorf) : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .clear : .white : settingVModel.backgroundColor() == .dark ? .clear : .white ,
-				for: .navigationBar
-			)
-			.toolbarColorScheme(.dark, for: .navigationBar)
 		} // END OF NAVIGATIONSTACK
 		.overlay {
 			CreateLottieView(playConfitte: Binding(
@@ -415,22 +415,27 @@ func updateBackgroundData() {
 		}
 
 		if #available(iOS 26.0, *) {
-			return HeaderMessage(message: message, color: resolvedHeaderTextColor)
+			return HeaderMessage(message: message, color: getTextColor(for: settingVModel.selectedAccentColor))
 				.transition(transition)
 				.padding(AppConstants.Padding.small)
 				.animation(.easeInOut, value: mainVModel.dayStatus?.status)
 				.padding(AppConstants.Padding.small)
+				.background(
+					GeometryReader { proxy in
+						EnhancedLiquidBackgroundView(
+							progress: progressBar, color: settingVModel.selectedAccentColor)
+						.cornerRadius(AppConstants.Sizes.cornerRadius)
+						Color.clear
+							.preference(key: HeightPreferenceKey.self, value: proxy.size.height)
+
+					}
+				)
 				.glassEffect(
-					.regular,
+					.regular
+						.tint(settingVModel.selectedAccentColor),
 					in: RoundedRectangle(
 						cornerRadius: AppConstants.Sizes.cornerRadius
 					)
-				)
-				.background(
-					GeometryReader { proxy in
-						Color.clear
-							.preference(key: HeightPreferenceKey.self, value: proxy.size.height)
-					}
 				)
 				.onPreferenceChange(HeightPreferenceKey.self) { newHeight in
 					DispatchQueue.main.async {
@@ -532,5 +537,154 @@ private struct HeightPreferenceKey: PreferenceKey {
 	static var defaultValue: CGFloat = 0
 	static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
 		value = nextValue()
+	}
+}
+
+
+struct EnhancedLiquidBackgroundView: View {
+	var progress: CGFloat // 0.0 → 1.0
+
+	@State private var phase1: CGFloat = 0
+	@State private var phase2: CGFloat = .pi / 2
+	@State private var shimmerPhase: CGFloat = 0
+	var color: Color
+	@State private var bubbleOffsets: [CGFloat] = (0..<12).map { _ in CGFloat.random(in: 0...1) }
+
+	var body: some View {
+		GeometryReader { geo in
+			ZStack {
+				// Two subtle waves (shallower amplitude)
+				WaveShape(progress: progress, phase: phase1, amplitude: 8)
+					.fill(LinearGradient(
+						colors: [color.opacity(0.7), color.opacity(0.6)],
+						startPoint: .top,
+						endPoint: .bottom
+					))
+					.opacity(0.75)
+					.blendMode(.plusLighter)
+
+				WaveShape(progress: progress, phase: phase2, amplitude: 4)
+					.fill(LinearGradient(
+						colors: [color.opacity(0.5), color.opacity(0.4)],
+						startPoint: .top,
+						endPoint: .bottom
+					))
+					.opacity(0.55)
+					.blendMode(.screen)
+
+				// Rising bubbles
+				ForEach(0..<bubbleOffsets.count, id: \.self) { index in
+					Circle()
+						.fill(color.opacity(0.18))
+						.frame(width: CGFloat.random(in: 5...14),
+							   height: CGFloat.random(in: 5...14))
+						.offset(
+							x: CGFloat.random(in: -geo.size.width/2...geo.size.width/2),
+							y: geo.size.height * (1 - bubbleOffsets[index])
+						)
+						.animation(
+							.easeInOut(duration: Double.random(in: bubbleSpeed(for: progress)))
+								.repeatForever(autoreverses: false),
+							value: bubbleOffsets[index]
+						)
+				}
+
+				// Light refraction halo
+				Circle()
+					.fill(
+						RadialGradient(
+							colors: [.white.opacity(0.18), .clear],
+							center: .center,
+							startRadius: 0,
+							endRadius: 400
+						)
+					)
+					.scaleEffect(1.5)
+					.blendMode(.softLight)
+					.opacity(0.45)
+			}
+			.onAppear {
+				// Smooth looping motion
+				withAnimation(.linear(duration: 3).repeatForever(autoreverses: false)) {
+					phase1 -= .pi * 2
+				}
+				withAnimation(.linear(duration: 4).repeatForever(autoreverses: false)) {
+					phase2 += .pi * 2
+				}
+				resetBubbles()
+			}
+		}
+	}
+
+	// MARK: - Dynamic Color and Behavior
+
+	private func backgroundColors(for progress: CGFloat) -> [Color] {
+		let start = Color(red: 0.25 + Double(progress) * 0.4,
+						  green: 0.0,
+						  blue: 0.2 + Double(progress) * 0.4)
+		let end = Color(red: 0.1,
+						green: 0.1 + Double(progress) * 0.3,
+						blue: 0.35 + Double(progress) * 0.5)
+		return [start, end]
+	}
+
+	private func waveColor1(for progress: CGFloat) -> Color {
+		Color(
+			red: 0.2 + Double(progress) * 0.6,
+			green: 0.5 + Double(progress) * 0.3,
+			blue: 0.9 - Double(progress) * 0.4
+		)
+	}
+
+	private func waveColor2(for progress: CGFloat) -> Color {
+		Color(
+			red: 0.15 + Double(progress) * 0.4,
+			green: 0.6,
+			blue: 1.0 - Double(progress) * 0.5
+		)
+	}
+
+	private func bubbleSpeed(for progress: CGFloat) -> ClosedRange<Double> {
+		let base = 6.5 - Double(progress) * 3.0
+		return (base...base + 2.0)
+	}
+
+	private func resetBubbles() {
+		bubbleOffsets = bubbleOffsets.map { _ in CGFloat.random(in: 0...1) }
+		withAnimation(.easeInOut(duration: 7).repeatForever(autoreverses: false)) {
+			bubbleOffsets = bubbleOffsets.map { _ in CGFloat.random(in: 0...1) }
+		}
+	}
+}
+
+// MARK: - Wave Shape
+
+struct WaveShape: Shape {
+	var progress: CGFloat
+	var phase: CGFloat
+	var amplitude: CGFloat
+
+	func path(in rect: CGRect) -> Path {
+		var path = Path()
+		let width = rect.width
+		let height = rect.height
+		let baseline = height * (1 - progress)
+
+		path.move(to: CGPoint(x: 0, y: baseline))
+		for x in stride(from: 0, through: width, by: 1) {
+			let relativeX = x / width
+			let sine = sin(relativeX * .pi * 2 + phase)
+			let y = baseline + sine * amplitude
+			path.addLine(to: CGPoint(x: x, y: y))
+		}
+		path.addLine(to: CGPoint(x: width, y: height))
+		path.addLine(to: CGPoint(x: 0, y: height))
+		path.closeSubpath()
+		return path
+	}
+
+	var animatableData: CGFloat {
+		get { phase }
+		set { phase = newValue }
 	}
 }

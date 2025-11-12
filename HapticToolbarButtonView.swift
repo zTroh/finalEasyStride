@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct HapticToolbarButton<Content: View>: View {
-    @Environment(SettingViewModel.self) private var settingVModel
+	let inAppHaptics: Bool
     let color: Color
     let haptic: VibrationType = .impactOccurred
 
@@ -21,7 +21,7 @@ struct HapticToolbarButton<Content: View>: View {
     var body: some View {
         Button {
             // Trigger haptics without wrapping in animation to avoid unnecessary animation work
-            if settingVModel.inAppHaptics {
+            if inAppHaptics {
                 triggerVibration(for: haptic)
             }
             // Animate only the user-provided action if they expect animation

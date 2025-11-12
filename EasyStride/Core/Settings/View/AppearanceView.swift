@@ -116,24 +116,26 @@ extension AppearanceView {
 
     /// A section for selecting the background color.
     private var appearanceMode: some View {
-        Section(header: Text("Appearance mode")) {
-            GroupBox {
-                HStack {
-                    ForEach(ColorSchemeOption.allCases, id: \.self) { bgColor in
-                        BackgroundColorButton(
-                            colorName: bgColor,
-                            isSelected: bgColor == settingModl.selectedBackgroundColor,
-                            color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black
-                        ) {
-                            settingModl.selectedBackgroundColor = bgColor
-                            settingModl.saveSelectedBackgroundColor()
-							settingModl.changeBackgroundColorOnSwipe = false
-							settingModl.saveChangeBackgroundColorOnSwipe()
-
-                        }
-                    }
-                }
+        Section(header: Text("")) {
+			Picker(
+				"Appearance mode",
+				selection: $settingModl.selectedBackgroundColor
+			) {
+				ForEach(ColorSchemeOption.allCases, id: \.self) { bgColor in
+					BackgroundColorButton(
+						colorName: bgColor,
+						isSelected: bgColor == settingModl.selectedBackgroundColor,
+						color: settingModl.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingModl.backgroundColor() == .dark ? .white : .black
+					)
+					.tag(bgColor)
+				}
+				.pickerStyle(.menu)
+			}
+            .onChange(of: settingModl.selectedBackgroundColor) {
+                // Persist the chosen appearance/background mode
+                settingModl.saveSelectedBackgroundColor()
             }
+
         }
     }
 
@@ -146,11 +148,9 @@ struct BackgroundColorButton: View {
     var colorName: ColorSchemeOption
     var isSelected: Bool
     var color: Color
-    var action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            VStack {
+            HStack {
                 iconForColorName(colorName)
                 DefaultTextView(title: colorName.rawValue,color: color)
             }
@@ -158,7 +158,7 @@ struct BackgroundColorButton: View {
             .padding()
             .background(isSelected ? Color.primary.opacity(0.2) : Color.clear)
             .cornerRadius(AppConstants.Sizes.cornerRadius)
-        }
+
     }
 
     private func iconForColorName(_ colorName: ColorSchemeOption) -> some View {

@@ -82,12 +82,7 @@ struct CalendarWeeklyMainView: View {
 //				}
 //			}
 //		} // END OF TOOLBAR CONTAINER
-		.toolbarBackground(.visible, for: .navigationBar)
-		.toolbarBackground(
-			settingVModel.changeBackgroundColorOnSwipe ? Color(settingVModel.backgroundColorf) : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .clear : .white : settingVModel.backgroundColor() == .dark ? .clear : .white ,
-			for: .navigationBar
-		)
-		.toolbarColorScheme(.dark, for: .navigationBar)
+
 	}
 	var shouldShowDarkBackground: Bool {
 		if settingVModel.selectedBackgroundColor == .system {

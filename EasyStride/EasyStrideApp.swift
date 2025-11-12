@@ -19,7 +19,6 @@ struct EasyStrideApp: App {
     private let migrationManager = MigrationManager()
     @State private var settingsViewModel: SettingViewModel
     @State private var historyVModel: HistoryViewModel
-
     @State private var mainVModel: MainViewModel = MainViewModel()
     @AppStorage(AppConstants.UserDefault.AppStorage.hasSeenOnboarding) var showOnboarding: Bool = false
     @State private var testing = false
@@ -37,18 +36,18 @@ struct EasyStrideApp: App {
             Group {
                 if isAppLaunchScreenAnimationLoading {
                     LaunchScreenAnimationView(viewVisible: $isAppLaunchScreenAnimationLoading)
-                    
                 } else {
                     if showOnboarding {
                         MainView()
-                            .environment(mainVModel)
-                            .environment(historyVModel)
-                            .environment(settingsViewModel)
                     } else {
                         OnboardingViewText(testing: $testing)
                     }
                 }
             }
+			.environment(mainVModel)
+			.environment(historyVModel)
+			.environment(settingsViewModel)
+			.modelContainer(modelContainer)
             .preferredColorScheme(settingsViewModel.backgroundColor())
 			.tint(settingsViewModel.selectedAccentColor)
             .onAppear {
@@ -67,7 +66,7 @@ struct EasyStrideApp: App {
             }
 
         }
-        .modelContainer(modelContainer)
+
     }
     
     // MARK: Perform Migrations
