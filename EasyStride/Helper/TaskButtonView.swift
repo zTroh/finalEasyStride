@@ -27,10 +27,7 @@ struct TaskButtonView: View {
 )
  
         }
-        .frame(maxWidth: .infinity, minHeight: 150) // Flexible width and fixed minimum height.
-        .background(backgroundColor) // White background for contrast.
-        .cornerRadius(AppConstants.Sizes.cornerRadius) // Rounded corners for aesthetics.
-        .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 2) // Subtle shadow for a raised look.
+        .frame(maxWidth: .infinity, minHeight: 150) // Flexible width and fixed 
     }
 }
 

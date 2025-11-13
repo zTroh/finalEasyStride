@@ -192,7 +192,7 @@ extension SectionTaskView {
 
 						.modifier(
 							GlassEffectIfAvailableModifier(
-								color: settingsViewModel.selectedAccentColor)
+								color: .clear)
 						)
 
 					} else {
@@ -239,6 +239,7 @@ extension SectionTaskView {
 									},
 									editAction: {
 										category in editieCategory(category)
+										activeSheet = .createCategory
 									})
 
 								.listRowBackground(Color.clear)
@@ -258,6 +259,7 @@ extension SectionTaskView {
 									},
 									editAction: {
 										category in editieCategory(category)
+										activeSheet = .createCategory
 									})
 								.listRowBackground(Color.clear)
 							}
@@ -431,13 +433,6 @@ fileprivate struct CategoryCellsView: View {
 			}
 			.buttonStyle(.plain) // Prevents default blue flash on tap
 		}
-
-
-
-
-
-
-
 	}
 }
 
@@ -458,7 +453,7 @@ fileprivate struct TaskShortcutButton: View {
 				if enableVibration {
 					triggerVibration(for: .impactOccurred)
 				}
-				action()
+
 			} label: {
 				TaskButtonView(icon: icon, iconColor: color, backgroundColor: backgroundColor, title: title)
 			}
@@ -480,6 +475,8 @@ fileprivate struct TaskShortcutButton: View {
 				TaskButtonView(icon: icon, iconColor: color, backgroundColor: backgroundColor, title: title)
 			}
 			.buttonStyle(.plain)
+			.background(backgroundColor)
+			.cornerRadius(AppConstants.Sizes.cornerRadius)
 		}
 	}
 }

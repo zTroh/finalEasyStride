@@ -161,11 +161,15 @@ struct HomeView: View {
 										if !expanded {
 											withAnimation { expanded = true }
 										} else {
-											showTaskViewSheet = true
+											withAnimation {
+												showTaskViewSheet = true
+											}
 										}
 									} else {
 										// No easy day or status is .none -> open sheet directly
-										showTaskViewSheet = true
+										withAnimation {
+											showTaskViewSheet = true
+										}
 									}
 								})
 								.padding()
@@ -417,7 +421,7 @@ func updateBackgroundData() {
 		if #available(iOS 26.0, *) {
 			return HeaderMessage(message: message, color: getTextColor(for: settingVModel.selectedAccentColor))
 				.transition(transition)
-				.padding(AppConstants.Padding.small)
+				.frame(maxWidth: .infinity)
 				.animation(.easeInOut, value: mainVModel.dayStatus?.status)
 				.padding(AppConstants.Padding.small)
 				.background(
@@ -547,6 +551,7 @@ struct EnhancedLiquidBackgroundView: View {
 	@State private var phase1: CGFloat = 0
 	@State private var phase2: CGFloat = .pi / 2
 	@State private var shimmerPhase: CGFloat = 0
+	@State private var animatedProgress: CGFloat = 0 // Internal animated progress
 	var color: Color
 	@State private var bubbleOffsets: [CGFloat] = (0..<12).map { _ in CGFloat.random(in: 0...1) }
 
@@ -556,7 +561,7 @@ struct EnhancedLiquidBackgroundView: View {
 				// Two subtle waves (shallower amplitude)
 				WaveShape(progress: progress, phase: phase1, amplitude: 8)
 					.fill(LinearGradient(
-						colors: [color.opacity(0.7), color.opacity(0.6)],
+						colors: [color, color],
 						startPoint: .top,
 						endPoint: .bottom
 					))
@@ -565,43 +570,12 @@ struct EnhancedLiquidBackgroundView: View {
 
 				WaveShape(progress: progress, phase: phase2, amplitude: 4)
 					.fill(LinearGradient(
-						colors: [color.opacity(0.5), color.opacity(0.4)],
+						colors: [color, color],
 						startPoint: .top,
 						endPoint: .bottom
 					))
 					.opacity(0.55)
 					.blendMode(.screen)
-
-				// Rising bubbles
-				ForEach(0..<bubbleOffsets.count, id: \.self) { index in
-					Circle()
-						.fill(color.opacity(0.18))
-						.frame(width: CGFloat.random(in: 5...14),
-							   height: CGFloat.random(in: 5...14))
-						.offset(
-							x: CGFloat.random(in: -geo.size.width/2...geo.size.width/2),
-							y: geo.size.height * (1 - bubbleOffsets[index])
-						)
-						.animation(
-							.easeInOut(duration: Double.random(in: bubbleSpeed(for: progress)))
-								.repeatForever(autoreverses: false),
-							value: bubbleOffsets[index]
-						)
-				}
-
-				// Light refraction halo
-				Circle()
-					.fill(
-						RadialGradient(
-							colors: [.white.opacity(0.18), .clear],
-							center: .center,
-							startRadius: 0,
-							endRadius: 400
-						)
-					)
-					.scaleEffect(1.5)
-					.blendMode(.softLight)
-					.opacity(0.45)
 			}
 			.onAppear {
 				// Smooth looping motion
@@ -611,50 +585,10 @@ struct EnhancedLiquidBackgroundView: View {
 				withAnimation(.linear(duration: 4).repeatForever(autoreverses: false)) {
 					phase2 += .pi * 2
 				}
-				resetBubbles()
 			}
 		}
 	}
 
-	// MARK: - Dynamic Color and Behavior
-
-	private func backgroundColors(for progress: CGFloat) -> [Color] {
-		let start = Color(red: 0.25 + Double(progress) * 0.4,
-						  green: 0.0,
-						  blue: 0.2 + Double(progress) * 0.4)
-		let end = Color(red: 0.1,
-						green: 0.1 + Double(progress) * 0.3,
-						blue: 0.35 + Double(progress) * 0.5)
-		return [start, end]
-	}
-
-	private func waveColor1(for progress: CGFloat) -> Color {
-		Color(
-			red: 0.2 + Double(progress) * 0.6,
-			green: 0.5 + Double(progress) * 0.3,
-			blue: 0.9 - Double(progress) * 0.4
-		)
-	}
-
-	private func waveColor2(for progress: CGFloat) -> Color {
-		Color(
-			red: 0.15 + Double(progress) * 0.4,
-			green: 0.6,
-			blue: 1.0 - Double(progress) * 0.5
-		)
-	}
-
-	private func bubbleSpeed(for progress: CGFloat) -> ClosedRange<Double> {
-		let base = 6.5 - Double(progress) * 3.0
-		return (base...base + 2.0)
-	}
-
-	private func resetBubbles() {
-		bubbleOffsets = bubbleOffsets.map { _ in CGFloat.random(in: 0...1) }
-		withAnimation(.easeInOut(duration: 7).repeatForever(autoreverses: false)) {
-			bubbleOffsets = bubbleOffsets.map { _ in CGFloat.random(in: 0...1) }
-		}
-	}
 }
 
 // MARK: - Wave Shape
