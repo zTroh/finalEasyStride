@@ -94,8 +94,11 @@ struct HomeView: View {
 				.safeAreaPadding(.top, headerHeight + 25)
 				// Main content stack
 
+
+
 				mainContent
 					.padding(.horizontal)
+					.padding(.top, AppConstants.Padding.small)
 					.onChange(of: mainVModel.dayStatus) { _, newValue in
 						animationDirection = getAnimationDirection(for: newValue?.status ?? Status.none)
 					}
@@ -126,6 +129,7 @@ struct HomeView: View {
 							TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
 						}
 					})
+
 
 			} // END OF CONTAINER ZSTACK
 			.overlay(
@@ -207,7 +211,7 @@ struct HomeView: View {
 				updateBackgroundData()
 			}
 			.toolbar {
-				ToolbarItem(placement: .navigationBarTrailing) {
+				ToolbarItem(placement: .topBarTrailing) {
 					if #available(iOS 26.0, *) {
 						HapticToolbarButton(inAppHaptics: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor, iconView: {
 							HeaderIconView(
@@ -218,7 +222,11 @@ struct HomeView: View {
 								showSettingsView.toggle()
 							}
 						}
-					} else {
+					}
+				} // END OF TOOLBARITEM
+
+				if #unavailable(iOS 26.0)  {
+					ToolbarItem(placement: .topBarLeading) {
 						HapticToolbarButton(inAppHaptics: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor, iconView: {
 							HeaderIconView(
 								iconName: AppConstants.IconNames.settings,
@@ -229,13 +237,10 @@ struct HomeView: View {
 								showSettingsView.toggle()
 							}
 						}
-					}
-				} // END OF TOOLBARITEM
-
-				if #unavailable(iOS 26.0)  {
+					} // END OF TOOLBARITEM
 
 					if let easyday = mainVModel.dayStatus, easyday.status != Status.none {
-						ToolbarItem(placement: .navigationBarTrailing) {
+						ToolbarItem(placement: .topBarTrailing) {
 							HapticToolbarButton(inAppHaptics: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor, iconView: {
 								HeaderIconView(
 									iconName: AppConstants.IconNames.edit,
@@ -248,9 +253,7 @@ struct HomeView: View {
 							}
 						}
 					}
-				}
-				if #unavailable(iOS 26.0) {
-					ToolbarItem(placement: .navigationBarTrailing) {
+					ToolbarItem(placement: .topBarTrailing) {
 						HapticToolbarButton(inAppHaptics: settingVModel.inAppHaptics, color: settingVModel.selectedAccentColor, iconView: {
 							HeaderIconView(
 								iconName: AppConstants.IconNames.CreateActivitePlusIcon,
@@ -421,17 +424,14 @@ func updateBackgroundData() {
 		if #available(iOS 26.0, *) {
 			return HeaderMessage(message: message, color: getTextColor(for: settingVModel.selectedAccentColor))
 				.transition(transition)
-				.frame(maxWidth: .infinity)
+
 				.animation(.easeInOut, value: mainVModel.dayStatus?.status)
 				.padding(AppConstants.Padding.small)
+				.frame(maxWidth: .infinity)
 				.background(
 					GeometryReader { proxy in
-						EnhancedLiquidBackgroundView(
-							progress: progressBar, color: settingVModel.selectedAccentColor)
-						.cornerRadius(AppConstants.Sizes.cornerRadius)
 						Color.clear
 							.preference(key: HeightPreferenceKey.self, value: proxy.size.height)
-
 					}
 				)
 				.glassEffect(
@@ -441,6 +441,10 @@ func updateBackgroundData() {
 						cornerRadius: AppConstants.Sizes.cornerRadius
 					)
 				)
+				.background(MessageGlowBorder(
+					cornerRadius: 30, width: 330,
+					height: 180
+							   ))
 				.onPreferenceChange(HeightPreferenceKey.self) { newHeight in
 					DispatchQueue.main.async {
 						let newValue = ceil(newHeight) + 0.5
@@ -456,17 +460,16 @@ func updateBackgroundData() {
 				color: resolvedHeaderTextColor
 			)
 			.transition(transition)
+			.frame(maxWidth: .infinity)
 			.padding(AppConstants.Padding.small)
 			.animation(.easeInOut, value: mainVModel.dayStatus?.status)
-			.padding()
-			.background(.ultraThinMaterial)
-			.cornerRadius(AppConstants.Sizes.cornerRadius)
 			.background(
 				GeometryReader { proxy in
-					Color.clear
+					settingVModel.selectedAccentColor
 						.preference(key: HeightPreferenceKey.self, value: proxy.size.height)
 				}
 			)
+			.cornerRadius(AppConstants.Sizes.cornerRadius)
 			.onPreferenceChange(HeightPreferenceKey.self) { newHeight in
 				DispatchQueue.main.async {
 					let newValue = ceil(newHeight) + 0.5
@@ -544,81 +547,63 @@ private struct HeightPreferenceKey: PreferenceKey {
 	}
 }
 
+import SwiftUI
 
-struct EnhancedLiquidBackgroundView: View {
-	var progress: CGFloat // 0.0 → 1.0
+struct MessageGlowBorder: View {
+	var cornerRadius: CGFloat = 30
+	var width: CGFloat
+	var height: CGFloat
 
-	@State private var phase1: CGFloat = 0
-	@State private var phase2: CGFloat = .pi / 2
-	@State private var shimmerPhase: CGFloat = 0
-	@State private var animatedProgress: CGFloat = 0 // Internal animated progress
-	var color: Color
-	@State private var bubbleOffsets: [CGFloat] = (0..<12).map { _ in CGFloat.random(in: 0...1) }
+	@State private var scale: CGFloat = 1.0
+	@State private var colorShift: Double = 0
+	@State private var active = true
 
 	var body: some View {
-		GeometryReader { geo in
-			ZStack {
-				// Two subtle waves (shallower amplitude)
-				WaveShape(progress: progress, phase: phase1, amplitude: 8)
-					.fill(LinearGradient(
-						colors: [color, color],
-						startPoint: .top,
-						endPoint: .bottom
-					))
-					.opacity(0.75)
-					.blendMode(.plusLighter)
-
-				WaveShape(progress: progress, phase: phase2, amplitude: 4)
-					.fill(LinearGradient(
-						colors: [color, color],
-						startPoint: .top,
-						endPoint: .bottom
-					))
-					.opacity(0.55)
-					.blendMode(.screen)
-			}
-			.onAppear {
-				// Smooth looping motion
-				withAnimation(.linear(duration: 3).repeatForever(autoreverses: false)) {
-					phase1 -= .pi * 2
-				}
-				withAnimation(.linear(duration: 4).repeatForever(autoreverses: false)) {
-					phase2 += .pi * 2
-				}
+		ZStack {
+			if active {
+				RoundedRectangle(cornerRadius: cornerRadius)
+					.strokeBorder(
+						AngularGradient(
+							gradient: Gradient(colors: glowColors),
+							center: .center,
+							angle: .degrees(colorShift)   // only color shifts, no rotation
+						),
+						lineWidth: 20
+					)
+					.blur(radius: 5)
+					.scaleEffect(scale)
+					.animation(.easeInOut(duration: 2).repeatForever(autoreverses: true), value: scale)
+					.animation(.linear(duration: 10).repeatForever(autoreverses: false), value: colorShift)
+					.onAppear {
+						start()
+						fadeOut()
+					}
 			}
 		}
 	}
 
-}
-
-// MARK: - Wave Shape
-
-struct WaveShape: Shape {
-	var progress: CGFloat
-	var phase: CGFloat
-	var amplitude: CGFloat
-
-	func path(in rect: CGRect) -> Path {
-		var path = Path()
-		let width = rect.width
-		let height = rect.height
-		let baseline = height * (1 - progress)
-
-		path.move(to: CGPoint(x: 0, y: baseline))
-		for x in stride(from: 0, through: width, by: 1) {
-			let relativeX = x / width
-			let sine = sin(relativeX * .pi * 2 + phase)
-			let y = baseline + sine * amplitude
-			path.addLine(to: CGPoint(x: x, y: y))
-		}
-		path.addLine(to: CGPoint(x: width, y: height))
-		path.addLine(to: CGPoint(x: 0, y: height))
-		path.closeSubpath()
-		return path
+	// Soft atmospheric colors (matches Siri-ish look)
+	private var glowColors: [Color] {
+		[
+			Color.yellow.opacity(0.8),
+			Color.orange.opacity(0.8),
+			Color.purple.opacity(0.8),
+			Color.cyan.opacity(0.8),
+			Color.green.opacity(0.8),
+			Color.yellow.opacity(0.8)
+		]
 	}
 
-	var animatableData: CGFloat {
-		get { phase }
-		set { phase = newValue }
+	private func start() {
+		scale = 1.04        // subtle breathing
+		colorShift = 360    // slow, smooth color cycle
+	}
+
+	private func fadeOut() {
+		DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+			withAnimation(.easeOut(duration: 1.5)) {
+				active = false
+			}
+		}
 	}
 }

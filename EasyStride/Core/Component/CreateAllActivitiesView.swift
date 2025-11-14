@@ -67,6 +67,7 @@ struct CreateAllActivitiesViewHome: View {
 				)
 
 			}
+			.contentShape(Rectangle())
 		}
 	}
 }

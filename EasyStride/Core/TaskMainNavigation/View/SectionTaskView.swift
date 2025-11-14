@@ -453,11 +453,12 @@ fileprivate struct TaskShortcutButton: View {
 				if enableVibration {
 					triggerVibration(for: .impactOccurred)
 				}
-
+				action()
 			} label: {
 				TaskButtonView(icon: icon, iconColor: color, backgroundColor: backgroundColor, title: title)
 			}
 			.buttonStyle(.plain)
+			.contentShape(Rectangle()) // Makes entire button frame tappable
 			.glassEffect(
 				.regular.tint(backgroundColor),
 				in: RoundedRectangle(
@@ -465,6 +466,7 @@ fileprivate struct TaskShortcutButton: View {
 				)
 			)
 			.matchedTransitionSource(id: "\(title)GlassNamespace", in: glassNamespace)
+
 		} else {
 			Button {
 				if enableVibration {
@@ -475,6 +477,7 @@ fileprivate struct TaskShortcutButton: View {
 				TaskButtonView(icon: icon, iconColor: color, backgroundColor: backgroundColor, title: title)
 			}
 			.buttonStyle(.plain)
+			.contentShape(Rectangle()) // Makes entire button frame tappable
 			.background(backgroundColor)
 			.cornerRadius(AppConstants.Sizes.cornerRadius)
 		}

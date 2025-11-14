@@ -27,7 +27,7 @@ struct TaskButtonView: View {
 )
  
         }
-        .frame(maxWidth: .infinity, minHeight: 150) // Flexible width and fixed 
+        .frame(maxWidth: .infinity, minHeight: 150)
     }
 }
 
