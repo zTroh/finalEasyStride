@@ -6,16 +6,19 @@
 //
 
 import SwiftUI
+import SwiftData
 import SwiftUINavigationTransitions
 
 
 struct CalendarMainView: View {
+	@Query private var category: [CategoryModel] // ✅ Live query for saved EasyStride
     // MARK: - State
 	@Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
 	@Environment(\.colorScheme) private var colorScheme: ColorScheme
     @State private var path: [CalendarNavigationPage] = []
 	@State private var page: CalendarNavigationPage = .week
 //    @State private var showTaskViewSheet = false
+	@State private var categorySelected: CategoryModel? = nil
     @State private var monthManager = MonthManager()
     
     var body: some View {
@@ -27,6 +30,7 @@ struct CalendarMainView: View {
 					CalendarMainMonthView(path: $path)
 				}
             }
+			.navigationBarTitleDisplayMode(.inline)
 			.environment(monthManager)
 			.toolbar {
 				if #unavailable(iOS 26.0) {
@@ -41,15 +45,53 @@ struct CalendarMainView: View {
 						}
 					} // END OF TOOLBARITEM
 					ToolbarItem(placement: .principal) {
-						CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: $page, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+						CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: $page)
 					}
 				} else {
 					ToolbarItem(placement: .topBarTrailing) {
-						CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: $page, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+						CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: $page)
 					}
 				}
+
+				if !category.isEmpty {
+					ToolbarItem(placement: .topBarLeading) {
+						Menu {
+							Button {
+								categorySelected = nil
+							} label: {
+								HStack {
+									Image(systemName: AppConstants.IconNames.lineHorizontalDecrease)
+									Text("All options")
+								}
+							}
+							Divider()
+							ForEach(category) { category in
+								Button {
+									categorySelected = category
+								} label: {
+									HStack {
+										Image(systemName: category.icon)
+											.tint(resolvedColor(for: category.colorHex))
+										Text(category.name)
+											.tint(resolvedColor(for: category.colorHex))
+									}
+								}
+							}
+						} label: {
+							HeaderIconView(
+								iconName: categorySelected?.icon ?? AppConstants.IconNames.lineHorizontalDecrease,
+								color: categorySelected != nil ? resolvedColor(for: categorySelected!.colorHex) : settingVModel.selectedAccentColor,
+								showsBackground: false
+							)
+						}
+
+
+					}
+				}
+
 			}
         }
+
 
     }
     
@@ -63,4 +105,5 @@ struct CalendarMainView: View {
 
 
 // MARK: - View State Enum
+
 

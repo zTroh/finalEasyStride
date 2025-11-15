@@ -358,6 +358,7 @@ struct AppConstants {
 		static let rectanglePortrait: String = "rectangle.portrait"
 		static let transparency: String = "circle.lefthalf.filled"
 		static let rectangleSplit: String = "rectangle.split.1x2"
+		static let lineHorizontalDecrease: String = "line.3.horizontal.decrease"
         // List of SF Symbols for categories
         static  let sfSymbols = [
             "airplane", "alarm", "apps.iphone", "bag", "australsign.bank.building", "banknote", "barcode", "barcode.viewfinder",

@@ -9,7 +9,7 @@ import SwiftUI
 
 struct HapticToolbarButton<Content: View>: View {
 	let inAppHaptics: Bool
-    let color: Color
+    let color: Color?
     let haptic: VibrationType = .impactOccurred
 
     // Use @ViewBuilder to avoid intermediate AnyView allocations

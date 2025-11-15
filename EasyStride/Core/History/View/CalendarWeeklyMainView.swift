@@ -57,8 +57,6 @@ struct CalendarWeeklyMainView: View {
 					.padding()
 			}
 		})
-
-		.navigationBarTitleDisplayMode(.inline)
 //		.toolbar {
 //			if #unavailable(iOS 26.0) {
 //				ToolbarItem(placement: .navigationBarTrailing) {

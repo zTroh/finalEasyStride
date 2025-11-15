@@ -28,6 +28,7 @@ struct HomeView: View {
 	@Namespace private var glassNamespace
 	@State private var progress: CGFloat = 0.0
 	@State private var alert: AppAlert?
+	@State private var glowBorderTrigger: Int = 0
 
 	// MARK: - Derived Colors (no UI change, avoids recomputation)
 	private var isDarkBackgroundResolved: Bool {
@@ -39,14 +40,14 @@ struct HomeView: View {
 	}
 
 	private var resolvedHeaderTextColor: Color { isDarkBackgroundResolved ? .white : .black }
-
-	private var progressBar: CGFloat {
-			let total = mainVModel.activities?.count ?? 0
-			guard total > 0 else { return 0 }
-			let completed = mainVModel.filterForCompletedActivities.count
-			return min(1, max(0, CGFloat(completed) / CGFloat(total)))
-
-	}
+//
+//	private var progressBar: CGFloat {
+//			let total = mainVModel.activities?.count ?? 0
+//			guard total > 0 else { return 0 }
+//			let completed = mainVModel.filterForCompletedActivities.count
+//			return min(1, max(0, CGFloat(completed) / CGFloat(total)))
+//
+//	}
 
 	// MARK: - Body
 	/// The main body of the `HomeView`.
@@ -201,6 +202,7 @@ struct HomeView: View {
 				mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 				mainVModel.playConfettiIfNeeded()
 				updateBackgroundData()
+				glowBorderTrigger += 1 // Trigger glow animation restart
 			}
 			.onDisappear {
 				mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 0, loopMode: .autoReverse))
@@ -209,6 +211,7 @@ struct HomeView: View {
 			.onChange(of: scenePhase) { _, newPhase in
 				guard newPhase == .active else { return } // ✅ Exit early for non-active phases
 				updateBackgroundData()
+				glowBorderTrigger += 1 // Trigger glow animation restart when app becomes active
 			}
 			.toolbar {
 				ToolbarItem(placement: .topBarTrailing) {
@@ -441,7 +444,6 @@ func updateBackgroundData() {
 						cornerRadius: AppConstants.Sizes.cornerRadius
 					)
 				)
-				.padding(2)
 				.background(MessageGlowBorder())
 				.onPreferenceChange(HeightPreferenceKey.self) { newHeight in
 					DispatchQueue.main.async {
@@ -554,13 +556,12 @@ struct MessageGlowBorder: View {
 		ZStack {
 			if active {
 				RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
-					.strokeBorder(
+					.fill(
 						AngularGradient(
 							gradient: Gradient(colors: glowColors),
 							center: .center,
 							angle: .degrees(colorShift)   // only color shifts, no rotation
-						),
-						lineWidth: 20
+						)
 					)
 					.blur(radius: 5)
 					.scaleEffect(scale)
@@ -568,7 +569,6 @@ struct MessageGlowBorder: View {
 					.animation(.linear(duration: 10).repeatForever(autoreverses: false), value: colorShift)
 					.onAppear {
 						start()
-						fadeOut()
 					}
 			}
 		}
