@@ -24,7 +24,7 @@ actor BackgroundManger {
 
         let fetchOldDescriptor = FetchDescriptor<ActivityTaskModel>(
             predicate: #Predicate {
-				$0.isCompleteString == false && $0.startDate < today
+				$0.isCompleteString == false && $0.startDate < today && $0.isReminder == false
             }
         )
 		let fetchDeletedActivitiesDescriptor = FetchDescriptor<ActivityTaskModel>(
@@ -49,7 +49,7 @@ actor BackgroundManger {
             let items = try modelContext.fetch(fetchOldDescriptor)
 			let routineItems = try modelContext.fetch(fetchRoutineDescriptor)
 			let activitiesItems = try modelContext.fetch(fetchDeletedActivitiesDescriptor)
-			let categoryItems = try modelContext.fetch(fetchDeletedActivitiesDescriptor)
+			let categoryItems = try modelContext.fetch(fetchCategoryDescriptor)
 
             // Loop over the non-optional array
             for item in items {

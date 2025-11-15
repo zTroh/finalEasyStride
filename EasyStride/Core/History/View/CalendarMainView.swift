@@ -44,7 +44,7 @@ struct CalendarMainView: View {
 						CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: $page, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
 					}
 				} else {
-					ToolbarItem(placement: .navigationBarTrailing) {
+					ToolbarItem(placement: .topBarTrailing) {
 						CalendarNavePageView(enableVibration: settingVModel.inAppHaptics,currentPage: $page, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
 					}
 				}

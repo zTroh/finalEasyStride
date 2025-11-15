@@ -40,29 +40,6 @@ struct CalendarMainMonthView: View {
                 )
             }
         }
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(true)
-//        .toolbar {
-//			if #unavailable(iOS 26.0) {
-//                ToolbarItem(placement: .navigationBarTrailing) {
-//                    HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
-//                        HeaderIconView(
-//                            iconName: AppConstants.IconNames.CreateActivitePlusIcon,
-//                            color: settingVModel.selectedAccentColor,showsBackground: false
-//                        )
-//                    }) {
-//                        showTaskViewSheet.toggle()
-//                    }
-//                } // END OF TOOLBARITEM
-//            }
-//            ToolbarItem(placement: .principal) {
-//                CalendarNavePageView(enableVibration: settingVModel.inAppHaptics, currentPage: .month, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
-//                    if selected == .week {
-//						path.removeAll()
-//                    }
-//                }
-//            }
-//        } // END OF TOOLBAR CONTAINER
 
     }
     var shouldShowDarkBackground: Bool {

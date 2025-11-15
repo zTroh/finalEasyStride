@@ -86,7 +86,9 @@ struct CustomBottomSheet<Content: View>: View {
 					.background(
 						RoundedRectangle(cornerRadius: 22)
 							.glassEffect(
-								.regular.interactive(),
+								.regular
+									.interactive()
+									,
 								in: RoundedRectangle(cornerRadius: 22)
 							)
 					)

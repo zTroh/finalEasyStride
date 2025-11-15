@@ -441,10 +441,8 @@ func updateBackgroundData() {
 						cornerRadius: AppConstants.Sizes.cornerRadius
 					)
 				)
-				.background(MessageGlowBorder(
-					cornerRadius: 30, width: 330,
-					height: 180
-							   ))
+				.padding(2)
+				.background(MessageGlowBorder())
 				.onPreferenceChange(HeightPreferenceKey.self) { newHeight in
 					DispatchQueue.main.async {
 						let newValue = ceil(newHeight) + 0.5
@@ -547,13 +545,7 @@ private struct HeightPreferenceKey: PreferenceKey {
 	}
 }
 
-import SwiftUI
-
 struct MessageGlowBorder: View {
-	var cornerRadius: CGFloat = 30
-	var width: CGFloat
-	var height: CGFloat
-
 	@State private var scale: CGFloat = 1.0
 	@State private var colorShift: Double = 0
 	@State private var active = true
@@ -561,7 +553,7 @@ struct MessageGlowBorder: View {
 	var body: some View {
 		ZStack {
 			if active {
-				RoundedRectangle(cornerRadius: cornerRadius)
+				RoundedRectangle(cornerRadius: AppConstants.Sizes.cornerRadius)
 					.strokeBorder(
 						AngularGradient(
 							gradient: Gradient(colors: glowColors),

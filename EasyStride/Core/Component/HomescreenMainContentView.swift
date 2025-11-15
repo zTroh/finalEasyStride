@@ -14,6 +14,7 @@ import UIKit
 /// Displays daily reminders, repeated routines, and status icons with animations.
 struct HomescreenMainContentView: View {
 	// MARK: - Query
+	@Environment(\.scenePhase) private var scenePhase
 
 	// MARK: - Bindings
 	@Bindable var mainVModel: MainViewModel
@@ -93,6 +94,24 @@ struct HomescreenMainContentView: View {
 		.animation(.easeInOut, value: currentDayStatus)
 
 		.onAppear {
+			if let dayStatus = mainVModel.dayStatus, let status = dayStatus.status, status != .none {
+				sidePosition = UIScreen.main.bounds.width
+				guard status != .checked && status != .xmark else { return }
+				DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+					withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
+						sidePosition = 0
+						dragOffset = .zero
+					}
+				}
+
+			} else {
+				withAnimation {
+					sidePosition = 0
+					dragOffset = .zero
+				}
+			}
+		}
+		.onChange(of: scenePhase) { _, newPhase in
 			if let dayStatus = mainVModel.dayStatus, let status = dayStatus.status, status != .none {
 				sidePosition = UIScreen.main.bounds.width
 				guard status != .checked && status != .xmark else { return }

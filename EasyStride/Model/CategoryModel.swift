@@ -25,7 +25,8 @@ class CategoryModel: Identifiable {
         let activityTaskCount = activityTask?.count ?? 0
         return routinsCount + activityTaskCount
     }
-    
+	
+
     init(
         id: UUID = UUID(),
         startDate: Date = Date(),
