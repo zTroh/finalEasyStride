@@ -406,7 +406,9 @@ extension CategoriesMainView {
         addVModal.endDate = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
         addVModal.allSeletedCategories = []
         showRequiredText = false
-        
+		addVModal.counter = 0
+		addVModal.counterName = ""
+
         // Reset validation flags
         showRoutineRequiredText = false
         
@@ -492,7 +494,12 @@ extension CategoriesMainView {
         let cleanedNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
         let generatedID = UUID()
-        
+		let counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+			maxLength: addVModal.maxCounterLimit
+		)
+		let counter = addVModal.counter
+
         // ✅ 5. Create associated ActivityTaskModel
         let newActivityTask = ActivityTaskModel(
             id: generatedID,
@@ -504,6 +511,8 @@ extension CategoriesMainView {
             daysOfWeek: nil,
             taskType: .reminder,
             notes: cleanedNotes,
+			counter: counter,
+			counterName: counterName,
             category: addVModal.allSeletedCategories,
             isReminder: true
         )
@@ -542,7 +551,11 @@ extension CategoriesMainView {
         //        let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
         // 🔍 Find the first valid weekday match (needed for date validation)
         let firstValidStart = nextValidWeekday(from: selectedDays, weekStart: settingVModel.weekStart)
-
+		let counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+			maxLength: addVModal.maxCounterLimit
+		)
+		let counter = addVModal.counter
         // ❌ Reject if the end date is earlier than the first matching weekday
         guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: firstValidStart) else {
             alert = AppAlert(
@@ -587,7 +600,9 @@ extension CategoriesMainView {
             colorHex: hexColor,
             endDate: addVModal.endDate,
             category: addVModal.allSeletedCategories,
-            notes: cleanedNotes
+            notes: cleanedNotes,
+			counter: counter,
+			counterName: counterName
         )
         modelContext.insert(newRoutine)
         
@@ -616,6 +631,8 @@ extension CategoriesMainView {
                 daysOfWeek: selectedDaysString,
                 taskType: .routine,
                 notes: cleanedNotes,
+				counter: counter,
+				counterName: counterName,
                 endDate: addVModal.endDate,
                 category: addVModal.allSeletedCategories
             )
@@ -674,8 +691,36 @@ extension CategoriesMainView {
     private func addTodayActivity() {
         // Prevent adding a task with an empty title
         guard !addVModal.activityString.isEmpty else { return }
-        
-        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
+		// ✅ If selected date is today, ensure selected time hasn't already passed
+		if Calendar.current.isDateInToday(addVModal.selectedDate) {
+			let now = Date()
+			let calendar = Calendar.current
+			
+			// Combine selected date and selected time into a full Date object
+			let selectedDateTime = calendar.date(
+				bySettingHour: calendar.component(.hour, from: addVModal.selectedTime),
+				minute: calendar.component(.minute, from: addVModal.selectedTime),
+				second: 0,
+				of: addVModal.selectedDate
+			) ?? addVModal.selectedDate
+			
+			// If combined datetime is before now, block the edit
+			guard selectedDateTime <= now else {
+				alert = AppAlert(
+					title: "Invalid Time",
+					message: "You can't set a spontaneous task for a time that is in the future",
+					cancelText: "Understood"
+				)
+				return
+			}}
+		let counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+			maxLength: addVModal.maxCounterLimit
+		)
+		let counter = addVModal.counter
+        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),
+											counter: counter,
+					counterName: counterName,isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
         modelContext.insert(newActivity)
 
         attemptSaveContext(context: modelContext) {  generatedAlert in

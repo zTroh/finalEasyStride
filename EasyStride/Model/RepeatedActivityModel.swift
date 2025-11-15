@@ -25,11 +25,14 @@ import SwiftData
     var isDeleted: Bool = false
     var isDeletedString: String = DeleteRull.notDeleted.rawValue
     var notes: String? = nil
+	 var counter: Int? = nil
+	 var counterName: String? = ""
+	 var counterAmount: Int? = nil
     var activityTaskModel: [ActivityTaskModel]?
     @Relationship(deleteRule: .nullify, inverse: \CategoryModel.routins) var category: [CategoryModel]? = nil
     var endDate: Date? = nil
     
-    init(id: UUID, startDate: Date, time: Date? = nil, status: CompletionStatus = .pending,statusString: String , title: String = "", selectedDays: String = "1",icon: String = "", colorHex: String = "",endDate: Date? = nil, category: [CategoryModel]? = nil, notes: String? = nil) {
+    init(id: UUID, startDate: Date, time: Date? = nil, status: CompletionStatus = .pending,statusString: String , title: String = "", selectedDays: String = "1",icon: String = "", colorHex: String = "",endDate: Date? = nil, category: [CategoryModel]? = nil, notes: String? = nil,counter: Int? = nil, counterName: String? = "") {
         self.id = id
         self.startDate = startDate
         self.time = time
@@ -41,6 +44,8 @@ import SwiftData
         self.endDate = endDate
         self.category = category
         self.notes = notes
+		self.counter = counter
+		self.counterName = counterName
     }
 }
 

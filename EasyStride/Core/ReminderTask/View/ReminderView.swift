@@ -71,7 +71,6 @@ struct ReminderView: View {
 					}
 				}
 
-
 				// Redo button overlay — only shown when a deletion happens
 				RedoButtonView(
 					settingVModel: settingVModel,
@@ -227,7 +226,11 @@ struct ReminderView: View {
 		guard validateTodayTime(selectedDate: addVModal.selectedDate, selectedTime: addVModal.selectedTime) else {
 			return
 		}
-
+		let counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+			maxLength: addVModal.maxCounterLimit
+		)
+		let counter = addVModal.counter
 		let newReminder = ActivityTaskModel(
 			id: UUID(),
 			name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit),
@@ -238,6 +241,8 @@ struct ReminderView: View {
 			daysOfWeek: nil,
 			taskType: .reminder,
 			notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),
+			counter: counter,
+			counterName: counterName,
 			category: addVModal.allSeletedCategories,
 			isReminder: true
 		)
@@ -335,6 +340,11 @@ struct ReminderView: View {
 			reminder.isCompleteString = false
 			reminder.isComplete = .pending
 		}
+		let counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+			maxLength: addVModal.maxCounterLimit
+		)
+		let counter = addVModal.counter
 
 		reminder.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
 		reminder.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
@@ -342,6 +352,9 @@ struct ReminderView: View {
 		reminder.startDate = addVModal.selectedDate
 		reminder.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
 		reminder.category = addVModal.allSeletedCategories
+		reminder.counterName = counterName
+		reminder.counter = counter
+
 		if notificationsEnabled {
 			scheduleNotification(
 				for: reminder,
@@ -374,6 +387,8 @@ struct ReminderView: View {
 		addVModal.selectedDate = reminder.startDate
 		addVModal.allSeletedCategories = reminder.category ?? []
 		addVModal.redoActivity = reminder
+		addVModal.counterName = reminder.counterName
+		addVModal.counter = reminder.counter
 	}
 }
 

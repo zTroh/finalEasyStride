@@ -61,7 +61,64 @@ struct ToDayReminderCellView: View {
 
                         }
                 }
-                
+
+				if let counter = activity.counter, counter > 0 {
+					HStack {
+						let valueBinding = Binding<Int>(
+							get: { activity.counterAmount ?? 0 },
+							set: { newValue in
+								// Clamp to allowed range 0...counter
+								let clamped = min(max(newValue, 0), counter)
+								activity.counterAmount = clamped
+								attemptSaveContext(context: modelContext) { alert = $0 }
+							}
+						)
+						HStack() {
+							let amount = activity.counterAmount ?? 0
+							ForEach(0..<counter, id: \.self) { index in
+								let isActive = index < amount
+								MainIconView(
+									iconName: isActive ? AppConstants.IconNames.check : AppConstants.IconNames.xmark,
+									color: isActive ? Color(AppConstants.Colors.checkStatusColor) : Color.gray
+								)
+								.animation(.easeInOut(duration: 0.2), value: amount)
+							}
+						}
+							Stepper("", value: valueBinding, in: 0...counter)
+								.onChange(of: valueBinding.wrappedValue) { oldValue, newValue in
+									// Respond to counter changes if needed
+									if isSameDate(firstDate: activity.startDate) {
+											withAnimation {
+												if activity.counterAmount == activity.counter {
+													activity.isComplete = .complete
+													activity.isCompleteString = activity.isComplete == .complete
+													activity.complationTime = Date()
+													removeNotification(for: activity.id)
+												} else {
+													activity.isComplete = .pending
+													activity.isCompleteString = false
+													activity.complationTime = nil
+													removeNotification(for: activity.id)
+													if notificationsEnabled  {
+														scheduleNotification(
+															for: activity,
+															title: activity.taskType ?? .routine
+														)
+													}
+												}
+												updateOrCreateCurrentDay()
+												attemptSaveContext(context: modelContext) { alert = $0 }
+											}
+									}
+								}
+
+					}
+					.frame(maxWidth: .infinity, alignment: .leading)
+					.padding(AppConstants.Spacing.small)
+					.background(Color.black.opacity(0.1))
+					.cornerRadius(AppConstants.Sizes.cornerRadius)
+				}
+				Divider()
                 // Category pills
                 if let category = activity.category, !category.isEmpty {
                     CateroyListView(categoryList: category)
@@ -95,13 +152,13 @@ struct ToDayReminderCellView: View {
             if settingVModel.inAppHaptics {
                 triggerVibration(for: .impactOccurred)
             }
-            
-            
+
             // Toggle the completion status manually
             if activity.isComplete == .complete {
                 activity.isComplete = .pending
                 activity.isCompleteString = false
                 activity.complationTime = nil
+				activity.counterAmount = 0
                 if notificationsEnabled {
 					scheduleNotification(
 						for: activity,
@@ -112,6 +169,7 @@ struct ToDayReminderCellView: View {
                 activity.isComplete = .complete
                 activity.isCompleteString = true
                 activity.complationTime = Date()
+				activity.counterAmount = activity.counter
 				removeNotification(for: activity.id)
             }
             
@@ -121,8 +179,7 @@ struct ToDayReminderCellView: View {
             updateOrCreateCurrentDay()
         }
     }
-    
-    
+
     private func updateOrCreateCurrentDay() {
         guard let _ = currentDay else {
 			createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in

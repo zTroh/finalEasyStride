@@ -45,6 +45,73 @@ struct CategoryRoutineView: View {
 					}
 
 				}
+				if let counter = currentActivity?.counter, counter > 0 {
+					HStack {
+						let valueBinding = Binding<Int>(
+							get: { currentActivity?.counterAmount ?? 0
+							},
+							set: { newValue in
+								// Clamp to allowed range 0...counter
+								let clamped = min(max(newValue, 0), counter)
+								currentActivity?.counterAmount = clamped
+								attemptSaveContext(context: modelController) {
+									alert = $0
+								}
+							}
+						)
+						HStack() {
+							let amount = currentActivity?.counterAmount ?? 0
+							ForEach(0..<counter, id: \.self) { index in
+								let isActive = index < amount
+								MainIconView(
+									iconName: isActive ? AppConstants.IconNames.check : AppConstants.IconNames.xmark,
+									color: isActive ? Color(AppConstants.Colors.checkStatusColor) : Color.gray
+								)
+								.animation(.easeInOut(duration: 0.2), value: amount)
+							}
+						}
+						// Respond to counter changes if needed
+						if isSameDate(firstDate: routine.startDate) {
+							Stepper("", value: valueBinding, in: 0...counter)
+								.onChange(of: valueBinding.wrappedValue) {
+									oldValue,
+									newValue in
+//									withAnimation {
+//										if currentActivity?.counterAmount == currentActivity?.counter {
+//											currentActivity?.isComplete = .complete
+//											currentActivity?.isCompleteString =  true
+//											currentActivity?.complationTime = Date()
+//											removeNotification(for: currentActivity?.id)
+//										} else {
+//											currentActivity?.isComplete = .pending
+//											currentActivity?.isCompleteString = false
+//											currentActivity?.complationTime = nil
+//											removeNotification(for: currentActivity?.id)
+//											if notificationsEnabled  {
+//												scheduleNotification(
+//													for: routine,
+//													title: currentActivity?.taskType ?? .routine
+//												)
+//											}
+//										}
+//
+//										updateOrCreateCurrentDay()
+//										attemptSaveContext(
+//											context: modelController
+//										) {
+//											alert = $0
+//										}
+//									}
+								}
+						}
+
+					}
+					.frame(maxWidth: .infinity, alignment: .leading)
+					.padding(AppConstants.Spacing.small)
+					.background(Color.black.opacity(0.1))
+					.cornerRadius(AppConstants.Sizes.cornerRadius)
+				}
+				Divider()
 				// Category pills
 
 				if let category = routine.category, !category.isEmpty {

@@ -78,11 +78,18 @@ struct CalendarMainView: View {
 								}
 							}
 						} label: {
-							HeaderIconView(
-								iconName: categorySelected?.icon ?? AppConstants.IconNames.lineHorizontalDecrease,
-								color: categorySelected != nil ? resolvedColor(for: categorySelected!.colorHex) : settingVModel.selectedAccentColor,
-								showsBackground: false
-							)
+							HStack {
+								HeaderIconView(
+									iconName: categorySelected?.icon ?? AppConstants.IconNames.lineHorizontalDecrease,
+									color: categorySelected != nil ? resolvedColor(for: categorySelected!.colorHex) : settingVModel.selectedAccentColor,
+									showsBackground: false
+								)
+								if categorySelected != nil {
+									Text(categorySelected?.name ?? "All options")
+										.lineLimit(1)
+										.frame(width: 100)
+								}
+							}
 						}
 
 

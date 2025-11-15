@@ -41,7 +41,7 @@ struct CategoryReminderView: View {
 							for: resolvedColor(for: reminder.colorHex)
 						)
 					)
-					
+
 					if showChecked {
 						CheckBoxIconView(iconName: reminder.isComplete)
 							.frame(maxHeight: .infinity)
@@ -54,6 +54,72 @@ struct CategoryReminderView: View {
 							}
 					}
 				}
+
+				if let counter = reminder.counter, counter > 0 {
+					HStack {
+						let valueBinding = Binding<Int>(
+							get: { reminder.counterAmount ?? 0 },
+							set: { newValue in
+								// Clamp to allowed range 0...counter
+								let clamped = min(max(newValue, 0), counter)
+								reminder.counterAmount = clamped
+								attemptSaveContext(context: modelController) { alert = $0 }
+							}
+						)
+						HStack() {
+							let amount = reminder.counterAmount ?? 0
+							ForEach(0..<counter, id: \.self) { index in
+								let isActive = index < amount
+								MainIconView(
+									iconName: isActive ? AppConstants.IconNames.check : AppConstants.IconNames.xmark,
+									color: isActive ? Color(AppConstants.Colors.checkStatusColor) : Color.gray
+								)
+								.animation(.easeInOut(duration: 0.2), value: amount)
+							}
+						}
+						if isSameDate(firstDate: reminder.startDate) {
+							Stepper("", value: valueBinding, in: 0...counter)
+								.onChange(of: valueBinding.wrappedValue) {
+									oldValue,
+									newValue in
+									// Respond to counter changes if needed
+
+
+									withAnimation {
+										if reminder.counterAmount == reminder.counter {
+											reminder.isComplete = .complete
+											reminder.isCompleteString = reminder.isComplete == .complete
+											reminder.complationTime = Date()
+											removeNotification(for: reminder.id)
+										} else {
+											reminder.isComplete = .pending
+											reminder.isCompleteString = false
+											reminder.complationTime = nil
+											removeNotification(for: reminder.id)
+											if notificationsEnabled  {
+												scheduleNotification(
+													for: reminder,
+													title: reminder.taskType ?? .routine
+												)
+											}
+										}
+										updateOrCreateCurrentDay()
+										attemptSaveContext(
+											context: modelController
+										) { alert = $0
+										}
+									}
+								}
+						}
+
+					}
+					.frame(maxWidth: .infinity, alignment: .leading)
+					.padding(AppConstants.Spacing.small)
+					.background(Color.black.opacity(0.1))
+					.cornerRadius(AppConstants.Sizes.cornerRadius)
+				}
+				Divider()
+
 				// Category pills
 				if let category = reminder.category, !category.isEmpty {
 					CateroyListView(categoryList: category)
@@ -92,6 +158,9 @@ extension CategoryReminderView {
 			}
 			reminder.isComplete = (reminder.isComplete == .complete) ? .pending : .complete
 			reminder.isCompleteString = reminder.isComplete == .complete ? true : false
+			reminder.counterAmount = (
+				reminder.isComplete == .complete
+			) ? reminder.counter : 0
 			if reminder.isCompleteString == true {
 				reminder.complationTime = Date()
 				removeNotification(for: reminder.id)

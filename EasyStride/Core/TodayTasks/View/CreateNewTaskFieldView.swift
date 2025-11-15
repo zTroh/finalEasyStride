@@ -56,7 +56,10 @@ struct CreateNewTaskFieldView: View {
                 categoryField
                 
                 Divider()
-                
+				// MARK: - Counter Selector
+				coutnerField
+
+				Divider()
                 // MARK: - Color Picker
                 colorField
                 
@@ -119,7 +122,41 @@ extension CreateNewTaskFieldView {
             )
         }
     }
-    
+	private var coutnerField : some View {
+		HStack(spacing: AppConstants.Spacing.medium)  {
+			DefaultTextView(title: "Counter", color: addVModal.color)
+			SelectStepperNumber(
+				title: $addVModal.counterName,
+				vModel: addVModal,
+				color: addVModal.color
+			)
+			Menu {
+				ForEach(0...50, id: \.self) { number in
+					Button("\(number)") {
+						addVModal.counter = number
+					}
+				}
+			} label: {
+				let counterString = String(addVModal.counter ?? 0)
+				MainIconView(iconName: "\(counterString).circle.fill", color: getTextColor(for: addVModal.color))
+					.padding(AppConstants.Padding.small)
+					.background(
+						Group {
+							if #available(iOS 26.0, *) {
+								Color.clear
+							} else {
+								Color(.clear)
+									.background(addVModal.color)
+									.clipShape(Circle())
+							}
+						}
+					)
+					.modifier(GlassEffectIfAvailableModifier(color: addVModal.color))
+			}
+		}
+	}
+
+
     @ViewBuilder
     private var routineField : some View {
         if addVModal.taskType == .routine {
@@ -141,9 +178,7 @@ extension CreateNewTaskFieldView {
     }
     @ViewBuilder
     private var timePickerField : some View {
-        if addVModal.taskType == .reminder || addVModal.taskType == .routine {
             SelectTimeView(startDate: $addVModal.selectedTime, color: addVModal.color)
-        }
     }
     
     @ViewBuilder
@@ -174,8 +209,9 @@ extension CreateNewTaskFieldView {
             } label: {
                 HStack {
                     DefaultTextView(title: "Category", color: addVModal.color)
+					CategoryShowingView(addVModal: addVModal, eenableVibration: settingVModel.inAppHaptics)
                 }
-                CategoryShowingView(addVModal: addVModal, eenableVibration: settingVModel.inAppHaptics)
+
             }
             
             // Navigate to CreateNewCategoryView

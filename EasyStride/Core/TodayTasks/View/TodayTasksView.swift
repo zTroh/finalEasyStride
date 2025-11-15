@@ -533,6 +533,8 @@ struct TodayTasksView: View {
 		addVModal.selectedDate = Date()
 		addVModal.selectedDays = []
 		addVModal.notes = ""
+		addVModal.counter = 0
+		addVModal.counterName = ""
 		addVModal.endDate = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
 		addVModal.allSeletedCategories = []
 		showRequiredText = false
@@ -585,6 +587,11 @@ struct TodayTasksView: View {
 		let cleanedNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
 		let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
 		let generatedID = UUID()
+		let counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+			maxLength: addVModal.maxCounterLimit
+		)
+		let counter = addVModal.counter
 
 		// ✅ 5. Create associated ActivityTaskModel
 		let newActivityTask = ActivityTaskModel(
@@ -597,6 +604,8 @@ struct TodayTasksView: View {
 			daysOfWeek: nil,
 			taskType: .reminder,
 			notes: cleanedNotes,
+			counter: counter,
+			counterName: counterName,
 			category: addVModal.allSeletedCategories,
 			isReminder: true
 		)
@@ -653,6 +662,11 @@ struct TodayTasksView: View {
 		//        let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
 		// 🔍 Find the first valid weekday match (needed for date validation)
 		let firstValidStart = nextValidWeekday(from: selectedDays, weekStart: settingVModel.weekStart)
+		let counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+			maxLength: addVModal.maxCounterLimit
+		)
+		let counter = addVModal.counter
 
 		// ❌ Reject if the end date is earlier than the first matching weekday
 		guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: firstValidStart) else {
@@ -697,7 +711,8 @@ struct TodayTasksView: View {
 			colorHex: hexColor,
 			endDate: addVModal.endDate,
 			category: addVModal.allSeletedCategories,
-			notes: cleanedNotes
+			counter: counter,
+			counterName: counterName
 		)
 		modelContext.insert(newRoutine)
 
@@ -726,6 +741,8 @@ struct TodayTasksView: View {
 				daysOfWeek: selectedDaysString,
 				taskType: .routine,
 				notes: cleanedNotes,
+				counter: counter,
+				counterName: counterName,
 				endDate: addVModal.endDate,
 				category: addVModal.allSeletedCategories
 			)
@@ -762,8 +779,57 @@ struct TodayTasksView: View {
 	private func addTodayActivity() {
 		// Prevent adding a task with an empty title
 		guard !addVModal.activityString.isEmpty else { return }
+		// ✅ If selected date is today, ensure selected time hasn't already passed
+		if Calendar.current.isDateInToday(addVModal.selectedDate) {
+			let now = Date()
+			let calendar = Calendar.current
 
-		let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
+			// Combine selected date and selected time into a full Date object
+			let selectedDateTime = calendar.date(
+				bySettingHour: calendar.component(.hour, from: addVModal.selectedTime),
+				minute: calendar.component(.minute, from: addVModal.selectedTime),
+				second: 0,
+				of: addVModal.selectedDate
+			) ?? addVModal.selectedDate
+
+			// If combined datetime is before now, block the edit
+			guard selectedDateTime <= now else {
+				alert = AppAlert(
+					title: "Invalid Time",
+					message: "You can't set a spontaneous task for a time that is in the future",
+					cancelText: "Understood"
+				)
+				return
+			}
+		}
+		let counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+			maxLength: addVModal.maxCounterLimit
+		)
+		let counter = addVModal.counter
+
+		let newActivity = ActivityTaskModel(
+			id:  UUID(),
+			name: cleanUpSpacing(
+				from: addVModal.activityString,
+				maxLength: addVModal.maxCharacterLimit
+			),
+			colorHex: addVModal.color.toHex() ?? "#FFFFFF",
+			startDate: Date(),
+			startTime: Date(),
+			complationTime: addVModal.selectedTime,
+			taskType: .today,
+			notes: cleanUpSpacing(
+				from: addVModal.notes,
+				maxLength: addVModal.maxCharacterLimit
+			),
+			counter: counter,
+			counterName: counterName,
+			isComplete: .complete,
+			isCompleteString: true,
+			regular: true,
+			category: addVModal.allSeletedCategories
+		)
 		modelContext.insert(newActivity)
 		if notificationsEnabled {
 			scheduleNotification(
@@ -843,6 +909,11 @@ struct TodayTasksView: View {
 		activity.startTime = addVModal.selectedTime
 		activity.notes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
 		activity.category = addVModal.allSeletedCategories
+		activity.counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+			maxLength: addVModal.maxCounterLimit
+		)
+		activity.counter = addVModal.counter
 		// **🔹 Show Redo Button when deleting**
 		//        viewState = .showRedoButton
 		// Start auto-dismiss timer
@@ -868,6 +939,7 @@ struct TodayTasksView: View {
 		// ✅ 5. Reset form and state after add or update
 		resetInputItem()
 	}
+
 	func editRoutine(_ routine: ActivityTaskModel, nextStartDate: Date) {
 		routine.endDate = addVModal.endDate
 		routine.startDate = nextStartDate
@@ -882,6 +954,13 @@ struct TodayTasksView: View {
 		routine.routine?.time = addVModal.selectedTime
 		routine.routine?.startDate = nextValidWeekday(from: selectedDays, weekStart: settingVModel.weekStart)
 		routine.routine?.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+		routine.routine?.counter = addVModal.counter
+		routine.routine?.counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+					 maxLength: addVModal.maxCharacterLimit
+				 )
+
+
 
 		if let allActivities = routine.routine?.activityTaskModel {
 			let calendar = Calendar.current
@@ -910,6 +989,11 @@ struct TodayTasksView: View {
 					allActivity.daysOfWeek = selectedDaysString
 					allActivity.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
 					allActivity.startTime = addVModal.selectedTime
+					allActivity.counter = addVModal.counter
+					allActivity.counterName = cleanUpSpacing(
+						from: addVModal.counterName ?? "",
+						maxLength: addVModal.maxCharacterLimit
+					)
 
 					removeNotification(for: allActivity.id)
 					if notificationsEnabled {

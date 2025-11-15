@@ -19,6 +19,9 @@ class ActivityTaskModel: Identifiable {
     var daysOfWeek: String? = nil
     var taskType: TaskType? = nil
     var notes: String? = ""
+	var counter: Int? = nil
+	var counterAmount: Int? = nil
+	var counterName: String? = ""
     var isComplete: CompletionStatus = CompletionStatus.pending
     var isCompleteString: Bool = false
     var regular: Bool = false
@@ -28,7 +31,7 @@ class ActivityTaskModel: Identifiable {
     var isDeleted: Bool = false
     var isDeletedString: String = DeleteRull.notDeleted.rawValue
     
-    init(id: UUID, name: String, colorHex: String,startDate: Date = Date(), startTime: Date = Date(), complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "",isComplete: CompletionStatus = .pending,isCompleteString: Bool = false, regular: Bool = false,endDate: Date? = nil, category: [CategoryModel]?, isReminder: Bool = false) {
+    init(id: UUID, name: String, colorHex: String,startDate: Date = Date(), startTime: Date = Date(), complationTime: Date? = nil, daysOfWeek: String? = nil, taskType: TaskType? = nil,notes: String? = "",counter: Int? = nil,counterAmount: Int? = nil,counterName: String? = "",isComplete: CompletionStatus = .pending,isCompleteString: Bool = false, regular: Bool = false,endDate: Date? = nil, category: [CategoryModel]?, isReminder: Bool = false) {
         self.id = id
         self.activityText = name
         self.colorHex = colorHex
@@ -38,6 +41,9 @@ class ActivityTaskModel: Identifiable {
         self.daysOfWeek = daysOfWeek
         self.taskType = taskType
         self.notes = notes
+		self.counter = counter
+		self.counterAmount = counterAmount
+		self.counterName = counterName
         self.isComplete = isComplete
         self.endDate = endDate
         self.category = category

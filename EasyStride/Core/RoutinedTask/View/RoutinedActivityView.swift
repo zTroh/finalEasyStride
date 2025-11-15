@@ -488,6 +488,11 @@ struct RoutinedActivityView: View {
 
 		let selectedDays = addVModal.selectedDays
 		let selectedDaysString = selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
+		let counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+			maxLength: addVModal.maxCounterLimit
+		)
+		let counter = addVModal.counter
 
 		// --- Update the RoutineDataModel ---
 		routine.startDate = nextStartDate
@@ -498,6 +503,8 @@ struct RoutinedActivityView: View {
 		routine.colorHex = addVModal.color.toHex() ?? "#FFFFFF"
 		routine.time = addVModal.selectedTime
 		routine.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
+		routine.counterName = counterName
+		routine.counter = counter
 
 		if let allActivities = routine.activityTaskModel {
 			let calendar = Calendar.current
@@ -527,6 +534,8 @@ struct RoutinedActivityView: View {
 					allActivity.daysOfWeek = selectedDaysString
 					allActivity.activityText = cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit)
 					allActivity.startTime = addVModal.selectedTime
+					allActivity.counter = addVModal.counter
+					allActivity.counterName = counterName
 
 					removeNotification(for: allActivity.id)
 					if notificationsEnabled {
@@ -558,6 +567,8 @@ struct RoutinedActivityView: View {
 				daysOfWeek: routine.selectedDays,
 				taskType: .routine,
 				notes: routine.notes,
+				counter: routine.counter,
+				counterName: routine.counterName,
 				endDate: routine.endDate,
 				category: routine.category
 			)
@@ -590,6 +601,8 @@ struct RoutinedActivityView: View {
 		showRoutineRequiredText = false
 		addVModal.allSeletedCategories = []
 		addActivity = false
+		addVModal.counter = 0
+		addVModal.counterName = ""
 	}
 
 	/// Prepares the AddActivityModelView with data from an existing routine to enable editing.
@@ -607,6 +620,8 @@ struct RoutinedActivityView: View {
 		addVModal.selectedDays = Set(DayOfWeek.from(strings: routine.selectedDays))
 		addVModal.endDate = routine.endDate ?? Date()
 		addVModal.allSeletedCategories = routine.category ?? []
+		addVModal.counter = routine.counter
+		addVModal.counterName = routine.counterName ?? ""
 
 		// Store routine for redo support
 		addVModal.redoRoutine = routine
