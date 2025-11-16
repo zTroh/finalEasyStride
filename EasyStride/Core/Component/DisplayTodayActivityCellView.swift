@@ -61,13 +61,16 @@ struct DisplayTodayActivityCellView: View {
 									Task(priority: .background) {
 										let bgManager = BackgroundManger(modelContainer: modelContext.container)
 										await bgManager.synchronizeActivityTasks(weekStart: weekStart)
-										mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+										await MainActor.run {
+											mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+										}
 									}
 								}
 							}
 						}
 				} // END OF HSTACK
 				if let counter = activity.counter, counter > 0 {
+					Divider()
 					HStack {
 						let valueBinding = Binding<Int>(
 							get: { activity.counterAmount ?? 0 },
@@ -90,35 +93,42 @@ struct DisplayTodayActivityCellView: View {
 							}
 						}
 						if activity.taskType != .today  {
-						Stepper("", value: valueBinding, in: 0...counter)
-							.onChange(of: valueBinding.wrappedValue) { oldValue, newValue in
-
-								// Respond to counter changes if needed
-								if isSameDate(firstDate: activity.startDate) {
-									withAnimation {
-										if activity.counterAmount == activity.counter {
-											activity.isComplete = .complete
-											activity.isCompleteString = activity.isComplete == .complete
-											activity.complationTime = Date()
-											removeNotification(for: activity.id)
-										} else {
-											activity.isComplete = .pending
-											activity.isCompleteString = false
-											activity.complationTime = nil
-											removeNotification(for: activity.id)
-											if notificationsEnabled  {
-												scheduleNotification(
-													for: activity,
-													title: activity.taskType ?? .routine
-												)
+							Stepper("", value: valueBinding, in: 0...counter)
+								.onChange(of: valueBinding.wrappedValue) { oldValue, newValue in
+									// Respond to counter changes if needed
+									if isSameDate(firstDate: activity.startDate) {
+										withAnimation {
+											if activity.counterAmount == activity.counter {
+												activity.isComplete = .complete
+												activity.isCompleteString = activity.isComplete == .complete
+												activity.complationTime = Date()
+												removeNotification(for: activity.id)
+											} else {
+												activity.isComplete = .pending
+												activity.isCompleteString = false
+												activity.complationTime = nil
+												removeNotification(for: activity.id)
+												if notificationsEnabled  {
+													scheduleNotification(
+														for: activity,
+														title: activity.taskType ?? .routine
+													)
+												}
+											}
+											updateOrCreateCurrentDay()
+											attemptSaveContext(context: modelContext) { alert = $0 }
+										}
+									} else if !userDefaultsDateIsToday() {
+										Task(priority: .background) {
+											let bgManager = BackgroundManger(modelContainer: modelContext.container)
+											await bgManager.synchronizeActivityTasks(weekStart: weekStart)
+											await MainActor.run {
+												mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 											}
 										}
-										updateOrCreateCurrentDay()
-										attemptSaveContext(context: modelContext) { alert = $0 }
 									}
 								}
-							}
-					}
+						}
 
 					}
 					.frame(maxWidth: .infinity, alignment: .leading)
@@ -169,7 +179,8 @@ struct DisplayTodayActivityCellView: View {
 							}
 						}
 				} // END OF HSTACK
-				if let counter = activity.counter, counter > 0, activity.taskType != .today {
+				if let counter = activity.counter, counter > 0  {
+					Divider()
 					HStack {
 						let valueBinding = Binding<Int>(
 							get: { activity.counterAmount ?? 0 },
@@ -191,36 +202,46 @@ struct DisplayTodayActivityCellView: View {
 								.animation(.easeInOut(duration: 0.2), value: amount)
 							}
 						}
-						Stepper("", value: valueBinding, in: 0...counter)
-							.onChange(of: valueBinding.wrappedValue) { oldValue, newValue in
-
-								// Respond to counter changes if needed
-								if isSameDate(firstDate: activity.startDate) {
-									withAnimation {
-										if activity.counterAmount == activity.counter {
-											activity.isComplete = .complete
-											activity.isCompleteString = activity.isComplete == .complete
-											activity.complationTime = Date()
-											removeNotification(for: activity.id)
-										} else {
-											activity.isComplete = .pending
-											activity.isCompleteString = activity.isComplete == .pending
-											activity.complationTime = nil
-											removeNotification(for: activity.id)
-											if notificationsEnabled  {
-												scheduleNotification(
-													for: activity,
-													title: activity.taskType ?? .routine
-												)
+						if activity.taskType != .today  {
+							Stepper("", value: valueBinding, in: 0...counter)
+								.onChange(of: valueBinding.wrappedValue) { oldValue, newValue in
+									// Respond to counter changes if needed
+									if isSameDate(firstDate: activity.startDate) {
+										withAnimation {
+											if activity.counterAmount == activity.counter {
+												activity.isComplete = .complete
+												activity.isCompleteString = activity.isComplete == .complete
+												activity.complationTime = Date()
+												removeNotification(for: activity.id)
+											} else {
+												activity.isComplete = .pending
+												activity.isCompleteString = false
+												activity.complationTime = nil
+												removeNotification(for: activity.id)
+												if notificationsEnabled  {
+													scheduleNotification(
+														for: activity,
+														title: activity.taskType ?? .routine
+													)
+												}
+											}
+											updateOrCreateCurrentDay()
+											attemptSaveContext(context: modelContext) { alert = $0 }
+										}
+									} else if !userDefaultsDateIsToday() {
+										Task(priority: .background) {
+											let bgManager = BackgroundManger(modelContainer: modelContext.container)
+											await bgManager.synchronizeActivityTasks(weekStart: weekStart)
+											await MainActor.run {
+												mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
 											}
 										}
-										updateOrCreateCurrentDay()
-										attemptSaveContext(context: modelContext) { alert = $0 }
 									}
 								}
-							}
+						}
 
 					}
+					.frame(maxWidth: .infinity, alignment: .leading)
 					.padding(AppConstants.Spacing.small)
 					.background(Color.black.opacity(0.1))
 					.cornerRadius(AppConstants.Sizes.cornerRadius)

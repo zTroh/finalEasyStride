@@ -56,6 +56,7 @@ struct CategoryReminderView: View {
 				}
 
 				if let counter = reminder.counter, counter > 0 {
+					Divider()
 					HStack {
 						let valueBinding = Binding<Int>(
 							get: { reminder.counterAmount ?? 0 },
@@ -83,13 +84,12 @@ struct CategoryReminderView: View {
 									oldValue,
 									newValue in
 									// Respond to counter changes if needed
-
-
 									withAnimation {
 										if reminder.counterAmount == reminder.counter {
 											reminder.isComplete = .complete
-											reminder.isCompleteString = reminder.isComplete == .complete
+											reminder.isCompleteString = true
 											reminder.complationTime = Date()
+											reminder.counterAmount = reminder.counter
 											removeNotification(for: reminder.id)
 										} else {
 											reminder.isComplete = .pending
@@ -118,8 +118,6 @@ struct CategoryReminderView: View {
 					.background(Color.black.opacity(0.1))
 					.cornerRadius(AppConstants.Sizes.cornerRadius)
 				}
-				Divider()
-
 				// Category pills
 				if let category = reminder.category, !category.isEmpty {
 					CateroyListView(categoryList: category)
@@ -139,11 +137,13 @@ struct CategoryReminderView: View {
 		.cornerRadius(AppConstants.Sizes.cornerRadius)
 		.listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
 		.onTapGesture {
-			withAnimation {
-				if settingVModel.inAppHaptics {
-					triggerVibration(for: .impactOccurred)
+			if reminder.notes?.isEmpty == false {
+				withAnimation {
+					if settingVModel.inAppHaptics {
+						triggerVibration(for: .impactOccurred)
+					}
+					isExpanded.toggle()
 				}
-				isExpanded.toggle()
 			}
 		}
 

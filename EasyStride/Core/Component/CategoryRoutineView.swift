@@ -45,7 +45,8 @@ struct CategoryRoutineView: View {
 					}
 
 				}
-				if let counter = currentActivity?.counter, counter > 0 {
+				if let counter = routine.counter, counter > 0 {
+					Divider()
 					HStack {
 						let valueBinding = Binding<Int>(
 							get: { currentActivity?.counterAmount ?? 0
@@ -71,37 +72,35 @@ struct CategoryRoutineView: View {
 							}
 						}
 						// Respond to counter changes if needed
-						if isSameDate(firstDate: routine.startDate) {
+						if let activity = currentActivity {
 							Stepper("", value: valueBinding, in: 0...counter)
 								.onChange(of: valueBinding.wrappedValue) {
 									oldValue,
 									newValue in
-//									withAnimation {
-//										if currentActivity?.counterAmount == currentActivity?.counter {
-//											currentActivity?.isComplete = .complete
-//											currentActivity?.isCompleteString =  true
-//											currentActivity?.complationTime = Date()
-//											removeNotification(for: currentActivity?.id)
-//										} else {
-//											currentActivity?.isComplete = .pending
-//											currentActivity?.isCompleteString = false
-//											currentActivity?.complationTime = nil
-//											removeNotification(for: currentActivity?.id)
-//											if notificationsEnabled  {
-//												scheduleNotification(
-//													for: routine,
-//													title: currentActivity?.taskType ?? .routine
-//												)
-//											}
-//										}
-//
-//										updateOrCreateCurrentDay()
-//										attemptSaveContext(
-//											context: modelController
-//										) {
-//											alert = $0
-//										}
-//									}
+
+									withAnimation {
+										if activity.counterAmount == activity.counter {
+											activity.isComplete = .complete
+											activity.isCompleteString =  true
+											activity.complationTime = Date()
+											removeNotification(for: activity.id)
+											attemptSaveContext(context: modelController) {  generatedAlert in
+												alert = generatedAlert
+											}
+											mainVModel.fetchCurrentDayActivity(modelContext: modelController)
+											updateOrCreateCurrentDay()
+										} else {
+											activity.isComplete = .pending
+											activity.isCompleteString = false
+											activity.complationTime = nil
+											removeNotification(for: activity.id)
+										}
+										attemptSaveContext(context: modelController) {  generatedAlert in
+											alert = generatedAlert
+										}
+										mainVModel.fetchCurrentDayActivity(modelContext: modelController)
+										updateOrCreateCurrentDay()
+									}
 								}
 						}
 
@@ -111,7 +110,6 @@ struct CategoryRoutineView: View {
 					.background(Color.black.opacity(0.1))
 					.cornerRadius(AppConstants.Sizes.cornerRadius)
 				}
-				Divider()
 				// Category pills
 
 				if let category = routine.category, !category.isEmpty {
@@ -130,11 +128,13 @@ struct CategoryRoutineView: View {
 		.cornerRadius(AppConstants.Sizes.cornerRadius)
 		.listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
 		.onTapGesture {
-			withAnimation {
-				if settingVModel.inAppHaptics {
-					triggerVibration(for: .impactOccurred)
-				}
-				isExpanded.toggle() }
+			if routine.notes?.isEmpty == false {
+				withAnimation {
+					if settingVModel.inAppHaptics {
+						triggerVibration(for: .impactOccurred)
+					}
+					isExpanded.toggle() }
+			}
 		}
 	}
 }
@@ -147,6 +147,7 @@ extension CategoryRoutineView {
 			currentActivity?.isComplete = (currentActivity?.isComplete == .complete) ? .pending : .complete
 			currentActivity?.isCompleteString = currentActivity?.isComplete == .complete ? true : false
 			if currentActivity?.isCompleteString == true {
+				currentActivity?.counterAmount = currentActivity?.counter ?? 0
 				currentActivity?.complationTime = Date()
 				if let activity = currentActivity {
 					removeNotification(for: activity.id)
@@ -154,6 +155,7 @@ extension CategoryRoutineView {
 				}
 
 			} else {
+				currentActivity?.counterAmount = 0
 				currentActivity?.complationTime = nil
 				if let activity = currentActivity, notificationsEnabled {
 					scheduleNotification(

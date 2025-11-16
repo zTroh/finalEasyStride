@@ -10,6 +10,81 @@ import SwiftData
 
 @ModelActor
 actor BackgroundManger {
+	func createEasyStrideForNonComplatedTasks() async {
+		let calendar = Calendar.current
+		let today = calendar.startOfDay(for: Date())
+		
+		// Get yesterday's date
+		guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today) else {
+			print("❌ Failed to calculate yesterday's date")
+			return
+		}
+		
+		// Fetch only tasks from yesterday (between start of yesterday and start of today)
+		let fetchOldDescriptor = FetchDescriptor<ActivityTaskModel>(
+			predicate: #Predicate {
+				$0.startDate >= yesterday && 
+				$0.startDate < today && 
+				$0.isDeleted == false
+			}
+		)
+
+		do {
+			let items = try modelContext.fetch(fetchOldDescriptor)
+			
+			print("📋 Found \(items.count) tasks from yesterday")
+			
+			// Check if there are any tasks and if ALL of them are incomplete
+			guard !items.isEmpty else {
+				print("ℹ️ No tasks from yesterday to process")
+				return
+			}
+			
+			// Check if all items are incomplete (isCompleteString == false)
+			let allIncomplete = items.allSatisfy { $0.isCompleteString == false }
+			
+			if allIncomplete {
+				print("❌ All \(items.count) tasks from yesterday are incomplete")
+				
+				// Check if an EasyStride entry already exists for yesterday
+				let easyStrideFetchDescriptor = FetchDescriptor<EasyStride>(
+					predicate: #Predicate { 
+						$0.date >= yesterday && $0.date < today
+					}
+				)
+				
+				let existingEasyStrides = try modelContext.fetch(easyStrideFetchDescriptor)
+				
+				if existingEasyStrides.isEmpty {
+					// Create a new EasyStride entry for yesterday with .xmark status
+					let dayOfMonth = calendar.component(.day, from: yesterday)
+					let newEasyStride = EasyStride(
+						date: yesterday,
+						dayOfMonth: dayOfMonth,
+						status: .xmark,
+						dateMarked: Date(),
+						stateString: Status.xmark.rawValue
+					)
+					
+					modelContext.insert(newEasyStride)
+					try modelContext.save()
+					
+					print("✅ Created EasyStride with .xmark status for yesterday (\(yesterday))")
+				} else {
+					print("ℹ️ EasyStride entry already exists for yesterday")
+				}
+			} else {
+				print("✅ At least one task from yesterday was completed - no EasyStride .xmark needed")
+			}
+		} catch {
+			print("❌ Failed to process yesterday's tasks: \(error.localizedDescription)")
+		}
+
+	}
+
+
+
+
     // MARK: - Cleanup: Remove Old or Unused ActivityTaskModel Records
     
     /// Asynchronously deletes ActivityTaskModel entries that:

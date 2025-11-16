@@ -830,6 +830,7 @@ struct TodayTasksView: View {
 			regular: true,
 			category: addVModal.allSeletedCategories
 		)
+		newActivity.counterAmount = counter ?? 0
 		modelContext.insert(newActivity)
 		if notificationsEnabled {
 			scheduleNotification(

@@ -124,14 +124,10 @@ extension CreateNewTaskFieldView {
     }
 	private var coutnerField : some View {
 		HStack(spacing: AppConstants.Spacing.medium)  {
-			DefaultTextView(title: "Counter", color: addVModal.color)
-			SelectStepperNumber(
-				title: $addVModal.counterName,
-				vModel: addVModal,
-				color: addVModal.color
-			)
+			DefaultTextView(title: "Stepper", color: addVModal.color)
+			Spacer()
 			Menu {
-				ForEach(0...50, id: \.self) { number in
+				ForEach(0...8, id: \.self) { number in
 					Button("\(number)") {
 						addVModal.counter = number
 					}

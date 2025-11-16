@@ -58,8 +58,6 @@ struct HomescreenMainContentView: View {
 					sidePosition: $sidePosition
 				)
 				.animation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2), value: sidePos)
-
-
 			}
 
 			if let dayStatus = mainVModel.dayStatus, let status = dayStatus.status, status != .none {

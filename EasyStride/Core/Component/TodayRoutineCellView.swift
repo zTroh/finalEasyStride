@@ -37,6 +37,7 @@ struct TodayRoutineCellView: View {
                         .frame(maxHeight: .infinity)
                 }
 				if let counter = activity.counter, counter > 0 {
+					Divider()
 					HStack {
 						let valueBinding = Binding<Int>(
 							get: { activity.counterAmount ?? 0 },
@@ -65,7 +66,7 @@ struct TodayRoutineCellView: View {
 											withAnimation {
 												if activity.counterAmount == activity.counter {
 													activity.isComplete = .complete
-													activity.isCompleteString = activity.isComplete == .complete
+													activity.isCompleteString = true
 													activity.complationTime = Date()
 													removeNotification(for: activity.id)
 												} else {
@@ -92,7 +93,6 @@ struct TodayRoutineCellView: View {
 					.background(Color.black.opacity(0.1))
 					.cornerRadius(AppConstants.Sizes.cornerRadius)
 				}
-				Divider()
                 if let category = activity.category, category.count > 0  {
                     CateroyListView(categoryList: category)
                 }
@@ -108,13 +108,15 @@ struct TodayRoutineCellView: View {
         .background(resolvedColor(for: activity.colorHex))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
-            withAnimation {
-                if settingVModel.inAppHaptics {
-                    triggerVibration(for: .impactOccurred)
-                }
-                
-                isExpanded.toggle()
-            }
+			if activity.notes?.isEmpty == false {
+				withAnimation {
+					if settingVModel.inAppHaptics {
+						triggerVibration(for: .impactOccurred)
+					}
+
+					isExpanded.toggle()
+				}
+			}
         }
         
     }

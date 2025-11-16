@@ -123,6 +123,7 @@ class MainViewModel {
 			$0.isComplete = .pending
 			$0.complationTime = nil
 			$0.isCompleteString = false
+			$0.counterAmount = 0
 		}
 	}
 	/// Updates all spontaneous activities to the selected status.
@@ -133,10 +134,12 @@ class MainViewModel {
 				$0.isComplete = .complete
 				$0.complationTime = Date()
 				$0.isCompleteString = true
+				$0.counterAmount = $0.counter
 			case .xmark:
 				$0.isComplete = .xmardown
 				$0.complationTime = nil
 				$0.isCompleteString = false
+				$0.counterAmount = 0
 			default:
 				break
 			}

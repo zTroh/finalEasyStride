@@ -27,6 +27,7 @@ struct CalendarComplatedActivityCellView: View {
                         CheckBoxIconView(iconName: .complete)
                     }
 					if let counter = activity.counter, counter > 0 {
+						Divider()
 							HStack() {
 								let amount = activity.counterAmount ?? 0
 								ForEach(0..<counter, id: \.self) { index in
@@ -44,7 +45,7 @@ struct CalendarComplatedActivityCellView: View {
 						.background(Color.black.opacity(0.1))
 						.cornerRadius(AppConstants.Sizes.cornerRadius)
 					}
-					Divider()
+
                     if let category = activity.category, category.count > 0  {
                         CateroyListView(categoryList: category)
                     }
@@ -62,12 +63,14 @@ struct CalendarComplatedActivityCellView: View {
                     isGlass: calendarNagivationPage == .week)
             )
             .onTapGesture {
-                withAnimation {
-                    if settingVModel.inAppHaptics {
-                        triggerVibration(for: .impactOccurred)
-                    }
-                    isExpanded.toggle()
-                }
+				if activity.notes?.isEmpty == false {
+					withAnimation {
+						if settingVModel.inAppHaptics {
+							triggerVibration(for: .impactOccurred)
+						}
+						isExpanded.toggle()
+					}
+				}
             }
             
         } else {
@@ -82,6 +85,25 @@ struct CalendarComplatedActivityCellView: View {
                         CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime, color: noteColorNonGlass())
                         CheckBoxIconView(iconName: .complete)
                     }
+					if let counter = activity.counter, counter > 0 {
+						Divider()
+							HStack() {
+								let amount = activity.counterAmount ?? 0
+								ForEach(0..<counter, id: \.self) { index in
+									let isActive = index < amount
+									MainIconView(
+										iconName: isActive ? AppConstants.IconNames.check : AppConstants.IconNames.xmark,
+										color: isActive ? Color(AppConstants.Colors.checkStatusColor) : Color.gray
+									)
+									.animation(.easeInOut(duration: 0.2), value: amount)
+								}
+							}
+
+						.frame(maxWidth: .infinity, alignment: .leading)
+						.padding(AppConstants.Spacing.small)
+						.background(Color.black.opacity(0.1))
+						.cornerRadius(AppConstants.Sizes.cornerRadius)
+					}
                     if let category = activity.category, category.count > 0  {
                         CateroyListView(categoryList: category)
                     }
@@ -98,12 +120,14 @@ struct CalendarComplatedActivityCellView: View {
                 opacity: backgroundOpacity()
             )
             .onTapGesture {
-                withAnimation {
-                    if settingVModel.inAppHaptics {
-                        triggerVibration(for: .impactOccurred)
-                    }
-                    isExpanded.toggle()
-                }
+				if activity.notes?.isEmpty == false {
+					withAnimation {
+						if settingVModel.inAppHaptics {
+							triggerVibration(for: .impactOccurred)
+						}
+						isExpanded.toggle()
+					}
+				}
             }
             
         }

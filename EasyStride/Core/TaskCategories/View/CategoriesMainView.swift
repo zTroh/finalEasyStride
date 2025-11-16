@@ -721,6 +721,7 @@ extension CategoriesMainView {
         let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),
 											counter: counter,
 					counterName: counterName,isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
+		newActivity.counterAmount = counter ?? 0
         modelContext.insert(newActivity)
 
         attemptSaveContext(context: modelContext) {  generatedAlert in

@@ -63,6 +63,7 @@ struct ToDayReminderCellView: View {
                 }
 
 				if let counter = activity.counter, counter > 0 {
+					Divider()
 					HStack {
 						let valueBinding = Binding<Int>(
 							get: { activity.counterAmount ?? 0 },
@@ -91,7 +92,8 @@ struct ToDayReminderCellView: View {
 											withAnimation {
 												if activity.counterAmount == activity.counter {
 													activity.isComplete = .complete
-													activity.isCompleteString = activity.isComplete == .complete
+													activity.isCompleteString = true
+													activity.counterAmount = activity.counter
 													activity.complationTime = Date()
 													removeNotification(for: activity.id)
 												} else {
@@ -118,7 +120,6 @@ struct ToDayReminderCellView: View {
 					.background(Color.black.opacity(0.1))
 					.cornerRadius(AppConstants.Sizes.cornerRadius)
 				}
-				Divider()
                 // Category pills
                 if let category = activity.category, !category.isEmpty {
                     CateroyListView(categoryList: category)
@@ -135,13 +136,15 @@ struct ToDayReminderCellView: View {
         .background(resolvedColor(for: activity.colorHex))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
-            withAnimation {
-                if settingVModel.inAppHaptics {
-                    triggerVibration(for: .impactOccurred)
-                }
-                
-                isExpanded.toggle()
-            }
+			if activity.notes?.isEmpty == false {
+				withAnimation {
+					if settingVModel.inAppHaptics {
+						triggerVibration(for: .impactOccurred)
+					}
+
+					isExpanded.toggle()
+				}
+			}
         }
         
     }

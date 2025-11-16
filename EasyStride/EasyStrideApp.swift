@@ -40,7 +40,10 @@ struct EasyStrideApp: App {
                     if showOnboarding {
                         MainView()
                     } else {
-                        OnboardingViewText(testing: $testing)
+                        // ⭐ NEW: Comprehensive onboarding system
+                        OnboardingFlowView(onComplete: {
+                            showOnboarding = true
+                        })
                     }
                 }
             }
@@ -57,6 +60,7 @@ struct EasyStrideApp: App {
                 if newPhase == .active {
                     Task(priority: .background) {
                         let bgManager = BackgroundManger(modelContainer: modelContainer)
+						await bgManager.createEasyStrideForNonComplatedTasks()
 						await bgManager.cleanUpOldActivityTasks()
 						await bgManager.cleanUpOldEasyStride()
 						await bgManager.deduplicateTodayRoutineTasks()

@@ -33,6 +33,24 @@ struct CategoryComplatedCellView: View {
 					)
 					CheckBoxIconView(iconName: .complete)
 				}
+				if let counter = activity.counter, counter > 0 {
+					Divider()
+					HStack() {
+						let amount = activity.counterAmount ?? 0
+						ForEach(0..<counter, id: \.self) { index in
+							let isActive = index < amount
+							MainIconView(
+								iconName: isActive ? AppConstants.IconNames.check : AppConstants.IconNames.xmark,
+								color: isActive ? Color(AppConstants.Colors.checkStatusColor) : Color.gray
+							)
+							.animation(.easeInOut(duration: 0.2), value: amount)
+						}
+					}
+					.frame(maxWidth: .infinity, alignment: .leading)
+					.padding(AppConstants.Spacing.small)
+					.background(Color.black.opacity(0.1))
+					.cornerRadius(AppConstants.Sizes.cornerRadius)
+				}
                 if let category = activity.category, !category.isEmpty {
                     CateroyListView(categoryList: category)
                 }
@@ -48,11 +66,13 @@ struct CategoryComplatedCellView: View {
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .listRowInsets(.init(top: AppConstants.Spacing.small, leading: 16, bottom: 0, trailing: 16))
         .onTapGesture {
-			withAnimation {
-				if settingVModel.inAppHaptics {
-					triggerVibration(for: .impactOccurred)
+			if activity.notes?.isEmpty == false {
+				withAnimation {
+					if settingVModel.inAppHaptics {
+						triggerVibration(for: .impactOccurred)
+					}
+					isExpanded.toggle()
 				}
-				isExpanded.toggle()
 			}
         }
     }

@@ -40,8 +40,9 @@ struct CalendarTodayActivityCellView: View {
                             }
                         
                     }
-					Divider()
+
 					if let counter = activity.counter, counter > 0 {
+						Divider()
 						HStack {
 							let valueBinding = Binding<Int>(
 								get: { activity.counterAmount ?? 0 },
@@ -63,10 +64,10 @@ struct CalendarTodayActivityCellView: View {
 									.animation(.easeInOut(duration: 0.2), value: amount)
 								}
 							}
+							if isSameDate(firstDate: activity.startDate) {
 								Stepper("", value: valueBinding, in: 0...counter)
 									.onChange(of: valueBinding.wrappedValue) { oldValue, newValue in
 										// Respond to counter changes if needed
-										if isSameDate(firstDate: activity.startDate) {
 												withAnimation {
 													if activity.counterAmount == activity.counter {
 														activity.isComplete = .complete
@@ -97,7 +98,6 @@ struct CalendarTodayActivityCellView: View {
 						.background(Color.black.opacity(0.1))
 						.cornerRadius(AppConstants.Sizes.cornerRadius)
 					}
-					Divider()
                     if let category = activity.category, category.count > 0  {
                         CateroyListView(categoryList: category)
                     }
@@ -114,12 +114,14 @@ struct CalendarTodayActivityCellView: View {
                     isGlass: calendarNagivationPage == .week)
             )
             .onTapGesture {
-                withAnimation {
-                    if settingVModel.inAppHaptics {
-                        triggerVibration(for: .impactOccurred)
-                    }
-                    isExpanded.toggle()
-                }
+				if activity.notes?.isEmpty == false {
+					withAnimation {
+						if settingVModel.inAppHaptics {
+							triggerVibration(for: .impactOccurred)
+						}
+						isExpanded.toggle()
+					}
+				}
             }
         } else {
             VStack(alignment: .leading){
@@ -160,10 +162,11 @@ struct CalendarTodayActivityCellView: View {
 									.animation(.easeInOut(duration: 0.2), value: amount)
 								}
 							}
+							if isSameDate(firstDate: activity.startDate) {
 								Stepper("", value: valueBinding, in: 0...counter)
 									.onChange(of: valueBinding.wrappedValue) { oldValue, newValue in
 										// Respond to counter changes if needed
-										if isSameDate(firstDate: activity.startDate) {
+
 												withAnimation {
 													if activity.counterAmount == activity.counter {
 														activity.isComplete = .complete
@@ -212,12 +215,14 @@ struct CalendarTodayActivityCellView: View {
                 opacity: backgroundOpacity()
             )
             .onTapGesture {
-                withAnimation {
-                    if settingVModel.inAppHaptics {
-                        triggerVibration(for: .impactOccurred)
-                    }
-                    isExpanded.toggle()
-                }
+				if activity.notes?.isEmpty == false {
+					withAnimation {
+						if settingVModel.inAppHaptics {
+							triggerVibration(for: .impactOccurred)
+						}
+						isExpanded.toggle()
+					}
+				}
             }
         }
         

@@ -82,6 +82,7 @@ struct ToDayComplatedActivityCellView: View {
                             }
                 }
 				if let counter = activity.counter, counter > 0 {
+					Divider()
 					HStack {
 						let valueBinding = Binding<Int>(
 							get: { activity.counterAmount ?? 0 },
@@ -119,7 +120,6 @@ struct ToDayComplatedActivityCellView: View {
 												updateOrCreateCurrentDay()
 												attemptSaveContext(context: modelContext) { alert = $0 }
 											}
-
 									}
 								}
 						}
@@ -129,7 +129,7 @@ struct ToDayComplatedActivityCellView: View {
 					.background(Color.black.opacity(0.1))
 					.cornerRadius(AppConstants.Sizes.cornerRadius)
 				}
-				Divider()
+
                 // Category list if available
                 if let category = activity.category, !category.isEmpty {
                     CateroyListView(categoryList: category)
@@ -146,13 +146,15 @@ struct ToDayComplatedActivityCellView: View {
         .background(resolvedColor(for: activity.colorHex))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
-            withAnimation {
-                if settingVModel.inAppHaptics {
-                    triggerVibration(for: .impactOccurred)
-                }
-                
-                isExpanded.toggle()
-            }
+			if activity.notes?.isEmpty == true {
+				withAnimation {
+					if settingVModel.inAppHaptics {
+						triggerVibration(for: .impactOccurred)
+					}
+
+					isExpanded.toggle()
+				}
+			}
         }
         
     }
@@ -165,12 +167,11 @@ struct ToDayComplatedActivityCellView: View {
             if settingVModel.inAppHaptics {
                 triggerVibration(for: .impactOccurred)
             }
-            
             activity.isComplete = .pending
             activity.isCompleteString = false
             activity.complationTime = nil
 			removeNotification(for: activity.id)
-
+			activity.counterAmount = 0
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
             }

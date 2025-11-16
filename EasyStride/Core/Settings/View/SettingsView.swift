@@ -314,6 +314,9 @@ extension SettingsView {
     /// Section for support-related links like feedback and help.
     private var supportSection: some View {
         Section(header: Text("Support")) {
+            // ⭐ NEW: Re-watch onboarding tutorial
+            OnboardingLauncherButton()
+            
             settingsLink(
                 image: AppConstants.IconNames.message,
                 title: "Email Feedback",

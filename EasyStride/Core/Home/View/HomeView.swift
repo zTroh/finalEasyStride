@@ -373,6 +373,8 @@ func updateBackgroundData() {
 				modelContainer: modelContext.container
 			)
 			await bgManager.synchronizeActivityTasks(weekStart: settingVModel.weekStart)
+			await bgManager.createEasyStrideForNonComplatedTasks()
+			await bgManager.cleanUpOldActivityTasks()
 			await bgManager.cleanUpOldEasyStride()
 			await bgManager.deduplicateTodayRoutineTasks()
 			// 🧠 Fetch default messages
