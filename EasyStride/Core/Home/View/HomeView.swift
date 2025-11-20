@@ -40,14 +40,14 @@ struct HomeView: View {
 	}
 
 	private var resolvedHeaderTextColor: Color { isDarkBackgroundResolved ? .white : .black }
-//
-//	private var progressBar: CGFloat {
-//			let total = mainVModel.activities?.count ?? 0
-//			guard total > 0 else { return 0 }
-//			let completed = mainVModel.filterForCompletedActivities.count
-//			return min(1, max(0, CGFloat(completed) / CGFloat(total)))
-//
-//	}
+	//
+	//	private var progressBar: CGFloat {
+	//			let total = mainVModel.activities?.count ?? 0
+	//			guard total > 0 else { return 0 }
+	//			let completed = mainVModel.filterForCompletedActivities.count
+	//			return min(1, max(0, CGFloat(completed) / CGFloat(total)))
+	//
+	//	}
 
 	// MARK: - Body
 	/// The main body of the `HomeView`.
@@ -95,8 +95,6 @@ struct HomeView: View {
 				.safeAreaPadding(.top, headerHeight + 25)
 				// Main content stack
 
-
-
 				mainContent
 					.padding(.horizontal)
 					.padding(.top, AppConstants.Padding.small)
@@ -130,7 +128,6 @@ struct HomeView: View {
 							TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
 						}
 					})
-
 
 			} // END OF CONTAINER ZSTACK
 			.overlay(
@@ -318,39 +315,39 @@ extension HomeView {
 			return settingVModel.backgroundColor() == .dark
 		}
 	}
-func updateBackgroundData() {
-	let userDefaults = UserDefaults.standard
-	let currentDate = Date()
-	let calendar = Calendar.current
-	print("is working from home")
-	// ✅ Skip message regeneration if already done today
-	if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
-	   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
-		return
-	}
-	Task(priority: .background) {
-
-		let bgManager = BackgroundManger(modelContainer: modelContext.container)
-		// 🧠 Fetch default messages
-		let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
-
-		await MainActor.run {
-			if !accomplished.isEmpty {
-				mainVModel.accomplishedGoalMessages = accomplished
-			}
-			if !incomplete.isEmpty {
-				mainVModel.incompleteGoalMessages = incomplete
-			}
-			if !partial.isEmpty {
-				mainVModel.partiallyAccomplishedMessages = partial
-			}
-			if !header.isEmpty {
-				mainVModel.headerMessage = header
-			}
-			mainVModel.playConfettiIfNeeded()
-			mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+	func updateBackgroundData() {
+		let userDefaults = UserDefaults.standard
+		let currentDate = Date()
+		let calendar = Calendar.current
+		print("is working from home")
+		// ✅ Skip message regeneration if already done today
+		if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+		   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
+			return
 		}
-	}
+		Task(priority: .background) {
+
+			let bgManager = BackgroundManger(modelContainer: modelContext.container)
+			// 🧠 Fetch default messages
+			let (accomplished, incomplete, partial, header) = await bgManager.fetchDefaultMessages()
+
+			await MainActor.run {
+				if !accomplished.isEmpty {
+					mainVModel.accomplishedGoalMessages = accomplished
+				}
+				if !incomplete.isEmpty {
+					mainVModel.incompleteGoalMessages = incomplete
+				}
+				if !partial.isEmpty {
+					mainVModel.partiallyAccomplishedMessages = partial
+				}
+				if !header.isEmpty {
+					mainVModel.headerMessage = header
+				}
+				mainVModel.playConfettiIfNeeded()
+				mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+			}
+		}
 	}
 	private func changeDayStatus() {
 		let userDefaults = UserDefaults.standard
