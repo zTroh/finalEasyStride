@@ -17,6 +17,7 @@ struct MonthViewActivitySheet: View {
     // MARK: Input Parameters
     let monthOffset: Int
     @Binding var selectedDay: EasyStride?
+	@Binding var categoryId: CategoryModel?
     @Query(filter: CategoryModel.returnAllCategories()) private var categories: [CategoryModel] // Fetches all categories
     
     @State private var allMianRoutines: [RoutineDataModel] = []
@@ -144,15 +145,15 @@ struct MonthViewActivitySheet: View {
             let referenceDate = Calendar.current.date(byAdding: .month, value: monthOffset, to: Calendar.current.startOfMonth(for: Date())) ?? Date()
             
             let descriptor = FetchDescriptor<ActivityTaskModel>(
-                predicate: ActivityTaskModel.allComplatedActivitiesList(referenceDate: referenceDate)
+                predicate: ActivityTaskModel.allComplatedActivitiesList(referenceDate: referenceDate, categoryId: categoryId?.id)
             )
             
             let allActivitiesDescriptor = FetchDescriptor<ActivityTaskModel>(
-                predicate: #Predicate { $0.isDeletedString == "notDeleted" },
+				predicate: ActivityTaskModel.returnAllAvtivity(categoryId: categoryId?.id),
                 sortBy: [SortDescriptor(\.complationTime, order: .reverse)]
             )
             let allRoutinesDescriptor = FetchDescriptor<RoutineDataModel> (
-                predicate: RoutineDataModel.returnAllRoutines()
+                predicate: RoutineDataModel.returnAllRoutines(categoryId: categoryId?.id)
             )
             
             do {
@@ -284,7 +285,11 @@ struct MonthViewActivitySheet: View {
 }
 
 #Preview {
-    MonthViewActivitySheet(monthOffset: 0, selectedDay: .constant(nil))
+	MonthViewActivitySheet(
+		monthOffset: 0,
+		selectedDay: .constant(nil),
+		categoryId: .constant(nil)
+	)
 }
 
 /// 📌 **Empty State View**

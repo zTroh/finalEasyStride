@@ -71,7 +71,11 @@ struct MonthView: View {
                 selectedDay: $selectedDay,
                 title:selectedDay != nil ? "\(selectedDay?.date.formatMonthDay() ?? "")" : "Completed activities"
             ) {
-                        MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
+				MonthViewActivitySheet(
+					monthOffset: monthOffset,
+					selectedDay: $selectedDay,
+					categoryId: $categoryId
+				)
                     }
         }
         .onAppear(perform: computeDaysInBackground)

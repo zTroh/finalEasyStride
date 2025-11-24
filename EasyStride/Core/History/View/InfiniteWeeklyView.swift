@@ -92,7 +92,13 @@ struct InfiniteWeeklyView: View {
 						.offset(y: selectedDay == nil ? (geometry.size.height / 2 - geometry.size.height * 0.2) : 0)
 						.animation(.easeInOut, value: selectedDay)
 						if selectedDay != nil {
-							WeeklyViewActivitySheet(settingVModel: settingVModel, selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
+							WeeklyViewActivitySheet(
+								settingVModel: settingVModel,
+								selectedDay: $selectedDay,
+								categoryId: $categoryId,
+								modelContext: modelContext,
+								weekStart: weekStart
+							) {
 								autoScrollManager.toggle()
 							}
 						}
@@ -139,7 +145,13 @@ struct InfiniteWeeklyView: View {
 
 						}
 					}
-					WeeklyViewActivitySheet(settingVModel: settingVModel, selectedDay: $selectedDay, modelContext: modelContext, weekStart: weekStart) {
+					WeeklyViewActivitySheet(
+						settingVModel: settingVModel,
+						selectedDay: $selectedDay,
+						categoryId: $categoryId,
+						modelContext: modelContext,
+						weekStart: weekStart
+					) {
 						autoScrollManager.pause()
 					}
 					.onDisappear {

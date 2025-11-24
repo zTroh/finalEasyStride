@@ -15,7 +15,8 @@ struct WeeklyViewActivitySheet: View {
     // MARK: - Bindings
     @Bindable var settingVModel: SettingViewModel
     @Binding var selectedDay: EasyStride?
-    
+	@Binding var categoryId: CategoryModel?
+
     // MARK: - Properties
     var modelContext: ModelContext
     var weekStart: WeekStart
@@ -28,11 +29,12 @@ struct WeeklyViewActivitySheet: View {
     
     var callback: () -> Void
     
-    init(settingVModel: SettingViewModel, selectedDay: Binding<EasyStride?>, modelContext: ModelContext, weekStart: WeekStart, callback: @escaping () -> Void) {
-        self._allActivities = Query(filter: ActivityTaskModel.returnWeekActivities(for: weekStart))
-        self._allDefaultRoutines =  Query(filter: RoutineDataModel.returnAllRoutines())
+    init(settingVModel: SettingViewModel, selectedDay: Binding<EasyStride?>,categoryId: Binding<CategoryModel?>, modelContext: ModelContext, weekStart: WeekStart, callback: @escaping () -> Void) {
+        self._allActivities = Query(filter: ActivityTaskModel.returnWeekActivities(for: weekStart,categoryId: categoryId.wrappedValue?.id))
+        self._allDefaultRoutines =  Query(filter: RoutineDataModel.returnAllRoutines(categoryId: categoryId.wrappedValue?.id))
         self.settingVModel = settingVModel
         self._selectedDay = selectedDay
+		self._categoryId = categoryId
         self.modelContext = modelContext
         self.weekStart = weekStart
         self.callback = callback
@@ -180,6 +182,13 @@ struct WeeklyViewActivitySheet: View {
     let settingVM = SettingViewModel()
     let mainVM = MainViewModel()
     let historyVM = HistoryViewModel(settingViewModel: SettingViewModel())
-    WeeklyViewActivitySheet(settingVModel: settingVM, selectedDay: .constant(mockDay), modelContext: container.mainContext, weekStart: .monday, callback: {})
+	WeeklyViewActivitySheet(
+		settingVModel: settingVM,
+		selectedDay: .constant(mockDay),
+		categoryId: .constant(nil),
+		modelContext: container.mainContext,
+		weekStart: .monday,
+		callback: {
+		})
 }
 
