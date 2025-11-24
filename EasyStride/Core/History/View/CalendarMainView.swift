@@ -84,11 +84,6 @@ struct CalendarMainView: View {
 									color: mainVModel.categorySelected  != nil ? resolvedColor(for: mainVModel.categorySelected!.colorHex) : settingVModel.selectedAccentColor,
 									showsBackground: false
 								)
-								if mainVModel.categorySelected  != nil {
-									Text(mainVModel.categorySelected?.name ?? "All options")
-										.lineLimit(1)
-										.frame(width: 100)
-								}
 							}
 						}
 

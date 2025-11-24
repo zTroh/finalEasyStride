@@ -42,8 +42,9 @@ struct InfiniteMonthlyView: View {
 							weekStart: settingVModel.weekStart,
 							routines: routines,
 							activities: avtivitiesForMonth(offset: offset),
-							categoryUUIDString: mainVModel
-								.categorySelected?.id)
+							categoryId: Binding(
+								get: { mainVModel.categorySelected },
+					set: { mainVModel.categorySelected = $0 }))
                             .id(mainVModel.categorySelected?.id.uuidString ?? "all")
                             .onAppear {
                                 prefetchActivitiesIfNeeded(for: offset)

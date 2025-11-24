@@ -6,7 +6,7 @@ struct MonthView: View {
     let weekStart: WeekStart
     let routines: [RoutineDataModel]
     let activities: [ActivityTaskModel]
-	let categoryUUIDString: UUID?
+	@Binding var categoryId: CategoryModel?
 
     @State private var selectedDay: EasyStride?
     @State private var computedDaysInMonth: [EasyStride] = [] // ✅ Computed month days
@@ -14,21 +14,20 @@ struct MonthView: View {
     @State private var startingOffset: CGFloat = 0
     @State private var currentDragOffset: CGFloat = 0
     @State private var endingDragOffset: CGFloat = 0
-    
     @Query private var days: [EasyStride] // ✅ Live query for saved EasyStride
-    
+
     // MARK: - Initializer
-    init(monthOffset: Int, weekStart: WeekStart, routines: [RoutineDataModel], activities: [ActivityTaskModel],categoryUUIDString: UUID? ) {
+    init(monthOffset: Int, weekStart: WeekStart, routines: [RoutineDataModel], activities: [ActivityTaskModel],categoryId: Binding<CategoryModel?>) {
         self.monthOffset = monthOffset
         self.weekStart = weekStart
         self.routines = routines
         self.activities = activities
-		self.categoryUUIDString = categoryUUIDString
+		self._categoryId = categoryId
 		self._days = Query(
 			filter: EasyStride
 				.filterList(
 					monthOffset: monthOffset,
-					categoryId: categoryUUIDString
+					categoryId: categoryId.wrappedValue?.id
 				)
 		)
     }
@@ -66,8 +65,6 @@ struct MonthView: View {
                     .padding(.horizontal)
                     .frame(maxWidth: .infinity)
                 }
-
-            
             }
             .customBottomSheet(
                 isPresented: $showSheet,
@@ -76,8 +73,6 @@ struct MonthView: View {
             ) {
                         MonthViewActivitySheet(monthOffset: monthOffset, selectedDay: $selectedDay)
                     }
-            
-
         }
         .onAppear(perform: computeDaysInBackground)
         .ignoresSafeArea(edges: .bottom)
@@ -176,6 +171,6 @@ struct MonthView: View {
         weekStart: .sunday,
         routines: [],
         activities: [],
-        categoryUUIDString: nil
+		categoryId: .constant(nil)
     )
 }

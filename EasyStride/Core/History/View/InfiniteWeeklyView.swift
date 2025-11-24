@@ -21,6 +21,7 @@ struct InfiniteWeeklyView: View {
 	// MARK: - Bindings
 	@Binding var selectedDay: EasyStride?
 	@Binding var weekStart: WeekStart
+	@Binding var categoryId: CategoryModel?
 
 	// MARK: - External Dependencies
 	var modelContext: ModelContext
@@ -37,8 +38,14 @@ struct InfiniteWeeklyView: View {
 	// MARK: - Private constants
 	private let calendar = Calendar.current
 
-	init(weekStart: Binding<WeekStart>, modelContext: ModelContext,colorScheme: ColorScheme, selectedDay: Binding<EasyStride?>) {
-		self._days = Query(filter:  EasyStride.currentWeekPredicate(for: weekStart.wrappedValue), animation: .bouncy)
+	init(weekStart: Binding<WeekStart>, modelContext: ModelContext,colorScheme: ColorScheme, selectedDay: Binding<EasyStride?>, categoryId: Binding<CategoryModel?>) {
+		self._days = Query(
+			filter:  EasyStride
+				.currentWeekPredicate(
+					for: weekStart.wrappedValue,
+					categoryId: categoryId.wrappedValue?.id),
+			animation: .bouncy
+		)
 		self._routines = Query(filter: RoutineDataModel.returnAllRoutines(), animation: .bouncy)
 		self._activities = Query(
 			filter:  ActivityTaskModel
@@ -49,6 +56,7 @@ struct InfiniteWeeklyView: View {
 		self.modelContext = modelContext
 		self.colorScheme = colorScheme
 		self._selectedDay = selectedDay
+		self._categoryId = categoryId
 		self.prepareCachedDays()
 	}
 
@@ -242,7 +250,8 @@ struct InfiniteWeeklyView: View {
 		weekStart: .constant(.sunday),
 		modelContext: container.mainContext,
 		colorScheme: .dark,
-		selectedDay: .constant(mockDay)
+		selectedDay: .constant(mockDay),
+		categoryId: .constant(nil)
 	)
 	.modelContainer(container)
 }

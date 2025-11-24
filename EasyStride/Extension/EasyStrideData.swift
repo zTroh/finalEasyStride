@@ -32,7 +32,7 @@ extension EasyStride {
         }
     }
     /// Returns a predicate that fetches EasyStride for the current week, respecting user's selected week start.
-    static func currentWeekPredicate(for weekStart: WeekStart) -> Predicate<EasyStride> {
+    static func currentWeekPredicate(for weekStart: WeekStart, categoryId: UUID? = nil) -> Predicate<EasyStride> {
         let calendar = Calendar.current
         var calendarWithWeekStart = calendar
         calendarWithWeekStart.firstWeekday = (weekStart == .sunday) ? 1 : 2 // Sunday = 1, Monday = 2
@@ -40,7 +40,7 @@ extension EasyStride {
         let startOfWeek = calendarWithWeekStart.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
         let endOfWeek = calendarWithWeekStart.date(byAdding: .day, value: 7, to: startOfWeek)?.addingTimeInterval(-1) ?? startOfWeek
         return #Predicate<EasyStride> { day in
-            day.date >= startOfWeek && day.date <= endOfWeek
+            (day.date >= startOfWeek && day.date <= endOfWeek) && ((categoryId == nil) || (day.categoryUUIDString == categoryId))
         }
     }
 
@@ -240,7 +240,7 @@ extension ActivityTaskModel {
     }
 
     /// Returns a predicate that fetches activities for the current week based on the user's preferred week start (Sunday or Monday).
-    static func returnWeekActivities(for weekStart: WeekStart) -> Predicate<ActivityTaskModel> {
+    static func returnWeekActivities(for weekStart: WeekStart, categoryId: UUID? = nil) -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
         // Adjust the calendar's first weekday
         var adjustedCalendar = calendar

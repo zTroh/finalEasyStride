@@ -39,7 +39,9 @@ struct CalendarWeeklyMainView: View {
 			modelContext: modelContext, colorScheme: colorScheme,
 			selectedDay: Binding(
 				get: { historyVModel.selectedDay },
-				set: { historyVModel.selectedDay = $0 })
+				set: { historyVModel.selectedDay = $0 }), categoryId: Binding(
+					get: { mainVModel.categorySelected },
+				 set: { mainVModel.categorySelected = $0 })
 		)
 
 		.sheet(isPresented: $showTaskViewSheet) {
