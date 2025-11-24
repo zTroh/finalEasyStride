@@ -18,6 +18,7 @@ class EasyStride: Identifiable {
     var dayOfMonth: Int? = nil
     var dateMarked: Date? = nil
     var stateString: String? = "None"
+	var categoryUUIDString: UUID? = nil
     init(date: Date, dayOfMonth: Int?, status: Status?, dateMarked: Date? = nil, stateString: String? = "None") {
         self.id = UUID()
         self.date = date

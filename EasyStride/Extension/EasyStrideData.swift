@@ -19,7 +19,7 @@ extension EasyStride {
         }
     }
     /// Predicate to fetch all deleted `EasyStride` items.
-    static func filterList(monthOffset: Int) -> Predicate<EasyStride> {
+	static func filterList(monthOffset: Int, categoryId: UUID? = nil) -> Predicate<EasyStride> {
         let currentMonthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
         let date =  Calendar.current.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
         let calendar = Calendar.current
@@ -28,7 +28,7 @@ extension EasyStride {
         let endOfMonth = calendar.dateInterval(of: .month, for: date)?.end ?? date
         
         return #Predicate<EasyStride> { item in
-            item.date >= startOfMonth && item.date < endOfMonth
+            (item.date >= startOfMonth && item.date < endOfMonth) && ((categoryId == nil) || (item.categoryUUIDString == categoryId))
         }
     }
     /// Returns a predicate that fetches EasyStride for the current week, respecting user's selected week start.
@@ -335,3 +335,4 @@ extension CategoryModel {
     }
     
 }
+

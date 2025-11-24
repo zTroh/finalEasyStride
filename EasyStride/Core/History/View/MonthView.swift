@@ -6,7 +6,8 @@ struct MonthView: View {
     let weekStart: WeekStart
     let routines: [RoutineDataModel]
     let activities: [ActivityTaskModel]
-    
+	let categoryUUIDString: UUID?
+
     @State private var selectedDay: EasyStride?
     @State private var computedDaysInMonth: [EasyStride] = [] // ✅ Computed month days
     @State private var showSheet = true
@@ -17,12 +18,19 @@ struct MonthView: View {
     @Query private var days: [EasyStride] // ✅ Live query for saved EasyStride
     
     // MARK: - Initializer
-    init(monthOffset: Int, weekStart: WeekStart, routines: [RoutineDataModel], activities: [ActivityTaskModel]) {
+    init(monthOffset: Int, weekStart: WeekStart, routines: [RoutineDataModel], activities: [ActivityTaskModel],categoryUUIDString: UUID? ) {
         self.monthOffset = monthOffset
         self.weekStart = weekStart
         self.routines = routines
         self.activities = activities
-        self._days = Query(filter: EasyStride.filterList(monthOffset: monthOffset))
+		self.categoryUUIDString = categoryUUIDString
+		self._days = Query(
+			filter: EasyStride
+				.filterList(
+					monthOffset: monthOffset,
+					categoryId: categoryUUIDString
+				)
+		)
     }
     
     // MARK: - Static Helpers
@@ -167,7 +175,7 @@ struct MonthView: View {
         monthOffset: 0,
         weekStart: .sunday,
         routines: [],
-        activities: []
+        activities: [],
+        categoryUUIDString: nil
     )
 }
-

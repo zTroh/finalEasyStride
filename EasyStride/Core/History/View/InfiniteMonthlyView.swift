@@ -37,7 +37,14 @@ struct InfiniteMonthlyView: View {
                 dayHeaderView()
                 TabView(selection: $historyVModel.currentMonthOffset) {
                     ForEach(monthManager.months, id: \.self) { offset in
-                        MonthView(monthOffset: offset, weekStart: settingVModel.weekStart, routines: routines, activities: avtivitiesForMonth(offset: offset))
+						MonthView(
+							monthOffset: offset,
+							weekStart: settingVModel.weekStart,
+							routines: routines,
+							activities: avtivitiesForMonth(offset: offset),
+							categoryUUIDString: mainVModel
+								.categorySelected?.id)
+                            .id(mainVModel.categorySelected?.id.uuidString ?? "all")
                             .onAppear {
                                 prefetchActivitiesIfNeeded(for: offset)
                             }
@@ -48,7 +55,9 @@ struct InfiniteMonthlyView: View {
                     monthManager.handleMonthAppearance(offset: newValue)
                     prefetchActivitiesIfNeeded(for: newValue)
                 }
-
+                .onChange(of: mainVModel.categorySelected?.id) { _, _ in
+                    prefetchActivitiesIfNeeded(for: historyVModel.currentMonthOffset)
+                }
                 .sheet(isPresented: $showTaskViewSheet) {
                     
                 } content: {

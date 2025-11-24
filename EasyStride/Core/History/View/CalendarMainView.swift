@@ -14,11 +14,11 @@ struct CalendarMainView: View {
 	@Query private var category: [CategoryModel] // ✅ Live query for saved EasyStride
     // MARK: - State
 	@Environment(SettingViewModel.self) private var settingVModel: SettingViewModel
+	@Environment(MainViewModel.self) private var mainVModel
 	@Environment(\.colorScheme) private var colorScheme: ColorScheme
     @State private var path: [CalendarNavigationPage] = []
 	@State private var page: CalendarNavigationPage = .week
 //    @State private var showTaskViewSheet = false
-	@State private var categorySelected: CategoryModel? = nil
     @State private var monthManager = MonthManager()
     
     var body: some View {
@@ -57,7 +57,7 @@ struct CalendarMainView: View {
 					ToolbarItem(placement: .topBarLeading) {
 						Menu {
 							Button {
-								categorySelected = nil
+								mainVModel.categorySelected = nil
 							} label: {
 								HStack {
 									Image(systemName: AppConstants.IconNames.lineHorizontalDecrease)
@@ -67,7 +67,7 @@ struct CalendarMainView: View {
 							Divider()
 							ForEach(category) { category in
 								Button {
-									categorySelected = category
+									mainVModel.categorySelected  = category
 								} label: {
 									HStack {
 										Image(systemName: category.icon)
@@ -80,12 +80,12 @@ struct CalendarMainView: View {
 						} label: {
 							HStack {
 								HeaderIconView(
-									iconName: categorySelected?.icon ?? AppConstants.IconNames.lineHorizontalDecrease,
-									color: categorySelected != nil ? resolvedColor(for: categorySelected!.colorHex) : settingVModel.selectedAccentColor,
+									iconName: mainVModel.categorySelected?.icon ?? AppConstants.IconNames.lineHorizontalDecrease,
+									color: mainVModel.categorySelected  != nil ? resolvedColor(for: mainVModel.categorySelected!.colorHex) : settingVModel.selectedAccentColor,
 									showsBackground: false
 								)
-								if categorySelected != nil {
-									Text(categorySelected?.name ?? "All options")
+								if mainVModel.categorySelected  != nil {
+									Text(mainVModel.categorySelected?.name ?? "All options")
 										.lineLimit(1)
 										.frame(width: 100)
 								}
