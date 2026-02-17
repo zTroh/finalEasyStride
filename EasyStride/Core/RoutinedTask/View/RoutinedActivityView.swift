@@ -23,7 +23,7 @@ struct RoutinedActivityView: View {
 	@Bindable var mainVModel: MainViewModel
 	@Bindable var settingVModel: SettingViewModel
 	@Bindable var historyVModel: HistoryViewModel
-	private var currentActivities: [ActivityTaskModel] { mainVModel.activities ?? [] }
+	private var currentActivities: [ActivityTaskModel] { mainVModel.todayActivities ?? [] }
 	// MARK: - External Dependencies
 	var currentDay: EasyStride?
 	var colorScheme: ColorScheme

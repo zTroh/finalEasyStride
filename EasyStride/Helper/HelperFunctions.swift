@@ -403,6 +403,7 @@ func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
     activities: [ActivityTaskModel],
     modelContext: ModelContext,
     status: Status? = nil,
+	categoryId: UUID? = nil,
     updateDayStatus: @escaping (EasyStride) -> Void
 ) {
     let calendar = Calendar.current
@@ -432,6 +433,7 @@ func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
     modelContext.insert(newDay)
     attemptSaveContext(context: modelContext)
 }
+
 /// Converts a hex string into a Color.
  func resolvedColor(for hex: String) -> Color {
      Color(hex: hex) ?? .gray

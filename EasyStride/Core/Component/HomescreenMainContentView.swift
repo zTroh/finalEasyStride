@@ -34,7 +34,7 @@ struct HomescreenMainContentView: View {
 
 	// MARK: - Body
 	var body: some View {
-		let activities: [ActivityTaskModel] = mainVModel.activities ?? []
+		let activities: [ActivityTaskModel] = mainVModel.todayActivities ?? []
 		let hasActivities = !activities.isEmpty
 		let allCompleted = mainVModel.isAllActivitiesCompleted(
 			removeComplatedActivities: settingVModel.removeComplatedActivities
@@ -280,7 +280,7 @@ struct HomescreenMainContentView: View {
 
         updateOrCreateCurrentDay(status)
 
-        if ((mainVModel.activities ?? []).isEmpty && status != .xmark) || status == .checked {
+        if ((mainVModel.todayActivities ?? []).isEmpty && status != .xmark) || status == .checked {
             mainVModel.playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
         }
 
@@ -302,7 +302,7 @@ struct HomescreenMainContentView: View {
 
         guard status != .checked && status != .xmark else { return }
 
-        if !settingVModel.removeComplatedActivities, !(mainVModel.activities ?? []).isEmpty {
+        if !settingVModel.removeComplatedActivities, !(mainVModel.todayActivities ?? []).isEmpty {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                 withAnimation(.spring(response: 0.5, dampingFraction: 0.55, blendDuration: 0.2)) {
                     sidePosition = 0
@@ -314,7 +314,7 @@ struct HomescreenMainContentView: View {
 	/// Updates or creates EasyStride with a given status.
 	private func updateOrCreateCurrentDay(_ status: Status) {
 		if mainVModel.dayStatus == nil {
-			createNewCurrentDay(activities: mainVModel.activities ?? [], modelContext: modelContext, status: status) { newEasyDay in
+			createNewCurrentDay(activities: mainVModel.todayActivities ?? [], modelContext: modelContext, status: status) { newEasyDay in
 				mainVModel.dayStatus = newEasyDay
 			}
 		} else {

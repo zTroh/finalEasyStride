@@ -315,14 +315,15 @@ extension HomeView {
 			return settingVModel.backgroundColor() == .dark
 		}
 	}
+
 	func updateBackgroundData() {
 		let userDefaults = UserDefaults.standard
 		let currentDate = Date()
 		let calendar = Calendar.current
-		print("is working from home")
 		// ✅ Skip message regeneration if already done today
 		if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
 		   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) {
+			print("TNIS IS COMIMG FROM THE HOME SCREEN BUT NOT THE SAME DAY")
 			return
 		}
 		Task(priority: .background) {
@@ -349,6 +350,7 @@ extension HomeView {
 			}
 		}
 	}
+
 	private func changeDayStatus() {
 		let userDefaults = UserDefaults.standard
 		let currentDate = Date()
@@ -366,9 +368,7 @@ extension HomeView {
 		}
 
 		Task {
-			let bgManager = BackgroundManger(
-				modelContainer: modelContext.container
-			)
+			let bgManager = BackgroundManger( modelContainer: modelContext.container)
 			await bgManager.synchronizeActivityTasks(weekStart: settingVModel.weekStart)
 			await bgManager.createEasyStrideForNonComplatedTasks()
 			await bgManager.cleanUpOldActivityTasks()

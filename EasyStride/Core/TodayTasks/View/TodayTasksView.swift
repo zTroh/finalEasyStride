@@ -10,7 +10,7 @@ struct TodayTasksView: View {
 	@Environment(\.presentationMode) var presentationMode
 
 	// MARK: - Query
-	private var currentActivities: [ActivityTaskModel] { mainVModel.activities ?? [] }
+	private var currentActivities: [ActivityTaskModel] { mainVModel.todayActivities ?? [] }
 
 	// MARK: - Bindings
 	@Bindable var mainVModel: MainViewModel
@@ -40,7 +40,7 @@ struct TodayTasksView: View {
 	var body: some View {
 		NavigationStack {
 			ZStack(alignment: .bottom) {
-				if !mainVModel.filterForIncomplatedActivitied.isEmpty || !(mainVModel.activities ?? []).isEmpty {
+				if !mainVModel.filterForIncomplatedActivitied.isEmpty || !(mainVModel.todayActivities ?? []).isEmpty {
 					List {
 						completedActivitiesSection
 						filteredIncompleteActivitiesSection
@@ -286,7 +286,7 @@ struct TodayTasksView: View {
 						ToDayComplatedActivityCellView(
 							settingVModel: settingVModel,
 							activity: activity,
-							activities: mainVModel.activities ?? [],
+							activities: mainVModel.todayActivities ?? [],
 							modelContext: modelContext,
 							presentationMode: presentationMode
 						)

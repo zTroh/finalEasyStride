@@ -24,7 +24,7 @@ struct DeletedTasksView: View {
     
     @Query(filter:  CategoryModel.allDeleted(), sort: [SortDescriptor(\.startDate, order: .reverse)], animation: .spring) private var categories: [CategoryModel]
 
-	private var currentActivities: [ActivityTaskModel] { mainVModel.activities ?? [] }
+	private var currentActivities: [ActivityTaskModel] { mainVModel.todayActivities ?? [] }
 
     // MARK: - Bindings
     @Bindable var mainVModel: MainViewModel

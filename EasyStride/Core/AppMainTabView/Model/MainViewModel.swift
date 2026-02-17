@@ -22,12 +22,19 @@ class MainViewModel {
 	var dayStatus: EasyStride?
 	/// The SwiftData model context injected from the parent view or environment.
 	var playConfitte: LottiePlaybackMode = .paused
-	var activities: [ActivityTaskModel]?
+	var todayActivities: [ActivityTaskModel]?
+	var allCategories: [CategoryModel]?
+	var allRoutines: [RoutineDataModel]?
+	var allReminder: [ActivityTaskModel]?
+	var allSpontaneous: [ActivityTaskModel]?
 	var categorySelected: CategoryModel? = nil
+	var activitiesByCategory: [UUID: [ActivityTaskModel]] = [:]
+	var categoryStatuses: [UUID: EasyStride] = [:]
 
 	var currentActivityWithNoRegular: [ActivityTaskModel] {
-		activities?.filter { !$0.regular } ?? []
+		todayActivities?.filter { !$0.regular } ?? []
 	}
+
 
 	init() {
 		getUserDefaultMessages()
@@ -35,7 +42,7 @@ class MainViewModel {
 	/// Triggers the confetti animation based on status
 	func playConfettiIfNeeded() {
 		guard let status = dayStatus?.status else { return }
-		if (status == .checked || status == .neutral) && (activities?.isEmpty ?? false) {
+		if (status == .checked || status == .neutral) && (todayActivities?.isEmpty ?? false) {
 			triggerVibration(for: .success)
 			playConfitte = .playing(.fromProgress(0, toProgress: 1, loopMode: .playOnce))
 		}
@@ -88,18 +95,19 @@ class MainViewModel {
 	}
 
 	func isAllActivitiesCompleted(removeComplatedActivities: Bool) -> Bool {
-		guard removeComplatedActivities, let activities = activities, !activities.isEmpty else {
+		guard removeComplatedActivities, let activities = todayActivities, !activities.isEmpty else {
 			return false
 		}
 		return activities.allSatisfy { $0.isCompleteString == true }
 	}
 
 	var filterForCompletedActivities: [ActivityTaskModel] {
-		activities?.filter { $0.isCompleteString } ?? []
+		todayActivities?.filter { $0.isCompleteString } ?? []
 	}
 	var filterForIncomplatedActivitied: [ActivityTaskModel] {
-		activities?.filter { !$0.isCompleteString } ?? []
+		todayActivities?.filter { !$0.isCompleteString } ?? []
 	}
+
 
 	func fetchCurrentDayActivity(modelContext: ModelContext) {
 
@@ -111,7 +119,7 @@ class MainViewModel {
 			let result = try modelContext.fetch(FetchDescriptor<EasyStride>(predicate: EasyStride.currentPredicate()))
 
 			dayStatus = result.first
-			activities = items
+			todayActivities = items
 
 		} catch {
 			print("❌ Failed to delete EasyStride records: \(error.localizedDescription)")
