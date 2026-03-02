@@ -48,15 +48,78 @@ struct ToDayReminderCellView: View {
                     CheckBoxIconView(iconName: activity.isComplete)
                         .frame(maxHeight: .infinity)
                         .onTapGesture {
-                            if userDefaultsDateIsToday() {
-                                toggleCompletion()
-                            } else {
-                                presentationMode.wrappedValue.dismiss()
-                            }
-                            
+							withAnimation {
+								if userDefaultsDateIsToday() {
+									toggleCompletion()
+								} else {
+									let userDefaults = UserDefaults.standard
+									let currentDate = Date()
+									mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+									userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
+								}
+							}
+
                         }
                 }
-                
+
+				if let counter = activity.counter, counter > 0 {
+					Divider()
+					HStack {
+						let valueBinding = Binding<Int>(
+							get: { activity.counterAmount ?? 0 },
+							set: { newValue in
+								// Clamp to allowed range 0...counter
+								let clamped = min(max(newValue, 0), counter)
+								activity.counterAmount = clamped
+								attemptSaveContext(context: modelContext) { alert = $0 }
+							}
+						)
+						HStack() {
+							let amount = activity.counterAmount ?? 0
+							ForEach(0..<counter, id: \.self) { index in
+								let isActive = index < amount
+								MainIconView(
+									iconName: isActive ? AppConstants.IconNames.check : AppConstants.IconNames.xmark,
+									color: isActive ? Color(AppConstants.Colors.checkStatusColor) : Color.gray
+								)
+								.animation(.easeInOut(duration: 0.2), value: amount)
+							}
+						}
+							Stepper("", value: valueBinding, in: 0...counter)
+								.onChange(of: valueBinding.wrappedValue) { oldValue, newValue in
+									// Respond to counter changes if needed
+									if isSameDate(firstDate: activity.startDate) {
+											withAnimation {
+												if activity.counterAmount == activity.counter {
+													activity.isComplete = .complete
+													activity.isCompleteString = true
+													activity.counterAmount = activity.counter
+													activity.complationTime = Date()
+													removeNotification(for: activity.id)
+												} else {
+													activity.isComplete = .pending
+													activity.isCompleteString = false
+													activity.complationTime = nil
+													removeNotification(for: activity.id)
+													if notificationsEnabled  {
+														scheduleNotification(
+															for: activity,
+															title: activity.taskType ?? .routine
+														)
+													}
+												}
+												updateOrCreateCurrentDay()
+												attemptSaveContext(context: modelContext) { alert = $0 }
+											}
+									}
+								}
+
+					}
+					.frame(maxWidth: .infinity, alignment: .leading)
+					.padding(AppConstants.Spacing.small)
+					.background(Color.black.opacity(0.1))
+					.cornerRadius(AppConstants.Sizes.cornerRadius)
+				}
                 // Category pills
                 if let category = activity.category, !category.isEmpty {
                     CateroyListView(categoryList: category)
@@ -73,13 +136,15 @@ struct ToDayReminderCellView: View {
         .background(resolvedColor(for: activity.colorHex))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
-            withAnimation {
-                if settingVModel.inAppHaptics {
-                    triggerVibration(for: .impactOccurred)
-                }
-                
-                isExpanded.toggle()
-            }
+			if activity.notes?.isEmpty == false {
+				withAnimation {
+					if settingVModel.inAppHaptics {
+						triggerVibration(for: .impactOccurred)
+					}
+
+					isExpanded.toggle()
+				}
+			}
         }
         
     }
@@ -90,24 +155,26 @@ struct ToDayReminderCellView: View {
             if settingVModel.inAppHaptics {
                 triggerVibration(for: .impactOccurred)
             }
-            
-            
+
             // Toggle the completion status manually
             if activity.isComplete == .complete {
                 activity.isComplete = .pending
                 activity.isCompleteString = false
                 activity.complationTime = nil
+				activity.counterAmount = 0
                 if notificationsEnabled {
-                    scheduleNotification(for: activity, titlle: activity.taskType ?? .routine)
+					scheduleNotification(
+						for: activity,
+						title: activity.taskType ?? .routine
+					)
                 }
             } else {
                 activity.isComplete = .complete
                 activity.isCompleteString = true
                 activity.complationTime = Date()
-                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
-                UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
+				activity.counterAmount = activity.counter
+				removeNotification(for: activity.id)
             }
-            
             
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
@@ -115,36 +182,18 @@ struct ToDayReminderCellView: View {
             updateOrCreateCurrentDay()
         }
     }
-    
-    
+
     private func updateOrCreateCurrentDay() {
         guard let _ = currentDay else {
-            createNewCurrentDay(with: activity.isComplete)
-            
+			createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in
+				mainVModel.dayStatus = newEasyDay
+			}
             return
         }
-        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
-    }
-    
-    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
-    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func createNewCurrentDay(with status: CompletionStatus) {
-        // Get the current date
-        let currentDate = Date()
-        
-        // Create a new `EasyStride` instance
-        let newDay = EasyStride(
-            date: currentDate,
-            dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: evaluateCompletionStatus(for: activities),
-            dateMarked: currentDate
-        )
-        // Insert the new `EasyStride` into the model context
-        mainVModel.dayStatus = newDay
-        modelContext.insert(newDay)
+		let status = evaluateCompletionStatus(for: activities)
+		mainVModel.dayStatus?.status = status
+		mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }

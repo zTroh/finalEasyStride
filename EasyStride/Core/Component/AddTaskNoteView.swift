@@ -27,7 +27,7 @@ struct AddTaskNoteView: View {
                     
                 }
             if vModel.notes.isEmpty {
-                MidStringView(title: "Add a note for this activity", color: Color(UIColor.systemGray3))
+                DefaultTextView(title: "Add a note for this activity", color: Color(UIColor.systemGray3))
             }
         }
     }

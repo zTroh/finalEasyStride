@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// A customizable text view designed to scale based on user settings and preferences.
-struct MainTextView: View {
+struct ActivityMainTextView: View {
     // MARK: - Properties
     
     /// The main text to display in the view.
@@ -24,15 +24,13 @@ struct MainTextView: View {
         // Scalable text with dynamic sizing and styling
         ScalableTextView(
             bold: true, // Makes the text bold
-            text: title, // The content of the text
-            baseFontSize: bigSize ? 20 : 10, // Base size depends on `bigSize` flag
-            sizeMultiplier: 1.5, // Adjusts the scaling factor
-            maxFontSize: bigSize ? 25 : 16 // Limits the maximum size based on `bigSize`
-        )
+            text: title,
+			baseFontSize: 11,
+            maxFontSize: 20)
         .foregroundStyle(color ?? Color.white) // Uses provided color or defaults to white
     }
 }
 
 #Preview {
-    MainTextView(title: "Testing MainTextView", bigSize: true, color: .blue)
+    ActivityMainTextView(title: "Testing MainTextView", bigSize: true, color: .blue)
 }

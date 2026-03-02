@@ -25,15 +25,19 @@ struct CalendarActivitySectionView: View {
                 if calendarNagivationPage == .month && selectedDay == nil {
                     // 📍 Vertical timeline UI (circle + line)
                     VStack( spacing: 0) {
-                        SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle", color: color)
+                        SubHeaderIconView(iconName: "\(date?.formatDay() ?? title).circle")
                         RoundedRectangle(cornerRadius: 20)
-                            .fill(color)
+                            .fill(LinearGradient(
+								gradient: Gradient(colors: [Color.blue, Color.purple]), // Default gradient.
+							 startPoint: .leading,
+							 endPoint: .trailing
+						 ))
                             .frame(width: 2) // Adjusted height for better spacing
                     }
                 }
                 // 📍 Activity List Content
                 VStack(alignment: .leading, spacing: 15) {
-                    SubHeaderTitleView(title: date != nil ? title : "\(activities.first?.startDate.formatMonthDay() ?? "")",color: color)
+                    SubHeaderTextView(title: date != nil ? title : "\(activities.first?.startDate.formatMonthDay() ?? "")")
                     
                     // 🔹 Uses `LazyVStack` for better performance with large lists
                     if type == .today {

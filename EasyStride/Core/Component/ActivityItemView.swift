@@ -32,12 +32,15 @@ struct ActivityItemView: View {
                     activity: activity,
                     activities: [],
                     currentDay: currentDay,
-                    opacity: opacity,
                     enableVibration: enableVibration,
                     weekStart: weekStart,
                     modelContext: modelContext,
+					colorScheme: ColorScheme.dark,
                     activityStrikethrough: false,
-                    mainVModel: mainVModel
+                    mainVModel: mainVModel,
+					settingVModel: SettingViewModel(),
+                    dragOffset: .constant(.zero),
+                    sidePosition: .constant(0)
                 )
             }
         }

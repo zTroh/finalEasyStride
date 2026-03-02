@@ -22,6 +22,7 @@ enum InputTypeLimits: String, CaseIterable {
     case categoryNameLimit
     case categoryNoteLimit
     case notesLimit
+	case counterLimit
 }
 // MARK: - NavigationPage Enum
 /// Enum representing navigation options for the view.

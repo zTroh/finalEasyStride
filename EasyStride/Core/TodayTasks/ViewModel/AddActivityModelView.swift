@@ -1,4 +1,3 @@
-
 import SwiftUI
 @Observable
 class AddActivityModelView {
@@ -10,6 +9,7 @@ class AddActivityModelView {
     // Limits for characters (screens) and emojis
     var selectedEmoji:String = "⚽️"
     let maxCharacterLimit = 500 // Allow up to 10 characters per input
+	let maxCounterLimit = 10 // Allow up to 10 characters per input
     let categoryMaxCharacterLimit = 40 // Allow up to 10 characters per input
     var selectedDate: Date = Date() // Holds selected date
     var selectedTime: Date = Date() // Holds selected time
@@ -24,6 +24,8 @@ class AddActivityModelView {
     var allSeletedCategories: [CategoryModel] = []
     var editCategorie: CategoryModel?
     var selectedSymbols: Set<String> = []
+	var counter: Int? = 0
+	var counterName: String?
     var editRoutineID: UUID?
     var editReminderID: UUID?
     var editActivityID: UUID?
@@ -59,7 +61,14 @@ class AddActivityModelView {
             if notes.count > prefix {
                 notes = String(notes.prefix(prefix))
             }
+		case .counterLimit:
+                if var name = counterName, name.count > prefix {
+                    name = String(name.prefix(prefix))
+                    self.counterName = name
+                }
         }
+
+
     }
     
     /// Displays the redo button for 5 seconds before automatically dismissing it.
@@ -93,6 +102,7 @@ class AddActivityModelView {
         taskType = activity.taskType ?? .today
         notes = activity.notes ?? ""
         allSeletedCategories = filterCategoris
+		counter = activity.counter ?? nil
     }
     
     

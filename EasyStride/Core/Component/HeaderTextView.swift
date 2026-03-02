@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// A view that displays a header title with scalable text, customizable color or gradient, and optional bold styling.
-struct HeaderTitleView: View {
+struct HeaderTextView: View {
     // MARK: - Properties
     
     /// The title text to display.
@@ -25,9 +25,8 @@ struct HeaderTitleView: View {
         ScalableTextView(
             bold: bold ?? false, // Uses the provided bold value or defaults to `false`.
             text: title, // Displays the provided title text.
-            baseFontSize: 20, // Base font size for the text.
-            sizeMultiplier: 2.0, // Scales the text size by this multiplier.
-            maxFontSize: 25 // Caps the maximum font size.
+            baseFontSize: 20, // Base font size for the text
+            maxFontSize: 26 // Caps the maximum font size.
         )
         .foregroundStyle(
             color.map { AnyShapeStyle($0) } ?? AnyShapeStyle( // Use solid color if provided; otherwise, apply a gradient.
@@ -42,5 +41,5 @@ struct HeaderTitleView: View {
 }
 
 #Preview {
-    HeaderTitleView(title: "Welcome!", color: Color.green, bold: true) // Example usage in a preview.
+    HeaderTextView(title: "Welcome!", color: Color.green, bold: true) // Example usage in a preview.
 }

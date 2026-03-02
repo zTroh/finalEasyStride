@@ -22,7 +22,6 @@ struct CreateNewTaskFieldView: View {
     var showRoutineRequiredText: Bool
     var modelContext: ModelContext
     var colorScheme: ColorScheme
-    var weekStart: WeekStart
     // MARK: - Body
     var body: some View {
 
@@ -57,7 +56,10 @@ struct CreateNewTaskFieldView: View {
                 categoryField
                 
                 Divider()
-                
+				// MARK: - Counter Selector
+				coutnerField
+
+				Divider()
                 // MARK: - Color Picker
                 colorField
                 
@@ -99,7 +101,7 @@ fileprivate struct CategoryShowingView: View {
                     }
                 }
             } else {
-                MidStringView(title: "Tap to select categories", color: .gray.opacity(0.4))
+                DefaultTextView(title: "Tap to select categories", color: .gray.opacity(0.4))
             }
         }
         .padding(AppConstants.Spacing.small)
@@ -112,7 +114,7 @@ extension CreateNewTaskFieldView {
     private var textField : some View {
         VStack(alignment: .leading, spacing: 0) {
             if showRequiredText {
-                MidStringView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
+                DefaultTextView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
             }
             SelectActivityView(
                 title: $addVModal.activityString, vModel: addVModal,
@@ -120,16 +122,46 @@ extension CreateNewTaskFieldView {
             )
         }
     }
-    
+	private var coutnerField : some View {
+		HStack(spacing: AppConstants.Spacing.medium)  {
+			DefaultTextView(title: "Stepper", color: addVModal.color)
+			Spacer()
+			Menu {
+				ForEach(0...8, id: \.self) { number in
+					Button("\(number)") {
+						addVModal.counter = number
+					}
+				}
+			} label: {
+				let counterString = String(addVModal.counter ?? 0)
+				MainIconView(iconName: "\(counterString).circle.fill", color: getTextColor(for: addVModal.color))
+					.padding(AppConstants.Padding.small)
+					.background(
+						Group {
+							if #available(iOS 26.0, *) {
+								Color.clear
+							} else {
+								Color(.clear)
+									.background(addVModal.color)
+									.clipShape(Circle())
+							}
+						}
+					)
+					.modifier(GlassEffectIfAvailableModifier(color: addVModal.color))
+			}
+		}
+	}
+
+
     @ViewBuilder
     private var routineField : some View {
         if addVModal.taskType == .routine {
             if showRoutineRequiredText {
-                MidStringView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
+                DefaultTextView(title: AppConstants.AlertUtility.fieldRequired, color: .red)
             }
             VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
                 SelectDaysOfTheWeekView(
-                    selectedDays: $addVModal.selectedDays, weekStart: weekStart,
+                    selectedDays: $addVModal.selectedDays, weekStart: settingVModel.weekStart,
                     color: addVModal.color,
                     colorTheBox:settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black, enableVibration: settingVModel.inAppHaptics
                 )
@@ -142,9 +174,7 @@ extension CreateNewTaskFieldView {
     }
     @ViewBuilder
     private var timePickerField : some View {
-        if addVModal.taskType == .reminder || addVModal.taskType == .routine {
             SelectTimeView(startDate: $addVModal.selectedTime, color: addVModal.color)
-        }
     }
     
     @ViewBuilder
@@ -163,7 +193,7 @@ extension CreateNewTaskFieldView {
     }
     private var TaskPickers : some View {
         HStack(spacing: AppConstants.Spacing.medium) {
-            MidStringView(title: "Task Type", color: addVModal.color)
+            DefaultTextView(title: "Task Type", color: addVModal.color)
             TaskTypePickerView(selectedTaskType: $addVModal.taskType, visibleTypes: visibleTypes)
         }
     }
@@ -174,9 +204,10 @@ extension CreateNewTaskFieldView {
                 path.append(.selectCategory)
             } label: {
                 HStack {
-                    MidStringView(title: "Category", color: addVModal.color)
+                    DefaultTextView(title: "Category", color: addVModal.color)
+					CategoryShowingView(addVModal: addVModal, eenableVibration: settingVModel.inAppHaptics)
                 }
-                CategoryShowingView(addVModal: addVModal, eenableVibration: settingVModel.inAppHaptics)
+
             }
             
             // Navigate to CreateNewCategoryView
@@ -184,7 +215,7 @@ extension CreateNewTaskFieldView {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 path.append(.createNewCategory)
             } label: {
-                MainIconView(iconName: AppConstants.IconNames.pluscircle, color: addVModal.color)
+                MainIconView(iconName: AppConstants.IconNames.pluscircle, color: getTextColor(for: addVModal.color))
                     .padding(AppConstants.Padding.small)
                     .background(
                         Group {
@@ -192,7 +223,7 @@ extension CreateNewTaskFieldView {
                                 Color.clear
                             } else {
                                 Color(.clear)
-                                    .background(.ultraThinMaterial)
+									.background(addVModal.color)
                                     .clipShape(Circle())
                             }
                         }
@@ -206,7 +237,7 @@ extension CreateNewTaskFieldView {
     private var colorField : some View {
         HStack(spacing: AppConstants.Spacing.medium) {
             ColorPicker(selection: $addVModal.color) {
-                MidStringView(title: "Background", color: addVModal.color)
+                DefaultTextView(title: "Background", color: addVModal.color)
             }
             
             SelectColorView(color: $addVModal.color, enableVibrationFeedback: settingVModel.inAppHaptics)

@@ -17,6 +17,7 @@ struct MonthViewActivitySheet: View {
     // MARK: Input Parameters
     let monthOffset: Int
     @Binding var selectedDay: EasyStride?
+	@Binding var categoryId: CategoryModel?
     @Query(filter: CategoryModel.returnAllCategories()) private var categories: [CategoryModel] // Fetches all categories
     
     @State private var allMianRoutines: [RoutineDataModel] = []
@@ -37,6 +38,13 @@ struct MonthViewActivitySheet: View {
         reminders.count + routines.count + activitiesWithNoTask.count + defaultRoutines.count
     }
     
+    private var bottomSafeAreaInset: CGFloat {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first(where: { $0.isKeyWindow })?.safeAreaInsets.bottom ?? 0
+    }
+    
     
     // MARK: - Body
     var body: some View {
@@ -51,7 +59,7 @@ struct MonthViewActivitySheet: View {
                         
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
-                            LazyVStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
+                            LazyVStack(alignment: .leading, spacing: 0) {
                                 ForEach(groupedActivities, id: \.key) { date, activities in
                                     CalendarActivitySectionView(
                                         title: date.formatDay(),
@@ -65,7 +73,7 @@ struct MonthViewActivitySheet: View {
                                 RoundedRectangle(cornerRadius: 22)
                                     .fill(.clear)
                                     .frame(
-                                        height: (UIApplication.shared.windows.first?.safeAreaInsets.bottom ?? 0) + 120) // space for safe area / interaction buffer
+                                        height: bottomSafeAreaInset + 120) // space for safe area / interaction buffer
                             }
                             .padding(.top)
                         }
@@ -78,7 +86,7 @@ struct MonthViewActivitySheet: View {
                         ScrollView(.vertical, showsIndicators: false) {
                             LazyVStack(spacing: AppConstants.Spacing.small) {
                                 CalendarActivitySectionView(
-                                    title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Reminders",
+                                    title: "Reminders",
                                     activities: reminders,
                                     type: .reminder,
                                     date: selectedDay?.date,
@@ -86,12 +94,12 @@ struct MonthViewActivitySheet: View {
                                 )
                                 VStack(spacing: AppConstants.Spacing.small) {
                                     if !routines.isEmpty {
-                                        CalendarActivitySectionView(title: " \(selectedDay?.date.formatMonthDay() ?? "Date()") Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month)
+                                        CalendarActivitySectionView(title: "Routines", activities: routines, type: .routine, date: selectedDay?.date,color: settingVModel.selectedAccentColor,selectedDay: selectedDay,calendarNagivationPage: .month)
                                         
                                     }
                                     if !defaultRoutines.isEmpty {
                                         CalendarDefaultSectionView(
-                                            title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Routines",
+                                            title: "Routines",
                                             activities: defaultRoutines,
                                             date: selectedDay?.date,
                                             color: settingVModel.selectedAccentColor,
@@ -102,7 +110,7 @@ struct MonthViewActivitySheet: View {
 
                                 }
                                 CalendarActivitySectionView(
-                                    title: "\(selectedDay?.date.formatMonthDay() ?? "Date()") Spontaneous Activities",
+                                    title: "Spontaneous Activities",
                                     activities: activitiesWithNoTask,
                                     type: .today,
                                     date: selectedDay?.date,
@@ -111,7 +119,7 @@ struct MonthViewActivitySheet: View {
                                 RoundedRectangle(cornerRadius: 22)
                                     .fill(.clear)
                                     .frame(
-                                        height: (UIApplication.shared.windows.first?.safeAreaInsets.bottom ?? 0) + 120) // space for safe area / interaction buffer
+                                        height: bottomSafeAreaInset + 120) // space for safe area / interaction buffer
                             }
                             .padding(.top, AppConstants.Spacing.small)
                             
@@ -137,15 +145,15 @@ struct MonthViewActivitySheet: View {
             let referenceDate = Calendar.current.date(byAdding: .month, value: monthOffset, to: Calendar.current.startOfMonth(for: Date())) ?? Date()
             
             let descriptor = FetchDescriptor<ActivityTaskModel>(
-                predicate: ActivityTaskModel.allComplatedActivitiesList(referenceDate: referenceDate)
+                predicate: ActivityTaskModel.allComplatedActivitiesList(referenceDate: referenceDate, categoryId: categoryId?.id)
             )
             
             let allActivitiesDescriptor = FetchDescriptor<ActivityTaskModel>(
-                predicate: #Predicate { $0.isDeletedString == "notDeleted" },
+				predicate: ActivityTaskModel.returnAllAvtivity(categoryId: categoryId?.id),
                 sortBy: [SortDescriptor(\.complationTime, order: .reverse)]
             )
             let allRoutinesDescriptor = FetchDescriptor<RoutineDataModel> (
-                predicate: RoutineDataModel.returnAllRoutines()
+                predicate: RoutineDataModel.returnAllRoutines(categoryId: categoryId?.id)
             )
             
             do {
@@ -277,7 +285,11 @@ struct MonthViewActivitySheet: View {
 }
 
 #Preview {
-    MonthViewActivitySheet(monthOffset: 0, selectedDay: .constant(nil))
+	MonthViewActivitySheet(
+		monthOffset: 0,
+		selectedDay: .constant(nil),
+		categoryId: .constant(nil)
+	)
 }
 
 /// 📌 **Empty State View**
@@ -288,7 +300,7 @@ fileprivate struct EmptyStateView: View {
     var callback: () -> Void
     var body: some View {
         ContentUnavailableView(
-            "No complated activities \(selectedDay?.date.formatMonthDay() ?? "")",
+            "No \(selectedDay == nil ? "completed" : "") activities for \(selectedDay?.date.formatMonthDay() ?? "")",
             systemImage: "tray.and.arrow.down.fill",
             description: Text("Tap here to view all activities")
         )

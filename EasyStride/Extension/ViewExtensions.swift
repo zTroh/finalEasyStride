@@ -43,11 +43,12 @@ extension View {
     
     func customBottomSheet<Content: View>(
         isPresented: Binding<Bool>,
+        selectedDay: Binding<EasyStride?>,
         title: String? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
         self.overlay(
-            CustomBottomSheet(isPresented: isPresented, title: title, content: content)
+            CustomBottomSheet(isPresented: isPresented,selectedDay: selectedDay, title: title, content: content)
         )
     }
     
@@ -89,5 +90,12 @@ extension View {
         ))
     }
     
-    
+	@ViewBuilder
+	func applyButtonStyle(tint: Color) -> some View {
+			// Fallback for earlier iOS versions
+			self.buttonStyle(.borderedProminent)
+				.tint(tint)
+				.clipShape(Capsule())
+
+	}
 }

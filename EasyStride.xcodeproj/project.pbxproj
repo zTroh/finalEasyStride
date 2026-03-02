@@ -15,19 +15,11 @@
 		DA3090702DECF3C3002DE39D /* SwiftUINavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DA30906F2DECF3C3002DE39D /* SwiftUINavigationTransitions */; };
 		DA3090722DECF3C3002DE39D /* UIKitNavigationTransitions in Frameworks */ = {isa = PBXBuildFile; productRef = DA3090712DECF3C3002DE39D /* UIKitNavigationTransitions */; };
 		DA3090752DF44B3A002DE39D /* Shimmer in Frameworks */ = {isa = PBXBuildFile; productRef = DA3090742DF44B3A002DE39D /* Shimmer */; };
-		DA639C562E3439740009AB68 /* BackgroundManger.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA639C552E3439740009AB68 /* BackgroundManger.swift */; };
-		DA998B5D2E4D217800CA33B2 /* MonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA998B5C2E4D217800CA33B2 /* MonthView.swift */; };
-		DAC655A42DB6533B0075F129 /* CategoryReminderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A32DB6533B0075F129 /* CategoryReminderView.swift */; };
-		DAC655A62DB6560F0075F129 /* CategoryReminderDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A52DB6560F0075F129 /* CategoryReminderDetailsView.swift */; };
-		DAC655A82DB65B870075F129 /* CategoryRoutineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A72DB65B870075F129 /* CategoryRoutineView.swift */; };
-		DAC655AA2DB65C1C0075F129 /* CategoryRoutineDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655A92DB65C1C0075F129 /* CategoryRoutineDetailsView.swift */; };
-		DAC655AC2DB664740075F129 /* CategoryComplatedCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC655AB2DB664740075F129 /* CategoryComplatedCellView.swift */; };
 		DAC7B33B2D1D530300548C54 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = DAC7B33A2D1D530300548C54 /* Lottie */; };
+		DACCEA382E758DA100D01B8D /* HeaderMessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DACCE96B2E758DA100D01B8D /* HeaderMessageView.swift */; };
+		DACCEA432E758DA100D01B8D /* DefaultTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DACCE9762E758DA100D01B8D /* DefaultTextView.swift */; };
+		DACCEABA2E75B3F300D01B8D /* AutoScroolDaysWeekTexView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DACCEAB92E75B3F300D01B8D /* AutoScroolDaysWeekTexView.swift */; };
 		DAD7031F2E3BEFE50063502A /* HapticToolbarButtonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD7031E2E3BEFE50063502A /* HapticToolbarButtonView.swift */; };
-		DAD703212E3E661B0063502A /* WeeklyViewActivitySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD703202E3E661B0063502A /* WeeklyViewActivitySheet.swift */; };
-		DAD703232E3E67B40063502A /* NonAutoScrollWeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD703222E3E67B40063502A /* NonAutoScrollWeekView.swift */; };
-		DAD703252E3E68860063502A /* AutoScrollWeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD703242E3E68860063502A /* AutoScrollWeekView.swift */; };
-		DAD703292E3E6C190063502A /* ReusableDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD703282E3E6C190063502A /* ReusableDayView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -54,18 +46,10 @@
 		DA0E86DE2DFF51C9003FD445 /* MainAppIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainAppIconView.swift; sourceTree = "<group>"; };
 		DA0E86E02E00AF19003FD445 /* HeaderIconGradientView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderIconGradientView.swift; sourceTree = "<group>"; };
 		DA2E0CB42DFF7733007287FD /* OnboardingTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTextView.swift; sourceTree = "<group>"; };
-		DA639C552E3439740009AB68 /* BackgroundManger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundManger.swift; sourceTree = "<group>"; };
-		DA998B5C2E4D217800CA33B2 /* MonthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthView.swift; sourceTree = "<group>"; };
-		DAC655A32DB6533B0075F129 /* CategoryReminderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryReminderView.swift; sourceTree = "<group>"; };
-		DAC655A52DB6560F0075F129 /* CategoryReminderDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryReminderDetailsView.swift; sourceTree = "<group>"; };
-		DAC655A72DB65B870075F129 /* CategoryRoutineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryRoutineView.swift; sourceTree = "<group>"; };
-		DAC655A92DB65C1C0075F129 /* CategoryRoutineDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryRoutineDetailsView.swift; sourceTree = "<group>"; };
-		DAC655AB2DB664740075F129 /* CategoryComplatedCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryComplatedCellView.swift; sourceTree = "<group>"; };
+		DACCE96B2E758DA100D01B8D /* HeaderMessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderMessageView.swift; sourceTree = "<group>"; };
+		DACCE9762E758DA100D01B8D /* DefaultTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultTextView.swift; sourceTree = "<group>"; };
+		DACCEAB92E75B3F300D01B8D /* AutoScroolDaysWeekTexView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoScroolDaysWeekTexView.swift; sourceTree = "<group>"; };
 		DAD7031E2E3BEFE50063502A /* HapticToolbarButtonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticToolbarButtonView.swift; sourceTree = "<group>"; };
-		DAD703202E3E661B0063502A /* WeeklyViewActivitySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyViewActivitySheet.swift; sourceTree = "<group>"; };
-		DAD703222E3E67B40063502A /* NonAutoScrollWeekView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NonAutoScrollWeekView.swift; sourceTree = "<group>"; };
-		DAD703242E3E68860063502A /* AutoScrollWeekView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoScrollWeekView.swift; sourceTree = "<group>"; };
-		DAD703282E3E6C190063502A /* ReusableDayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReusableDayView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -133,20 +117,12 @@
 		8BC6AE5B2C9E6662004247AF = {
 			isa = PBXGroup;
 			children = (
-				DA998B5C2E4D217800CA33B2 /* MonthView.swift */,
-				DAD703202E3E661B0063502A /* WeeklyViewActivitySheet.swift */,
-				DAD703222E3E67B40063502A /* NonAutoScrollWeekView.swift */,
-				DAD703242E3E68860063502A /* AutoScrollWeekView.swift */,
-				DAD703282E3E6C190063502A /* ReusableDayView.swift */,
 				DAD7031E2E3BEFE50063502A /* HapticToolbarButtonView.swift */,
-				DA639C552E3439740009AB68 /* BackgroundManger.swift */,
 				DA0E86E02E00AF19003FD445 /* HeaderIconGradientView.swift */,
+				DACCE9762E758DA100D01B8D /* DefaultTextView.swift */,
+				DACCEAB92E75B3F300D01B8D /* AutoScroolDaysWeekTexView.swift */,
 				DA0E86DE2DFF51C9003FD445 /* MainAppIconView.swift */,
-				DAC655A32DB6533B0075F129 /* CategoryReminderView.swift */,
-				DAC655A72DB65B870075F129 /* CategoryRoutineView.swift */,
-				DAC655AB2DB664740075F129 /* CategoryComplatedCellView.swift */,
-				DAC655A92DB65C1C0075F129 /* CategoryRoutineDetailsView.swift */,
-				DAC655A52DB6560F0075F129 /* CategoryReminderDetailsView.swift */,
+				DACCE96B2E758DA100D01B8D /* HeaderMessageView.swift */,
 				DA2E0CB42DFF7733007287FD /* OnboardingTextView.swift */,
 				8BC6AE662C9E6662004247AF /* EasyStride */,
 				8BC6AE772C9E6666004247AF /* EasyStrideTests */,
@@ -250,7 +226,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
-				LastUpgradeCheck = 1630;
+				LastUpgradeCheck = 2600;
 				TargetAttributes = {
 					8BC6AE632C9E6662004247AF = {
 						CreatedOnToolsVersion = 16.0;
@@ -321,21 +297,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DAC655AA2DB65C1C0075F129 /* CategoryRoutineDetailsView.swift in Sources */,
-				DAC655A62DB6560F0075F129 /* CategoryReminderDetailsView.swift in Sources */,
-				DAC655A42DB6533B0075F129 /* CategoryReminderView.swift in Sources */,
 				DA0E86DF2DFF51C9003FD445 /* MainAppIconView.swift in Sources */,
-				DA998B5D2E4D217800CA33B2 /* MonthView.swift in Sources */,
-				DAC655AC2DB664740075F129 /* CategoryComplatedCellView.swift in Sources */,
+				DACCEA382E758DA100D01B8D /* HeaderMessageView.swift in Sources */,
+				DACCEA432E758DA100D01B8D /* DefaultTextView.swift in Sources */,
+				DACCEABA2E75B3F300D01B8D /* AutoScroolDaysWeekTexView.swift in Sources */,
 				DA0E86E12E00AF19003FD445 /* HeaderIconGradientView.swift in Sources */,
-				DAD703212E3E661B0063502A /* WeeklyViewActivitySheet.swift in Sources */,
 				DA2E0CB52DFF7733007287FD /* OnboardingTextView.swift in Sources */,
-				DAD703292E3E6C190063502A /* ReusableDayView.swift in Sources */,
 				DAD7031F2E3BEFE50063502A /* HapticToolbarButtonView.swift in Sources */,
-				DAD703232E3E67B40063502A /* NonAutoScrollWeekView.swift in Sources */,
-				DAD703252E3E68860063502A /* AutoScrollWeekView.swift in Sources */,
-				DAC655A82DB65B870075F129 /* CategoryRoutineView.swift in Sources */,
-				DA639C562E3439740009AB68 /* BackgroundManger.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -428,6 +396,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -485,6 +454,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
 			};
@@ -497,6 +467,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_USE_OPTIMIZATION_PROFILE = YES;
+				CODE_SIGN_ENTITLEMENTS = EasyStride/EasyStride.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -530,6 +501,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_USE_OPTIMIZATION_PROFILE = YES;
+				CODE_SIGN_ENTITLEMENTS = EasyStride/EasyStride.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;

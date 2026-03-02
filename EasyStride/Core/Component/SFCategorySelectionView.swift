@@ -53,7 +53,7 @@ struct SFCategorySelectionView: View {
                 ZStack {
                     HStack {
                         ColorPicker(selection: $addVModal.categoryColor) {
-                            MidStringView(title: "Background", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingVModel.backgroundColor() == .dark ? .black : .white)
+                            DefaultTextView(title: "Background", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .black : .white : settingVModel.backgroundColor() == .dark ? .black : .white)
                         }
                         SelectColorView(color: $addVModal.categoryColor, enableVibrationFeedback: settingVModel.inAppHaptics)
                     }
@@ -196,7 +196,7 @@ fileprivate struct CreateCatgoryView: View {
     var body: some View {
         HStack(spacing: AppConstants.Spacing.small) {
             // Icon preview
-            if #available(iOS 20.6, *) {
+			if #available(iOS 26.0, *) {
                 Button {
                     pickSymbol.toggle()
                 } label: {
@@ -224,35 +224,46 @@ fileprivate struct CreateCatgoryView: View {
             }
             
             VStack(alignment: .leading, spacing: 6) {
-                // Category name field
-                TextField("Category name", text: $name)
-                    .onChange(of: name) { _, _ in
-                        addVModal.enforceTextFieldLimits(prefix: addVModal.categoryMaxCharacterLimit, textField: .categoryNameLimit)
-                    }
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .background(RoundedRectangle(cornerRadius: 10)
-                        .stroke(showRequiredText ? Color.red : Color.clear, lineWidth: 2)
-                    )
-                
-                if showRequiredText {
-                    MidStringView(title: "Field is required", color: .red)
-                }
-                
-                // Optional notes field
-                TextField("Note (optional)", text: $note)
-                    .onChange(of: note) { _, _ in
-                        addVModal.enforceTextFieldLimits(prefix: addVModal.maxCharacterLimit, textField: .categoryNoteLimit)
-                    }
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
+				HStack {
+					// Category name field
+					TextField("Category name", text: $name)
+						.onChange(of: name) { _, _ in
+							addVModal.enforceTextFieldLimits(prefix: addVModal.categoryMaxCharacterLimit, textField: .categoryNameLimit)
+						}
+						.textFieldStyle(RoundedBorderTextFieldStyle())
+						.background(RoundedRectangle(cornerRadius: 10)
+							.stroke(showRequiredText ? Color.red : Color.clear, lineWidth: 2)
+						)
+
+					// Reset name field
+					if !name.isEmpty {
+						MainIconView(iconName: "eraser.line.dashed", color: .red)
+							.onTapGesture {
+								name = ""
+							}
+					}
+				}
+
+				if showRequiredText {
+					DefaultTextView(title: "Field is required", color: .red)
+				}
+				HStack {
+					// Optional notes field
+					TextField("Note (optional)", text: $note)
+						.onChange(of: note) { _, _ in
+							addVModal.enforceTextFieldLimits(prefix: addVModal.maxCharacterLimit, textField: .categoryNoteLimit)
+						}
+						.textFieldStyle(RoundedBorderTextFieldStyle())
+					if !note.isEmpty {
+						MainIconView(iconName: "eraser.line.dashed", color: .red)
+							.onTapGesture {
+								note = ""
+							}
+					}
+				}
             }
             
-            // Reset name field
-            if !name.isEmpty {
-                MainIconView(iconName: "eraser.line.dashed", color: .red)
-                    .onTapGesture {
-                        name = ""
-                    }
-            }
+
         }
     }
 }
@@ -271,8 +282,9 @@ fileprivate struct AddButton: View {
             
             action()
         } label: {
-            SubHeaderTitleView(title: "Add", color: color)
+            SubHeaderTextView(title: "Add", color: getTextColor(for: color))
         }
+		.applyButtonStyle(tint: color)
     }
 }
 

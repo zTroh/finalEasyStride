@@ -74,10 +74,12 @@ struct SelectCategoryView: View {
                         path.append(.createNewCategory)
                     } label: {
                         
-                        SubHeaderTitleView(title: "Create", color: settingVModel.selectedAccentColor)
+                        SubHeaderTextView(title: "Create", color: getTextColor(for: settingVModel.selectedAccentColor))
                     }
-                    
+					.applyButtonStyle(tint: settingVModel.selectedAccentColor)
+
                 }
+
             }
             .padding()
             .navigationTitle("Select Categories")
@@ -94,7 +96,7 @@ struct SelectedCategoryView: View {
     var body: some View {
         HStack {
             DisplayCategoryIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
-            MidStringView(title: category.name.capitalized, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
+            DefaultTextView(title: category.name.capitalized, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
                 .frame(maxWidth: .infinity)
             Button(action: onRemove) {
                 DisplayCategoryIconView(iconName: AppConstants.IconNames.plus, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
@@ -123,8 +125,8 @@ private struct CreateNewCategoryButton: View {
         } label: {
             VStack(spacing: AppConstants.Spacing.small) {
                 MainAppIconView(iconName: AppConstants.IconNames.pluscircle, color: getTextColor(for: color))
-                MidStringView(title: "Create new category", color: getTextColor(for: color))
-                    .lineLimit(1)
+                DefaultTextView(title: "Create", color: getTextColor(for: color), lineLimit: 1)
+
             }
         }
         .frame(maxWidth: .infinity)
@@ -164,8 +166,7 @@ struct CategorysIconView: View {
                         } label: {
                             VStack(spacing: AppConstants.Spacing.small) {
                                 MainAppIconView(iconName: category.icon, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
-                                MidStringView(title: category.name, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray))
-                                    .lineLimit(1)
+                                DefaultTextView(title: category.name, color: getTextColor(for: Color(hex: category.colorHex) ?? .gray), lineLimit: 1)
                             }
                         }
                         .frame(maxWidth: .infinity)

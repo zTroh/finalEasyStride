@@ -28,7 +28,7 @@ struct SelectDateView: View {
     // MARK: - Body
     var body: some View {
         HStack {
-            MidStringView(title: startDate,color: color)
+            DefaultTextView(title: startDate,color: color)
             
             Spacer() // Spacer for layout adjustment
             

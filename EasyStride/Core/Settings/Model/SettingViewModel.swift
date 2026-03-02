@@ -15,22 +15,32 @@ import UIKit
     var inAppSound: Bool
     var inAppHaptics: Bool
     var isAutoScrollEnabled: Bool
-    var selectedLayout: String
     var selectedBackgroundColor: ColorSchemeOption
-    var removeComplatedActivities: Bool = false
+    var removeComplatedActivities: Bool
     var activityStrikethrough = true
-    
+    var weekStart: WeekStart
+    var colorOfTheWeekEnd: Bool
+    var changeBackgroundColorOnSwipe: Bool
+	var backgroundColorf: Color
+	var taskTransparency: Bool
     // MARK: - Initializer
     init() {
         // Load the saved values from UserDefaults or use default values.
         self.selectedAccentColor = SettingViewModel.loadColor(forKey: AppConstants.UserDefault.AppStorage.accentColorKey) ?? AppConstants.Colors.defaultAccentColors.randomElement()!
-        self.inAppSound = UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.inAppSoundKey)
-        self.inAppHaptics = UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.inAppHapticsKey)
-        self.isAutoScrollEnabled = UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled)
-        self.selectedLayout = UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.selectedLayoutKey) ?? "Minimal"
+        self.inAppSound = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.inAppSoundKey) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.inAppSoundKey)
+        self.inAppHaptics = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.inAppHapticsKey) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.inAppHapticsKey)
+        self.isAutoScrollEnabled = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled)
         self.selectedBackgroundColor = ColorSchemeOption(rawValue:
             UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey) ?? ""
         ) ?? .dark
+        self.removeComplatedActivities = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.removeComplatedActivitiesKey) == nil ? false : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.removeComplatedActivitiesKey)
+        self.activityStrikethrough = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey)
+        self.weekStart = WeekStart(rawValue: UserDefaults.standard.string(forKey: AppConstants.UserDefault.AppStorage.weekStartKey) ?? "Sunday") ?? .sunday
+        self.colorOfTheWeekEnd = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey)
+
+        self.changeBackgroundColorOnSwipe = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.changeBackgroundColorOnSwipeKey) == nil ? false : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.changeBackgroundColorOnSwipeKey)
+		self.backgroundColorf = SettingViewModel.loadColor(forKey: AppConstants.UserDefault.AppStorage.backgroundColorfKey) ?? .black
+		self.taskTransparency = UserDefaults.standard.object(forKey: AppConstants.UserDefault.AppStorage.taskTransparencyKey) == nil ? true : UserDefaults.standard.bool(forKey: AppConstants.UserDefault.AppStorage.taskTransparencyKey)
     }
 
     // MARK: - Save Colors
@@ -59,29 +69,41 @@ import UIKit
 
     // MARK: - Reset All Settings to Default
     /// Resets all settings to their default values.
-    func resetToDefaults() {
+    func resetToDefaults() async {
         // Reset color settings to their default values.
         self.selectedAccentColor = AppConstants.Colors.defaultAccentColors.randomElement()!
         // Reset other settings to their default values.
         self.inAppSound = true
         self.inAppHaptics = true
-        self.selectedLayout = "Minimal"
         self.isAutoScrollEnabled = true
-        self.selectedBackgroundColor = .light
+        self.selectedBackgroundColor = .system
+        self.removeComplatedActivities = false
+        self.weekStart = .sunday
+        self.colorOfTheWeekEnd = false
+        self.changeBackgroundColorOnSwipe = false
+		self.backgroundColorf = .black
+		self.taskTransparency = false
 
         // Optionally, delete saved settings from UserDefaults.
-        deleteAllUserDefaults()
+        await deleteAllUserDefaults()
     }
 
     // MARK: - Delete All UserDefaults
     /// Deletes all stored settings from UserDefaults.
-    private func deleteAllUserDefaults() {
+    private func deleteAllUserDefaults() async {
         deleteAccentColor()
         deleteInAppSound()
         deleteInAppHaptics()
         deleteSelectedLayout()
         deleteSelectedBackgroundColor()
         deleteWeeklyAutoScroll()
+        deleteRemoveCompletedActivities()
+        deleteWeekStart()
+        deleteStrikeThroughOnComplete()
+        deleteColorOfTheWeekEnd()
+        deleteChangeBackgroundColorOnSwipe()
+		deleteBackgroundColorf()
+		deleteTaskTransparency()
     }
 
     // MARK: - Save Other Settings
@@ -96,23 +118,77 @@ import UIKit
     }
     /// Saves the in-app haptics setting to UserDefaults.
     func saveWeeklyAutoScroll() {
-        UserDefaults.standard.set(inAppHaptics, forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled)
-    }
-    /// Saves the selected layout setting to UserDefaults.
-    func saveSelectedLayout() {
-        UserDefaults.standard.set(selectedLayout, forKey: AppConstants.UserDefault.AppStorage.selectedLayoutKey)
+        UserDefaults.standard
+            .set(
+                isAutoScrollEnabled,
+                forKey: AppConstants.UserDefault.AppStorage.isAutoScrollEnabled
+            )
     }
 
     /// Saves the selected background color setting to UserDefaults.
     func saveSelectedBackgroundColor() {
+        print("Saving selectedBackgroundColor:", selectedBackgroundColor.rawValue)
         UserDefaults.standard.set(selectedBackgroundColor.rawValue, forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey)
     }
 
+    /// Saves the week start setting to UserDefaults.
+    func saveWeekStart() {
+        UserDefaults.standard.set(weekStart.rawValue, forKey: AppConstants.UserDefault.AppStorage.weekStartKey)
+    }
+
+    /// Saves the remove completed activities setting to UserDefaults.
+    func saveRemoveCompletedActivities() {
+        UserDefaults.standard.set(removeComplatedActivities, forKey: AppConstants.UserDefault.AppStorage.removeComplatedActivitiesKey)
+    }
+
+    /// Saves the strikeThroughOnComplete setting to UserDefaults.
+    func saveStrikeThroughOnComplete() {
+        UserDefaults.standard.set(activityStrikethrough, forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey)
+    }
+    /// Saves the colorOfTheWeekEnd setting to UserDefaults.
+    func saveColorOfTheWeekEnd() {
+        UserDefaults.standard.set(colorOfTheWeekEnd, forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey)
+    }
+
+
+    /// Saves the changeBackgroundColorOnSwipe setting to UserDefaults.
+    func saveChangeBackgroundColorOnSwipe() {
+        UserDefaults.standard.set(changeBackgroundColorOnSwipe, forKey: AppConstants.UserDefault.AppStorage.changeBackgroundColorOnSwipeKey)
+    }
+    /// Saves the backgroundColorf color to UserDefaults.
+    func saveBackgroundColorf() {
+        saveColor(backgroundColorf, forKey: AppConstants.UserDefault.AppStorage.backgroundColorfKey)
+    }
+    /// Saves the taskTransparency setting to UserDefaults.
+    func saveTaskTransparency() {
+        UserDefaults.standard.set(taskTransparency, forKey: AppConstants.UserDefault.AppStorage.taskTransparencyKey)
+    }
 
     // MARK: - Save Color Settings
     /// Saves the selected accent color to UserDefaults.
     func saveAccentColor() {
         saveColor(selectedAccentColor, forKey: AppConstants.UserDefault.AppStorage.accentColorKey)
+    }
+    
+    // MARK: - AppLogoActivityItemSource Class
+    class AppLogoActivityItemSource: NSObject, UIActivityItemSource {
+        let url: URL
+
+        init(url: URL) {
+            self.url = url
+        }
+
+        func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
+            return url
+        }
+
+        func activityViewController(_ activityViewController: UIActivityViewController, itemForActivityType activityType: UIActivity.ActivityType?) -> Any? {
+            return url
+        }
+
+        func activityViewControllerThumbnailImage(_ activityViewController: UIActivityViewController, suggestedSize size: CGSize) -> UIImage? {
+            return UIImage(named: "EasyStride") // Use your asset name here
+        }
     }
 
     // MARK: - Share the App
@@ -125,7 +201,8 @@ import UIKit
               return
           }
           
-          let activityViewController = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+          let itemSource = AppLogoActivityItemSource(url: url)
+          let activityViewController = UIActivityViewController(activityItems: [itemSource], applicationActivities: nil)
           
           // Ensure UIActivityViewController is presented on the top-most view controller
           if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
@@ -177,6 +254,40 @@ import UIKit
         UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.selectedBackgroundColorKey)
     }
     
+    /// Deletes the stored remove completed activities setting from UserDefaults.
+    func deleteRemoveCompletedActivities() {
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.removeComplatedActivitiesKey)
+    }
+    
+    /// Deletes the stored weekStart setting from UserDefaults.
+    func deleteWeekStart() {
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.weekStartKey)
+    }
+    
+    /// Deletes the stored strikeThroughOnComplete setting from UserDefaults.
+    func deleteStrikeThroughOnComplete() {
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.strikeThroughOnCompleteKey)
+    }
+    
+    /// Deletes the stored colorOfTheWeekEnd setting from UserDefaults.
+    func deleteColorOfTheWeekEnd() {
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.colorOfTheWeekEndKey)
+    }
+    
+    /// Deletes the stored changeBackgroundColorOnSwipe setting from UserDefaults.
+    func deleteChangeBackgroundColorOnSwipe() {
+        UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.changeBackgroundColorOnSwipeKey)
+    }
+	/// Deletes the stored backgroundColorf color from UserDefaults.
+	func deleteBackgroundColorf() {
+		UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.backgroundColorfKey)
+	}
+	/// Deletes the stored taskTransparency setting from UserDefaults.
+	func deleteTaskTransparency() {
+		UserDefaults.standard.removeObject(forKey: AppConstants.UserDefault.AppStorage.taskTransparencyKey)
+	}
+
+    
     func backgroundColor() -> ColorScheme? {
         switch selectedBackgroundColor {
         case .system:
@@ -188,7 +299,7 @@ import UIKit
             
         }
     }
-    
+
     func returnStatusColor(dayStatus: Status) -> Color {
         switch dayStatus {
         case .none:
@@ -207,9 +318,26 @@ import UIKit
 // MARK: - ColorSchemeOption Enum
 // Enum to represent the app's color scheme options
 enum ColorSchemeOption: String, CaseIterable, Identifiable {
-    case light = "Light"
-    case dark = "Dark"
-    case system = "System"
-    
-    var id: String { self.rawValue }  // Return the raw value (used for SwiftUI pickers)
+    case light = "light"
+    case dark = "dark"
+    case system = "system"
+
+    var id: String { self.rawValue }
+
+    var displayTitle: String {
+        switch self {
+        case .light: return "Light"
+        case .dark: return "Dark"
+        case .system: return "System"
+        }
+    }
 }
+
+// Note: Make sure the following keys are defined in AppConstants.UserDefault.AppStorage:
+// - weekStartKey
+// - darkeCircleBackgroundKey
+// - changeBackgroundColorOnSwipeKey
+// - swipeBackgroundColorForAllViewsKey
+// - backgroundColorfKey
+// - taskTransparencyKey
+

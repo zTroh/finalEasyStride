@@ -13,7 +13,7 @@ struct AddNewTaskButtonView: View {
     var color: Color?             // Optional foreground color for the icon
     // MARK: - Body
     var body: some View {
-        if #available(iOS 20.6, *){
+        if #available(iOS 26.0, *){
             ScalableImageView(
                 imageName: iconName,    // Icon name
                 baseSize: 25,           // Base size

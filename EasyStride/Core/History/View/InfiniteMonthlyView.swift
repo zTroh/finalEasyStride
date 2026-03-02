@@ -37,7 +37,15 @@ struct InfiniteMonthlyView: View {
                 dayHeaderView()
                 TabView(selection: $historyVModel.currentMonthOffset) {
                     ForEach(monthManager.months, id: \.self) { offset in
-                        MonthView(monthOffset: offset, weekStart: historyVModel.weekStart, routines: routines, activities: avtivitiesForMonth(offset: offset))
+						MonthView(
+							monthOffset: offset,
+							weekStart: settingVModel.weekStart,
+							routines: routines,
+							activities: avtivitiesForMonth(offset: offset),
+							categoryId: Binding(
+								get: { mainVModel.categorySelected },
+					set: { mainVModel.categorySelected = $0 }))
+                            .id(mainVModel.categorySelected?.id.uuidString ?? "all")
                             .onAppear {
                                 prefetchActivitiesIfNeeded(for: offset)
                             }
@@ -48,11 +56,13 @@ struct InfiniteMonthlyView: View {
                     monthManager.handleMonthAppearance(offset: newValue)
                     prefetchActivitiesIfNeeded(for: newValue)
                 }
-
+                .onChange(of: mainVModel.categorySelected?.id) { _, _ in
+                    prefetchActivitiesIfNeeded(for: historyVModel.currentMonthOffset)
+                }
                 .sheet(isPresented: $showTaskViewSheet) {
                     
                 } content: {
-                    if #available(iOS 20.6, *) {
+					if #available(iOS 26.0, *) {
                         TodayTasksView(mainVModel: mainVModel, settingVModel: settingVModel, historyVModel: historyVModel, colorScheme: colorScheme, modelContext: modelContext, autoOpenAddActivity: true)
                             .navigationTransition(.zoom(sourceID: "taskGlassNamespace", in: glassNamespace))
                     } else {
@@ -64,7 +74,7 @@ struct InfiniteMonthlyView: View {
             .ignoresSafeArea(edges: .bottom)
         }
         .overlay(alignment: .bottomTrailing, content: {
-            if #available(iOS 20.6, *) {
+			if #available(iOS 26.0, *) {
                 CreateAllActivitiesView(displayReminder: $showTaskViewSheet, settingVModel: settingVModel, color: settingVModel.selectedAccentColor)
                     .padding()
                     .matchedTransitionSource(id: "taskGlassNamespace", in: glassNamespace)
@@ -77,21 +87,17 @@ struct InfiniteMonthlyView: View {
     private func dayHeaderView() -> some View {
         HStack(spacing: 8) {
             ForEach(0..<7, id: \.self) { index in
-                ScalableTextView(
-                    bold: false,
-                    text: historyVModel.dayName(index: index),
-                    baseFontSize: 20,
-                    sizeMultiplier: 1.0,
-                    maxFontSize: 24
-                )
+				SubHeaderTextView(title: historyVModel.dayName(index: index), color: (
+					historyVModel
+		 .isWeekendDay(index: index) && settingVModel
+		 .colorOfTheWeekEnd) ? settingVModel.selectedAccentColor : nil, bold: false)
                 .frame(maxWidth: .infinity, maxHeight: 20)
-                .foregroundColor(historyVModel.isWeekendDay(index: index) ? .red : settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
             }
         }
         .padding([.horizontal])
     }
     
-    private func prefetchActivitiesIfNeeded(for offset: Int) {
+    @MainActor private func prefetchActivitiesIfNeeded(for offset: Int) {
         // ✅ Skip if cache is fresh
         if let cached = activitiesCache[offset], !Self.isCacheStale(cached.timestamp) {
             return
@@ -101,59 +107,55 @@ struct InfiniteMonthlyView: View {
         guard !isFetching else { return }
         isFetching = true
         
-        Task(priority: .background) {
+        Task {
             let calendar = Calendar.current
             guard let startOfMonth = calendar.date(byAdding: .month, value: offset, to: Date()) else {
-                await MainActor.run { self.isFetching = false }
+                self.isFetching = false
                 return
             }
-            
+
             let start = calendar.date(from: calendar.dateComponents([.year, .month], from: startOfMonth)) ?? Date()
             let end = calendar.date(byAdding: .month, value: 1, to: start) ?? Date()
-            
+
             // Define SwiftData descriptors
             let activityDescriptor = FetchDescriptor<ActivityTaskModel>(
                 predicate: #Predicate { $0.startDate >= start && $0.startDate < end && $0.isDeletedString == "notDeleted"},
                 sortBy: [SortDescriptor(\.startDate)]
             )
-            
+
             let routinesDescriptor = FetchDescriptor<RoutineDataModel>(
                 predicate: #Predicate { $0.isDeletedString == "notDeleted" },
                 sortBy: [SortDescriptor(\.startDate)]
             )
-            
+
             do {
-                // ✅ Perform SwiftData fetch on background thread
-                let fetchedActivities = try self.modelContext.fetch(activityDescriptor)
-                let fetchedRoutines = try self.modelContext.fetch(routinesDescriptor)
-                
+                // Perform SwiftData fetches on the main actor because modelContext is main-actor-bound
+                let fetchedActivities: [ActivityTaskModel] = try self.modelContext.fetch(activityDescriptor)
+                let fetchedRoutines: [RoutineDataModel] = try self.modelContext.fetch(routinesDescriptor)
+
                 let item = ActivityCacheItem(activities: fetchedActivities, timestamp: Date())
-                
-                // ✅ Safely update UI state from main thread only if data changed
-                await MainActor.run {
-                    if self.routines != fetchedRoutines {
-                        self.routines = fetchedRoutines
-                    }
-                    if let cached = self.activitiesCache[offset] {
-                        if cached.activities != item.activities {
-                            if self.activitiesCache.count >= self.maxCacheSize {
-                                Self.removeOldestCacheEntry(from: &self.activitiesCache)
-                            }
-                            self.activitiesCache[offset] = item
-                        }
-                    } else {
+
+                // Update UI state on main actor
+                if self.routines != fetchedRoutines {
+                    self.routines = fetchedRoutines
+                }
+                if let cached = self.activitiesCache[offset] {
+                    if cached.activities != item.activities {
                         if self.activitiesCache.count >= self.maxCacheSize {
                             Self.removeOldestCacheEntry(from: &self.activitiesCache)
                         }
                         self.activitiesCache[offset] = item
                     }
-                    self.isFetching = false
+                } else {
+                    if self.activitiesCache.count >= self.maxCacheSize {
+                        Self.removeOldestCacheEntry(from: &self.activitiesCache)
+                    }
+                    self.activitiesCache[offset] = item
                 }
+                self.isFetching = false
             } catch {
-                await MainActor.run {
-                    print("❌ Failed to fetch activities: \(error.localizedDescription)")
-                    self.isFetching = false
-                }
+                print("❌ Failed to fetch activities: \(error.localizedDescription)")
+                self.isFetching = false
             }
         }
     }
@@ -183,7 +185,7 @@ struct InfiniteMonthlyView: View {
     func startOfWeekDayForMonth(from firstDayOfMonth: Date) -> Int {
         let calendar = Calendar.current
         var weekday = calendar.component(.weekday, from: firstDayOfMonth) - 1
-        if historyVModel.weekStart == .monday {
+        if settingVModel.weekStart == .monday {
             // Adjust for Monday-first calendars.
             weekday = weekday == 0 ? 6 : weekday - 1
         }
@@ -196,7 +198,7 @@ struct InfiniteMonthlyView: View {
 #Preview {
     InfiniteMonthlyView(
         showTaskViewSheet: .constant(false),
-        historyVModel: HistoryViewModel()
+        historyVModel: HistoryViewModel(settingViewModel: SettingViewModel())
     )
 }
 

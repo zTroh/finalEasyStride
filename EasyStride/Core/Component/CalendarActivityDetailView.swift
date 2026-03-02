@@ -18,7 +18,7 @@ struct CalendarActivityDetailView: View {
         VStack(alignment: .leading) {
             // Routine Title with completion status
             VStack(alignment: .leading, spacing: 0){
-                MainTextView(title: title, color: color)
+                ActivityMainTextView(title: title, color: color)
                     .lineLimit(nil)
                 if let notes = note, !notes.isEmpty {
                     SmallImageView(iconName: AppConstants.IconNames.textAppend, color: color)
@@ -27,7 +27,7 @@ struct CalendarActivityDetailView: View {
             .padding(.bottom, AppConstants.Spacing.small)
             // Routine Time
             if let time = time {
-                SubTextView(title: "\(status == .complete ? "Complated:" : "Starting:") \(dayOfWeek(from: time)) - \(getTime(from: time))", color: color)
+                SubTextView(title: "\(status == .complete ? "Completed:" : "Starting:") \(dayOfWeek(from: time)) - \(getTime(from: time))", color: color)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -44,14 +44,12 @@ struct WeekDayView: View {
 extension WeekDayView {
     /// Displays the abbreviated day of the week ("Mon", "Tue", etc.)
     private var dayOfWeekShort: some View {
-        ScalableTextView(
-            bold: true,
-            text: day.dayOfWeekShort,
-            baseFontSize: 20,
-            sizeMultiplier: 1.0,
-            maxFontSize: 21
-        )
-        .foregroundStyle(selectedDay == day || (day.isToday && selectedDay == nil) ? settingVModel.selectedAccentColor : textColor)
+
+		AutoScroolDaysWeekTexView(title: day.dayOfWeekShort, color: selectedDay == day || (
+			day.isToday && selectedDay == nil
+		   ) ? settingVModel.selectedAccentColor : day.isWeekend && settingVModel.colorOfTheWeekEnd ? settingVModel.selectedAccentColor : nil
+	   )
+
     }
     
     /// Creates the main display: either the day number, or the special status icon.
@@ -66,7 +64,6 @@ extension WeekDayView {
                         bold: true,
                         text: "\(day.dayOfMonth ?? 0)",
                         baseFontSize: 25,
-                        sizeMultiplier: 1.0,
                         maxFontSize: 28
                     )
                     .foregroundStyle(.clear)
@@ -116,14 +113,25 @@ extension WeekDayView {
     private var textColor: Color {
         if isToday {
             return settingVModel.selectedAccentColor
-        } else if isDateOder(firstDate: day.date) && day.isWeekend {
-            return .red
+        } else if isDateOder(firstDate: day.date) && day.isWeekend && settingVModel.colorOfTheWeekEnd {
+            return settingVModel.selectedAccentColor
         } else if isDateOder(firstDate: day.date) {
             return .gray
-        } else if day.isWeekend {
-            return .red
+        } else if day.isWeekend && day.isWeekend && settingVModel.colorOfTheWeekEnd {
+            return  settingVModel.selectedAccentColor
         }
-        return settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black
+		// Default color based on background settings and color scheme
+		if settingVModel.changeBackgroundColorOnSwipe {
+			// Use the helper to derive a contrasting text color for the current background
+			return getTextColor(for: settingVModel.backgroundColorf)
+		} else {
+			// If using system background, pick based on scheme; otherwise derive from selected background
+			if settingVModel.selectedBackgroundColor == .system {
+				return colorScheme == .dark ? .white : .black
+			} else {
+				return settingVModel.backgroundColor() == .dark ? .white : .black
+			}
+		}
     }
     /// Returns `true` if this day is today
     private var isToday: Bool {

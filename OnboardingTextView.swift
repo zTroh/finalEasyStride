@@ -25,7 +25,7 @@ struct OnboardingViewText: View {
                     .ignoresSafeArea()
 
                 VStack {
-                    HeaderTitleView(title: "EasyStride")
+                    HeaderTextView(title: "EasyStride")
                     ZStack {
                         let images = useDarkMode ? darkImages : lightImages
 
@@ -56,7 +56,7 @@ struct OnboardingViewText: View {
 
                     
                     // Description below top card
-                    HeaderTitleView(title: descriptions[cardStack.first ?? 0])
+                    HeaderTextView(title: descriptions[cardStack.first ?? 0])
                         .multilineTextAlignment(.center)
                         .padding()
                     Spacer()
@@ -98,10 +98,13 @@ struct OnboardingViewText: View {
                                 hasSeenOnboarding = true 
                             }
                         } label: {
-                            MidStringView(title: "Next", color: useDarkMode ? .white : .black)
+							DefaultTextView(title: "Next", color: .white)
                                 .frame(maxWidth: .infinity)
                         }
-                        .customButtonStyle(color: .black, backGroundColor: Color.gray.opacity(0.2))
+						.customButtonStyle(
+							color: Color(AppConstants.Colors.appMain),
+							backGroundColor: Color.gray.opacity(0.2)
+						)
                         .frame(width: geometry.size.width / 2)
 
                     }
@@ -194,22 +197,5 @@ extension UNUserNotificationCenter {
                 }
             }
         }
-    }
-}
-
-extension Calendar {
-    func combine(date: Date, with time: Date) -> Date? {
-        let dateComponents = self.dateComponents([.year, .month, .day], from: date)
-        let timeComponents = self.dateComponents([.hour, .minute, .second], from: time)
-        
-        var combinedComponents = DateComponents()
-        combinedComponents.year = dateComponents.year
-        combinedComponents.month = dateComponents.month
-        combinedComponents.day = dateComponents.day
-        combinedComponents.hour = timeComponents.hour
-        combinedComponents.minute = timeComponents.minute
-        combinedComponents.second = timeComponents.second
-        
-        return self.date(from: combinedComponents)
     }
 }

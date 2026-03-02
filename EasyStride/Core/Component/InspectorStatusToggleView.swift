@@ -26,7 +26,7 @@ struct InspectorStatusToggleView: View {
                                         status == .complete ? .white :  getTextColor(for: color))
                 
                 // Label displayed next to the icon, derived from the action type.
-                MidStringView(
+                DefaultTextView(
                     title: status == .complete ? "Incomplete" : "Conplate", color:
                         status == .complete ? .white :  getTextColor(for: color))
             }

@@ -6,6 +6,15 @@
 
 import SwiftUI
 
+private extension WeekStart {
+    var asDayOfWeek: DayOfWeek {
+        switch self {
+        case .sunday: return .sunday
+        case .monday: return .monday
+        }
+    }
+}
+
 /// A view that allows users to select or deselect days of the week.
 /// Displays buttons for each day, and highlights selected days in green.
 struct SelectDaysOfTheWeekView: View {
@@ -23,7 +32,7 @@ struct SelectDaysOfTheWeekView: View {
         HStack {
             // Iterate through all cases of `DayOfWeek` to create a button for each day
             
-            ForEach(DayOfWeek.ordered(by: .sunday))  { day in
+            ForEach(DayOfWeek.ordered(by: weekStart.asDayOfWeek))  { day in
                 if #available(iOS 26.0, *) {
                     Button(action: {
                         if enableVibration {
@@ -46,10 +55,9 @@ struct SelectDaysOfTheWeekView: View {
                                         toggleDaySelection(day)
                                     }) {
                                         SmallStringButtonView(
-                                            title: day.shortDayNames.capitalized, // Display the name of the day
-                                            color: selectedDays.contains(day) ? getTextColor(for:  color) : colorTheBox // Highlight if selected
-                                        )
+                                            title: day.shortDayNames.capitalized)
                                         .padding(.vertical)
+										.foregroundStyle(selectedDays.contains(day) ? getTextColor(for:  color): colorTheBox)
                                         .frame(maxWidth: .infinity) // Ensure even spacing
                                         .background(selectedDays.contains(day) ? color : Color.gray.opacity(0.2))
                                         .cornerRadius(AppConstants.Sizes.cornerRadius) // Rounded corners for better UI

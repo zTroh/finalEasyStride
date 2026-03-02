@@ -11,11 +11,14 @@ import SwiftData
 @Observable class HistoryViewModel {
     var isWeeklyView = true
     var selectedDay: EasyStride?
-    var weekStart: WeekStart = .sunday
     var currentWeekOffset: Int = 0
     var currentMonthOffset: Int = 0
     let calendar = Calendar.current
+    let settingViewModel: SettingViewModel
 
+    init(settingViewModel: SettingViewModel) {
+        self.settingViewModel = settingViewModel
+    }
     func headerTitle(navPage: CalendarNavigationPage) -> String {
         let dateFormatter = DateFormatter()
         dateFormatter.dateStyle = .medium
@@ -37,7 +40,7 @@ import SwiftData
     // Helper function to get the start of the week for weekly view
     func getStartOfWeek(weekOffset: Int) -> Date {
         var startOfCurrentWeek: Date?
-        if weekStart == .sunday {
+        if settingViewModel.weekStart == .sunday {
             startOfCurrentWeek = calendar.dateInterval(of: .weekOfYear, for: Date())?.start
         } else {
             var modifiedCalendar = calendar
@@ -64,14 +67,14 @@ import SwiftData
 
       func dayName(index: Int) -> String {
           var weekdaySymbols = Self.dayFormatter.shortStandaloneWeekdaySymbols!
-          if weekStart == .monday {
+          if settingViewModel.weekStart == .monday {
               weekdaySymbols.append(weekdaySymbols.removeFirst())
           }
           return weekdaySymbols[index]
       }
 
       func isWeekendDay(index: Int) -> Bool {
-          return weekStart == .sunday ? (index == 0 || index == 6) : (index == 5 || index == 6)
+          return settingViewModel.weekStart == .sunday ? (index == 0 || index == 6) : (index == 5 || index == 6)
       }
 }  
 

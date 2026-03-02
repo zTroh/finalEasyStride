@@ -7,6 +7,20 @@ import SwiftUI
 
 // MARK: - EasyStride Predicates
 extension EasyStride {
+    // MARK: Sort Descriptors
+    static func defaultSort() -> [SortDescriptor<EasyStride>] {
+        [SortDescriptor(\.date, order: .reverse)]
+    }
+    
+    static func sortByDateAscending() -> [SortDescriptor<EasyStride>] {
+        [SortDescriptor(\.date, order: .forward)]
+    }
+    
+    static func sortByDateDescending() -> [SortDescriptor<EasyStride>] {
+        [SortDescriptor(\.date, order: .reverse)]
+    }
+    
+    // MARK: Predicates
     /// Predicate to filter `EasyStride` items for the current day.
     static func currentPredicate() -> Predicate<EasyStride> {
         // Get the start and end of the current day.
@@ -19,7 +33,7 @@ extension EasyStride {
         }
     }
     /// Predicate to fetch all deleted `EasyStride` items.
-    static func filterList(monthOffset: Int) -> Predicate<EasyStride> {
+	static func filterList(monthOffset: Int, categoryId: UUID? = nil) -> Predicate<EasyStride> {
         let currentMonthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
         let date =  Calendar.current.date(byAdding: .month, value: monthOffset, to: currentMonthStart) ?? Date()
         let calendar = Calendar.current
@@ -28,11 +42,11 @@ extension EasyStride {
         let endOfMonth = calendar.dateInterval(of: .month, for: date)?.end ?? date
         
         return #Predicate<EasyStride> { item in
-            item.date >= startOfMonth && item.date < endOfMonth
+            (item.date >= startOfMonth && item.date < endOfMonth) && ((categoryId == nil) || (item.categoryUUIDString == categoryId))
         }
     }
     /// Returns a predicate that fetches EasyStride for the current week, respecting user's selected week start.
-    static func currentWeekPredicate(for weekStart: WeekStart) -> Predicate<EasyStride> {
+    static func currentWeekPredicate(for weekStart: WeekStart, categoryId: UUID? = nil) -> Predicate<EasyStride> {
         let calendar = Calendar.current
         var calendarWithWeekStart = calendar
         calendarWithWeekStart.firstWeekday = (weekStart == .sunday) ? 1 : 2 // Sunday = 1, Monday = 2
@@ -40,7 +54,7 @@ extension EasyStride {
         let startOfWeek = calendarWithWeekStart.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
         let endOfWeek = calendarWithWeekStart.date(byAdding: .day, value: 7, to: startOfWeek)?.addingTimeInterval(-1) ?? startOfWeek
         return #Predicate<EasyStride> { day in
-            day.date >= startOfWeek && day.date <= endOfWeek
+            (day.date >= startOfWeek && day.date <= endOfWeek) && ((categoryId == nil) || (day.categoryUUIDString == categoryId))
         }
     }
 
@@ -177,7 +191,20 @@ extension ActivityTaskModel {
             task.routine != nil
         }
     }
-    
+	static func returnAllAvtivity(categoryId: UUID? = nil) -> Predicate<ActivityTaskModel> {
+		if let categoryId {
+			return #Predicate<ActivityTaskModel> { activity in
+				activity.isDeletedString == "notDeleted" &&
+				activity.category.flatMap { categories in
+		categories.contains(where: { $0.id == categoryId })
+	} == true
+			}
+		}
+		return #Predicate<ActivityTaskModel> {
+			$0.isDeletedString == "notDeleted"
+		}
+	}
+
 //    /// Predicate to fetch all deleted `EasyStride` items.
     static func allTodayincomplatedActivities() -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
@@ -200,7 +227,7 @@ extension ActivityTaskModel {
     /// Returns a predicate to fetch all completed and non-deleted activities for a given month.
     /// - Parameter referenceDate: Any date within the target month (e.g., April 1st or April 20th).
     /// - Returns: A predicate used to fetch activities from SwiftData.
-    static func allComplatedActivitiesList(referenceDate: Date) -> Predicate<ActivityTaskModel> {
+    static func allComplatedActivitiesList(referenceDate: Date, categoryId: UUID? = nil) -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
         
         // Start of the month (e.g., April 1)
@@ -208,13 +235,26 @@ extension ActivityTaskModel {
         
         // End of the month (e.g., May 1, but treated as non-inclusive upper bound)
         let endOfMonth = calendar.date(byAdding: DateComponents(month: 1, day: 0), to: startOfMonth) ?? referenceDate
-        return #Predicate<ActivityTaskModel> { activity in
-            activity.isCompleteString == true &&
-            activity.isDeletedString == "notDeleted" &&
-            activity.startDate >= startOfMonth &&
-            activity.startDate < endOfMonth
-        }
+		if let categoryId {
+			return #Predicate<ActivityTaskModel> { activity in
+				activity.isCompleteString == true &&
+				activity.isDeletedString == "notDeleted" &&
+				activity.startDate >= startOfMonth &&
+				activity.startDate < endOfMonth &&
+				activity.category.flatMap { categories in
+		categories.contains(where: { $0.id == categoryId })
+	} == true
+			}
+		} else {
+			return #Predicate<ActivityTaskModel> { activity in
+				activity.isCompleteString == true &&
+				activity.isDeletedString == "notDeleted" &&
+				activity.startDate >= startOfMonth &&
+				activity.startDate < endOfMonth
+			}
+		}
     }
+	
     static func allCategory(for categoryId: UUID) -> Predicate<ActivityTaskModel> {
         return #Predicate<ActivityTaskModel> { activity in
             activity.isDeletedString == "notDeleted" && activity.regular == true &&
@@ -234,14 +274,14 @@ extension ActivityTaskModel {
     
     static func returnReminders() -> Predicate<ActivityTaskModel> {
         return #Predicate<ActivityTaskModel> { task in
-            task.isDeletedString == "notDeleted" && task.regular == false &&
-            task.routine == nil
+            task.isDeletedString == "notDeleted" &&
+			task.isReminder == true
         }
     }
+
     /// Returns a predicate that fetches activities for the current week based on the user's preferred week start (Sunday or Monday).
-    static func returnWeekActivities(for weekStart: WeekStart) -> Predicate<ActivityTaskModel> {
+    static func returnWeekActivities(for weekStart: WeekStart, categoryId: UUID? = nil) -> Predicate<ActivityTaskModel> {
         let calendar = Calendar.current
-        
         // Adjust the calendar's first weekday
         var adjustedCalendar = calendar
         adjustedCalendar.firstWeekday = (weekStart == .sunday) ? 1 : 2
@@ -250,12 +290,26 @@ extension ActivityTaskModel {
         let now = Date()
         let startOfWeek = adjustedCalendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         let endOfWeek = adjustedCalendar.date(byAdding: .day, value: 7, to: startOfWeek) ?? now
-        return #Predicate<ActivityTaskModel> { activity in
-            activity.startDate >= startOfWeek &&
-            activity.startDate < endOfWeek &&
-            activity.isDeletedString == "notDeleted"
+        
+        // Handle category filtering
+        if let categoryId = categoryId {
+            return #Predicate<ActivityTaskModel> { activity in
+                activity.startDate >= startOfWeek &&
+                activity.startDate < endOfWeek &&
+                activity.isDeletedString == "notDeleted" &&
+                activity.category.flatMap { categories in
+                    categories.contains(where: { $0.id == categoryId })
+                } == true
+            }
+        } else {
+            return #Predicate<ActivityTaskModel> { activity in
+                activity.startDate >= startOfWeek &&
+                activity.startDate < endOfWeek &&
+                activity.isDeletedString == "notDeleted"
+            }
         }
     }
+
     static func allCurrentDayDeleted() -> Predicate<ActivityTaskModel> {
         // Get the start and end of the current day.
         let startOfDay = Calendar.current.startOfDay(for: Date.now)
@@ -297,10 +351,20 @@ extension RoutineDataModel {
         }
     }
     /// Predicate to filter `RoutineDataModel` items for past days.
-    static func returnAllRoutines() -> Predicate<RoutineDataModel> {
-        return #Predicate<RoutineDataModel> { reminder in
-            reminder.isDeletedString == "notDeleted"
-        }
+    static func returnAllRoutines(categoryId: UUID? = nil) -> Predicate<RoutineDataModel> {
+		if let categoryId = categoryId {
+			return #Predicate<RoutineDataModel> { reminder in
+				reminder.isDeletedString == "notDeleted" &&
+				reminder.category.flatMap { categories in
+		categories.contains(where: { $0.id == categoryId })
+	} == true
+			}
+		} else {
+			return #Predicate<RoutineDataModel> { reminder in
+				reminder.isDeletedString == "notDeleted"
+			}
+		}
+
     }
     
     static func allCategory(for categoryId: UUID) -> Predicate<RoutineDataModel> {
@@ -334,3 +398,4 @@ extension CategoryModel {
     }
     
 }
+

@@ -40,7 +40,7 @@ struct OnBoardingRepeatedActivityView: View {
                         } label: {
                             HStack {
                                 MainIconView(iconName: "square.and.arrow.down")
-                                MidStringView(title: "Save")
+                                DefaultTextView(title: "Save")
                             }
                             .frame(maxWidth: .infinity)
                         }

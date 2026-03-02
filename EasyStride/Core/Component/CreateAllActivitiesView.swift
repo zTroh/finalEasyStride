@@ -38,6 +38,39 @@ struct CreateAllActivitiesView: View {
         }
     }
 }
+// MARK: - CreateAllActivitiesView
+/// A view for managing the display of reminders with an animated toggle button.
+struct CreateAllActivitiesViewHome: View {
+	// MARK: - Properties
+
+	var settingVModel: SettingViewModel
+	var color: Color
+	var showSecondButton: Bool = false
+	let action: () -> Void
+	// MARK: - Body
+	var body: some View {
+		VStack(alignment: .trailing, spacing: 30) {
+			// Button to toggle the `displayReminder` state with animation.
+			Button {
+				withAnimation {
+					if settingVModel.inAppHaptics {
+						triggerVibration(for: .impactOccurred)
+					}
+
+					action()
+				}
+			} label: {
+				// Icon representation of the button.
+				AddNewTaskButtonView(
+					iconName: showSecondButton ? AppConstants.IconNames.rectangleSplit : AppConstants.IconNames.plus,
+					color: color
+				)
+
+			}
+			.contentShape(Rectangle())
+		}
+	}
+}
 
 // MARK: - Preview
 /// Preview for the `CreateAllActivitiesView` to test its functionality.

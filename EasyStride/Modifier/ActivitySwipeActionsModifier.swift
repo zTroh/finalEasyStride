@@ -26,7 +26,7 @@ struct ActivitySwipeActionsModifier: ViewModifier {
                 } label: {
                     VStack {
                         MainIconView(iconName: AppConstants.IconNames.trashCan)
-                        MidStringView(title: "Delete")
+                        DefaultTextView(title: "Delete")
                     }
                 }
 
@@ -40,7 +40,7 @@ struct ActivitySwipeActionsModifier: ViewModifier {
                 } label: {
                     VStack {
                         MainIconView(iconName: AppConstants.IconNames.edit)
-                        MidStringView(title: "Edit")
+                        DefaultTextView(title: "Edit")
                     }
                 }
             }

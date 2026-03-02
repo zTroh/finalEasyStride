@@ -19,7 +19,7 @@ struct HomeScreenActivityRoutineView: View {
         VStack(alignment: .leading) {
             // Routine Title with completion status
             VStack(alignment: .leading, spacing: 0){
-                MainTextView(title: title, color: color)
+                ActivityMainTextView(title: title, color: color)
                     .lineLimit(lineLimit ? 2 : nil)
                     .strikethrough(status == .complete) // Strikethrough if completedZ
             }
@@ -28,7 +28,7 @@ struct HomeScreenActivityRoutineView: View {
             // Routine Time
             SubTextView(title: getTime(from: time ?? Date()), color: color)
             if let time = time {
-                SubTextView(title: "\(status == .complete ? "Complated:" : "Start:") \(getTime(from: time))", color: color)
+                SubTextView(title: "\(status == .complete ? "Completed:" : "Start:") \(getTime(from: time))", color: color)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

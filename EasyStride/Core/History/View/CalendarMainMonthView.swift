@@ -22,11 +22,16 @@ struct CalendarMainMonthView: View {
     @State private var showTaskViewSheet = false
     
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             // Background gradient or animation
-            if shouldShowDarkBackground {
-                BackgroundColor()
-            }
+			if settingVModel.changeBackgroundColorOnSwipe {
+				Color(settingVModel.backgroundColorf)
+					.ignoresSafeArea()
+			} else {
+				if shouldShowDarkBackground {
+					BackgroundColor()
+				}
+			}
             VStack(spacing: AppConstants.Spacing.small) {
                 headerView()
                 InfiniteMonthlyView(
@@ -35,31 +40,7 @@ struct CalendarMainMonthView: View {
                 )
             }
         }
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(true)
-        .toolbar {
-            if #unavailable(iOS 20.6) {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    HapticToolbarButton(color: settingVModel.selectedAccentColor, iconView: {
-                        HeaderIconView(
-                            iconName: AppConstants.IconNames.CreateActivitePlusIcon,
-                            color: settingVModel.selectedAccentColor
-                        )
-                    }) {
-                        showTaskViewSheet.toggle()
-                    }
-                } // END OF TOOLBARITEM
-            }
-            ToolbarItem(placement: .principal) {
-                CalendarNavePageView(enableVibration: settingVModel.inAppHaptics, currentPage: .month, color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black){ selected in
-                    if selected == .week {
-                        withAnimation {
-                            path.removeAll()
-                        }
-                    }
-                }
-            }
-        } // END OF TOOLBAR CONTAINER
+
     }
     var shouldShowDarkBackground: Bool {
         if settingVModel.selectedBackgroundColor == .system {
@@ -71,7 +52,7 @@ struct CalendarMainMonthView: View {
     @ViewBuilder
     private func headerView() -> some View {
         HStack {
-            HeaderTitleView(title: historyVModel.headerTitle(navPage: .month), bold: true)
+            HeaderTextView(title: historyVModel.headerTitle(navPage: .month), bold: true)
             Spacer()
             
             if historyVModel.currentMonthOffset != 0 {
@@ -90,7 +71,9 @@ struct CalendarMainMonthView: View {
     
     CalendarMainMonthView(path: .constant(path))
         .environment(SettingViewModel()) // Inject the settings environment.
-        .environment(HistoryViewModel()) // Inject the history environment.
+        .environment(
+            HistoryViewModel(settingViewModel: SettingViewModel())
+        ) // Inject the history environment.
         .environment(MainViewModel()) // Inject the mainView environment.
         .modelContainer(container)
 }

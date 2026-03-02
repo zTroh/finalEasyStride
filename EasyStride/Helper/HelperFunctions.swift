@@ -2,6 +2,31 @@ import SwiftUI
 import UIKit
 import SwiftData
 
+// Shared generators to avoid per-call allocations
+private enum HapticsShared {
+    static let notification = UINotificationFeedbackGenerator()
+    static let mediumImpact = UIImpactFeedbackGenerator(style: .medium)
+    static let selection = UISelectionFeedbackGenerator()
+}
+
+/// Centralized haptic trigger that reuses generators for lower overhead.
+func triggerVibration(for type: VibrationType) {
+    switch type {
+    case .success:
+        // Keep current behavior but avoid per-call allocation
+        HapticsShared.selection.selectionChanged()
+        HapticsShared.selection.prepare()
+
+        // If you prefer system-like success, you can switch to notification:
+        // HapticsShared.notification.notificationOccurred(.success)
+        // HapticsShared.notification.prepare()
+
+    case .impactOccurred:
+        HapticsShared.mediumImpact.impactOccurred()
+        HapticsShared.mediumImpact.prepare()
+    }
+}
+
 // Function to determine whether the text should be black or white based on the background color brightness
 func getTextColor(for backgroundColor: Color) -> Color {
     // Extract RGB components from the SwiftUI Color
@@ -43,16 +68,7 @@ func getMonthAndYear(from date: Date) -> String {
     return dateFormatter.string(from: date)
 }
 /// Trigger haptic feedback when the button is tapped
-func triggerVibration(for type: VibrationType) {
-    switch type {
-    case .success:
-        seccesVibration()
-    case .impactOccurred:
-        let generator = UIImpactFeedbackGenerator(style: .medium) // Use `.light`, `.medium`, or `.heavy`
-        generator.prepare() // Prepares the generator for immediate feedback
-        generator.impactOccurred()
-    }
-}
+
 
 /// Cleans up a string by trimming leading/trailing spaces and reducing internal whitespace.
 /// - Parameters:
@@ -387,24 +403,37 @@ func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
     activities: [ActivityTaskModel],
     modelContext: ModelContext,
     status: Status? = nil,
-    updateDayStatus: (EasyStride) -> Void
+	categoryId: UUID? = nil,
+    updateDayStatus: @escaping (EasyStride) -> Void
 ) {
+    let calendar = Calendar.current
     let now = Date()
+    let startOfToday = calendar.startOfDay(for: now)
+    
+    let computedStatus = status ?? evaluateCompletionStatus(for: activities)
     
     let newDay = EasyStride(
-        date: now,
-        dayOfMonth: Calendar.current.component(.day, from: now),
-        status: status ?? evaluateCompletionStatus(for: activities),
-        dateMarked: now,
-        stateString: status?.rawValue ?? evaluateCompletionStatus(for: activities).rawValue
+        date: startOfToday,
+        dayOfMonth: calendar.component(.day, from: startOfToday),
+        status: computedStatus,
+        dateMarked: startOfToday,
+        stateString: status?.rawValue ?? computedStatus.rawValue
     )
     
-    // Update the MainViewModel or other state
-    updateDayStatus(newDay)
+    // Update the MainViewModel or other state on the main actor to ensure UI updates
+    if Thread.isMainThread {
+        updateDayStatus(newDay)
+    } else {
+        DispatchQueue.main.async {
+            updateDayStatus(newDay)
+        }
+    }
     
-    // Insert the new EasyStride into the context
+    // Insert the new EasyStride into the context and save
     modelContext.insert(newDay)
+    attemptSaveContext(context: modelContext)
 }
+
 /// Converts a hex string into a Color.
  func resolvedColor(for hex: String) -> Color {
      Color(hex: hex) ?? .gray
@@ -415,15 +444,6 @@ func evaluateCompletionStatus(for tasks: [ActivityTaskModel]) -> Status {
     getTextColor(for: baseColor)
 }
 
-/// Returns a color for the task type indicator.
- func taskTypeColor(for taskType: TaskType?) -> Color {
-    switch taskType {
-    case .reminder: return AppConstants.Colors.reminder
-    case .routine:  return AppConstants.Colors.routine
-    case .today:    return .gray
-    default:        return .gray
-    }
-}
 
 /// Determines if a given time has already passed today.
 ///
@@ -452,3 +472,12 @@ func removeNotification(for taskID: UUID) {
     UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [taskID.uuidString])
     UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [taskID.uuidString])
 }
+/// Returns status color based on task type.
+func indicatorColor(activityType:TaskType ) -> Color {
+    switch activityType {
+        case .reminder: return AppConstants.Colors.reminder
+        case .routine: return Color(AppConstants.Colors.checkStatusColor)
+        case .today: return Color(AppConstants.Colors.spontaneousColor)
+    }
+}
+

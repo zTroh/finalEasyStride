@@ -94,7 +94,7 @@ struct CategoriesMainView: View {
                 NavigationStack(path: $path) {
                         VStack {
                             // Input field UI
-                            CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme, weekStart: historyVModel.weekStart)
+                            CreateNewTaskFieldView(addVModal: addVModal, path: $path, settingVModel: settingVModel, showRequiredText: showRequiredText, showRoutineRequiredText: showRoutineRequiredText, modelContext: modelContext, colorScheme: colorScheme)
                                 .onAppear {
                                     if !addVModal.allSeletedCategories.contains(where: { $0.id == category.id }) {
                                         addVModal.allSeletedCategories.append(category)
@@ -150,7 +150,7 @@ extension CategoriesMainView {
         if let cat = category.notes, !cat.isEmpty {
             VStack(alignment: .leading) {
                 Divider()
-                MainTextView(title: cat, color: settingVModel.selectedAccentColor)
+                ActivityMainTextView(title: cat, color: settingVModel.selectedAccentColor)
                 
             }
             .listRowBackground(Color.clear)
@@ -162,9 +162,10 @@ extension CategoriesMainView {
     private var spontaneousView: some View {
         Group {
             if !spontaneous.isEmpty {
-                HeaderTitleView(title: "Spontaneous", bold: true)
+                HeaderTextView(title: "Spontaneous", bold: true)
                 ForEach(spontaneous, id: \.self) { task in
                     CategoryComplatedCellView(settingVModel: settingVModel, activity: task)
+                        .padding(.bottom, AppConstants.Spacing.small)
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
                                 if settingVModel.inAppHaptics {
@@ -174,7 +175,7 @@ extension CategoriesMainView {
                             } label: {
                                 VStack(alignment: .leading) {
                                     MainIconView(iconName: AppConstants.IconNames.minus)
-                                    MidStringView(title: "remove")
+                                    DefaultTextView(title: "remove")
                                 }
                             }
                         }
@@ -190,7 +191,7 @@ extension CategoriesMainView {
     private var remindersView: some View {
         Group {
             if !reminders.isEmpty {
-                HeaderTitleView(title: "Reminders", bold: true)
+                HeaderTextView(title: "Reminders", bold: true)
                 ForEach(reminders, id: \.self) { reminder in
                     CategoryReminderView(
                         settingVModel: settingVModel,
@@ -198,6 +199,7 @@ extension CategoriesMainView {
                         modelController: modelContext,
                         mainVModel: mainVModel
                     )
+                    .padding(.bottom, AppConstants.Spacing.small)
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) {
                             if settingVModel.inAppHaptics {
@@ -207,7 +209,7 @@ extension CategoriesMainView {
                         } label: {
                             VStack(alignment: .leading) {
                                 MainIconView(iconName: AppConstants.IconNames.minus)
-                                MidStringView(title: "remove")
+                                DefaultTextView(title: "remove")
                             }
                         }
                     }
@@ -223,7 +225,7 @@ extension CategoriesMainView {
     private var routinesView: some View {
         Group {
             if !routines.isEmpty {
-                HeaderTitleView(title: "Routines", bold: true)
+                HeaderTextView(title: "Routines", bold: true)
                 ForEach(routines, id: \.self) { routine in
                     CategoryRoutineView(
                         settingVModel: settingVModel,
@@ -231,6 +233,7 @@ extension CategoriesMainView {
                         modelController: modelContext,
                         mainVModel: mainVModel
                     )
+                    .padding(.bottom, AppConstants.Spacing.small)
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) {
                             if settingVModel.inAppHaptics {
@@ -240,7 +243,7 @@ extension CategoriesMainView {
                         } label: {
                             VStack(alignment: .leading) {
                                 MainIconView(iconName: AppConstants.IconNames.minus)
-                                MidStringView(title: "remove")
+                                DefaultTextView(title: "remove")
                             }
                         }
                     }
@@ -403,7 +406,9 @@ extension CategoriesMainView {
         addVModal.endDate = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
         addVModal.allSeletedCategories = []
         showRequiredText = false
-        
+		addVModal.counter = 0
+		addVModal.counterName = ""
+
         // Reset validation flags
         showRoutineRequiredText = false
         
@@ -489,7 +494,12 @@ extension CategoriesMainView {
         let cleanedNotes = cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit)
         let hexColor = addVModal.color.toHex() ?? "#FFFFFF"
         let generatedID = UUID()
-        
+		let counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+			maxLength: addVModal.maxCounterLimit
+		)
+		let counter = addVModal.counter
+
         // ✅ 5. Create associated ActivityTaskModel
         let newActivityTask = ActivityTaskModel(
             id: generatedID,
@@ -501,6 +511,8 @@ extension CategoriesMainView {
             daysOfWeek: nil,
             taskType: .reminder,
             notes: cleanedNotes,
+			counter: counter,
+			counterName: counterName,
             category: addVModal.allSeletedCategories,
             isReminder: true
         )
@@ -508,7 +520,10 @@ extension CategoriesMainView {
         modelContext.insert(newActivityTask)
         
         if notificationsEnabled {
-            scheduleNotification(for: newActivityTask, titlle: newActivityTask.taskType ?? .routine)
+			scheduleNotification(
+				for: newActivityTask,
+				title: newActivityTask.taskType ?? .routine
+			)
         }
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
@@ -535,8 +550,12 @@ extension CategoriesMainView {
         let selectedDaysString = selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
         //        let selectedDaysString = addVModal.selectedDays.map { "\($0.rawValue)" }.joined(separator: ",")
         // 🔍 Find the first valid weekday match (needed for date validation)
-        let firstValidStart = nextValidWeekday(from: selectedDays, weekStart: historyVModel.weekStart)
-        
+        let firstValidStart = nextValidWeekday(from: selectedDays, weekStart: settingVModel.weekStart)
+		let counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+			maxLength: addVModal.maxCounterLimit
+		)
+		let counter = addVModal.counter
         // ❌ Reject if the end date is earlier than the first matching weekday
         guard isSameDate(firstDate: addVModal.endDate) || !isDateOlder(addVModal.endDate, than: firstValidStart) else {
             alert = AppAlert(
@@ -581,7 +600,9 @@ extension CategoriesMainView {
             colorHex: hexColor,
             endDate: addVModal.endDate,
             category: addVModal.allSeletedCategories,
-            notes: cleanedNotes
+            notes: cleanedNotes,
+			counter: counter,
+			counterName: counterName
         )
         modelContext.insert(newRoutine)
         
@@ -591,12 +612,7 @@ extension CategoriesMainView {
             guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
             
             // 🧠 Get the weekday component of the date (1 = Sunday, 2 = Monday, ..., 7 = Saturday)
-            var weekday = calendar.component(.weekday, from: date)
-            
-            // 📅 Adjust based on user’s week start (convert Sunday=1 to 7 if weekStart == .monday)
-            if historyVModel.weekStart == .monday {
-                weekday = weekday == 1 ? 7 : weekday - 1
-            }
+			let weekday = calendar.component(.weekday, from: date)
             
             // ✅ Only create task for days matching selectedDays
             guard selectedDays.contains(where: { $0.rawValue == weekday }) else { continue }
@@ -615,6 +631,8 @@ extension CategoriesMainView {
                 daysOfWeek: selectedDaysString,
                 taskType: .routine,
                 notes: cleanedNotes,
+				counter: counter,
+				counterName: counterName,
                 endDate: addVModal.endDate,
                 category: addVModal.allSeletedCategories
             )
@@ -628,7 +646,10 @@ extension CategoriesMainView {
             
             // 🔔 Schedule a notification for the task if enabled
             if notificationsEnabled {
-                scheduleNotification(for: newTask, titlle: newTask.taskType ?? .routine)
+				scheduleNotification(
+					for: newTask,
+					title: newTask.taskType ?? .routine
+				)
             }
         }
         
@@ -644,38 +665,71 @@ extension CategoriesMainView {
     }
     
     private func updateOrCreateCurrentDay() {
-        print("Updating or creating current day")
-        guard let _ = currentDay else {
-            createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in
-                mainVModel.dayStatus = newEasyDay
-            }
-            return
-        }
-        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
-        print("Updating or creating current day .. after")
+		let userDefaults = UserDefaults.standard
+		let currentDate = Date()
+		let calendar = Calendar.current
+
+		if let lastSavedDate = userDefaults.object(forKey: AppConstants.UserDefault.AppStorage.currentDate) as? Date,
+		   calendar.isDate(lastSavedDate, inSameDayAs: currentDate) && currentDay != nil {
+			let status = evaluateCompletionStatus(for: activities)
+			mainVModel.dayStatus?.status = status
+			mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+
+		} else {
+			createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in
+				mainVModel.dayStatus = newEasyDay
+			}
+		}
+		attemptSaveContext(context: modelContext) {  generatedAlert in
+			alert = generatedAlert
+		}
     }
-    
+
     // MARK: - Add or Update Today Activity
     /// Creates and inserts a one-time task marked as completed for today.
     /// This is typically used for quick, spontaneous entries that are already done.
     private func addTodayActivity() {
         // Prevent adding a task with an empty title
         guard !addVModal.activityString.isEmpty else { return }
-        
-        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
+		// ✅ If selected date is today, ensure selected time hasn't already passed
+		if Calendar.current.isDateInToday(addVModal.selectedDate) {
+			let now = Date()
+			let calendar = Calendar.current
+			
+			// Combine selected date and selected time into a full Date object
+			let selectedDateTime = calendar.date(
+				bySettingHour: calendar.component(.hour, from: addVModal.selectedTime),
+				minute: calendar.component(.minute, from: addVModal.selectedTime),
+				second: 0,
+				of: addVModal.selectedDate
+			) ?? addVModal.selectedDate
+			
+			// If combined datetime is before now, block the edit
+			guard selectedDateTime <= now else {
+				alert = AppAlert(
+					title: "Invalid Time",
+					message: "You can't set a spontaneous task for a time that is in the future",
+					cancelText: "Understood"
+				)
+				return
+			}}
+		let counterName = cleanUpSpacing(
+			from: addVModal.counterName ?? "",
+			maxLength: addVModal.maxCounterLimit
+		)
+		let counter = addVModal.counter
+        let newActivity = ActivityTaskModel(id:  UUID(), name: cleanUpSpacing(from: addVModal.activityString, maxLength: addVModal.maxCharacterLimit), colorHex: addVModal.color.toHex() ?? "#FFFFFF", startDate: Date(), startTime: Date(), complationTime: Date(), taskType: .today,notes: cleanUpSpacing(from: addVModal.notes, maxLength: addVModal.maxCharacterLimit),
+											counter: counter,
+					counterName: counterName,isComplete: .complete,isCompleteString: true, regular: true, category: addVModal.allSeletedCategories)
+		newActivity.counterAmount = counter ?? 0
         modelContext.insert(newActivity)
-        if notificationsEnabled {
-            scheduleNotification(for: newActivity, titlle: newActivity.taskType ?? .routine)
-        }
+
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
         
         getSpontaneousTasks()
-        updateOrCreateCurrentDay()
+		updateOrCreateCurrentDay()
         // ✅ 5. Reset form and state after add or update
         resetInputItem()
     }
@@ -735,7 +789,7 @@ fileprivate struct AddButton: View {
                 createNewActivity.toggle()
             }
         } label: {
-            SubHeaderTitleView(title: createNewActivity ?  "Cancel" : "Add", color: color)
+            SubHeaderTextView(title: createNewActivity ?  "Cancel" : "Add", color: color)
         }
     }
 }
@@ -753,7 +807,7 @@ fileprivate struct SubmitButton: View {
             action()
         } label: {
             HStack {
-                MidStringView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
+                DefaultTextView(title: isEditing ? "Update" : "Add", color: getTextColor(for: color))
             }
             .frame(maxWidth: .infinity)
         }

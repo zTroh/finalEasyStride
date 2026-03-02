@@ -17,6 +17,7 @@ struct AppConstants {
         static let neutralStatusColor = "neutralStatusColor"
         static let xmarkStatusColor = "xmarkStatusColor"
         static let notePadColor = "notePadColor"
+        static let spontaneousColor = "spontaneousColor"
         static let backgroundColorScheme: DefaultColorScheme = .system
         static let textColorLight = Color.black
         static let textColorDark = Color.white
@@ -37,7 +38,8 @@ struct AppConstants {
             static let checkMarkColorKey = "selectedCheckMarkColor"
             static let xmarkColorKey = "selectedXmarkColor"
             static let equalColorKey = "selectedEqualColor"
-            
+
+
             
         }
         // MARK: - Colors
@@ -54,6 +56,7 @@ struct AppConstants {
             static let currentActivities =  "currentActivities"
             static let statusActivityDictionary =  "statusActivityDictionary"
             static let complatedActivity =  "complatedActivity"
+            static let removeComplatedActivitiesKey =  "removeComplatedActivitiesKey"
             static let numberOfActivity =  "numberOfActivity"
             
             static let accentColorKey = "selectedAccentColor"
@@ -61,8 +64,16 @@ struct AppConstants {
             static let inAppHapticsKey = "inAppHaptics"
             static let isAutoScrollEnabled = "isAutoScrollEnabled"
             static let selectedLayoutKey = "selectedLayout"
+            static let weekStartKey = "weekStartKey"
             static let selectedBackgroundColorKey = "selectedBackgroundColor"
-            
+            static let strikeThroughOnCompleteKey = "strikeThroughOnCompleteKey"
+            static let colorOfTheWeekEndKey = "colorOfTheWeekEndKey"
+			static let darkeCircleBackgroundKey = "darkeCircleBackgroundKey"
+			static let changeBackgroundColorOnSwipeKey = "changeBackgroundColorOnSwipeKey"
+			static let swipeBackgroundColorForAllViewsKey = "swipeBackgroundColorForAllViewsKey"
+			static let backgroundColorfKey = "backgroundColorfKey"
+			static let taskTransparencyKey = "taskTransparencyKey"
+
         }
         
         
@@ -285,6 +296,7 @@ struct AppConstants {
         static let isAutoScrollOn: String = "arrow.triangle.2.circlepath"
         
         static let restore: String = "arrow.uturn.backward"
+        static let Strikethrough: String = "textformat.characters.dottedunderline"
         static let urgent: String = "exclamationmark.triangle"
         static let minus: String = "minus.circle"
         static let history: String = "calendar"
@@ -340,6 +352,13 @@ struct AppConstants {
         static let bubbleExclamationmark: String = "bubble.left.and.exclamationmark.bubble.right"
         static let advanceGearshape: String = "gearshape.arrow.triangle.2.circlepath"
         static let hourglass: String = "hourglass.circle"
+        static let weekends: String = "calendar.badge.clock"
+		static let paintbrushPointed: String = "paintbrush.pointed.fill"
+		static let rectangle: String = "rectangle.fill"
+		static let rectanglePortrait: String = "rectangle.portrait"
+		static let transparency: String = "circle.lefthalf.filled"
+		static let rectangleSplit: String = "rectangle.split.1x2"
+		static let lineHorizontalDecrease: String = "line.3.horizontal.decrease"
         // List of SF Symbols for categories
         static  let sfSymbols = [
             "airplane", "alarm", "apps.iphone", "bag", "australsign.bank.building", "banknote", "barcode", "barcode.viewfinder",

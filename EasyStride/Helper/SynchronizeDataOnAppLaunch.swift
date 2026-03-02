@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 
 @Observable
@@ -26,7 +27,7 @@ class SynchronizeDataOnAppLaunch {
 }
 
 // Usage in your scheduling function
-func scheduleNotification(for activity: ActivityTaskModel, titlle: TaskType) {
+func scheduleNotification(for activity: ActivityTaskModel, title: TaskType) {
     // Assuming activity.startDate contains the date and activity.startTime contains the time
     guard let targetDate = Calendar.current.combine(date: activity.startDate, with: activity.startTime) else {
         print("Error combining date and time")
@@ -34,7 +35,7 @@ func scheduleNotification(for activity: ActivityTaskModel, titlle: TaskType) {
     }
 
     let content = UNMutableNotificationContent()
-    content.title = titlle.rawValue.uppercased()
+    content.title = title.rawValue.uppercased()
     content.body = "\(activity.activityText)!"
     content.sound = .default
 
@@ -52,4 +53,3 @@ func scheduleNotification(for activity: ActivityTaskModel, titlle: TaskType) {
         }
     }
 }
-

@@ -20,17 +20,79 @@ struct TodayRoutineCellView: View {
     @State private var isExpanded: Bool = true
     @State private var checkBoxSize: CGSize = .zero
     @State private var alert: AppAlert?
-    
+
+	// MARK: - Dependencies
+	@AppStorage(AppConstants.UserDefault.AppStorage.notificationsEnabled) var notificationsEnabled: Bool = true
+
     let date: Date?
     var body: some View {
         VStack(alignment: .leading){
             VStack {
                 HStack(alignment: .top, spacing: AppConstants.Spacing.small) {
-                    StatusIndicatorView(color: .green)
+                    StatusIndicatorView(
+                        color:indicatorColor(activityType: .routine)
+                    )
                     RoutineDetailsView(title: activity.activityText, note: activity.notes, status: activity.isComplete, selectedDays: activity.daysOfWeek ?? "", time: activity.routine?.time, endDate: activity.endDate, lineLimit: true, color:  getTextColor(for: resolvedColor(for: activity.colorHex)))
                     conditionalCheckBox(for: activity, on: date)
                         .frame(maxHeight: .infinity)
                 }
+				if let counter = activity.counter, counter > 0 {
+					Divider()
+					HStack {
+						let valueBinding = Binding<Int>(
+							get: { activity.counterAmount ?? 0 },
+							set: { newValue in
+								// Clamp to allowed range 0...counter
+								let clamped = min(max(newValue, 0), counter)
+								activity.counterAmount = clamped
+								attemptSaveContext(context: modelContext) { alert = $0 }
+							}
+						)
+						HStack() {
+							let amount = activity.counterAmount ?? 0
+							ForEach(0..<counter, id: \.self) { index in
+								let isActive = index < amount
+								MainIconView(
+									iconName: isActive ? AppConstants.IconNames.check : AppConstants.IconNames.xmark,
+									color: isActive ? Color(AppConstants.Colors.checkStatusColor) : Color.gray
+								)
+								.animation(.easeInOut(duration: 0.2), value: amount)
+							}
+						}
+							Stepper("", value: valueBinding, in: 0...counter)
+								.onChange(of: valueBinding.wrappedValue) { oldValue, newValue in
+									// Respond to counter changes if needed
+									if isSameDate(firstDate: activity.startDate) {
+											withAnimation {
+												if activity.counterAmount == activity.counter {
+													activity.isComplete = .complete
+													activity.isCompleteString = true
+													activity.complationTime = Date()
+													removeNotification(for: activity.id)
+												} else {
+													activity.isComplete = .pending
+													activity.isCompleteString = false
+													activity.complationTime = nil
+													removeNotification(for: activity.id)
+													if notificationsEnabled  {
+														scheduleNotification(
+															for: activity,
+															title: activity.taskType ?? .routine
+														)
+													}
+												}
+												updateOrCreateCurrentDay()
+												attemptSaveContext(context: modelContext) { alert = $0 }
+											}
+									}
+								}
+
+					}
+					.frame(maxWidth: .infinity, alignment: .leading)
+					.padding(AppConstants.Spacing.small)
+					.background(Color.black.opacity(0.1))
+					.cornerRadius(AppConstants.Sizes.cornerRadius)
+				}
                 if let category = activity.category, category.count > 0  {
                     CateroyListView(categoryList: category)
                 }
@@ -46,13 +108,15 @@ struct TodayRoutineCellView: View {
         .background(resolvedColor(for: activity.colorHex))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
-            withAnimation {
-                if settingVModel.inAppHaptics {
-                    triggerVibration(for: .impactOccurred)
-                }
-                
-                isExpanded.toggle()
-            }
+			if activity.notes?.isEmpty == false {
+				withAnimation {
+					if settingVModel.inAppHaptics {
+						triggerVibration(for: .impactOccurred)
+					}
+
+					isExpanded.toggle()
+				}
+			}
         }
         
     }
@@ -64,10 +128,22 @@ struct TodayRoutineCellView: View {
             }
             activity.isComplete = (activity.isComplete == .complete) ? .pending : .complete
             activity.isCompleteString = activity.isComplete == .complete ? true : false
+			activity.counterAmount = (
+				activity.isComplete == .complete
+			) ? activity.counter : 0
+
             if activity.isCompleteString == true {
                 activity.complationTime = Date()
+				removeNotification(for: activity.id)
+				
             } else {
                 activity.complationTime = nil
+				if notificationsEnabled {
+					scheduleNotification(
+						for: activity,
+						title: activity.taskType ?? .routine
+					)
+				}
             }
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
@@ -77,35 +153,20 @@ struct TodayRoutineCellView: View {
     }
     private func updateOrCreateCurrentDay() {
         guard let _ = currentDay else {
-            createNewCurrentDay(with: activity.isComplete)
-            
-            return
-        }
-        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+			createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in
+				mainVModel.dayStatus = newEasyDay
+			}
+			return
+		}
+		let status = evaluateCompletionStatus(for: activities)
+		mainVModel.dayStatus?.status = status
+		mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
     }
-    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
-    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func createNewCurrentDay(with status: CompletionStatus) {
-        // Get the current date
-        let currentDate = Date()
-        
-        // Create a new `EasyStride` instance
-        let newDay = EasyStride(
-            date: currentDate,
-            dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: evaluateCompletionStatus(for: activities),
-            dateMarked: currentDate
-        )
-        // Insert the new `EasyStride` into the model context
-        mainVModel.dayStatus = newDay
-        modelContext.insert(newDay)
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
-    }
+
     // MARK: - Conditional Completion Toggle View
     @ViewBuilder
     private func conditionalCheckBox(for activity: ActivityTaskModel, on date: Date?) -> some View {
@@ -117,18 +178,25 @@ struct TodayRoutineCellView: View {
                     .onTapGesture {
                         guard isCurrentWeekDay(weeks: activity.daysOfWeek ?? "") else { return }
                         
+						withAnimation {
                         if isSameDate(firstDate: date) {
-                            withAnimation {
                                 if userDefaultsDateIsToday() {
                                     toggleCompletion()
                                 } else {
-                                    presentationMode.wrappedValue.dismiss()
+									let userDefaults = UserDefaults.standard
+									let currentDate = Date()
+									mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+									userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
                                 }
-                            }
+
                         } else {
-                            presentationMode.wrappedValue.dismiss()
+							let userDefaults = UserDefaults.standard
+							let currentDate = Date()
+							mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+							userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
                         }
                     }
+					}
             } else {
                 // 🔹 No specific date provided — fallback to base logic
                 CheckBoxIconView(iconName: activity.isComplete)
@@ -139,7 +207,10 @@ struct TodayRoutineCellView: View {
                             if userDefaultsDateIsToday() {
                                 toggleCompletion()
                             } else {
-                                presentationMode.wrappedValue.dismiss()
+								let userDefaults = UserDefaults.standard
+								let currentDate = Date()
+								mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+								userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
                             }
                         }
                     }

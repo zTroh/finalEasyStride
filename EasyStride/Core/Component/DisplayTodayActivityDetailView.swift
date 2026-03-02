@@ -20,14 +20,14 @@ struct DisplayTodayActivityDetailView: View {
     var body: some View {
         VStack(alignment: .leading) {
             VStack(alignment: .leading, spacing: 0){
-                MainTextView(title: title,bigSize: bigSize, color: color)
+                ActivityMainTextView(title: title,bigSize: bigSize, color: color)
                     .lineLimit(2)
                     .strikethrough(status == .complete && activityStrikethrough ? true : false)
             } // END OF VSTACK
             .padding(.bottom, AppConstants.Spacing.small)
             
             if let time = time {
-                SubTextView(title: "\(status == .complete ? "Complated:" : "Start:") \(dayOfWeek(from: date)) - \(getTime(from: time))",bigZise: bigSize, color: color)
+                SubTextView(title: "\(status == .complete ? "Completed:" : "Start:") \(dayOfWeek(from: date)) - \(getTime(from: time))",bigZise: bigSize, color: color)
             }
             
         } // END OF CONTAINER VSTACK

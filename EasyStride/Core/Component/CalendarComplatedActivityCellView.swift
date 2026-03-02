@@ -14,13 +14,38 @@ struct CalendarComplatedActivityCellView: View {
     var calendarNagivationPage: CalendarNavigationPage
     @State private var isExpanded: Bool = true
     var body: some View {
-        if #available(iOS 20.6, *) {
+		if #available(iOS 26.0, *) {
             VStack(alignment: .leading){
                 VStack {
                     HStack(spacing: AppConstants.Spacing.small) {
+                        StatusIndicatorView(
+                            color: indicatorColor(
+                                activityType: activity.taskType ?? .today
+                            )
+                        )
                         CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime, color: noteColor())
                         CheckBoxIconView(iconName: .complete)
                     }
+					if let counter = activity.counter, counter > 0 {
+						Divider()
+							HStack() {
+								let amount = activity.counterAmount ?? 0
+								ForEach(0..<counter, id: \.self) { index in
+									let isActive = index < amount
+									MainIconView(
+										iconName: isActive ? AppConstants.IconNames.check : AppConstants.IconNames.xmark,
+										color: isActive ? Color(AppConstants.Colors.checkStatusColor) : Color.gray
+									)
+									.animation(.easeInOut(duration: 0.2), value: amount)
+								}
+							}
+
+						.frame(maxWidth: .infinity, alignment: .leading)
+						.padding(AppConstants.Spacing.small)
+						.background(Color.black.opacity(0.1))
+						.cornerRadius(AppConstants.Sizes.cornerRadius)
+					}
+
                     if let category = activity.category, category.count > 0  {
                         CateroyListView(categoryList: category)
                     }
@@ -38,21 +63,47 @@ struct CalendarComplatedActivityCellView: View {
                     isGlass: calendarNagivationPage == .week)
             )
             .onTapGesture {
-                withAnimation {
-                    if settingVModel.inAppHaptics {
-                        triggerVibration(for: .impactOccurred)
-                    }
-                    isExpanded.toggle()
-                }
+				if activity.notes?.isEmpty == false {
+					withAnimation {
+						if settingVModel.inAppHaptics {
+							triggerVibration(for: .impactOccurred)
+						}
+						isExpanded.toggle()
+					}
+				}
             }
             
         } else {
             VStack(alignment: .leading){
                 VStack {
                     HStack(spacing: AppConstants.Spacing.small) {
-                        CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime, color: noteColor())
+                        StatusIndicatorView(
+                            color: indicatorColor(
+                                activityType: activity.taskType ?? .today
+                            )
+                        )
+                        CalendarActivityDetailView(title:activity.activityText, note: activity.notes, status: activity.isComplete, time: activity.isComplete == .complete ? activity.complationTime : activity.startTime, dayWeek: activity.startTime, color: noteColorNonGlass())
                         CheckBoxIconView(iconName: .complete)
                     }
+					if let counter = activity.counter, counter > 0 {
+						Divider()
+							HStack() {
+								let amount = activity.counterAmount ?? 0
+								ForEach(0..<counter, id: \.self) { index in
+									let isActive = index < amount
+									MainIconView(
+										iconName: isActive ? AppConstants.IconNames.check : AppConstants.IconNames.xmark,
+										color: isActive ? Color(AppConstants.Colors.checkStatusColor) : Color.gray
+									)
+									.animation(.easeInOut(duration: 0.2), value: amount)
+								}
+							}
+
+						.frame(maxWidth: .infinity, alignment: .leading)
+						.padding(AppConstants.Spacing.small)
+						.background(Color.black.opacity(0.1))
+						.cornerRadius(AppConstants.Sizes.cornerRadius)
+					}
                     if let category = activity.category, category.count > 0  {
                         CateroyListView(categoryList: category)
                     }
@@ -60,7 +111,7 @@ struct CalendarComplatedActivityCellView: View {
                 // Expanded Content
                 if let notes = activity.notes, !notes.isEmpty, isExpanded {
                     Divider()
-                    SubTextView(title: notes, color: noteColor())
+                    SubTextView(title: notes, color: noteColorNonGlass())
                 }
             }
             .activityBackgroundWithOverlay(
@@ -69,54 +120,56 @@ struct CalendarComplatedActivityCellView: View {
                 opacity: backgroundOpacity()
             )
             .onTapGesture {
-                withAnimation {
-                    if settingVModel.inAppHaptics {
-                        triggerVibration(for: .impactOccurred)
-                    }
-                    isExpanded.toggle()
-                }
+				if activity.notes?.isEmpty == false {
+					withAnimation {
+						if settingVModel.inAppHaptics {
+							triggerVibration(for: .impactOccurred)
+						}
+						isExpanded.toggle()
+					}
+				}
             }
             
         }
     }
     
     private func backgroundOpacity() -> Double {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-        
-        if isDark {
-            if calendarNagivationPage == .week {
-                return AppConstants.OpacityTests.background
-            } else {
-                return 9
-            }
-        } else {
-            return 9
-        }
+		if calendarNagivationPage == .week {
+			return settingVModel.taskTransparency ? AppConstants.OpacityTests.background : 9
+		} else {
+			return 9
+		}
     }
     
-    private func noteColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-        
-        if isDark {
-            return calendarNagivationPage == .week ? .white : getTextColor(for: resolvedColor(for: activity.colorHex))
-        } else {
-            return getTextColor(for: resolvedColor(for: activity.colorHex))
-        }
-    }
-    
-    private func glassTintColor() -> Color {
-        let isSystem = settingVModel.selectedBackgroundColor == .system
-        let isDark = isSystem ? colorScheme == .dark : settingVModel.backgroundColor() == .dark
-        
+	private func noteColor() -> Color {
+		let isSystem = settingVModel.selectedBackgroundColor == .system
+		let isDark = isSystem ? (colorScheme == .dark) : (settingVModel.backgroundColor() == .dark)
 
-        if isDark {
-            return calendarNagivationPage == .week ? .clear : resolvedColor(for: activity.colorHex)
-        } else {
-            return resolvedColor(for: activity.colorHex)
-        }
-        
+		if calendarNagivationPage == .week {
+			if settingVModel.taskTransparency {
+				if settingVModel.changeBackgroundColorOnSwipe {
+					return isDark ? .white : .black
+				} else {
+					// Use the app's background color when not changing on swipe
+					return isDark ? .white : .black
+				}
+			} else {
+				return getTextColor(for: resolvedColor(for: activity.colorHex))
+			}
+		} else {
+			return getTextColor(for: resolvedColor(for: activity.colorHex))
+		}
+	}
+	private func noteColorNonGlass() -> Color {
+		return settingVModel.changeBackgroundColorOnSwipe ? getTextColor(for: settingVModel.backgroundColorf) : getTextColor(for: resolvedColor(for: activity.colorHex))
+	}
+
+    private func glassTintColor() -> Color {
+		if calendarNagivationPage == .week {
+			return settingVModel.taskTransparency ? .clear : resolvedColor(for: activity.colorHex)
+		} else {
+			return resolvedColor(for: activity.colorHex)
+		}
     }
     
 }

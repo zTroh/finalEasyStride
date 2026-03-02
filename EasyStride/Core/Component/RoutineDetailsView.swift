@@ -20,7 +20,7 @@ struct RoutineDetailsView: View {
         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
             // Routine Title with completion status
             VStack(alignment: .leading, spacing: 0){
-                MainTextView(title: title, color: color)
+                ActivityMainTextView(title: title, color: color)
                     .lineLimit(nil)
                 if let notes = note, !notes.isEmpty {
                     SmallImageView(iconName: AppConstants.IconNames.textAppend, color: color)
@@ -30,7 +30,7 @@ struct RoutineDetailsView: View {
             VStack(alignment: .leading, spacing: AppConstants.Spacing.small){
                 // Selected Days for the routine
                 SubTextView(
-                    title: sortedAndFormattedSelectedDays(selectedDays),
+                    title: "\(selectedDays.count > 1 ? "Days:" : "Day:") \(sortedAndFormattedSelectedDays(selectedDays))",
                     color: color
                 )
                 if let endDate = endDate {

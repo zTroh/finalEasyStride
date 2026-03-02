@@ -62,14 +62,8 @@ struct ReusableDayView: View {
     }
     /// Displays the abbreviated day of the week ("Mon", "Tue", etc.)
     private var dayOfWeekShort: some View {
-        ScalableTextView(
-            bold: false,
-            text: day.dayOfWeekShort,
-            baseFontSize: 20,
-            sizeMultiplier: 1.0,
-            maxFontSize: 21
-        )
-        .foregroundStyle(selectedDay == day || (day.isToday) ? settingVModel.selectedAccentColor : textColor)
+		SubHeaderTextView(title: day.dayOfWeekShort, color: selectedDay == day ||
+			day.isToday ? settingVModel.selectedAccentColor : day.isWeekend && settingVModel.colorOfTheWeekEnd ? settingVModel.selectedAccentColor : nil)
     }
     
     /// Main content layout for day cell
@@ -79,15 +73,13 @@ struct ReusableDayView: View {
                 ZStack(alignment: .bottom) {
                     if selected && hasStatus {
                         ScalableTextView(
-                            bold: true,
+                            bold: isSelected || selectedDay == day || day.isToday ? true : false,
                             text: "\(dayNum)",
-                            baseFontSize: 20,
-                            sizeMultiplier: 1.0,
-                            maxFontSize: 23
+                            baseFontSize: 16,
+                            maxFontSize: 26
                         )
                         .lineLimit(1)
                         .foregroundStyle(.clear)
-                        
                         background
                             .foregroundStyle(day.status?.color ?? .clear)
                         .modifier(GlassEffectIfAvailableModifier(color: Color.clear))
@@ -97,11 +89,10 @@ struct ReusableDayView: View {
                                 .foregroundStyle(Color.clear)
                             
                             ScalableTextView(
-                                bold: true,
+								bold: isSelected || selectedDay == day || day.isToday ? true : false,
                                 text: "\(dayNum)",
-                                baseFontSize: 20,
-                                sizeMultiplier: 1.0,
-                                maxFontSize: 23
+                                baseFontSize: 16,
+                                maxFontSize: 26
                             )
                             .lineLimit(1)
                             .foregroundStyle(isSelected || selectedDay == day ? settingVModel.selectedAccentColor : textColor)
@@ -150,16 +141,25 @@ struct ReusableDayView: View {
     private var textColor: Color {
         if day.isToday {
             return settingVModel.selectedAccentColor
-        } else if isDateOder(firstDate: day.date) && day.isWeekend {
-            return .red
+        } else if isDateOder(firstDate: day.date) && day.isWeekend && settingVModel.colorOfTheWeekEnd {
+            return settingVModel.selectedAccentColor
         } else if isDateOder(firstDate: day.date) {
             return .gray
-        } else if day.isWeekend {
-            return .red
+        } else if day.isWeekend && settingVModel.colorOfTheWeekEnd {
+            return settingVModel.selectedAccentColor
         }
-        return settingVModel.selectedBackgroundColor == .system
-        ? (colorScheme == .dark ? .white : .black)
-        : (settingVModel.backgroundColor() == .dark ? .white : .black)
+        // Default color based on background settings and color scheme
+        if settingVModel.changeBackgroundColorOnSwipe {
+            // Use the helper to derive a contrasting text color for the current background
+			return getTextColor(for: settingVModel.backgroundColorf)
+        } else {
+            // If using system background, pick based on scheme; otherwise derive from selected background
+            if settingVModel.selectedBackgroundColor == .system {
+                return colorScheme == .dark ? .white : .black
+            } else {
+                return settingVModel.backgroundColor() == .dark ? .white : .black
+            }
+        }
     }
     
     private var remindersOnDay: [ActivityTaskModel] {
@@ -239,6 +239,7 @@ struct ReusableDayView: View {
     // Create mock view models
     let settingVM = SettingViewModel()
     let mainVM = MainViewModel()
-    let historyVM = HistoryViewModel()
+    let historyVM = HistoryViewModel(settingViewModel: SettingViewModel())
     ReusableDayView(day: mockDay, selectedDay: .constant(mockDay), activities: [], routines: [])
 }
+

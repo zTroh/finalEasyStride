@@ -28,14 +28,15 @@ struct ToDayComplatedActivityCellView: View {
             VStack(alignment: .leading) {
                 HStack(alignment: .top) {
                     // Left status indicator (only for reminders/routines)
-                    if activity.taskType != .today {
-                        StatusIndicatorView(color: indicatorColor)
-                    }
-                    
+                    StatusIndicatorView(
+                        color: indicatorColor(
+                            activityType: activity.taskType ?? .today
+                        )
+                    )
                     // Main details column
                     VStack(alignment: .leading) {
                         VStack(alignment: .leading, spacing: 0) {
-                            MainTextView(
+                            ActivityMainTextView(
                                 title: activity.activityText,
                                 color: getTextColor(for: resolvedColor(for: activity.colorHex))
                             )
@@ -47,44 +48,88 @@ struct ToDayComplatedActivityCellView: View {
                         
                         // Subtext: Dates and Days
                         VStack(alignment: .leading, spacing: AppConstants.Spacing.small) {
-                            if activity.taskType == .reminder {
-                                SubTextView(
-                                    title: "Ending: Today - \(getMonthAndYear(from: activity.startDate))",
-                                    color: getTextColor(for: resolvedColor(for: activity.colorHex))
-                                )
-                            }
-                            
                             if activity.taskType == .routine, let daysOfWeek = activity.daysOfWeek {
                                 SubTextView(
-                                    title: sortedAndFormattedSelectedDays(daysOfWeek),
+                                    title: "\(daysOfWeek.count > 1 ? "Days:" : "Day:") \(sortedAndFormattedSelectedDays(daysOfWeek))",
                                     color: getTextColor(for: resolvedColor(for: activity.colorHex))
                                 )
                             }
-                            
-                            if let endDate = activity.endDate {
                                 SubTextView(
-                                    title: "Ending: \(dayOfWeek(from: activity.startDate)) - \(getMonthAndYear(from: endDate))",
+                                    title: "Completed: \(dayOfWeek(from: activity.startDate)) - \(getTime(from: activity.complationTime ?? Date()))",
                                     color: getTextColor(for: resolvedColor(for: activity.colorHex))
                                 )
-                            }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    
                     // Right completion checkbox
-                    if activity.taskType != .today {
+
                         CheckBoxIconView(iconName: .complete)
                             .frame(maxHeight: .infinity)
                             .onTapGesture {
-                                if userDefaultsDateIsToday(){
-                                    toggleCompletion()
-                                } else {
-                                    $presentationMode.wrappedValue.dismiss()
-                                }
+                             withAnimation {
+								 if activity.taskType != .today {
+									 if userDefaultsDateIsToday(){
+										 toggleCompletion()
+									 } else {
+										 let userDefaults = UserDefaults.standard
+										 let currentDate = Date()
+										 mainVModel.fetchCurrentDayActivity(modelContext: modelContext)
+										 userDefaults.set(currentDate, forKey: AppConstants.UserDefault.AppStorage.currentDate)
+									 }
+								 }
+
+								}
                             }
-                    }
                 }
-                
+				if let counter = activity.counter, counter > 0 {
+					Divider()
+					HStack {
+						let valueBinding = Binding<Int>(
+							get: { activity.counterAmount ?? 0 },
+							set: { newValue in
+								// Clamp to allowed range 0...counter
+								let clamped = min(max(newValue, 0), counter)
+								activity.counterAmount = clamped
+								attemptSaveContext(context: modelContext) { alert = $0 }
+							}
+						)
+						HStack() {
+							let amount = activity.counterAmount ?? 0
+							ForEach(0..<counter, id: \.self) { index in
+								let isActive = index < amount
+								MainIconView(
+									iconName: isActive ? AppConstants.IconNames.check : AppConstants.IconNames.xmark,
+									color: isActive ? Color(AppConstants.Colors.checkStatusColor) : Color.gray
+								)
+								.animation(.easeInOut(duration: 0.2), value: amount)
+							}
+						}
+						if activity.taskType != .today {
+							Stepper("", value: valueBinding, in: 0...counter)
+								.onChange(of: valueBinding.wrappedValue) { oldValue, newValue in
+									// Respond to counter changes if needed
+									if isSameDate(firstDate: activity.startDate) {
+											withAnimation {
+													activity.isComplete = .pending
+													activity.isCompleteString = false
+													activity.complationTime = nil
+													removeNotification(for: activity.id)
+													if settingVModel.inAppHaptics {
+														triggerVibration(for: .impactOccurred)
+													}
+												updateOrCreateCurrentDay()
+												attemptSaveContext(context: modelContext) { alert = $0 }
+											}
+									}
+								}
+						}
+					}
+					.frame(maxWidth: .infinity, alignment: .leading)
+					.padding(AppConstants.Spacing.small)
+					.background(Color.black.opacity(0.1))
+					.cornerRadius(AppConstants.Sizes.cornerRadius)
+				}
+
                 // Category list if available
                 if let category = activity.category, !category.isEmpty {
                     CateroyListView(categoryList: category)
@@ -101,13 +146,15 @@ struct ToDayComplatedActivityCellView: View {
         .background(resolvedColor(for: activity.colorHex))
         .cornerRadius(AppConstants.Sizes.cornerRadius)
         .onTapGesture {
-            withAnimation {
-                if settingVModel.inAppHaptics {
-                    triggerVibration(for: .impactOccurred)
-                }
-                
-                isExpanded.toggle()
-            }
+			if activity.notes?.isEmpty == true {
+				withAnimation {
+					if settingVModel.inAppHaptics {
+						triggerVibration(for: .impactOccurred)
+					}
+
+					isExpanded.toggle()
+				}
+			}
         }
         
     }
@@ -120,15 +167,11 @@ struct ToDayComplatedActivityCellView: View {
             if settingVModel.inAppHaptics {
                 triggerVibration(for: .impactOccurred)
             }
-            
             activity.isComplete = .pending
             activity.isCompleteString = false
             activity.complationTime = nil
-            
-            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activity.id.uuidString])
-            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activity.id.uuidString])
-            
-            
+			removeNotification(for: activity.id)
+			activity.counterAmount = 0
             attemptSaveContext(context: modelContext) {  generatedAlert in
                 alert = generatedAlert
             }
@@ -137,43 +180,22 @@ struct ToDayComplatedActivityCellView: View {
     }
     private func updateOrCreateCurrentDay() {
         guard let _ = mainVModel.dayStatus else {
-            createNewCurrentDay(with: activity.isComplete)
-            return
-        }
-        mainVModel.dayStatus?.status = evaluateCompletionStatus(for: activities)
+			createNewCurrentDay(activities: activities, modelContext: modelContext) { newEasyDay in
+				mainVModel.dayStatus = newEasyDay
+			}
+			return
+		}
+		let status = evaluateCompletionStatus(for: activities)
+		mainVModel.dayStatus?.status = status
+		mainVModel.dayStatus?.stateString = status == .none ? "None" : status.rawValue.capitalized
+
         attemptSaveContext(context: modelContext) {  generatedAlert in
             alert = generatedAlert
         }
     }
-    /// Creates a new `EasyStride` instance for the current day with the given repeated activity.
-    /// - Parameter repeated: The `RoutineDataModel` representing the repeated activity.
-    private func createNewCurrentDay(with status: CompletionStatus) {
-        // Get the current date
-        let currentDate = Date()
-        
-        // Create a new `EasyStride` instance
-        let newDay = EasyStride(
-            date: currentDate,
-            dayOfMonth: Calendar.current.component(.day, from: currentDate),
-            status: evaluateCompletionStatus(for: activities),
-            dateMarked: currentDate
-        )
-        // Insert the new `EasyStride` into the model context
-        mainVModel.dayStatus = newDay
-        modelContext.insert(newDay)
-        attemptSaveContext(context: modelContext) {  generatedAlert in
-            alert = generatedAlert
-        }
-    }
+
     
     // MARK: - UI Helpers
 
-    /// Returns status color based on task type.
-    private var indicatorColor: Color {
-        switch activity.taskType {
-            case .reminder: return AppConstants.Colors.reminder
-            case .routine: return AppConstants.Colors.routine
-            default: return .clear
-        }
-    }
 }
+

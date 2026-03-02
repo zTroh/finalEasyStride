@@ -10,7 +10,7 @@ struct RedoButtonView: View {
     var body: some View {
         ZStack {
             if viewState == .showRedoButton {
-                if #available(iOS 20.0, *) {
+				if #available(iOS 26.0, *) {
                     Button {
                         redoAction()
                     } label: {
@@ -18,7 +18,7 @@ struct RedoButtonView: View {
                             HeaderIconView(iconName: "arrow.uturn.backward.circle.fill")
                                 .clipShape(Circle())
                                 .foregroundStyle(settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
-                            MidStringView(title: "Redo", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
+                            DefaultTextView(title: "Redo", color: settingVModel.selectedBackgroundColor == .system ? colorScheme == .dark ? .white : .black : settingVModel.backgroundColor() == .dark ? .white : .black)
                         }
                         .padding(.trailing)
                     }
@@ -29,16 +29,18 @@ struct RedoButtonView: View {
                         redoAction()
                     } label: {
                         HStack(spacing: AppConstants.Spacing.medium) {
-                            HeaderIconView(iconName: "arrow.uturn.backward.circle.fill", color: .black)
-                                .padding(AppConstants.Padding.small)
-                                .background(.white)
-                                .clipShape(Circle())
-                            MidStringView(title: "Redo")
+                            HeaderIconView(
+                                iconName: "arrow.uturn.backward.circle.fill",
+                                color: getTextColor(
+                                    for: settingVModel.selectedAccentColor
+                                ),
+								showsBackground: false
+                            )
+                            DefaultTextView(title: "Redo")
                         }
                         .padding(.trailing)
                     }
-                    .padding(AppConstants.Padding.small)
-                    .background(.green)
+                    .background(settingVModel.selectedAccentColor)
                     .clipShape(Capsule())
                     .transition(.move(edge: .trailing).combined(with: .opacity))
                     .animation(.easeInOut, value: viewState)
